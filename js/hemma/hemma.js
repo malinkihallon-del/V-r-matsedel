@@ -1,0 +1,148 @@
+/* Hemma: startsidan för lagret */
+function hmRow(it){return `<div class="irow2"><button type="button" class="ir-main" data-invitem="${it.id}"><span class="ir-dot" style="background:${INV_COL[it.cat]?INV_COL[it.cat][1]:'#888'}"></span><span class="ir-t">${esc(invName(it.t))}${it.p?` <i class="ir-p">${esc(it.p)}</i>`:''}${it.rs&&it.rs.length?`<small class="ir-rs">🔖 till ${it.rs.map(r=>DAYS3[(new Date(r.d+'T12:00').getDay()+6)%7].toLowerCase()).join(', ')}</small>`:''}${it.loc!==invTab?`<small>${esc(INV_LOC[it.loc][1])}</small>`:''}</span></button>${invStep(it)}</div>`;}
+function renderHemma(v){{const seen=new Set();let ch=false;for(const it of home.inv){if(!it.id||seen.has(it.id)){it.id=uid();ch=true;}seen.add(it.id);}
+  let mg='';try{mg=localStorage.getItem('matsedel-inv-mig')||'';}catch(e){}
+  if(canWrite&&mg!=='2'){for(const it of home.inv){if(it.q===1&&!it.u){const p=parseInv(it.t);if(p.t!==it.t&&(p.q!==1||p.u)){it.t=p.t;it.q=p.q;it.u=p.u;ch=true;}}
+      const g=guessInvCat(it.t);if(g===it.cat)continue;const auto=!it.cs&&(it.cat==='ovr'||it.cat===guessInvCat0(it.t));if(auto||(g==='tillb'&&['ovr','fardig','gron'].includes(it.cat))){it.cat=g;ch=true;}}
+    try{localStorage.setItem('matsedel-inv-mig','2');}catch(e){}}
+  if(canWrite){let m3='';try{m3=localStorage.getItem('matsedel-inv-mig3')||'';}catch(e){}if(!m3){for(const it of home.inv){const m=/^(.+?)\s*x\s*(\d+)$/i.exec(it.t);if(m&&/^(g|kg|hg|ml|dl|l|cl)$/i.test(it.u||'')&&!it.p){it.p=String(it.q).replace('.',',')+' '+it.u.toLowerCase();it.t=m[1].trim();it.q=+m[2];it.u='';ch=true;}
+      else if(it.loc==='frys'&&!it.u&&!it.p&&INV_PKG.test(it.t)){it.u='påse';ch=true;}}try{localStorage.setItem('matsedel-inv-mig3','1');}catch(e){}}
+    let m4='';try{m4=localStorage.getItem('matsedel-inv-mig4')||'';}catch(e){}if(!m4){for(const it of home.inv){if(it.p||/^(g|kg|hg|ml|dl|cl|l|liter)$/i.test(it.u||''))continue;const m=/^(\d+(?:[.,]\d+)?)\s*(g|kg|hg|ml|dl|cl|l)\s+(.+)$/i.exec(it.t)||/^(.+?)\s+(\d+(?:[.,]\d+)?)\s*(g|kg|hg|ml|dl|cl|l)$/i.exec(it.t);if(!m)continue;
+        const lead=/^\d/.test(it.t);const num=lead?m[1]:m[2],un=lead?m[2]:m[3],nm=lead?m[3]:m[1];it.p=num.replace('.',',')+' '+un.toLowerCase();it.t=nm.trim().charAt(0).toUpperCase()+nm.trim().slice(1);ch=true;}
+      try{localStorage.setItem('matsedel-inv-mig4','1');}catch(e){}}}
+  if(ch)saveHome('inv');}
+  if(!homeOn){homeOn=true;try{localStorage.setItem('matsedel-hemma','1')}catch(e){}}
+  const L=home.inv.filter(x=>x.loc===invTab);setHeader('🏠 Hemma',home.inv.length?`${L.length} ${L.length===1?'sak':'saker'} i ${HM_LN[invTab]}`:'Frys, kyl och skafferi');
+  const cnt={};for(const it of home.inv)cnt[it.loc]=(cnt[it.loc]||0)+1;
+  const ago=hmAgo(invTab);
+  const cats=INV_GRP.map(([g])=>[g,L.filter(x=>invGrp(x)[0]===g)]).filter(([,l])=>l.length);
+  if(hmCat&&!cats.some(([c])=>c===hmCat))hmCat=null;
+  let h=`<div class="segtabs invtabs" style="margin-bottom:10px">${Object.entries(INV_LOC).map(([k,[ic,n]])=>`<button class="seg${invTab===k?' on':''}" data-invtab="${k}">${INV_SVG[k]}<span>${n}</span>${cnt[k]?` <span class="segn">${cnt[k]}</span>`:''}</button>`).join('')}</div>`;
+  h+=`<div class="hm-qr" id="hmQr" hidden><div class="hm-q"><i aria-hidden="true">⌕</i><input id="hmQ" type="search" placeholder="Har vi …?" autocomplete="off" enterkeyhint="search"></div></div><div id="hmRes"></div>`;
+  h+=`<div id="hmMain">`;
+  {const dg=canWrite?hmDupGroups(invTab):[];if(dg.length)h+=`<button type="button" class="hm-dup" id="hmDupAll">${dg.length===1?esc(invName(dg[0][0].t))+' ligger på '+dg[0].length+' rader ('+dg[0].map(x=>esc(fmtQty(x))).join(' och ')+')':dg.length+' varor ligger på flera rader'}. <b>Slå ihop ›</b></button>`;}
+  {const cook=invCookIdeas();    if(cook.length)h+=`<button type="button" class="hm-hero" data-iq="cook"><span class="hh-t"><small>UTIFRÅN ${HM_LN[invTab].toUpperCase()}</small><b>Vad kan vi laga?</b><i>Visa förslag ›</i></span><span class="hh-ph">${[['Kycklinggryta','kyckling'],['Gryta','kott'],['Pasta','vego']].map(([t,c])=>dartHTML(t,c,'hh-c')).join('')}</span></button>`;}
+  let vm='cirklar';
+  const HD=`<div class="hm-sh"><h3>I ${HM_LN[invTab]}</h3><span class="hm-hb"><button type="button" class="hm-ib" id="hmSrch" aria-label="Sök">⌕</button>${canWrite?'<button type="button" class="hm-ib pl" id="hmDump" aria-label="Lägg till">+</button>':''}</span></div>`;
+  if(!cats.length)h+=HD+`<div class="card"><div class="small muted">Inget i ${HM_LN[invTab]} än. Tryck på <b>+</b> och skriv det du hittar, en sak per rad. Slarvigt går bra.</div></div>`;
+  else{const HMI={protein:'🍗',gront:'🥦',mejeri:'🧀',brod:'🍞',tillb:'🍚',farr:'🍲',ovr:'📦'};h+=HD;const gcol=c=>INV_COL[INV_GDOT[c]]||INV_COL.ovr;
+    if(vm==='kort')h+=`<div class="hm-gcs">${cats.map(([c,l])=>{const nm=[...new Set(l.map(x=>invName(x.t)))];const sh=nm.slice(0,2).join(', ');const more=nm.length-2;return `<button type="button" class="hm-gc" data-hmc="${c}"><span class="gc-ic" style="background:${gcol(c)[0]}">${CAT_IMG[c]?`<img class="hm-ci" alt="" src="${CAT_IMG[c]}">`:HMI[c]}</span><span class="gc-t"><b>${esc(INV_GRP.find(z=>z[0]===c)[1])}</b><small>${esc(sh)}${more>0?' +'+more:''}</small></span><em>${l.length}</em></button>`;}).join('')}</div>`;
+    else h+=`<div class="hm-gcirc">${cats.map(([c,l])=>`<button type="button" class="hm-gd" data-hmc="${c}"><span class="gd-c" style="background:${gcol(c)[0]}">${CAT_IMG[c]?`<img class="hm-ci" alt="" src="${CAT_IMG[c]}">`:HMI[c]}<em>${l.length}</em></span><b>${esc(INV_GRP.find(z=>z[0]===c)[1])}</b></button>`).join('')}</div>`;
+  }
+  {const Nm=HM_LN[invTab].charAt(0).toUpperCase()+HM_LN[invTab].slice(1);h+=`<div class="hm-stat"><span class="hs-t"><b>${ago?`${Nm} kollad ${ago}`:`${Nm} är inte kollad än`}</b><small>${ago?'Fråga igen när du vill':'Frågerunda: ta en sak i taget'}</small></span>${canWrite&&L.length?`<button type="button" class="hm-go" id="hmRound2">${ago?'Fråga igen':'Starta frågerunda'}</button>`:''}</div>`;}
+  h+=`</div>`;
+  v.innerHTML=`<div class="invpage"><div id="invcard">${h}</div></div>`;const rer=()=>keepScroll(()=>renderHemma(v));bindInv(v,rer);{const da=v.querySelector('#hmDupAll');if(da)da.onclick=()=>hmDupChain(invTab,rer);}
+  v.querySelectorAll('[data-hmc]').forEach(b=>b.onclick=()=>hmGroupSheet(b.dataset.hmc,invTab,rer));
+  const q=v.querySelector('#hmQ'),R=v.querySelector('#hmRes'),M=v.querySelector('#hmMain');
+  q.oninput=()=>{const t=q.value.trim().toLowerCase();M.hidden=!!t;if(!t){R.innerHTML='';return;}const m=home.inv.filter(x=>x.t.toLowerCase().includes(t)||(INV_CAT[x.cat]||'').toLowerCase().includes(t));
+    const where=[...new Set(m.map(x=>x.loc))];R.innerHTML=m.length?`<div class="hm-ans">Ja, det finns${where.length===1?' i '+HM_LN[where[0]]:''}.${where.map(l=>hmAgo(l)?` <small>${HM_LN[l].charAt(0).toUpperCase()+HM_LN[l].slice(1)} kollad ${hmAgo(l)}.</small>`:'').join('')}</div><div class="card invlist hm-list">${m.map(hmRow).join('')}</div>`:`<div class="hm-ans">Hittar inget som heter "${esc(q.value.trim())}".${hmAgo('frys')?` <small>Frysen kollad ${hmAgo('frys')}.</small>`:''}</div>`;
+    R.querySelectorAll('[data-invitem]').forEach(b=>b.onclick=()=>{const it=home.inv.find(x=>x.id===b.dataset.invitem);if(it)openInvItem(it,rer);});
+    R.querySelectorAll('[data-iadj]').forEach(b=>b.onclick=e=>{e.stopPropagation();invAdjUI(b.dataset.iadj,+b.dataset.dir,()=>{const v0=q.value;rer();const q2=$('#hmQ');if(q2){q2.value=v0;q2.oninput();}});});};
+  v.querySelectorAll('#hmRound2').forEach(rd=>rd.onclick=()=>hmRoundSheet(invTab,rer));
+  {const sb=v.querySelector('#hmSrch'),qr=v.querySelector('#hmQr');if(sb)sb.onclick=()=>{qr.hidden=!qr.hidden;if(!qr.hidden)v.querySelector('#hmQ').focus();else{v.querySelector('#hmQ').value='';v.querySelector('#hmQ').oninput();}};}
+  v.querySelectorAll('[data-hmvy]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('matsedel-hm-vy',b.dataset.hmvy)}catch(e){}rer();});
+  const dp=v.querySelector('#hmDump');if(dp)dp.onclick=()=>hmDumpSheet(invTab,rer);}
+const INV_GRP=[['protein','Protein'],['gront','Grönt'],['mejeri','Mejeri'],['brod','Bröd & bakat'],['tillb','Tillbehör'],['farr','Rester & färdigmat'],['ovr','Övrigt']];
+const INV_GDOT={protein:'kott',gront:'gron',mejeri:'mejeri',brod:'brod',tillb:'tillb',farr:'fardig',ovr:'ovr'};
+const INV_PTAB={flask:'Kött',farss:'Kött',kott:'Kött',kyckling:'Kyckling',fisk:'Fisk'};
+const INV_PROT_RX=/kött|korv|kyckl|chicken|fisk|lax|torsk|räk|skinka|bacon|nugget|tender|biff|färs|burgare|schnitzel|panerad|pytt|skav|filé|revben|kalkon|anka|lamm|renstek|älg|sill|tonfisk/i;
+function invGrp(it){const c=it.cat;if(INV_PTAB[c])return ['protein',INV_PTAB[c]];if(c==='fardig')return INV_PROT_RX.test(it.t)?['protein','Färdigt']:['farr',''];if(c==='rest')return ['farr',''];if(c==='gron')return ['gront',''];if(c==='mejeri')return ['mejeri',''];if(c==='brod')return ['brod',''];if(c==='tillb')return ['tillb',''];return ['ovr',''];}
+function hmGroupSheet(g,loc,rer){const T=INV_GRP.find(z=>z[0]===g)[1];let tab='';const bg=sheet(`<h2>${esc(T)}</h2><div class="hm-cs" id="hcB"></div>`,T);const B=bg.querySelector('#hcB');
+  const draw=()=>{const all=home.inv.filter(x=>x.loc===loc&&invGrp(x)[0]===g);if(!all.length){bg.remove();return;}
+    const tabs=g==='protein'?['Kött','Kyckling','Fisk','Färdigt'].filter(t=>all.some(x=>invGrp(x)[1]===t)):[];if(tab&&!tabs.includes(tab))tab='';
+    const l=all.filter(x=>!tab||invGrp(x)[1]===tab).sort((a,b)=>invName(a.t).localeCompare(invName(b.t),'sv',{numeric:true}));
+    const dn={};for(const it of all){const k=invName(it.t).toLowerCase()+'|'+(it.p||'');(dn[k]=dn[k]||[]).push(it);}const dups=Object.values(dn).filter(x=>x.length>1);
+    B.innerHTML=`${tabs.length>1?`<div class="hm-tabs"><button type="button" class="chip${tab?'':' on'}" data-ht="">Alla</button>${tabs.map(t=>`<button type="button" class="chip${tab===t?' on':''}" data-ht="${t}">${t}</button>`).join('')}</div>`:''}${canWrite?dups.map(x=>`<button type="button" class="hm-dup" data-hmdup="${x.map(y=>y.id).join(',')}">${esc(invName(x[0].t))} finns ${x.length} gånger (${x.map(y=>esc(fmtQty(y))).join(' och ')}). <b>Slå ihop ›</b></button>`).join(''):''}<div class="invlist hm-list">${l.map(hmRow).join('')}</div>`;
+    const re2=()=>{rer();draw();};
+    B.querySelectorAll('[data-ht]').forEach(b=>b.onclick=()=>{tab=b.dataset.ht;draw();});
+    B.querySelectorAll('[data-hmdup]').forEach((b,k)=>b.onclick=()=>hmMergeSheet(dups[k],re2));
+    B.querySelectorAll('[data-invitem]').forEach(b=>b.onclick=()=>{const it=home.inv.find(x=>x.id===b.dataset.invitem);if(it)openInvItem(it,re2);});
+    B.querySelectorAll('[data-iadj]').forEach(b=>b.onclick=e=>{e.stopPropagation();invAdjUI(b.dataset.iadj,+b.dataset.dir,re2);});};
+  draw();}
+function hmDupGroups(loc){const dn={};for(const it of home.inv.filter(x=>x.loc===loc)){const k=invName(it.t).toLowerCase()+'|'+(it.p||'');(dn[k]=dn[k]||[]).push(it);}return Object.values(dn).filter(g=>g.length>1);}
+function hmDupChain(loc,rer){if(!canWrite)return;const G=hmDupGroups(loc);if(!G.length)return;hmMergeSheet(G[0],()=>{rer();setTimeout(()=>hmDupChain(loc,rer),250);});}
+function hmMergeSheet(G,rer){if(G.length<2)return;const uk=x=>!x.u||INV_PK.test(x.u)?'st':x.u;const sum=k=>Math.round(G.filter(x=>uk(x)===uk(k)).reduce((a,x)=>a+x.q,0)*100)/100;let keep=G.find(x=>uk(x)==='st')||G[0];const nm=invName(G[0].t);let q=sum(keep);
+  const bg=sheet(`<h2>Slå ihop ${esc(nm)}</h2><div class="small muted" style="margin:-4px 2px 10px">Hur vill du räkna? Välj ett sätt och ställ in hur mycket som finns totalt.</div><div class="lk-chips" id="mgU"></div><div class="hr-st" style="margin:14px 0 16px"><button type="button" data-mq="-1" aria-label="Färre">−</button><b id="mgQ"></b><button type="button" data-mq="1" aria-label="Fler">+</button></div><button type="button" class="btn primary" id="mgOk" style="width:100%">Slå ihop</button>`,'Slå ihop');
+  const draw=()=>{bg.querySelector('#mgU').innerHTML=G.filter((x,k)=>G.findIndex(y=>uk(y)===uk(x))===k).map(x=>`<button type="button" data-mu="${G.indexOf(x)}" class="${uk(x)===uk(keep)?'on':''}">I ${esc(uk(x))}</button>`).join('');bg.querySelector('#mgQ').textContent=fmtQty({...keep,q});
+    bg.querySelectorAll('[data-mu]').forEach(b=>b.onclick=()=>{keep=G[+b.dataset.mu];q=sum(keep);draw();});};
+  draw();bg.querySelectorAll('[data-mq]').forEach(b=>b.onclick=()=>{const d=+b.dataset.mq;const nq=invNextQ(keep,q,d);if(nq<=0)return;q=nq;draw();});
+  bg.querySelector('#mgOk').onclick=()=>{const before=home.inv.slice();const k0=keep,oq=keep.q;keep.q=q;home.inv=home.inv.filter(x=>x===keep||!G.includes(x));saveHome('inv');bg.remove();rer();toastUndo(nm+' ihopslagen',()=>{home.inv=before;k0.q=oq;saveHome('inv');rer();});};}
+function hmRoundSheet(loc,rer){const all=home.inv.filter(x=>x.loc===loc).sort((a,b)=>(a.d||'9').localeCompare(b.d||'9'));if(!all.length)return;const A=hmAsk();const lim=hmFresh();
+  const done=all.filter(x=>A[x.id]&&A[x.id]>=lim);let L=all.filter(x=>!(A[x.id]&&A[x.id]>=lim));let base=done.length;if(!L.length){L=all;base=0;}let k=0;const gone=[];const tot=base+L.length;
+  const bg=sheet(`<h2>Frågerunda</h2><div id="hrB"></div>`,'Frågerunda');const B=bg.querySelector('#hrB');{const r0=bg.remove;bg.remove=function(){const was=this.isConnected;r0.call(this);if(was)setTimeout(rer,0);};}
+  const fin=()=>{hmSetChk(loc);saveHome('inv');bg.remove();rer();if(gone.length)toastUndo(`Klart. ${gone.length} ${gone.length===1?'sak':'saker'} slut`,()=>{for(const [it,ix] of gone.reverse())home.inv.splice(Math.min(ix,home.inv.length),0,it);saveHome('inv');rer();});else toast('Klart. '+HM_LN[loc].charAt(0).toUpperCase()+HM_LN[loc].slice(1)+' är kollad');};
+  const draw=()=>{if(k>=L.length){B.innerHTML=`<div class="hr-done">Klart! Fanns det något mer?</div><input id="hrAdd" type="text" placeholder="Skriv en sak och tryck Enter" autocomplete="off" enterkeyhint="done" style="width:100%"><button type="button" class="btn primary" id="hrFin" style="width:100%;margin-top:10px">Klar</button>`;
+      const a=B.querySelector('#hrAdd');a.onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();const p=parseInv(a.value);if(p.t){invPut(p,loc);toast(p.t+' tillagd');a.value='';}};B.querySelector('#hrFin').onclick=fin;return;}
+    const it=L[k];B.innerHTML=`<div class="hr-p">${base+k+1} av ${tot}${base&&!k?' · fortsätter där du slutade':''}</div><div class="hr-bar"><i style="width:${Math.round((base+k)/tot*100)}%"></i></div><div class="hr-q">Finns det kvar?</div><div class="hr-n">${esc(invName(it.t))}</div><div class="hr-s">${it.d?'inlagd '+esc(invShort(it)):''}</div><div class="hr-st"><button type="button" data-hq="-1" aria-label="Färre"${invNextQ(it,it.q,-1)>0?'':' disabled'}>−</button><b>${esc(fmtQty(it))}</b><button type="button" data-hq="1" aria-label="Fler">+</button></div>
+      <div class="hr-b"><button type="button" class="btn primary" data-hr="yes">Ja, stämmer</button><button type="button" class="btn" data-hr="gone">Slut</button></div><div class="qesub"><button type="button" class="qelink" data-hr="skip">Vet inte, hoppa över</button><button type="button" class="qelink" data-hr="stop">Avsluta</button></div>`;
+    B.querySelectorAll('[data-hq]').forEach(b=>b.onclick=()=>{const d=+b.dataset.hq;const nq=invNextQ(it,it.q,d);if(nq<=0)return;it.q=nq;saveHome('inv');draw();});
+    B.querySelectorAll('[data-hr]').forEach(b=>b.onclick=()=>{const a=b.dataset.hr;if(a==='stop'){fin();return;}if(a!=='skip')hmMark(it.id);if(a==='gone'){const ix=home.inv.indexOf(it);if(ix>=0){home.inv.splice(ix,1);gone.push([it,ix]);}}if(a!=='skip')saveHome('inv');k++;draw();});};
+  draw();}
+function hmDumpSheet(loc,rer){const nm=HM_LN[loc];
+  const bg=sheet(`<h2>Lägg till i ${nm}</h2><div class="small muted" style="margin:-4px 2px 8px">En sak eller många. En per rad eller med komma, slarvigt går bra.</div><textarea id="hdRaw" rows="5" placeholder="2 köttfärs&#10;lax, ngn soppa i påse&#10;glass" style="width:100%;box-sizing:border-box"></textarea><button type="button" class="btn primary" id="hdGo" style="width:100%;margin-top:10px">Lägg till</button>${canWrite?'<div class="qesub"><button type="button" class="qelink" id="hdRc">Från kvitto ›</button><span></span></div>':''}`,'Lägg till');
+  {const rc=bg.querySelector('#hdRc');if(rc)rc.onclick=()=>{bg.remove();openReceipt(rer);};}
+  {const ta=bg.querySelector('#hdRaw');ta.setAttribute('enterkeyhint','enter');}
+  bg.querySelector('#hdGo').onclick=()=>{const raw=bg.querySelector('#hdRaw').value;const P=raw.split(/\n|,|;/).map(x=>x.trim()).filter(Boolean).map(x=>{const p=parseInv(x);return {...p,cat:guessInvCat(p.t)};}).filter(p=>p.t);if(!P.length){toast('Skriv något först');return;}
+    if(P.length===1){const before=home.inv.slice();invPut(P[0],loc);saveHome('inv');bg.remove();rer();toastUndo(P[0].t+' tillagd i '+nm,()=>{home.inv=before;saveHome('inv');rer();});return;}
+    bg.remove();hmDumpPreview(loc,P,rer);};}
+const HD_U=['','förp','påse','burk','låda','bit','port','kg','hg','g','l','dl','ml','flaska','limpa'];
+function hmDumpPreview(loc,P,rer){const nm=HM_LN[loc];const had=home.inv.filter(x=>x.loc===loc).length;let mode='add';
+  const bg=sheet(`<h2>Det här hittade jag</h2><div class="small muted" style="margin:-4px 2px 8px">Kolla vara, antal och enhet. Allt går att ändra.</div><div id="hdB"></div>${had?`<div class="fl" style="margin-top:12px">Det som redan ligger i ${nm} (${had} saker)</div><div class="hd-mode"><button type="button" data-hm="add" class="on">Behåll det</button><button type="button" data-hm="rep">Töm först</button></div><div class="small muted" id="hdMh" style="margin:6px 2px 0"></div>`:''}<button type="button" class="btn primary" id="hdOk" style="width:100%;margin-top:12px"></button>`,'Förhandsvisning');
+  const B=bg.querySelector('#hdB');const opts=c=>Object.entries(INV_CAT).map(([k,n])=>`<option value="${k}"${k===c?' selected':''}>${esc(n)}</option>`).join('');
+  const un=u=>{const l=HD_U.includes(u)?HD_U:[...HD_U,u];return l.map(x=>`<option value="${esc(x)}"${x===u?' selected':''}>${x||'st'}</option>`).join('');};
+  const btn=()=>{const n=P.filter(p=>p.t).length;bg.querySelector('#hdOk').textContent='Lägg in '+n+(n===1?' sak':' saker')+' i '+nm;const h=bg.querySelector('#hdMh');if(h)h.textContent=mode==='rep'?`De ${had} som ligger där nu tas bort och ersätts av dessa ${n}.`:`De ${had} som ligger där nu ligger kvar. Finns samma vara redan läggs antalet ihop.`;};
+  const draw=()=>{B.innerHTML=P.map((p,k)=>`<div class="hd-r2"><input class="hd-n" data-hn="${k}" value="${esc(p.t)}" aria-label="Vara" placeholder="Vara"><button type="button" class="lk-x" data-hx="${k}" aria-label="Ta bort">×</button><input class="hd-q" inputmode="decimal" data-hq="${k}" value="${esc(String(p.q).replace('.',','))}" aria-label="Antal"><select class="hd-u" data-hu="${k}" aria-label="Enhet">${un(p.u||'')}</select><input class="hd-p" data-hp="${k}" value="${esc(p.p||'')}" placeholder="à 300 g" aria-label="Storlek per förpackning"><select class="hd-c" data-hc="${k}" aria-label="Grupp">${opts(p.cat)}</select></div>`).join('')||'<p class="hint">Inget kvar att lägga in.</p>';
+    B.querySelectorAll('[data-hq]').forEach(x=>x.oninput=()=>{const v=parseFloat(x.value.replace(',','.'));P[+x.dataset.hq].q=v>0?v:1;});
+    B.querySelectorAll('[data-hu]').forEach(x=>x.onchange=()=>{P[+x.dataset.hu].u=x.value;});
+    B.querySelectorAll('[data-hp]').forEach(x=>x.oninput=()=>{P[+x.dataset.hp].p=x.value.replace(/^\s*à\s*/i,'').trim().slice(0,14);});
+    B.querySelectorAll('[data-hn]').forEach(x=>x.oninput=()=>{P[+x.dataset.hn].t=x.value.trim();btn();});
+    B.querySelectorAll('[data-hc]').forEach(x=>x.onchange=()=>{P[+x.dataset.hc].cat=x.value;P[+x.dataset.hc].cs=true;});
+    B.querySelectorAll('[data-hx]').forEach(b=>b.onclick=()=>{P.splice(+b.dataset.hx,1);draw();btn();});};
+  draw();btn();
+  bg.querySelectorAll('[data-hm]').forEach(b=>b.onclick=()=>{mode=b.dataset.hm;bg.querySelectorAll('[data-hm]').forEach(z=>z.classList.toggle('on',z===b));btn();});
+  bg.querySelector('#hdOk').onclick=()=>{const before=home.inv.slice();if(mode==='rep')home.inv=home.inv.filter(x=>x.loc!==loc);
+    for(const p of P.filter(p=>p.t)){invPut(p,loc);const it=home.inv.find(x=>x.loc===loc&&x.t.toLowerCase()===p.t.toLowerCase()&&(x.u||'')===(p.u||'')&&(x.p||'')===(p.p||''));if(it){it.cat=p.cat;if(p.cs)it.cs=true;}}
+    hmSetChk(loc);saveHome('inv');bg.remove();hmCat=null;rer();setTimeout(()=>hmDupChain(loc,rer),350);toastUndo(P.length+(P.length===1?' sak':' saker')+' i '+nm,()=>{home.inv=before;saveHome('inv');rer();});};}
+function invShort(it){const n=invAgeDays(it);if(n===null)return '';if(n<=0)return 'idag';if(n===1)return 'igår';const [,m,d]=it.d.split('-').map(Number);return `${d} ${MONS[m-1]}`;}
+function openInvItem(it,rer){const where=k=>INV_LOC[k][1].toLowerCase()+(k==='skafferi'?'et':'en');
+  const bg=sheet(`<input class="iname" id="iiT" value="${esc(it.t)}" aria-label="Namn"><p class="hint" style="margin:2px 0 14px">${esc(invAgeTxt(it)||'')}${invIsOld(it)?' · <b class="oldtxt">använd snart</b>':''}</p>
+   <div class="istep"><button class="qb big" id="iiM" aria-label="Minska">−</button><span id="iiQ">${fmtQ0(it)}</span><button class="qb big" id="iiP" aria-label="Öka">+</button></div>
+   <div class="fl" style="margin-top:12px">Enhet</div><div class="wrapchips" id="iiU">${['st','påse','förp','burk','kg','g','l'].map(u=>`<button type="button" class="chip${invUnitKey(it)===u?' on':''}" data-iu="${u}">${u}</button>`).join('')}</div>
+   <label class="fl" style="margin-top:12px">Storlek per förpackning <span class="flh">t.ex. 300 g</span><input id="iiPk" value="${esc(it.p||'')}" placeholder="t.ex. 300 g eller 1 kg" maxlength="14"></label>
+   <div class="fl" style="margin-top:14px">Grupp</div><div class="icats">${Object.keys(INV_CAT).map(c=>`<button class="chip${it.cat===c?' on':''}" data-icat="${c}">${INV_CAT_IC[c]} ${c==='rest'?'Rester':INV_CAT[c]}</button>`).join('')}</div>
+   <div class="fl" style="margin-top:14px">Flytta till</div><div class="imove">${Object.keys(INV_LOC).filter(k=>k!==it.loc).map(k=>`<button class="btn" data-imv="${k}">${INV_SVG[k]} ${INV_LOC[k][1]}</button>`).join('')}</div>
+   <div class="tagbtns" style="margin-top:16px"><button class="btn" data-tolist>＋ Lägg på lista</button><button class="btn danger" id="iiDel">Slut – ta bort</button></div>
+   <button class="btn primary" data-close style="width:100%;justify-content:center;margin-top:10px">Klar</button>`,'Vara');
+  const q=bg.querySelector('#iiQ');const upd=()=>{q.textContent=fmtQ0(it);};
+  bg.querySelectorAll('[data-iu]').forEach(b=>b.onclick=()=>{const u=b.dataset.iu;it.u=u==='st'?'':u;saveHome('inv');bg.querySelectorAll('[data-iu]').forEach(z=>z.classList.toggle('on',z===b));upd();});
+  const tl=bg.querySelector('[data-tolist]');if(tl)tl.onclick=()=>{bg.remove();lkToList(it.t);};
+  bg.querySelector('#iiM').onclick=()=>{const isR=it.cat==='rest',nm0=it.t,c0='';if(it.q-stepOf(it)<=0){bg.querySelector('#iiDel').click();if(isR)setTimeout(()=>offerPlanRest(nm0,c0),50);return;}it.q=Math.round((it.q-stepOf(it))*100)/100;saveHome('inv');upd();if(isR)offerPlanRest(nm0,c0);};
+  bg.querySelector('#iiP').onclick=()=>{it.q=Math.round((it.q+stepOf(it))*100)/100;saveHome('inv');upd();};
+  {const pk=bg.querySelector('#iiPk');pk.onchange=()=>{it.p=pk.value.replace(/^\s*à\s*/i,'').trim().slice(0,14);saveHome('inv');upd();};}
+  const nm=bg.querySelector('#iiT');nm.onchange=()=>{const t=nm.value.trim();if(t&&t!==it.t){it.t=cap1(t);if(!it.cs)it.cat=guessInvCat(t);saveHome('inv');}};
+  bg.querySelectorAll('[data-icat]').forEach(b=>b.onclick=()=>{it.cat=b.dataset.icat;it.cs=true;saveHome('inv');bg.querySelectorAll('[data-icat]').forEach(z=>z.classList.toggle('on',z===b));});
+  bg.querySelectorAll('[data-imv]').forEach(x=>x.onclick=()=>{it.loc=x.dataset.imv;if(it.loc==='kyl')it.d=isoDay();saveHome('inv');bg.remove();toast(`${it.t} flyttad till ${where(it.loc)}`);rer();});
+  bg.querySelector('#iiDel').onclick=()=>{home.inv=home.inv.filter(z=>z!==it);saveHome('inv');bg.remove();outOf(it);rer();};
+  const obs=new MutationObserver(()=>{if(!bg.isConnected){obs.disconnect();nm.onchange();rer();}});obs.observe(document.body,{childList:true});}
+function bindInv(v,rer){
+  const ic=v.querySelector('#invcard');if(!ic)return;
+  ic.addEventListener('toggle',()=>{invOpen=ic.open;try{localStorage.setItem('matsedel-inv-open',invOpen?'1':'0')}catch(e){}});
+  ic.querySelectorAll('.invacc').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)invCatOpen.add(d.dataset.ic);else invCatOpen.delete(d.dataset.ic);}));
+  ic.querySelectorAll('[data-invtab]').forEach(b=>b.onclick=()=>{invTab=b.dataset.invtab;try{localStorage.setItem('matsedel-inv-tab',invTab)}catch(e){}rer();});
+  ic.querySelectorAll('[data-invitem]').forEach(b=>b.onclick=()=>{const it=home.inv.find(x=>x.id===b.dataset.invitem);if(it)openInvItem(it,rer);});
+  ic.querySelectorAll('[data-iadj]').forEach(b=>b.onclick=e=>{e.stopPropagation();invAdjUI(b.dataset.iadj,+b.dataset.dir,rer);});
+  ic.querySelectorAll('[data-iq]').forEach(b=>b.onclick=()=>{if(b.dataset.iq==='cook')invCookSheet();else invRestSheet(rer);});
+  ic.querySelectorAll('.invg').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)invClosed.delete(d.dataset.ig);else invClosed.add(d.dataset.ig);try{localStorage.setItem('matsedel-inv-cl',JSON.stringify([...invClosed]))}catch(e){}}));
+  const rco=ic.querySelector('#rcOpen');if(rco)rco.onclick=()=>openReceipt(rer);
+  const inp=ic.querySelector('#invIn');if(inp)inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(invAdd(inp.value)){rer();const n=$('#invIn');if(n)n.focus();}}};
+}
+function invMatchAll(name){if(!homeOn||!home.inv.length||!name)return [];if(!invIdx)invIdx=home.inv.map(it=>[it,invKeys(it)]);const s=name.toLowerCase();return invIdx.filter(([it,ks])=>ks.some(r=>r.test(s))).map(([it])=>it);}
+const ASK_INV=false;
+function askUseInv(names){if(!ASK_INV)return;const rows=[];const seen=new Set();for(const n of names){for(const it of invMatchAll(n).slice(0,6)){if(!seen.has(it.id)){seen.add(it.id);rows.push([it,n]);}}}
+  if(!rows.length)return;
+  const bg=sheet(`<h2>🏠 Finns hemma</h2><p class="hint" style="margin-top:0">Ska vi ta det ur inventeringen?</p>${rows.map(([it,n])=>`<div class="invask"><div><b>${esc(it.t)}</b><div class="small muted">${fmtQty(it)} i ${INV_LOC[it.loc][1].toLowerCase()}en · till ${esc(n)}</div></div><button class="btn small primary" data-use="${it.id}">Ta ${it.u==='g'?'100 g':it.u==='kg'||it.u==='l'?'0,5':'1'}</button><button class="btn small" data-useall="${it.id}">Allt</button></div>`).join('')}<div style="text-align:center;margin-top:12px"><button class="btn" data-close>Nej tack</button></div>`,'Finns hemma');
+  const after=(b)=>{b.closest('.invask').remove();if(!bg.querySelector('.invask'))bg.remove();if(!editing&&route.view==='month')keepScroll(render);};
+  bg.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{invAdj(b.dataset.use,-1);after(b);});
+  bg.querySelectorAll('[data-useall]').forEach(b=>b.onclick=()=>{const it=home.inv.find(x=>x.id===b.dataset.useall);if(it){home.inv=home.inv.filter(x=>x!==it);saveHome('inv');outOf(it);}after(b);});
+}
+

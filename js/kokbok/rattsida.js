@@ -1,0 +1,154 @@
+/* Sidan för en rätt */
+function mealName(x){const n=(x.nt||'').trim();return n&&/^(med|och|&|with)\s/i.test(n)&&!/\s(med|with)\s/i.test(x.t)?x.t.trim()+' '+n:x.t;}
+function groupDishes(list){
+  const g=new Map();
+  const parts=t=>{const ps=t.split(/\s*\/\s*/).map(z=>z.trim()).filter(Boolean);return ps.length>1&&ps.every(z=>z.split(/\s+/).length>=2&&z.length>=6)?ps:[t];};
+  for(const x of list){for(const nm of parts(mealName(x))){const f=famOf(nm);let e=g.get(f.key);
+    if(!e){e={key:f.key,names:{},c:{},k:x.k,n:0,last:x,all:[],vars:new Set()};g.set(f.key,e);}
+    e.names[nm]=(e.names[nm]||0)+1;e.n++;e.all.push(x);e.vars.add(nm.toLowerCase().replace(/\s+/g,' ').trim());
+    if(x.c)e.c[x.c]=(e.c[x.c]||0)+1;
+    if(x.y*100+x.w+x.d/10>e.last.y*100+e.last.w+e.last.d/10)e.last=x;}}
+  const out=[...g.values()];
+  const tsc=([t,n])=>n+(/\s(med|och)\s/.test(t)?.4:0)-(/\s/.test(t)?0:.6)-(/\b(with|and)\b/i.test(t)?.3:0);
+  for(const e of out){e.t=Object.entries(e.names).sort((a,b)=>tsc(b)-tsc(a))[0][0];const cs=Object.entries(e.c).sort((a,b)=>b[1]-a[1]);e.c=cs.length?cs[0][0]:'';{const ri=rateItem(e.key);if(ri&&ri.c)e.c=ri.c;}e.nv=e.vars.size;famIndex.set(slug(e.key),e.key);}
+  return out.sort((a,b)=>b.n-a.n||(b.last.y*100+b.last.w)-(a.last.y*100+a.last.w));
+}
+const famIndex=new Map();
+function dishRow(g,cnt){
+  return `<div class="res"><button class="link" data-dact="${esc(g.t)}" data-c="${g.c||''}" data-key="${slug(g.key)}"><div class="t">${esc(g.t)}</div>${cnt?`<div class="meta">${g.n} ${g.n===1?'gång':'gånger'} · senast ${g.last.y}${rateOf(g.key)==='fav'?' · <span class="favlbl">favorit</span>':''}</div>`:rateOf(g.key)==='fav'?`<div class="meta"><span class="favlbl">favorit</span></div>`:''}</button>${g.c?pill(g.c):''}</div>`;
+}
+const SIDE_RX=[['Ris',/\bris\b|rice|jasminris|basmati/],['Pasta',/pasta|spaghetti|penne|tagliatelle|fusilli|makaron/],['Potatisgratäng',/gratäng/],['Potatismos',/potatismos|\bmos\b|mash/],['Pommes',/pommes|fries|klyftpotatis|wedges/],['Potatis',/potatis|potatoes|\bpotato/],['Bröd',/bröd|bread|naan|pita|tortilla/],['Sallad',/sallad|salad|coleslaw/],['Bulgur',/bulgur|couscous/],['Nudlar',/nudlar|noodles/]];
+const SAUCE_RX=[['Bea',/\bbea\b|bearnaise|béarnaise/],['Vitlökssås',/vitlökssås|garlic sauce|aioli/],['Currysås',/curry/],['Gräddsås',/gräddsås|cream sauce|gravy|brunsås/],['Äggsås',/äggsås/],['Tzatziki',/tzatziki|tsatsiki/],['Pepparsås',/pepparsås|pepper sauce/],['Rödvinssås',/rödvinssås|red wine/],['Hollandaise',/hollandaise/]];
+function compHits(id,own){const out=[];try{const C=compCands();const td=(today.getDay()+6)%7;const past=x=>!(x.y*100+x.w>NOW.y*100+NOW.w||(x.y===NOW.y&&x.w===NOW.w&&x.d>td));
+  for(const x of allMeals()){if((x.s!=='m'&&x.s!=='e')||!past(x))continue;let hit=false;
+    if(own&&famOf(mealName(x)).key===own)hit=true;
+    if(!hit&&C.length&&x.s==='m')for(const z of compSegs(x)){const c=recFind(z,C);if(c&&c.id===id){hit=true;break;}}
+    if(hit)out.push(x);}
+  if(id.startsWith('k:')){const key=id.slice(2);for(const r of home.rec){if(!(r.with||[]).includes(id))continue;for(const x of groupDishes(allMeals().filter(z=>z.s==='m')).filter(g=>g.key===r.k).flatMap(g=>g.all))if(past(x)&&!out.includes(x))out.push(x);}}
+  else{for(const r of home.rec){if(!(r.with||[]).includes(id))continue;for(const x of groupDishes(allMeals().filter(z=>z.s==='m')).filter(g=>g.key===r.k).flatMap(g=>g.all))if(past(x)&&!out.includes(x))out.push(x);}}}catch(e){}
+  return out.sort((a,b)=>(b.y*1000+b.w*10+b.d)-(a.y*1000+a.w*10+a.d));}
+function compStatsHTML(id,own,zero){const L=compHits(id,own);if(!L.length)return zero?`<div class="card rt-stat"><div class="rt-h">Så ofta lagas den</div><p class="muted" style="margin:4px 0 0">Inte registrerad i matsedeln än.</p></div>`:'';
+  const dtOf=x=>addDays(isoMonday(x.y,x.w),x.d);const l=L[0];const wd={};const py={};for(const x of L){const dd=dtOf(x);const wi=(dd.getUTCDay()+6)%7;wd[wi]=(wd[wi]||0)+1;py[dd.getUTCFullYear()]=(py[dd.getUTCFullYear()]||0)+1;}
+  const topD=+Object.entries(wd).sort((a,b)=>b[1]-a[1])[0][0];const yrs=[];for(let y=NOW.y-4;y<=NOW.y;y++)yrs.push(y);const mx5=Math.max(1,...yrs.map(y=>py[y]||0));
+  return `<div class="card rt-stat"><div class="rt-h">Så ofta lagas den</div><div class="rt-3"><div><b>${L.length}</b><small>gånger totalt</small></div><div><b>${DAYN[topD].toLowerCase()}</b><small>vanligast</small></div><div><b>v. ${l.w}</b><small>senast${l.y!==NOW.y?' '+l.y:''}</small></div></div><div class="rt-bars">${yrs.map(y=>{const c=py[y]||0;return `<div class="rt-b${y===NOW.y?' now':''}"><span class="n">${c||''}</span><span class="b" style="height:${c?Math.max(6,Math.round(c/mx5*70)):2}px"></span><span class="y">${y}</span></div>`;}).join('')}</div><div class="rt-bl">Gånger per år · de fem senaste åren</div></div><details class="rt-fold alldates"><summary>Alla datum · ${L.length}<i>▾</i></summary><div class="dlist">${L.map(x=>{const dt=dtOf(x);return `<button class="drow" data-go="v-${x.y}-${x.w}" data-hd="${x.d}"><span class="dd">${DAYS3[x.d].toLowerCase()} ${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]} ${dt.getUTCFullYear()}</span><span class="dt">${esc(mealName(x))}${holTag(x)}</span></button>`;}).join('')}</div></details>`;}
+function cvApply(c,n){c.dataset.p=n;const pn=c.querySelector('.cv-pn');if(pn)pn.textContent=n;const f=n/(+c.dataset.p0);c.querySelectorAll('.cv-i').forEach(li=>{li.firstChild.textContent=rfScale(li.dataset.o,f);});}
+const ABAR_LAMP='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 14.5a4 4 0 0 1-.6-7.95A5.5 5.5 0 0 1 17.4 6.6 4.3 4.3 0 0 1 17 14.5z"/><circle cx="7.5" cy="18.4" r="1.3"/><circle cx="4.6" cy="21.2" r=".8"/></svg>';
+function abarHTML(o){const nm=esc(o.name||''),c=esc(o.c||'');const on=canWrite&&String(wishLbl(o.name||'')).startsWith('✓');const mi=[];
+  if(o.edit)mi.push('<button type="button" data-bedit>Redigera receptet</button>');
+  if(canWrite)mi.push(`<button type="button" data-plan-dish="${nm}" data-c="${c}"${o.pw&&o.pw.length?` data-pw="${esc(JSON.stringify(o.pw))}"`:''}>Planera in</button>`);
+  if(o.done)mi.push(`<button type="button" data-recdone="${nm}">Lagade idag</button>`);
+  if(o.variants)mi.push('<button type="button" data-rvnew>Ny variant</button>');
+  if(o.multi)mi.push('<button type="button" data-rvmulti>Laga flera tillsammans</button>');
+  if(o.xfav)mi.push(`<button type="button" data-xfav>${o.fav?'Ta bort som favorit':'Gör till favorit'}</button>`);
+  if(o.xcat)mi.push('<button type="button" data-xcat>Byt sort</button>');
+  if(!canWrite&&!o.cook)return '';
+  return `<span class="abar abar-h" id="abar">${o.cook?'<button type="button" class="ab-fab" data-cookmode aria-label="Matlagningsläge"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1.918 0 3.52 1.35 3.91 3.151a4 4 0 0 1 2.09 7.723l0 1.126h-12v-1.126a4 4 0 0 1 2.09-7.723a4.002 4.002 0 0 1 3.91-3.151z"/><path d="M6.161 17.009l11.839-.009"/><path d="M6 21h12"/></svg></button>':''}${canWrite?`<button type="button" class="ab-ic${on?' on':''}" data-soon-dish="${nm}" data-c="${c}" aria-label="${on?'På önskelistan':'Lägg på önskelistan'}">${ABAR_LAMP}</button>`:''}</span>${mi.length?`<span class="abar abar-tr" id="abartr"><button type="button" class="ab-ic ab-more" data-ramore aria-label="Mer">⋯</button></span>`:''}`+(mi.length?`<div class="abar-m" id="abarm"><div class="ra2-menu" hidden>${mi.join('')}</div></div>`:'');}
+function abarDraw(v,o){document.body.classList.add('hd-slim');document.querySelectorAll('#abar,#abarw,#abarm,#abarf,#abartr').forEach(x=>x.remove());const t=document.querySelector('#title');let H=abarHTML(o);let TR='';{const m=H.match(/<span class="abar abar-tr"[\s\S]*?<\/button><\/span>/);if(m){TR=m[0];H=H.replace(m[0],'');}}{const m=H.match(/<button type="button" class="ab-fab"[\s\S]*?<\/button>/);if(m){H=H.replace(m[0],'');v.insertAdjacentHTML('afterbegin',`<span class="abar" id="abarf">${m[0]}</span>`);}}const k=H.indexOf('<div class="abar-m"');if(t)t.insertAdjacentHTML('beforeend',k<0?H:H.slice(0,k));if(TR){v.insertAdjacentHTML('afterbegin',TR);const rc=v.querySelector('.rv-chips');const tr=v.querySelector('#abartr');if(rc)rc.style.paddingRight='44px';else if(tr)tr.classList.add('solo');}if(k>=0)v.insertAdjacentHTML('afterbegin',H.slice(k));if(o.with)v.insertAdjacentHTML('afterbegin',`<div class="abar-w" id="abarw">${o.with}</div>`);}
+document.addEventListener('click',e=>{const a=e.target.closest('.abar,#abarm');const open=document.querySelector('#abarm .ra2-menu:not([hidden])');
+  if(!a){if(open)open.hidden=true;return;}
+  const m=document.querySelector('#abarm .ra2-menu');
+  if(e.target.closest('[data-ramore]')){if(m)m.hidden=!m.hidden;return;}
+  if(e.target.closest('[data-cookmode]')){e.preventDefault();const rr=window.__cookR;const cc=document.querySelector('.cook[data-p]');if(rr)openCookMode(rr,cc?+cc.dataset.p:undefined);return;}
+  if(e.target.closest('.ra2-menu button')&&m)m.hidden=true;
+  if(e.target.closest('[data-bedit]')){if(window.__abarEdit)window.__abarEdit();}});
+function renderRecOnly(v,r){const key=r.k;setHeader(r.t,[r.meal&&r.meal!=='middag'?rfMealName(r.meal):(r.rv?CATS[r.rv]:''),r.kok].filter(Boolean).join(' · '));
+  let h='';
+  h+=recBody(r,canWrite,undefined,{act:1,c:r.rv||'',gk:key});
+  h+=compStatsHTML('k:'+key,key);h+=`<details class="card fold"><summary><b>Betyg</b> <span class="muted small">favorit, barnens betyg</span></summary><div class="rbox" style="margin-top:8px">${rateBtns(key,r.t)}${kidBtns(key,r.t)}<button class="btn primary rsend" data-rsend="${esc(key)}" data-rt="${esc(r.t)}">Spara betyg</button></div></details>`;v.innerHTML=h;
+  const doEdit=()=>openRecipeForm({src:r,kind:'rec',mount:v,after:()=>{const r2=home.rec.find(x=>x.k===key)||r;if(slug(r2.k)===route.slug)renderRatt(v);else go('recept');}});window.__abarEdit=doEdit;
+  abarDraw(v,{name:r.t,c:r.rv||'',cook:!!(r.ing||r.steps),edit:canWrite,done:canWrite});
+  const re=$('#recEdit');if(re)re.onclick=doEdit;}
+// sista utvägen: recept eller betyg som matchar länken via namnet
+function findDishBySlug(sl){
+  const hit=t=>t&&(slug(String(t))===sl||slug(famOf(String(t)).key)===sl);
+  const rec=home.rec.find(r=>hit(r.t));if(rec)return rec;
+  const rt=home.rate.find(r=>slug(r.k)===sl||hit(r.t));
+  return rt?{k:rt.k,t:rt.t,tags:[],link:'',note:'',own:true}:null;}
+function renderRatt(v){
+  try{const k0=famIndex.get(route.slug)||(home.rec.find(x=>slug(x.k)===route.slug)||{}).k;rkOpenMark(k0);}catch(e){}
+  const all=allMeals();const groups=groupDishes(all.filter(x=>x.s!=='l'));
+  const key=famIndex.get(route.slug);const g=groups.find(x=>x.key===key)||(home.rec.some(x=>slug(x.k)===route.slug)?undefined:groupDishes(all).find(x=>x.key===key));
+  if(!g){const rr0=home.rec.find(x=>slug(x.k)===route.slug);if(rr0){renderRecOnly(v,rr0);return;}}
+  if(!g){const hd=holDishBySlug(route.slug);if(hd){const r={k:hd.key,t:hd.t,tags:[],link:'',note:'',own:true};home.rec.push(r);saveHome('rec');renderRecOnly(v,r);return;}}
+  if(!g){const r=findDishBySlug(route.slug);if(r){renderRecOnly(v,r);return;}}
+  if(!g){setHeader('Rätten hittades inte','');v.innerHTML=`<div class="card">Den här rätten finns inte längre.</div>`;return;}
+
+  const list=[...g.all].sort((a,b)=>(b.y*1000+b.w*10+b.d)-(a.y*1000+a.w*10+a.d));
+  const l=lastDone(g);const age=l?weekAge(l):0;
+  const ago=!l?'':age<=0?'den här veckan':age===1?'förra veckan':age<52?`${age} veckor sedan`:`${Math.floor(age/52)} år sedan`;
+  {const kid=kidOf(g.key)==='yum'||kidLiked(g.key);const rsH=recsOf(g.key);const ttl=rsH.length===1&&rsH[0].t&&rsH[0].t.trim()?rsH[0].t.trim():g.t;setHeader(ttl,[`${g.n} ${g.n===1?'gång':'gånger'}`,ago?'senast '+ago:'',kid?'barnen gillar':''].filter(Boolean).join(' · '));}
+  const wd=[0,0,0,0,0,0,0];for(const x of g.all)wd[x.d]++;const topD=wd.indexOf(Math.max(...wd));
+  const sc={},sa={};for(const x of g.all){const s=x.t.toLowerCase();const seen=new Set();
+    for(const t of [...(x.tb||[]),...(x.gr||[])])seen.add(t);for(const [n,rx] of SIDE_RX)if(rx.test(s))seen.add(n);for(const t of seen)sc[t]=(sc[t]||0)+1;
+    const ss=new Set(x.sa||[]);for(const [n,rx] of SAUCE_RX)if(rx.test(s))ss.add(n);for(const t of ss)sa[t]=(sa[t]||0)+1;}
+  const accs=new Map();for(const x of g.all)for(const t of [...(x.tb||[]),...(x.sa||[]),...(x.gr||[])]){const rc=accRec(t);if(rc){const e=accs.get(rc.k)||{rc,n:0};e.n++;accs.set(rc.k,e);}}
+  const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([n,c])=>`${esc(lc1(n))} <span class="muted">(${c})</span>`).join(', ');
+  const py={};for(const x of g.all)py[x.y]=(py[x.y]||0)+1;const ys=Object.keys(py).map(Number);const y0=Math.min(...ys);const mx=Math.max(...Object.values(py));
+  let h='';
+  const rr=recOf(g.key),hasRec=!!(rr&&recHas(rr));const curTab=rtTabFor[g.key]||(hasRec?'r':'h');
+  if(hasRec)h+=recCardHTML(g);
+  else if(canWrite)h+=`<div class="rt-none"><span>Inget recept än</span><button type="button" id="rtImp">Klistra in</button><i>·</i><button type="button" id="rtOwn">Skriv eget</button><i>·</i><button type="button" id="rtLink">Koppla till recept</button></div>`;
+  h+=fbDishHTML(g.key);
+  h+=fbPhotosHTML(g.key);
+  {const yrs=[];for(let y=NOW.y-4;y<=NOW.y;y++)yrs.push(y);const mx5=Math.max(1,...yrs.map(y=>py[y]||0));
+  h+=`<div class="card rt-stat"><div class="rt-h">Så ofta lagas den</div><div class="rt-3"><div><b>${g.n}</b><small>gånger totalt</small></div><div><b>${DAYN[topD].toLowerCase()}</b><small>vanligast</small></div><div><b>${l?'v. '+l.w:'–'}</b><small>senast${l&&l.y!==NOW.y?' '+l.y:''}</small></div></div>`;
+  if(Object.keys(sc).length)h+=`<div class="sumline"><span class="muted small">Oftast med</span> ${top(sc)}</div>`;
+  if(accs.size)h+=`<div class="sumline"><span class="muted small">Tillbehör med recept</span> ${[...accs.values()].sort((a,b)=>b.n-a.n).slice(0,6).map(e=>`<button type="button" class="accl" data-ar="${esc(accRoute(e.rc))}">${esc(e.rc.t)}<i class="ml-l"></i></button>`).join(' ')}</div>`;
+  h+=`<div class="rt-bars">${yrs.map(y=>{const c=py[y]||0;return `<div class="rt-b${y===NOW.y?' now':''}"><span class="n">${c||''}</span><span class="b" style="height:${c?Math.max(6,Math.round(c/mx5*70)):2}px"></span><span class="y">${y}</span></div>`;}).join('')}</div><div class="rt-bl">Gånger per år · de fem senaste åren</div></div>`;}
+  const vm=new Map();
+  for(const x of g.all){const k=x.t.toLowerCase().replace(/\s+/g,' ').trim();let e=vm.get(k);if(!e)vm.set(k,e={t:x.t,c:x.c,list:[]});e.list.push(x);}
+  const vs=[...vm.values()].map(e=>{e.list.sort((a,b)=>(b.y*100+b.w)-(a.y*100+a.w)||b.d-a.d);return e;}).sort((a,b)=>b.list.length-a.list.length||(b.list[0].y*100+b.list[0].w)-(a.list[0].y*100+a.list[0].w));
+  const vsAll=vs,vsVis=vs.filter(e=>!hidHas(e.t)),vsHid=vs.filter(e=>hidHas(e.t));
+  if(vsAll.length>1){h+=`<details class="rt-fold"${vTidy?' open':''}><summary>Varianter · ${vsVis.length}<i>▾</i></summary><div class="rt-fb">${canWrite?`<div style="text-align:right;margin-bottom:6px"><button type="button" class="gf-lnk" id="vTidy">${vTidy?'Klar':'Städa varianter'}</button></div>`:''}`;
+    if(vTidy){h+=`<p class="hint" style="margin:2px 2px 8px">Kryssa bort varianter du inte vill se. De försvinner här och ur förslagen, men finns kvar i arkivet.</p><div class="card vt-list">${vsVis.map(e=>`<div class="vt-row"><span class="t">${esc(e.t)}</span><span class="vn">${e.list.length}×</span><button type="button" class="vt-x" data-vhide="${esc(hidNorm(e.t))}" aria-label="Dölj ${esc(e.t)}">✕</button></div>`).join('')||'<div class="muted small" style="padding:8px 0">Inga kvar.</div>'}</div>`;
+      if(vsHid.length)h+=`<details class="card fold"><summary><b>Dolda varianter</b> <span class="muted small">${vsHid.length}</span></summary><div class="wrapchips" style="margin-top:8px">${vsHid.map(e=>`<button type="button" class="chip" data-vshow="${esc(hidNorm(e.t))}">↶ ${esc(e.t)}</button>`).join('')}</div></details>`;}
+    else if(vsVis.length>1){h+=`<div class="vgrid">`;
+    const vcard=e=>`<details class="vcard"><summary><span class="t">${esc(e.t)}</span><span class="vn">${e.list.length}×</span></summary><div class="wchips">${e.list.map(x=>`<button class="wchip" data-go="v-${x.y}-${x.w}" data-hd="${x.d}">${DAYS3[x.d].toLowerCase()} v. ${x.w} · ${x.y}</button>`).join('')}</div>${canWrite?`<button class="btn small" style="margin-top:8px" data-plan-dish="${esc(e.t)}" data-c="${e.c}">+ Planera in den här</button>`:''}</details>`;
+    h+=vsVis.slice(0,6).map(vcard).join('');if(vsVis.length>6)h+=`<details class="morevars"><summary class="btn small">Visa alla ${vsVis.length} varianter</summary><div class="vgrid" style="margin-top:8px">${vsVis.slice(6).map(vcard).join('')}</div><button class="btn small morefewer" type="button" style="margin-top:8px">Visa färre</button></details>`;
+    h+=`</div>`;}h+=`</div></details>`;}
+  h+=`<details class="rt-fold alldates"><summary>Alla datum · ${list.length}<i>▾</i></summary><div class="dlist">${list.map(x=>{const dt=addDays(isoMonday(x.y,x.w),x.d);return `<button class="drow" data-go="v-${x.y}-${x.w}" data-hd="${x.d}"><span class="dd">${DAYS3[x.d].toLowerCase()} ${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]} ${x.y}</span><span class="dt">${esc(x.t)}${holTag(x)}</span></button>`;}).join('')}</div></details>`;
+  h+=`<details class="rt-fold"><summary>Betyg<i>▾</i></summary><div class="rt-fb"><div class="rbox">${rateBtns(g.key,g.t)}${kidBtns(g.key,g.t)}<button class="btn primary rsend" data-rsend="${esc(g.key)}" data-rt="${esc(g.t)}">Spara betyg</button></div></div></details>`;
+  v.innerHTML=h;
+  v.querySelectorAll('.rt-tab').forEach(b=>b.onclick=()=>{v.querySelectorAll('.rt-tab').forEach(x=>x.classList.toggle('on',x===b));v.querySelectorAll('.rt-pane').forEach(p=>p.hidden=p.dataset.pane!==b.dataset.rt);rtTabFor[g.key]=b.dataset.rt;});
+  {const rl=v.querySelector('#rtLink');if(rl)rl.onclick=()=>recLinkSheet(g.key,g.t);}
+  v.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>go(b.dataset.ar));
+  const ri=v.querySelector('#rtImp'),ro=v.querySelector('#rtOwn');const openF=imp=>{openRecipeForm({src:recOf(g.key)||null,kind:'rec',title:g.t,mount:imp?null:v,after:()=>renderRatt(v)});if(imp)setTimeout(()=>{const x=document.querySelector('[data-rfimp]');if(x)x.click();},120);};
+  if(ri)ri.onclick=()=>openRecipeAdd({title:g.t,forceKey:g.key,after:()=>renderRatt(v)});if(ro)ro.onclick=()=>openF(false);
+  const vt=v.querySelector('#vTidy');if(vt)vt.onclick=()=>{vTidy=!vTidy;keepScroll(()=>renderRatt(v));};
+  v.querySelectorAll('[data-vhide]').forEach(b=>b.onclick=()=>{const k=b.dataset.vhide;home.hid.push({t:k});saveHome('hid');toastUndo('Variant dold',()=>{home.hid=home.hid.filter(x=>x.t!==k);saveHome('hid');keepScroll(()=>renderRatt(v));});keepScroll(()=>renderRatt(v));});
+  v.querySelectorAll('[data-vshow]').forEach(b=>b.onclick=()=>{const k=b.dataset.vshow;home.hid=home.hid.filter(x=>x.t!==k);saveHome('hid');keepScroll(()=>renderRatt(v));});
+  v.querySelectorAll('.morefewer').forEach(b=>b.onclick=()=>{const d=b.closest('details');d.open=false;d.scrollIntoView({block:'center'});});
+  const editCur=()=>{const rs=recsOf(g.key);openRecipeForm({src:rs[rvSel[g.key]||0]||null,kind:'rec',title:g.t,mount:v,after:()=>renderRatt(v)});};
+  const drawBar=()=>{const rs=recsOf(g.key),cp=compOf(g);if(canWrite&&rs.length){const au=cp.filter(c=>!c.man);if(au.length){rs[0].with=[...new Set([...(rs[0].with||[]),...au.map(c=>c.id)])];saveHome('rec');}}const sel=rvSel[g.key]||0;const own=sel<rs.length||!rs.length;const cur=sel<rs.length?rs[sel]:(cp[sel-rs.length]||{}).rec;window.__abarEdit=editCur;
+    abarDraw(v,{name:(rs.length>1&&sel<rs.length)?rvName(rs,sel):((rs[0]&&rs[0].t)||g.t),pw:cp.map(c=>({t:c.t,k:(c.rec&&c.rec.cat==='sas')||/sås|bea\b|dressing|dipp|majonn|remoulad|raita|tzatziki/i.test(c.t)?'sa':'tb'})),with:(sel<rs.length&&cp.length)?`<button type="button" class="ab-with" data-rvwith><span class="rv-wl">Passar med</span><span class="rv-wn">${esc(cp.map(c=>c.t).join(', '))}</span><span>›</span></button>`:'',c:g.c||'',cook:!!(cur&&(cur.ing||cur.steps)),edit:canWrite&&own,done:canWrite,variants:canWrite&&own,multi:rs.length>1&&own});};
+  const setSel=n=>{rvSel[g.key]=n;$('#rtRec').innerHTML=recPaneHTML(g);bindRec();};
+  const bindRec=()=>{drawBar();
+    v.querySelectorAll('[data-rvwith]').forEach(b=>b.onclick=()=>{const rs=recsOf(g.key),cp=compOf(g);if(cp.length===1){setSel(rs.length);return;}
+      const bg=sheet(`<h2>Passar med</h2>${cp.map((c,i)=>`<button type="button" class="rvw-i" data-rvwi="${rs.length+i}"><span>${esc(c.t)}</span></button>`).join('')}`,'Passar med');
+      bg.querySelectorAll('[data-rvwi]').forEach(x=>x.onclick=()=>{bg.remove();setSel(+x.dataset.rvwi);});});const re=$('#recEdit');if(re)re.onclick=editCur;
+    v.querySelectorAll('[data-rvi]').forEach(b=>b.onclick=()=>{rvSel[g.key]=+b.dataset.rvi;$('#rtRec').innerHTML=recPaneHTML(g);bindRec();});
+    v.querySelectorAll('[data-compgo]').forEach(b=>b.onclick=()=>go(b.dataset.compgo));
+    v.querySelectorAll('[data-compx]').forEach(b=>b.onclick=()=>{const id=b.dataset.compx;{const rs0=recsOf(g.key);for(const r of rs0)r.with=(r.with||[]).filter(z=>z!==id);if(rs0[0])rs0[0].wo=[...new Set([...(rs0[0].wo||[]),id])];}saveHome('rec');rvSel[g.key]=0;$('#rtRec').innerHTML=recPaneHTML(g);bindRec();toast('Kopplingen är borttagen');});
+    {const ca=v.querySelector('#compAdd');if(ca)ca.onclick=()=>compPick(g,()=>{$('#rtRec').innerHTML=recPaneHTML(g);bindRec();});}
+    const mu=v.querySelector('[data-rvmulti]');if(mu)mu.onclick=()=>{const rs=recsOf(g.key);const bg=sheet(`<h2>Laga flera tillsammans</h2><p class="hint" style="margin-top:0">Välj vilka recept som ska med. De visas i samma matlagningsläge.</p>${rs.map((x,i)=>`<label class="rk-chk" style="display:flex;margin:6px 0"><input type="checkbox" data-mk="${i}" checked><span>${esc(x.t)}</span></label>`).join('')}<div class="tagbtns"><button class="btn" data-close>Avbryt</button><button class="btn primary" id="mkGo">🍳 Starta</button></div>`,'Laga flera');
+      bg.querySelector('#mkGo').onclick=()=>{const pick=[...bg.querySelectorAll('[data-mk]')].filter(c=>c.checked).map(c=>rs[+c.dataset.mk]);if(!pick.length)return;bg.remove();openCookMode({t:pick.map(x=>x.t).join(' + '),port:pick[0].port,ing:pick.map(x=>'# '+x.t+'\n'+(x.ing||'')).join('\n'),steps:pick.map(x=>'# '+x.t+'\n'+(x.steps||'')).join('\n'),temp:pick.map(x=>x.temp?x.t+': '+x.temp:'').filter(Boolean).join(' · '),note:pick.map(x=>x.note?x.t+': '+x.note:'').filter(Boolean).join('\n')});};};
+    const nv=v.querySelector('[data-rvnew]:not(.vr-add)');if(nv)nv.onclick=()=>openRecipeForm({src:null,kind:'rec',title:g.t+' – ',forceKey:g.key,mount:v,after:()=>{rvSel[g.key]=recsOf(g.key).length-1;renderRatt(v);}});};
+  bindRec();
+}
+const CAT_ICON={k:'🐔',n:'🐄',fl:'🐷',f:'🐟',v:'🥕','ö':'🍽️','':'🥘'};
+const FLAG=(inner)=>`<svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><defs><clipPath id="fr"><rect width="30" height="20" rx="3"/></clipPath></defs><g clip-path="url(#fr)">${inner}</g><rect width="30" height="20" rx="3" fill="none" stroke="rgba(0,0,0,.12)"/></svg>`;
+const KOK_ICON={
+ sve:FLAG('<rect width="30" height="20" fill="#006aa7"/><rect x="9" width="4" height="20" fill="#fecc00"/><rect y="8" width="30" height="4" fill="#fecc00"/>'),
+ eng:FLAG('<rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.6"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#c8102e" stroke-width="3.4"/>'),
+ usa:FLAG('<rect width="30" height="20" fill="#fff"/>'+[0,2,4,6,8,10,12].map(i=>`<rect y="${i*20/13*2/2*1}" width="30" height="1.54" fill="#b22234" transform="translate(0 ${i*1.54})"/>`).join('')+'<rect width="13" height="10.8" fill="#3c3b6e"/>'+[[2,2],[5,2],[8,2],[11,2],[3.5,4.5],[6.5,4.5],[9.5,4.5],[2,7],[5,7],[8,7],[11,7],[3.5,9.3],[6.5,9.3],[9.5,9.3]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".55" fill="#fff"/>`).join('')),
+ fra:FLAG('<rect width="10" height="20" fill="#0055a4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ef4135"/>'),
+ ita:FLAG('<rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ce2b37"/>'),
+ indiskt:FLAG('<rect width="30" height="6.7" fill="#ff9933"/><rect y="6.7" width="30" height="6.6" fill="#fff"/><rect y="13.3" width="30" height="6.7" fill="#138808"/><circle cx="15" cy="10" r="2.4" fill="none" stroke="#000080" stroke-width=".8"/>'),
+ thai:FLAG('<rect width="30" height="20" fill="#a51931"/><rect y="3.33" width="30" height="13.33" fill="#f4f5f8"/><rect y="6.67" width="30" height="6.67" fill="#2d2a4a"/>'),
+ japkor:FLAG('<rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="5.4" fill="#bc002d"/>'),
+ kina:'🥡',mex:'🌮',
+ medel:`<svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><path d="M4 16 C 10 10, 18 6, 27 4" stroke="#6b7d3a" stroke-width="1.6" fill="none" stroke-linecap="round"/><ellipse cx="11" cy="9" rx="4" ry="1.8" fill="#8aa04a" transform="rotate(-35 11 9)"/><ellipse cx="20" cy="4.5" rx="4" ry="1.8" fill="#8aa04a" transform="rotate(-15 20 4.5)"/><ellipse cx="13" cy="14.5" rx="3" ry="3.8" fill="#556b2f"/><ellipse cx="22" cy="10" rx="3" ry="3.8" fill="#6f8f3a"/></svg>`,
+ snabb:'🍔',rest:'🍷',hos:'🏡'};
+
+const ING_ICON={'Kyckling':'🍗','Köttfärs':'🥩','Köttbullar':'🍡','Biff & stek':'🥩','Bacon':'🥓','Korv':'🌭','Skinka & kassler':'🐖','Fläskfilé & karré':'🐷','Pulled pork':'🥪','Lamm':'🐑','Lax':'🍣','Torsk':'🐟','Tonfisk':'🐠','Räkor':'🍤','Fisk (övrig)':'🎣','Quorn':'🌱','Halloumi':'🧀','Fetaost':'🧀','Linser':'🥣','Bönor':'🥫','Kikärtor':'🧆','Ägg':'🥚','Spenat':'🥬','Broccoli':'🥦','Blomkål':'🥦','Zucchini':'🥒','Paprika':'🌶️','Svamp':'🍄','Morötter':'🥕','Sötpotatis':'🍠','Pumpa':'🎃','Potatis':'🥔','Ris':'🍚','Pasta':'🍝','Nudlar':'🍜','Tacos & wraps':'🌮','Pizza':'🍕','Soppa':'🍲','Gryta':'🥘','Curry':'🍛','Gratäng':'🥧','Wok':'🥢','Sallad':'🥗','Hamburgare':'🍔','Kokosmjölk':'🥥','Naan':'🍞','Äta ute & hämtmat':'🍽️'};
+const SEASON_ICONS={jul:['🎄','⭐','🎁','🕯️','❄️','🎅'],vinter:['❄️','⛄','🧣','☕','🕯️','🧤'],var:['🌷','🌸','🌼','🐝','🌱','🦋'],pask:['🐣','🥚','🌷','🐰','🐥','🌼'],sommar:['☀️','🌼','🍓','🌊','🍉','⛵'],host:['🍂','🍁','🎃','🍄','🍎','🌰']};

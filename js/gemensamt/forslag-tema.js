@@ -1,0 +1,104 @@
+/* Veckoförslag och temaval */
+function holMood(y,w,d){const f=festFor(y,w,d,getWeek(y,w));const nm=((f&&f.t)||(editing&&editing.days[d].fest&&editing.days[d].fest.t)||'').toLowerCase();if(!nm)return null;
+  if(/julafton|juldagen|annandag jul/.test(nm))return {rx:new RegExp(JUL_RX.source+'|skinka|köttbullar|revben|sill|gravad','i'),news:JUL_NEW,lbl:'🎄 Julmat · '+(f&&f.t||'jul')};
+  if(/nyårsafton/.test(nm))return {rx:FESTIVE_RX,news:NEW_DISHES.filter(n=>FESTIVE_RX.test(n[0])),lbl:'🎆 Nyårsmiddag'};
+  if(/påskafton|påskdagen|annandag påsk/.test(nm))return {rx:/lamm|ägg|sill|lax|gravad|påsk|janssons|rökt|skinka/i,news:PASK_NEW,lbl:'🐣 Påskmat · '+f.t};
+  if(/midsommarafton/.test(nm))return {rx:/sill|nypotatis|gravad|lax|jordgubb|räk|midsommar|rökt/i,news:MID_NEW,lbl:'🌸 Midsommarmat'};
+  return null;}
+function mGroups(){const am=allMeals();if(mGroups.c&&mGroups.c.am===am)return mGroups.c.g;const g=groupDishes(am.filter(x=>x.s==='m'));mGroups.c={am,g};return g;}
+function suggCtx(y,w){const groups=mGroups();return {y,w,mon:isoMonday(y,w),groups,gm:new Map(groups.map(g=>[g.key,g]))};}
+function suggPick(ctx,d,kind,T,cats){
+  const {y,w,mon,groups,gm}=ctx;const fo=festOK(d);
+  if(kind!=='new'&&holMealOn(addDays(mon,d).toISOString().slice(0,10)))return null;
+  const liked=g=>{const r=rateOf(g.key);return r==='fav'||r==='ok'||kidLiked(g.key);};
+  const base=g=>okSuggest(g)&&!NOSUGGEST.test(g.t)&&!['rest','hos','snabb'].includes(g.k)&&rateOf(g.key)!=='no'&&kidOf(g.key)!=='no';
+  const pick1=a=>a.length?a[Math.floor(Math.random()*a.length)]:null;
+  const mk=(g,kd,extra)=>g?{key:g.key||famOf(g.t).key,t:g.t,c:g.c||'',kind:kd,...(extra||{})}:null;
+  if(kind==='fest'||kind==='sun'||kind==='hol'){
+    const jul=d===6&&julTime(addDays(mon,d));
+    const md=kind==='hol'?holMood(y,w,d):d===5?{rx:FESTIVE_RX,news:NEW_DISHES.filter(n=>FESTIVE_RX.test(n[0])),lbl:'🎉 Festligare lördag'}:{rx:jul?new RegExp(SUN_RX.source+'|'+JUL_RX.source,'i'):SUN_RX,news:jul?JUL_NEW:SUN_NEW,lbl:jul?'🎄 Juligt söndagsmys':'🍽️ Söndagsklassiker'};
+    const hist=groups.filter(g=>base(g)&&md.rx.test(g.t)&&fo(g)&&!T.has(g.key)&&!(g.last&&weekAge(g.last)<3)).map(g=>({g,s:Math.log(1+g.n)+(rateOf(g.key)==='fav'?3:liked(g)?1.5:0)+Math.random()*2})).sort((a,b)=>b.s-a.s).slice(0,4);
+    if(hist.length)return mk(pick1(hist).g,kind,{lbl:md.lbl});
+    const n=pick1(md.news.filter(n=>{const k=famOf(n[0]).key;return !gm.has(k)&&!T.has(k)&&fo({t:n[0],c:n[1]});}));
+    if(n)return mk({t:n[0],c:n[1]},'new',{lbl:'✨ Ny '+(kind==='fest'?'festrätt':kind==='hol'?'högtidsrätt':'söndagsrätt')+' · aldrig lagat',link:true});}
+  if(kind==='new'){const n=pick1(newIdeaPool().filter(x=>!T.has(famOf(x.t).key)&&fo(x)));if(n)return mk(n,'new',{lbl:'✨ Ny · aldrig lagat',link:true});}
+  if(kind==='old'){const g=pick1(groups.filter(g=>base(g)&&liked(g)&&fo(g)&&!T.has(g.key)&&weekAge(g.last)>52));if(g)return mk(g,'old',{lbl:'🕰️ Bortglömd · senast för '+Math.round(weekAge(g.last)/4.33)+' mån sedan'});}
+  const M=thuDate(y,w).getMonth();
+  const favs=groups.filter(g=>base(g)&&rateOf(g.key)==='fav'&&fo(g)&&!T.has(g.key)&&!(g.last&&weekAge(g.last)<3)).map(g=>({g,s:(kidOf(g.key)==='yum'?1.5:0)+Math.min(g.all.filter(x=>Math.abs(weekMonth(x.y,x.w)-M)%11<=1).length,4)+Math.min(weekAge(g.last),30)/10-(cats[g.c]||0)*2.5+Math.random()*4})).sort((a,b)=>b.s-a.s);
+  if(favs.length){const f=favs[Math.floor(Math.random()*Math.min(3,favs.length))].g;return mk(f,'fav',{lbl:'❤️ Favorit'+(f.last?' · senast för '+Math.max(1,weekAge(f.last))+' v sedan':'')});}
+  return mk(pick1(groups.filter(g=>base(g)&&liked(g)&&fo(g)&&!T.has(g.key)&&!(g.last&&weekAge(g.last)<3))),'fav',{lbl:'👍 Bra'});
+}
+// fyller tomma dagar (eller byter förslag) i pågående veckoplanering
+function autoSuggest(onlyDay){
+  if(!editing||!canWrite)return 0;const {y,w}=editing;const cur=y===NOW.y&&w===NOW.w;const td=(today.getDay()+6)%7;
+  const mRows=d=>editing.days[d].rows.filter(r=>r.s==='m');
+  const isEmpty=d=>mRows(d).every(r=>!(r.full??r.t).trim());const isSug=d=>mRows(d).some(r=>r.sug);
+  const targets=onlyDay!==undefined?[onlyDay]:[0,1,2,3,4,5,6].filter(d=>(!cur||d>=td)&&(isEmpty(d)||mRows(d).some(r=>r.sug&&!r.sug.ok)));
+  if(!targets.length)return 0;const ctx=suggCtx(y,w);
+  const T=new Set();editing.days.forEach((D,d)=>{if(targets.includes(d))return;D.rows.filter(r=>r.s==='m').forEach(r=>{const t=(r.full??r.t).trim();if(t)T.add(famOf(t).key);});});
+  const isHolX=d=>!!holMood(y,w,d);const kd={};const free=targets.filter(d=>d<5&&!isHolX(d)).sort(()=>Math.random()-.5);
+  const isHol=d=>!!holMood(y,w,d);
+  for(const d of targets)kd[d]=isHol(d)?'hol':d===5?'fest':d===6?'sun':'fav';
+  if(onlyDay!==undefined){const old=mRows(onlyDay).find(r=>r.sug);if(onlyDay<5&&!isHolX(onlyDay)){if(old&&old.sug.kind==='new')kd[onlyDay]='new';else if(old&&old.sug.kind==='old')kd[onlyDay]='old';}}
+  else{if(free.length>=3){kd[free[0]]='new';kd[free[1]]='old';}else if(free.length===2)kd[free[0]]='new';}
+  const cats={};let n=0;
+  for(const d of targets){const g=suggPick(ctx,d,kd[d],T,cats);if(!g)continue;
+    const D=editing.days[d];D.rows=D.rows.filter(r=>r.s!=='m'||!r.sug);
+    const r=fillDay(d,g.t,g.c);r.sug={kind:g.kind,lbl:g.lbl,link:!!g.link};T.add(g.key);cats[g.c]=(cats[g.c]||0)+1;n++;}
+  return n;}
+function onSwipe(el,left,right){if(!el)return;let x0=null,y0=0,t0=0;
+  el.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();},{passive:true});
+  el.addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0];const dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+    if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3&&Date.now()-t0<1000){if(dx<0)left();else right();}},{passive:true});}
+
+function setHomeWeek(y,w,dir){homeWeek={y,w};const th=thuDate(y,w);route.y=th.getFullYear();route.m=th.getMonth();slideDir=dir||'';}
+let slideDir='',chipsLeft=null,calPick=null,calMode='v';try{calMode=localStorage.getItem('matsedel-cal')==='m'?'m':'v';}catch(e){}
+
+function openTheme(){
+  const cur=themePref;
+  const vlabel=k=>{const p=variantPref[k];if(!p||p==='rotate')return '↻ växlar varje vecka';const x=(VARIANTS[k]||[]).find(v=>v[0]===p);return x?x[1]:'';};
+  const bg=sheet(`<h2>Inställningar</h2>${STABS('t')}
+  <button class="opt${cur==='auto'?' on':''}" data-t="auto"><span class="e">🗓️</span><span><b>Följ årstiden</b><br><span class="small muted">Temat byts automatiskt efter årstid och växlar mellan varianterna varje vecka. Högtidsdagar går alltid före.</span></span></button>
+  <div class="small muted" style="margin:10px 2px 2px">Eller välj ett tema själv:</div>
+  ${Object.entries(THEMES).map(([k,[e,n]])=>`<div class="thsh">${e} ${n.replace(/tema$/,'')}</div><div class="thg2">${(VARIANTS[k]||[]).map(([vid,vn,col])=>`<button type="button" class="thv${cur===k&&variantPref[k]===vid?' on':''}" data-pickv="${vid}" data-season="${k}" style="--c:${col}"><span class="pv">${VEMO[vid]||e}</span><b>${vn.replace(/ \(.*\)$/,'')}</b></button>`).join('')}</div>`).join('')}
+  <div class="small muted" style="margin-top:8px">Temavalet sparas bara på den här enheten.</div>
+  <div class="small muted st-h">Funktioner</div>
+  <details class="thacc"><summary><span class="e">🏠</span><span class="thn"><b>Hemma-inventering</b><span class="small muted">${homeOn?'På':'Av'} på den här enheten</span></span></summary><div class="thin"><p class="small muted" style="margin-top:0">Håll koll på frys, kyl, skafferi och inköpslista. Appen märker då rätter med det ni har hemma och frågar om saker ska tas bort när ni planerar. Det ni redan skrivit in sparas även när den är avstängd.</p><label class="chk"><input type="checkbox" id="homeTog"${homeOn?' checked':''}> Visa Hemma-fliken i menyn längst ner</label></div></details>
+  `,'Inställningar');stabBind(bg,'t');
+  bg.querySelectorAll('[data-pickv]').forEach(b=>b.onclick=()=>{const k=b.dataset.season;variantPref[k]=b.dataset.pickv;themePref=k;try{localStorage.setItem('matsedel-varianter',JSON.stringify(variantPref));localStorage.setItem('matsedel-tema',themePref)}catch(e){}applyTheme();bg.remove();render();});
+  bg.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{themePref=b.dataset.t;try{localStorage.setItem('matsedel-tema',themePref)}catch(e){}applyTheme();bg.remove();render();});
+  bg.querySelector('#homeTog').onchange=e=>{homeOn=e.target.checked;try{localStorage.setItem('matsedel-hemma',homeOn?'1':'0')}catch(x){}invIdx=null;seasonPicks=null;render();toast(homeOn?'Hemma är påslaget':'Hemma är avstängt');};
+}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();if(g.hasAttribute('data-rep'))goReplace(g.dataset.go);else go(g.dataset.go);}});
+document.querySelectorAll('.tabbar button').forEach(b=>b.onclick=()=>{histDrop();editing=null;document.querySelectorAll('.sheetbg').forEach(x=>{x._popped=true;x.remove();});go(b.dataset.tab);});
+$('#backBtn').onclick=back;
+$('#bkBtn').onclick=openTheme;setTimeout(updateBkDot,1500);setInterval(updateBkDot,60000);
+window.addEventListener('hashchange',parseHash);
+applyTheme();
+
+const PH_VARS={
+ 't.ex. På måndag tacos och på söndag pannkakor till lunch och lax till middag':['t.ex. På tisdag fiskgratäng och på fredag korv stroganoff','t.ex. På torsdag pyttipanna och på lördag lasagne','t.ex. Onsdag soppa till lunch och kycklinggryta till middag','t.ex. På söndag pannkakor till lunch och rostbiff till middag'],
+ 'Vad firar ni? t.ex. Mormors födelsedag':['Vad firar ni? t.ex. Bröllopsdagen','Vad firar ni? t.ex. Farfars namnsdag','Vad firar ni? t.ex. Kalas för Maja','Vad firar ni? t.ex. Första snön'],
+ 'Notering (t.ex. hämta paket, gäster)':['Notering (t.ex. träning kl. 18, sen middag)','Notering (t.ex. gäster på lördag)','Notering (t.ex. barnen hos mormor)','Notering (t.ex. handla mjölk på vägen hem)'],
+ 'Att förbereda, t.ex. tina köttfärs':['Att förbereda, t.ex. ta fram fläskfilé ur frysen','Att förbereda, t.ex. blötlägga bönor','Att förbereda, t.ex. marinera kycklingen','Att förbereda, t.ex. koka ris i förväg'],
+ 'Huvudrätt, t.ex. Fläskytterfilé':['Huvudrätt, t.ex. Lasagne','Huvudrätt, t.ex. Fiskgratäng','Huvudrätt, t.ex. Köttbullar','Huvudrätt, t.ex. Kycklinggryta','Huvudrätt, t.ex. Tacos'],
+ '📝 Anteckning, t.ex. dubbel sats sås':['📝 Anteckning, t.ex. gäster, gör extra','📝 Anteckning, t.ex. baka bröd i förväg','📝 Anteckning, t.ex. ta fram smör i tid','📝 Anteckning, t.ex. barnen gillar den milda'],
+ 'Anteckning, t.ex. dubbel sats sås':['Anteckning, t.ex. gäster, gör extra','Anteckning, t.ex. baka bröd i förväg','Anteckning, t.ex. ta fram smör i tid','Anteckning, t.ex. barnen gillar den milda'],
+ 'Vad blir det? T.ex. fläskstek med potatis, broccoli och gravy':['Vad blir det? T.ex. fiskgratäng med dillpotatis och sallad','Vad blir det? T.ex. köttbullar med potatismos, gräddsås och lingon','Vad blir det? T.ex. kyckling med ris, wokade grönsaker och currysås','Vad blir det? T.ex. pasta med köttfärssås och riven ost'],
+ '+ Lägg till… t.ex. 2 pkt korvbröd':['+ Lägg till… t.ex. 1 kg potatis','+ Lägg till… t.ex. 3 paket pasta','+ Lägg till… t.ex. 2 liter mjölk','+ Lägg till… t.ex. 1 burk kokosmjölk'],
+ '+ Lägg till på listan… t.ex. 2 burkar krossade tomater':['+ Lägg till på listan… t.ex. 500 g köttfärs','+ Lägg till på listan… t.ex. 1 kg potatis','+ Lägg till på listan… t.ex. 2 paket tortillabröd','+ Lägg till på listan… t.ex. 1 gul lök'],
+ 't.ex. Thai röd curry':['t.ex. Pad thai','t.ex. Chili con carne','t.ex. Fiskgryta med saffran','t.ex. Vegetarisk lasagne'],
+ 't.ex. såg på Instagram, utan koriander':['t.ex. från morfars kokbok','t.ex. testa till helgen, utan sellerirot','t.ex. såg hos grannen, fråga om receptet','t.ex. kan göras dagen innan'],
+ 'Eget tema, t.ex. Grillvecka':['Eget tema, t.ex. Soppvecka','Eget tema, t.ex. Vegovecka','Eget tema, t.ex. Pastavecka','Eget tema, t.ex. Veckan med rester'],
+ 't.ex. 30 min':['t.ex. 45 min','t.ex. 1 timme','t.ex. 20 min'],
+ 't.ex. Nagi s. 73':['t.ex. Mormors receptbok','t.ex. Kokboken s. 52','t.ex. Familjens receptsamling s. 12'],
+ 'Sök i kokboken':['Sök bland recepten','Sök efter en rätt','Sök, t.ex. lax eller gryta'],
+ 't.ex. Kycklinggryta':['t.ex. Fiskgryta','t.ex. Tacos','t.ex. Pannkakor','t.ex. Köttfärssås']};
+function phHash(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h);}
+function varyPh(){const bucket=Math.floor(Date.now()/90000);document.querySelectorAll('[placeholder]').forEach(el=>{if(el.dataset.phv)return;const o=el.getAttribute('placeholder');const v=PH_VARS[o];if(!v)return;el.dataset.phv='1';const all=[o,...v];el.setAttribute('placeholder',all[Math.floor(Math.random()*all.length)]);});}
+try{let _vt=0;new MutationObserver(()=>{if(_vt)return;_vt=setTimeout(()=>{_vt=0;varyPh();},250);}).observe(document.body,{childList:true,subtree:true});varyPh();}catch(e){}
+
+function splitSlash(t,known){if(!t.includes('/'))return null;const parts=t.split(/\s*\/\s*/).map(p=>p.trim()).filter(Boolean);if(parts.length<2)return null;
+  if(/\s(med|w\.|with|i|in)\s|\s-\s|\+/i.test(parts[0]))return null;if(parts.some(p=>p.length<4))return null;
+  if(!parts.some(p=>known.has(famOf(p).key)))return null;return parts;}
+function catFor0(p,c){const g=guessCat(p);return g||c;}
