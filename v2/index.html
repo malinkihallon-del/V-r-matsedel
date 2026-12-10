@@ -1,3 +1,0 @@
-<!DOCTYPE html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Test v2</title></head><body style="font-family:sans-serif;padding:24px"><h2>Test: ny app (v2) laddas</h2><p id="s">Kollar databasen…</p><script>
-(async()=>{const s=document.getElementById('s');try{const db=await claude.use('db');if(!db){s.textContent='db: null';return}const d=await db.doc('home/rec').get();s.textContent='db fungerar. Recept i gamla datan: '+((d.data&&d.data().items||d.items||[]).length)}catch(e){s.textContent='fel: '+e}})();
-</script></body></html>
