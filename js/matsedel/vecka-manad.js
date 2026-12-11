@@ -42,8 +42,8 @@ function renderMonth(v){
       for(let d=0;d<7;d++){const ms=W?W.m.filter(x=>x[0]===d&&x[1]==='m'):[];const hasPrep=W&&W.m.some(x=>x[0]===d&&x[1]==='p');const dt=addDays(mon,d);const fest=festFor(y,w,d,W);
         const isT=cur&&d===(today.getDay()+6)%7;const outM=false;
         if(isT){const note=W&&W.n?W.n[d]:'';const extra=W?W.m.filter(x=>x[0]===d&&x[1]!=='m'):[];
-          h+=`<div class="tdaybox${festCls(fest)}" data-swap="${d}">${moveMode&&canWrite?'<span class="sw-h" aria-label="Dra för att flytta">⋮⋮</span>':''}<button class="tdl"${qd(y,w,d)}><span class="badge">Idag</span> ${DAYN[d].toLowerCase()} ${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]}${note?` · ${esc(note)}`:''}</button>${festLbl(fest)}<span class="tdt"${qd(y,w,d)}>${ms.length?ms.map(mealHTML).join(' / '):'<span class="muted">Inget planerat än</span>'}${wfbDayIc(y,w,d)}</span>${exSm(W,d)}${extra.filter(x=>x[1]!=='e').map(x=>x[1]==='p'?`<span class="prep"><span aria-hidden="true">📝</span><span>${esc(x[2])}</span></span>`:`<span class="small muted">Lunch · ${esc(x[2])}</span>`).join('')}${ms.length?todayCook(ms[0]):''}</div>`;continue;}
-        h+=`<div class="wc-row${outM?' outm':''}${festCls(fest)}" data-swap="${d}">${moveMode&&canWrite?'<span class="sw-h" aria-label="Dra för att flytta">⋮⋮</span>':''}<button class="wd"${qd(y,w,d)} aria-label="Öppna ${DAYN[d].toLowerCase()}">${DAYS3[d]} <span>${dt.getUTCDate()}</span></button>${ms.length?dot(ms[0][3]):'<span class="dot none"></span>'}<span class="wt"${qd(y,w,d)}>${festLbl(fest)}${ms.length?ms.map(mealHTML).join(' / '):(fest?'':'<span class="muted">–</span>')}${exSm(W,d)}</span>${wfbDayIc(y,w,d)}${ms.filter(x=>{return recHas(recOf(famOf(x[2]).key));}).slice(0,1).map(x=>`<button class="recbtn" data-go="${slug(famOf(x[2]).key)}" aria-label="Visa recept för ${esc(x[2])}" title="Recept">📖</button>`).join('')}${hasPrep?'<span class="pp" title="Förberedelse">📝</span>':''}</div>`;}
+          h+=`<div class="tdaybox${festCls(fest)}" data-swap="${d}">${moveMode&&canWrite?'<span class="sw-h" aria-label="Dra för att flytta">⋮⋮</span>':''}<button class="tdl"${qd(y,w,d)}><span class="badge">Idag</span> ${DAYN[d].toLowerCase()} ${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]}${note?` · ${esc(note)}`:''}</button>${festLbl(fest)}<span class="tdt"${qd(y,w,d)}>${ms.length?ms.map(mealHTML).join(' / '):'<span class="muted">Inget planerat än</span>'}${wfbDayIc(y,w,d)}</span>${exSm(W,d)}${extra.filter(x=>x[1]!=='e').map(x=>x[1]==='p'?`<span class="prep"><span aria-hidden="true">📝</span><span>${esc(x[2])}</span></span>`:`<span class="small muted">Lunch · ${esc(x[2])}</span>`).join('')}${ms.length?todayCook(ms[0]):''}${dishesOf(W,d,ms).length>1?`<span class="dminis">${dishMinis(dishesOf(W,d,ms),'recbtn dmini')}</span>`:''}</div>`;continue;}
+        h+=`<div class="wc-row${outM?' outm':''}${festCls(fest)}" data-swap="${d}">${moveMode&&canWrite?'<span class="sw-h" aria-label="Dra för att flytta">⋮⋮</span>':''}<button class="wd"${qd(y,w,d)} aria-label="Öppna ${DAYN[d].toLowerCase()}">${DAYS3[d]} <span>${dt.getUTCDate()}</span></button>${ms.length?dot(ms[0][3]):'<span class="dot none"></span>'}<span class="wt"${qd(y,w,d)}>${festLbl(fest)}${ms.length?ms.map(mealHTML).join(' / '):(fest?'':'<span class="muted">–</span>')}${exSm(W,d)}</span>${wfbDayIc(y,w,d)}${rowRec(W,d,ms)}${hasPrep?'<span class="pp" title="Förberedelse">📝</span>':''}</div>`;}
       h+=`</div>`;
     }
     if(wk){const fw=wfbHTML(y,w,has);const pb='';
@@ -201,47 +201,69 @@ function ieScroll(d){setTimeout(()=>{try{d.scrollIntoView({block:'nearest',behav
 function ieRestore(v){if(!ieOpen||document.querySelector('.ie-card'))return;const o=ieOpen;
   if(o.k==='day'){const hw=homeWeek;const r=document.querySelector(`.wc-days [data-dsheet="${o.y}-${o.w}-${o.d}"]`);const rw=r&&r.closest('.wc-row,.tdaybox');if(rw)openDayEdit(o.y,o.w,o.d,rw,true);else ieOpen=null;}
   else if(o.k==='hol'){const H=holById(o.hid);const row=document.querySelector(`[data-iid="${o.id}"],[data-hed="${o.id}"]`);const it=row&&row.closest('.hl-it');if(H&&it&&holFind(H,o.id)&&v)holItemSheet(H,o.id,()=>keepScroll(()=>renderHogtid(v)),it,true);else ieOpen=null;}}
+// Dagens ruta: en rad per rätt med egen bild, länk och kategori. Bara en rätt är utfälld i taget.
 function openDayEdit(y,w,d,anchor,noScroll){const W=getWeek(y,w);const dt=addDays(isoMonday(y,w),d);const all=W?W.m.filter(x=>x[0]===d):[];
   const mk=(s)=>[d,s,'','','','',[],[],[],'','',null];
   const dinSrc=W?W.m.find(z=>z[0]===d&&z[1]==='m'):null;
-  let din=dinSrc?[...dinSrc]:mk('m');const dinOrig=dinSrc?[...dinSrc]:null;
-  const extra=all.filter(x=>x!==dinSrc&&(x[1]==='l'||x[1]==='e')).map(x=>[...x]);
+  // den översta rätten ger dagens bild
+  const rows=[dinSrc?[...dinSrc]:mk('m'),...all.filter(x=>x!==dinSrc&&(x[1]==='m'||x[1]==='l'||x[1]==='e')).map(x=>[...x])];
   const other=all.filter(x=>x[1]!=='m'&&x[1]!=='l'&&x[1]!=='e');
+  const orig=new Map(rows.map(r=>[r,r[2]||''])),picks=new Map(),first=rows[0];let note=first[10]||'',open=0;
+  const SL={m:'Middag',l:'Lunch',e:'Även'},iso=dt.toISOString().slice(0,10),holSrc=calIcon(y,w,d,W,festFor(y,w,d,W));
   const html=`<div class="hsh-k">${DAYN[d]} ${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]} · vecka ${w}</div>
-  <input id="dem" class="ie-big" value="${esc(din[2]||'')}" placeholder="Huvudrätt, t.ex. Fläskytterfilé">
-  <div class="apk" id="apk"></div>
-  <div id="dex"></div>
-  <div class="addbtns"><button type="button" class="wbtn" data-dx="l">+ lunch</button><button type="button" class="wbtn" data-dx="e">+ även</button><button type="button" class="wbtn" id="dekb">📖 Kokboken</button><button type="button" class="wbtn" id="deidea">Idéer</button></div>
-  <input id="del" value="${esc(din[9]||'')}" placeholder="Länk till receptet">
-  <input id="den" value="${esc(din[10]||'')}" placeholder="Anteckning, t.ex. barnen gillar det">
-  <select id="dec">${Object.entries(CATS).map(([k,v])=>`<option value="${k}"${(din[3]||'')===k?' selected':''}>${esc(v)}</option>`).join('')}</select>
+  <div id="drows"></div>
+  <div class="addbtns"><button type="button" class="wbtn" id="dadd" aria-expanded="false">+ Lägg till rätt</button><button type="button" class="wbtn" id="dekb">📖 Kokboken</button><button type="button" class="wbtn" id="deidea">Idéer</button></div>
+  <div class="addbtns dtyp" id="dtyp" hidden>${Object.entries(SL).map(([k,v])=>`<button type="button" class="wbtn" data-dx="${k}">${v}</button>`).join('')}</div>
+  <input id="den" value="${esc(note)}" placeholder="Anteckning, t.ex. barnen gillar det">
   <div class="tagbtns"><button type="button" class="ie-lk" id="dfull">Fler val</button><button class="btn" data-close>Avbryt</button><button class="btn primary" id="dsave">Spara</button></div>`;
   const bg=anchor?inlineWrap(html,anchor):sheet(`<h2 style="height:0;margin:0;overflow:hidden">Ändra dagen</h2>`+html,'Ändra dagen');
   if(anchor){ieOpen={k:'day',y,w,d,el:bg};if(!noScroll)ieScroll(bg);}
-  const q=x=>bg.querySelector(x);
-  const apk=artPicker(q('#apk'),()=>q('#dem').value,()=>q('#dec').value);{let tm;q('#dem').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(apk.redraw,180);});q('#dec').addEventListener('change',apk.redraw);}
-  const drawX=()=>{q('#dex').innerHTML=extra.map((r,i)=>`<div class="ie-ex"><b>${r[1]==='l'?'LUNCH':'ÄVEN'}</b><input data-xi="${i}" value="${esc(r[2]||'')}"><button type="button" data-xd="${i}" aria-label="Ta bort">✕</button></div>`).join('');
-    q('#dex').querySelectorAll('[data-xi]').forEach(inp=>inp.oninput=()=>{extra[+inp.dataset.xi][2]=inp.value;});
-    q('#dex').querySelectorAll('[data-xd]').forEach(b=>b.onclick=()=>{extra.splice(+b.dataset.xd,1);drawX();});};
-  drawX();
-  bg.querySelectorAll('[data-dx]').forEach(b=>b.onclick=()=>{extra.push(mk(b.dataset.dx));drawX();const ii=q('#dex').querySelectorAll('input');if(ii.length)ii[ii.length-1].focus();});
-  q('#dekb').onclick=()=>kbPickSheet(rc=>{q('#dem').value=kbName(rc);if(rc.rv&&CATS[rc.rv]!==undefined)q('#dec').value=rc.rv;if(rc.link)q('#del').value=rc.link;apk.redraw();});
+  const q=x=>bg.querySelector(x);let apk=null;
+  const draw=()=>{const many=rows.length>1;
+    q('#drows').innerHTML=rows.map((r,i)=>i!==open?`<button type="button" class="dagr-c" data-dopen="${i}" aria-expanded="false">${r[2]?dishThumb(r):'<span class="dart dart-e"></span>'}<span class="dagr-t"><b>${esc(r[2]||'Ny rätt')}</b><small>${SL[r[1]]}</small></span><span class="caret">▾</span></button>`
+      :`<div class="dagr${many?' many':''}">${many?`<div class="dagr-h"><small>${SL[r[1]]}</small>${i?'<button type="button" data-dtop>Flytta överst</button>':''}<button type="button" data-ddel>Ta bort</button></div>`:''}
+      <input id="dem" class="ie-big" value="${esc(r[2]||'')}" placeholder="${i?'Rättens namn':'Huvudrätt, t.ex. Fläskytterfilé'}">
+      <div class="apk" id="apk"></div>
+      <input id="del" value="${esc(r[9]||'')}" placeholder="Länk till receptet">
+      <select id="dec">${Object.entries(CATS).map(([k,v])=>`<option value="${k}"${(r[3]||'')===k?' selected':''}>${esc(v)}</option>`).join('')}</select></div>`).join('');
+    const r=rows[open];
+    apk=artPicker(q('#apk'),()=>q('#dem').value,()=>q('#dec').value,{cur:picks.get(r),onPick:p=>picks.set(r,p),...(open===0&&holSrc?{hol:holSrc,iso}:{})});
+    {let tm;const a=apk;q('#dem').addEventListener('input',e=>{r[2]=e.target.value;clearTimeout(tm);tm=setTimeout(a.redraw,180);});}
+    q('#del').oninput=e=>{r[9]=e.target.value;};
+    q('#dec').onchange=e=>{r[3]=e.target.value;apk.redraw();};
+    bg.querySelectorAll('[data-dopen]').forEach(b=>b.onclick=e=>{e.stopPropagation();open=+b.dataset.dopen;draw();});
+    const top=q('[data-dtop]');if(top)top.onclick=e=>{e.stopPropagation();rows.splice(open,1);r[1]='m';rows.unshift(r);open=0;draw();};
+    const del=q('[data-ddel]');if(del)del.onclick=e=>{e.stopPropagation();rows.splice(open,1);if(open===0&&rows[0][1]==='e')rows[0][1]='m';open=0;draw();};};
+  draw();
+  const typ=on=>{q('#dtyp').hidden=!on;q('#dadd').setAttribute('aria-expanded',String(on));};
+  q('#dadd').onclick=()=>typ(q('#dtyp').hidden);
+  bg.querySelectorAll('[data-dx]').forEach(b=>b.onclick=()=>{typ(false);rows.push(mk(b.dataset.dx));open=rows.length-1;draw();q('#dem').focus();});
+  q('#dekb').onclick=()=>kbPickSheet(rc=>{const r=rows[open];r[2]=kbName(rc);if(rc.rv&&CATS[rc.rv]!==undefined)r[3]=rc.rv;if(rc.link)r[9]=rc.link;draw();});
   q('#deidea').onclick=()=>{bg.remove();startEdit(y,w,d);};
   q('#dfull').onclick=()=>{bg.remove();startEdit(y,w,d);};
-  q('#dsave').onclick=async()=>{const t=q('#dem').value.trim();const l=q('#del').value.trim();
-    ieOpen=null;
-    if(t||dinOrig){din[2]=t;din[3]=q('#dec').value;din[9]=l?(/^https?:\/\//i.test(l)?l.slice(0,400):'https://'+l.slice(0,390)):'';din[10]=q('#den').value.trim().slice(0,300);if(dinOrig&&t&&famOf(t).key!==famOf(dinOrig[2]||'').key)din[11]=null;}
-    const nr=[];if(t)nr.push(din);for(const r of extra)if((r[2]||'').trim())nr.push(r);for(const r of other)nr.push(r);
-    const m=(W?W.m:[]).filter(x=>x[0]!==d).concat(nr);
-    try{await writeWeek(y,w,m,W?W.n:{},W?W.tag:'',W?W.f:{});bg.remove();apk.save(t);toast('Sparat');render0();}catch(e){toast(errMsg(e));}};}
+  q('#dsave').onclick=async()=>{ieOpen=null;
+    const nr=rows.filter(r=>(r[2]||'').trim()).map(r=>{const o=[...r],l=String(r[9]||'').trim();o[2]=r[2].trim();o[9]=l?(/^https?:\/\//i.test(l)?l.slice(0,400):'https://'+l.slice(0,390)):'';if(orig.get(r)&&famOf(o[2]).key!==famOf(orig.get(r)).key)o[11]=null;if(r===first)o[10]='';return o;});
+    // anteckningen hör till dagen och följer den översta rätten
+    if(nr.length)nr[0][10]=q('#den').value.trim().slice(0,300);
+    const m=(W?W.m:[]).filter(x=>x[0]!==d).concat(nr,other);
+    try{await writeWeek(y,w,m,W?W.n:{},W?W.tag:'',W?W.f:{});bg.remove();for(const [r,p] of picks)if(rows.includes(r)&&p!=='__hol'&&(r[2]||'').trim())artPickSet(r[2].trim(),p);toast('Sparat');render0();}catch(e){toast(errMsg(e));}};}
+// På högtidsdagar visas högtidsbilden, om man inte själv har valt en matbild för just den dagen
+const holFood=iso=>artMap().get(artKey('@'+iso))==='mat';
+const dishesOf=(W,d,ms)=>[...ms,...(W?W.m.filter(x=>x[0]===d&&x[1]==='e'):[])];
+function rowRec(W,d,ms){const L=dishesOf(W,d,ms);if(L.length>1){const h=dishMinis(L,'recbtn dmini');return h?`<span class="dminis">${h}</span>`:'';}
+  return ms.filter(x=>recHas(recOf(famOf(x[2]).key))).slice(0,1).map(x=>`<button class="recbtn" data-go="${slug(famOf(x[2]).key)}" aria-label="Visa recept för ${esc(x[2])}" title="Recept">📖</button>`).join('');}
+function dishThumb(x){const rc=todayRec(x),pid=rc&&rc.img&&rc.img[0];return pid&&!artOv(x[2])?`<span class="dart dart-ph">${imgTag(pid)}</span>`:dartHTML(x[2],x[3],'dart-m');}
+// Små runda genvägar till recepten när en dag har flera rätter
+function dishMinis(list,cls){return list.map(x=>{const k=famOf(x[2]).key,go=recHas(recOf(k))||!canWrite;if(!go&&cls!=='wbig-mini')return '';
+  return `<button type="button" class="${cls}"${go?` data-go="${slug(k)}"`:` data-todayadd="${esc(k)}" data-tn="${esc(famOf(x[2]).name||x[2])}"`} aria-label="${go?'Visa recept för':'Lägg till recept för'} ${esc(x[2])}" title="${esc(x[2])}">${dishThumb(x)}</button>`;}).join('');}
 function artOv(t){const o=artMap().get(artKey(t));if(!o||o==='__rec')return null;return DISH_ART.find(x=>x[0]===o)||null;}
 function recPid(t){try{const rs=recsOf(famOf(t).key);const r=rs.find(r=>r.img&&r.img[0])||null;return r?r.img[0]:null;}catch(e){return null;}}
 function artThumb(a){return DISH_PHOTO[a[0]]?`<span class="dart dph dph-${DISH_ART.indexOf(a)}"></span>`:`<span class="dart" style="background:${a[1]}"><span class="dart-i">${a[2]}</span></span>`;}
-function artPicker(box,getT,getC,cur0){let pk=cur0||null,touched=false;
+function artPicker(box,getT,getC,opt){const O=opt||{};let pk=O.cur||null,touched=!!O.cur;
   const draw=()=>{const t=String(getT()||'').trim();if(!t){box.innerHTML='';return;}const ps=dishPicks(t,getC());const rp=recPid(t);const o=artMap().get(artKey(t))||null;const cur=touched?pk:o;
-    const sel=cur==='__rec'&&rp?'__rec':(cur&&ps.some(a=>a[0]===cur)?cur:(rp?'__rec':ps[0][0]));
-    box.innerHTML='<small>Bild</small>'+(rp?`<button type="button" class="apk-b${sel==='__rec'?' sel':''}" data-pk="__rec" aria-label="Receptbild" title="Receptbild"><span class="dart dart-ph">${imgTag(rp)}</span></button>`:'')+ps.map(a=>`<button type="button" class="apk-b${a[0]===sel?' sel':''}" data-pk="${esc(a[0])}" aria-label="${esc(a[0])}" title="${esc(a[0])}">${artThumb(a)}</button>`).join('');};
-  box.addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;e.stopPropagation();pk=b.dataset.pk;touched=true;{const t=String(getT()||'').trim();if(t)artPickSet(t,pk);}draw();});
+    const sel=O.hol&&!holFood(O.iso)?'__hol':cur==='__rec'&&rp?'__rec':(cur&&ps.some(a=>a[0]===cur)?cur:(rp?'__rec':ps[0][0]));
+    box.innerHTML='<small>Bild</small>'+(O.hol?`<button type="button" class="apk-b${sel==='__hol'?' sel':''}" data-pk="__hol" aria-label="Högtidsbild" title="Högtidsbild"><span class="dart dart-hm"><img alt="" src="${O.hol}"></span></button>`:'')+(rp?`<button type="button" class="apk-b${sel==='__rec'?' sel':''}" data-pk="__rec" aria-label="Receptbild" title="Receptbild"><span class="dart dart-ph">${imgTag(rp)}</span></button>`:'')+ps.map(a=>`<button type="button" class="apk-b${a[0]===sel?' sel':''}" data-pk="${esc(a[0])}" aria-label="${esc(a[0])}" title="${esc(a[0])}">${artThumb(a)}</button>`).join('');};
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;e.stopPropagation();const v=b.dataset.pk;if(O.hol)artPickSet('@'+O.iso,v==='__hol'?'':'mat');if(v!=='__hol'){pk=v;touched=true;const t=String(getT()||'').trim();if(t)artPickSet(t,pk);if(O.onPick)O.onPick(pk);}draw();});
   draw();return {redraw:draw,save:t=>{if(touched&&String(t||'').trim())artPickSet(t,pk);}};}
 function dayArtHTML(y,w,W,d,cls){const ms=W?W.m.filter(x=>x[0]===d&&x[1]==='m'):[];const dt=addDays(isoMonday(y,w),d);
   const rc=ms.length?todayRec(ms[0]):null;const pid=rc&&rc.img&&rc.img[0];const iso=dt.toISOString().slice(0,10),hmD=holMealOn(iso);const hmI=hmD&&holDayImg(iso,hmD.m.t);
@@ -263,7 +285,7 @@ function openDaySheet(y,w,d){const W=getWeek(y,w);const dt=addDays(isoMonday(y,w
   const lbl=(isT?'Idag · ':'')+DAYN[d]+' '+dt.getUTCDate()+' '+MONS[dt.getUTCMonth()];
   const m=ms[0];const k=m?famOf(m[2]).key:'';const has=!!(m&&recHas(recOf(k)));
   const exs=extra.map(x=>x[1]==='p'?`<div class="dsh-ex"><small>NOTERING</small><span>${esc(x[2])}</span></div>`:`<div class="dsh-ex"><small>${x[1]==='l'?'LUNCH':'ÄVEN'}</small><span>${esc(x[2])}</span></div>`).join('');
-  const fi=calIcon(y,w,d,W,fest),art=fi?`<span class="dart dart-hm"><img alt="" src="${fi}"></span>`:dayArtHTML(y,w,W,d,'dart-xl');
+  const fi=ms.length&&holFood(iso)?'':calIcon(y,w,d,W,fest),art=fi?`<span class="dart dart-hm"><img alt="" src="${fi}"></span>`:dayArtHTML(y,w,W,d,'dart-xl');
   let h=`<h2 style="height:0;margin:0;overflow:hidden">${esc(lbl)}</h2><div class="dsh"><div class="dsh-top"><span class="dsh-art">${art}</span><div class="dsh-t"><small>${esc(lbl.toUpperCase())}</small><h3>${ms.length?ms.map(mealHTML).join(' / '):(hm?esc(hm.m.t):'Inget planerat än')}</h3></div></div>`;
   if(fest)h+=`<div class="dsh-f">${festLbl(fest)}</div>`;
   if(m){h+=has?`<div class="dsh-b"><button type="button" class="wbtn p" data-dgo>Öppna receptet</button></div>`:`<p class="dsh-no">Inget recept än</p>${canWrite?'<div class="dsh-b"><button type="button" class="wbtn" data-dlink>Koppla till recept</button><button type="button" class="wbtn" data-dadd>Skapa recept</button></div>':''}`;}
@@ -296,7 +318,7 @@ function openDaySheet(y,w,d){const W=getWeek(y,w);const dt=addDays(isoMonday(y,w
   if(q('[data-dedit]'))q('[data-dedit]').onclick=()=>{bg.remove();startEdit(y,w,d);};
   if(q('[data-dhol]'))q('[data-dhol]').onclick=()=>{bg.remove();const e=document.createElement('i');e.dataset.hmopen=hm.H.id+'|'+hm.m.id;document.body.appendChild(e);e.click();e.remove();};
 }
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-dsheet]');if(t){if(e.target.closest('.recbtn,.wbig-arr,.wbig-b'))return;const [yy,ww,dd]=t.dataset.dsheet.split('-').map(Number);if(canWrite&&t.closest('.wc-days')){const rw=t.closest('.wc-row,.tdaybox');const ex=rw&&rw.nextElementSibling;if(ex&&ex.classList.contains('ie-card')){ex.remove();return;}openDayEdit(yy,ww,dd,rw||null);return;}openDaySheet(yy,ww,dd);return;}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-dsheet]');if(t){if(e.target.closest('.recbtn,.wbig-arr,.wbig-b,.wbig-mini'))return;const [yy,ww,dd]=t.dataset.dsheet.split('-').map(Number);if(canWrite&&t.closest('.wc-days')){const rw=t.closest('.wc-row,.tdaybox');const ex=rw&&rw.nextElementSibling;if(ex&&ex.classList.contains('ie-card')){ex.remove();return;}openDayEdit(yy,ww,dd,rw||null);return;}openDaySheet(yy,ww,dd);return;}
   const c=e.target.closest&&e.target.closest('[data-cmw]');if(c){const [yy,ww]=c.dataset.cmw.split('-').map(Number);calMode='v';calPick=null;try{localStorage.setItem('matsedel-cal','v');}catch(x){}setHomeWeek(yy,ww,'');render0();window.scrollTo(0,0);return;}
   const l=e.target.closest&&e.target.closest('[data-wklist]');if(l){wkListOpen=!wkListOpen;try{localStorage.setItem('matsedel-wklist',wkListOpen?'1':'0');}catch(x){}keepScroll(()=>render0());}});
 // Pilen är en egen knapp: genväg till receptet eller menyn. Själva bilden öppnar dagens översiktskort.
@@ -308,25 +330,27 @@ function wkCircles(y,w,W,cur,mon,qe,pd){
   let c='';
   for(let d=0;d<7;d++){const ms=mealsOf(d),dt=addDays(mon,d),isT=cur&&d===td,on=d===wkSel,sz=[78,58,44,34][Math.min(Math.abs(d-wkSel),3)],SUM=[0,1,2,3,4,5,6].reduce((a,i)=>a+[78,58,44,34][Math.min(Math.abs(i-wkSel),3)],0);
     const rc=ms.length?todayRec(ms[0]):null;const pid=rc&&rc.img&&rc.img[0];
-    const iso=dt.toISOString().slice(0,10),hmD=holMealOn(iso);const hmI=hmD&&holDayImg(iso,hmD.m.t);const art=hmI?`<span class="dart dart-hm"><img alt="" src="${hmI}"></span>`:ms.length?(pid&&!artOv(ms[0][2])?`<span class="dart dart-ph">${imgTag(pid)}</span>`:dartHTML(ms[0][2],ms[0][3],'dart-m')):(fi=>fi?`<span class="dart dart-hm"><img alt="" src="${fi}"></span>`:'<span class="dart dart-e"></span>')(calIcon(y,w,d,W,festFor(y,w,d,W)));
+    const iso=dt.toISOString().slice(0,10),hi=ms.length&&holFood(iso)?'':calIcon(y,w,d,W,festFor(y,w,d,W));const art=hi?`<span class="dart dart-hm"><img alt="" src="${hi}"></span>`:ms.length?(pid&&!artOv(ms[0][2])?`<span class="dart dart-ph">${imgTag(pid)}</span>`:dartHTML(ms[0][2],ms[0][3],'dart-m')):'<span class="dart dart-e"></span>';
     c+=`<button type="button" class="wcir${on?' sel':''}${isT?' today':''}" style="width:min(${Math.max(sz,38)}px,calc((min(100vw,520px) - 72px) * ${(Math.max(sz,38)/SUM*0.97).toFixed(4)}))" data-wsel="${d}" data-wday="${y}-${w}-${d}" aria-label="${DAYN[d]} ${dt.getUTCDate()}${ms.length?': '+esc(ms[0][2]):', inget planerat'}" aria-pressed="${on}"><span class="wcir-a" style="--s:min(${sz}px,calc((min(100vw,520px) - 72px) * ${(sz/SUM*0.97).toFixed(4)}))">${art}</span><span class="wcir-d">${DAYS3[d]}</span><b>${dt.getUTCDate()}</b><i></i></button>`;}
   const d=wkSel,ms=mealsOf(d),dt=addDays(mon,d);
   const lbl=cur&&d===td?`Idag, ${DAYN[d].toLowerCase()} ${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]}`:`${DAYN[d]} ${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]}`;
   let card='';const hmS=holMealOn(dt.toISOString().slice(0,10));const hmo=hmS?`data-hmopen="${hmS.H.id}|${hmS.m.id}"`:'';
   const fest=festFor(y,w,d,W),fi=calIcon(y,w,d,W,fest);
-  if(fi){ // Helbild på högtidsdagar, med eller utan mat
+  const food=ms.length&&holFood(dt.toISOString().slice(0,10));
+  if(fi&&!food){ // Helbild på högtidsdagar, med eller utan mat
     const m=ms[0],k=m?famOf(m[2]).key:'',has=!!(m&&recHas(recOf(k)));
     const fn=fest?fest.t||FEST_NAME[fest.ic]||'Firande':'';
     const title=hmS?(hmS.m.d.slice(5)==='12-13'&&fn&&fn!==hmS.m.t?fn+' · '+hmS.m.t:hmS.m.t):fn;
     const sub=ms.length?ms.map(x=>x[2]).join(' / '):(hmS?holMealSum(hmS):'');
     const goA=hmS?` ${hmo}`:m?(has||!canWrite?` data-go="${slug(k)}"`:` data-todayadd="${esc(k)}" data-tn="${esc(famOf(m[2]).name||m[2])}" data-day="${y}-${w}-${d}"`):'';
     card=`<div class="wbig wbig-ov wbig-fest" data-dsheet="${y}-${w}-${d}" role="button" tabindex="0" aria-label="Dagens översikt: ${esc(title)}"><span class="wbig-m"><img alt="" decoding="sync" src="${holHeroSrc(fi)}"></span><span class="wbig-sc"></span><span class="wbig-badge">${lbl}</span>${goA?wkArr(goA,hmS?'Öppna menyn':'Öppna receptet'):''}<div class="wbig-ot"><h3>${esc(title)}</h3>${sub?`<p class="wbig-sub">${esc(sub)}</p>`:''}${hmS?'<div class="wbig-chips"><span>Öppna menyn ›</span></div>':m&&!has?'<div class="wbig-chips"><span>Inget recept än</span></div>':''}${!m&&!hmS&&canWrite?`<div class="wbig-b"><button type="button" class="wbtn p"${qe(y,w,d)}>Planera</button><button type="button" class="wbtn"${qe(y,w,d)} data-wqi="i">Idéer</button></div>`:''}</div></div>`;}
-  else if(hmS)card=`<div class="wbig wbig-e wbig-hm" data-dsheet="${y}-${w}-${d}" ${hmo} role="button" tabindex="0" aria-label="Öppna ${esc(hmS.m.t)}"><small>${lbl.toUpperCase()}</small><h3>${esc(hmS.m.t)}</h3><p>${esc(holMealSum(hmS))}</p><span class="wbig-hml">Öppna menyn ›</span></div>`;
+  else if(hmS&&!food)card=`<div class="wbig wbig-e wbig-hm" data-dsheet="${y}-${w}-${d}" ${hmo} role="button" tabindex="0" aria-label="Öppna ${esc(hmS.m.t)}"><small>${lbl.toUpperCase()}</small><h3>${esc(hmS.m.t)}</h3><p>${esc(holMealSum(hmS))}</p><span class="wbig-hml">Öppna menyn ›</span></div>`;
   else if(ms.length){const m=ms[0],k=famOf(m[2]).key,has=recHas(recOf(k));
     const btn=has||!canWrite?`<button type="button" class="wbtn p" data-go="${slug(k)}">Öppna receptet</button>`:`<button type="button" class="wbtn p" data-todayadd="${esc(k)}" data-tn="${esc(famOf(m[2]).name||m[2])}">Lägg till recept</button>`;
     const rc0=todayRec(m),pid0=rc0&&rc0.img&&rc0.img[0],a0=dishArt(m[2],m[3]),isPh=!!(pid0||(a0&&DISH_PHOTO[a0[0]]));
     const goA=has||!canWrite?` data-go="${slug(k)}"`:` data-todayadd="${esc(k)}" data-tn="${esc(famOf(m[2]).name||m[2])}" data-day="${y}-${w}-${d}"`;
-    card=`<div class="wbig wbig-ov${isPh?'':' lt'}" data-dsheet="${y}-${w}-${d}" role="button" tabindex="0" aria-label="Dagens översikt: ${esc(m[2])}">${wkMedia(m)}<span class="wbig-sc"></span><span class="wbig-badge">${lbl}</span>${wkArr(goA,has||!canWrite?'Öppna receptet':'Lägg till recept')}<div class="wbig-ot"><h3>${ms.map(mealHTML).join(' / ')}</h3><div class="wbig-chips">${wkCat(m)?`<span>${wkCat(m)}</span>`:''}${has?'':'<span>Inget recept än</span>'}</div></div></div>`;}
+    const minis=dishMinis([...ms.slice(1),...W.m.filter(x=>x[0]===d&&x[1]==='e')],'wbig-mini');
+    card=`<div class="wbig wbig-ov${isPh?'':' lt'}${minis?' multi':''}" data-dsheet="${y}-${w}-${d}" role="button" tabindex="0" aria-label="Dagens översikt: ${esc(m[2])}">${wkMedia(m)}<span class="wbig-sc"></span><span class="wbig-badge">${lbl}</span>${wkArr(goA,has||!canWrite?'Öppna receptet':'Lägg till recept')}${minis?`<div class="wbig-minis">${minis}</div>`:''}<div class="wbig-ot"><h3>${ms.map(mealHTML).join(' / ')}</h3><div class="wbig-chips">${wkCat(m)?`<span>${wkCat(m)}</span>`:''}${has?'':'<span>Inget recept än</span>'}</div></div></div>`;}
   else card=`<div class="wbig wbig-e"><div class="wbig-plate">${WK_PLATE}</div><small>${lbl.toUpperCase()}</small><h3>Inget planerat än</h3>${canWrite?`<p>Skriv in något, få idéer eller låt appen slumpa fram ett förslag.</p><div class="wbig-b"><button type="button" class="wbtn p"${qe(y,w,d)}>Planera</button><button type="button" class="wbtn"${qe(y,w,d)} data-wqi="i">Idéer</button></div><button type="button" class="wbig-lk"${qe(y,w,d)} data-wqi="r">Slumpa något åt oss</button>`:''}</div>`;
   const big=[0,1,2,3,4,5,6].reduce((a,i)=>a+[78,58,44,34][Math.min(Math.abs(i-wkSel),3)],0);
   return {card,circ:`<div class="wcirs" style="--wmax:min(78px,calc((min(100vw,520px) - 72px) * ${(78/big*0.97).toFixed(4)}))">${c}</div>`};}

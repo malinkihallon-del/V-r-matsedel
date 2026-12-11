@@ -1630,3 +1630,16 @@ body:not([data-theme]) header.top{visibility:hidden}
 /* Bildväljaren rymmer upp till sex val; kommentaren i omdömesrutan är frivillig och har därför lugn ram */
 .apk{flex-wrap:wrap;gap:6px}.apk .apk-b .dart{width:42px;height:42px}
 .rprompt .rp-c{border-color:var(--line)}.rprompt .rp-c:focus{border-color:var(--accent)}
+
+/* Dagens ruta med en rad per rätt, och små receptgenvägar när en dag har flera rätter */
+.dagr.many{border:1px solid var(--line);border-radius:18px;padding:8px 8px 2px;margin:0 0 8px}
+.dagr-h{display:flex;align-items:center;gap:12px;margin:0 4px 4px}.dagr-h small{margin-right:auto;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}.dagr-h button{border:0;background:none;color:var(--muted);text-decoration:underline;font:inherit;font-size:12px;padding:2px 0}
+.dagr-c{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);border-radius:999px;background:none;padding:5px 14px 5px 5px;margin:0 0 8px;font:inherit;color:var(--ink)}
+.dagr-c .dart{width:40px;height:40px;flex:none}.dagr-t{flex:1;min-width:0;display:flex;flex-direction:column}.dagr-t b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dagr-t small{font-size:11px;color:var(--muted)}
+.ie-card .addbtns.dtyp{margin-top:-4px}.apk .dart-hm img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.dminis{display:flex;gap:4px;flex:none;align-items:center}.tdaybox .dminis{margin-top:8px}
+.recbtn.dmini{padding:0;border:0;background:none;width:30px;height:30px;min-width:0;line-height:0}.recbtn.dmini .dart{width:30px;height:30px}
+.wbig-minis{position:absolute;right:12px;bottom:12px;z-index:3;display:flex;gap:6px}
+.wbig-mini{padding:0;border:2px solid var(--card);border-radius:50%;background:var(--card);line-height:0;box-shadow:0 2px 8px rgba(0,0,0,.25)}.wbig-mini .dart{width:44px;height:44px}
+.wbig.multi .wbig-ot{right:calc(var(--minis,1) * 54px + 16px)}
+.wbig.multi:has(.wbig-mini:nth-child(2)) .wbig-ot{--minis:2}.wbig.multi:has(.wbig-mini:nth-child(3)) .wbig-ot{--minis:3}
