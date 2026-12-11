@@ -59,7 +59,18 @@ function fbRowHTML(f){const dt=f.y?addDays(isoMonday(f.y,f.w),f.d):f.at?new Date
 function vFbHTML(g,e,vk,L){return `${L.length?`<div class="fb-dish">${L.map(fbRowHTML).join('')}</div>`:''}${canWrite?`<div class="rbox" style="margin-top:8px">${rateBtns(g.key,e.t,0,vk)}${kidBtns(g.key,e.t,0,vk)}</div><form data-vcf="${esc(vk)}" data-vt="${esc(e.t)}" style="display:flex;gap:6px;margin-top:8px"><input class="qeinput" maxlength="500" placeholder="Kommentar om den här varianten" aria-label="Kommentar om ${esc(e.t)}" style="flex:1;min-width:0"><button type="submit" class="btn small">Spara</button></form>`:''}`;}
 function vMark(g,vk,L){const s=rateVal(g.key,vk);return [s.r?RATE[s.r][0]:'',s.kid==='yum'?'😋':'',L.some(f=>f.c)?'💬':''].filter(Boolean).join(' ');}
 function oldRateHTML(g){const s=rateVal(g.key,'');if(!s.r&&!s.kid)return '';return `<div class="sumline"><span class="muted small">Tidigare betyg för hela rätten</span> ${[s.r?RATE[s.r][0]+' '+RATE[s.r][1]:'',s.kid==='yum'?'😋 Barnen gillar':''].filter(Boolean).join(' · ')}${canWrite?' <button type="button" class="gf-lnk" id="oldRate">Ta bort</button>':''}</div>`;}
-function renderRecOnly(v,r){const key=r.k;setHeader(r.t,[r.meal&&r.meal!=='middag'?rfMealName(r.meal):rvsOf(r).map(c=>CATS[c]).join(' och '),r.kok].filter(Boolean).join(' · '));
+// Rubriken på receptsidan: eget namn om ni valt ett, annars det gemensamma namnet för varianterna
+function dishRn(k){const p='rn:'+k+'=';const z=(home.tg||[]).find(x=>x.startsWith(p));return z?z.slice(p.length):'';}
+function dishHead(k,fb){const own=dishRn(k);if(own)return own;const rs=recsOf(k);if(!rs.length)return fb;
+  if(rs.length>1&&rvParts(rs).p>0){const s=rvStem(rs).replace(/[\s(,–-]+$/,'').replace(/\s+(med|och|på|i|&)$/i,'');if(s)return s;}
+  return String(rs[0].t||'').trim()||fb;}
+function dishTitle(k,fb,sub){setHeader(dishHead(k,fb),sub);if(!canWrite||!recsOf(k).length)return;
+  const h=$('#title'),t=document.createElement('span');t.className='ttl-ed';t.textContent=h.textContent;h.textContent='';h.appendChild(t);
+  t.onclick=()=>{if(t.isContentEditable)return;const old=t.textContent;t.contentEditable='plaintext-only';if(!t.isContentEditable)t.contentEditable='true';t.focus();try{const r=document.createRange();r.selectNodeContents(t);const q=getSelection();q.removeAllRanges();q.addRange(r);}catch(e){}
+    const done=()=>{t.onblur=null;t.onkeydown=null;t.contentEditable='false';const n=t.textContent.replace(/\s+/g,' ').trim().slice(0,60);if(n===old){t.textContent=old;return;}
+      const p='rn:'+k+'=';home.tg=(home.tg||[]).filter(z=>!z.startsWith(p));if(n)home.tg.push(p+n);saveHome('tg',true);t.textContent=dishHead(k,fb);toast(n?'Rubriken är ändrad':'Rubriken följer receptets namn igen');};
+    t.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();t.blur();}if(e.key==='Escape'){t.textContent=old;t.blur();}};t.onblur=done;};}
+function renderRecOnly(v,r){const key=r.k;dishTitle(key,r.t,[r.meal&&r.meal!=='middag'?rfMealName(r.meal):rvsOf(r).map(c=>CATS[c]).join(' och '),r.kok].filter(Boolean).join(' · '));
   let h='';
   h+=recBody(r,canWrite,undefined,{act:1,c:r.rv||'',gk:key});
   if(canWrite&&!recsOf(key).some(recOwnText))h+=`<div class="rt-none"><span>Finns receptet redan?</span><button type="button" id="rtLink">Koppla till recept</button></div>`;
@@ -86,7 +97,7 @@ function renderRatt(v){
   const list=[...g.all].sort((a,b)=>(b.y*1000+b.w*10+b.d)-(a.y*1000+a.w*10+a.d));
   const l=lastDone(g);const age=l?weekAge(l):0;
   const ago=!l?'':age<=0?'den här veckan':age===1?'förra veckan':age<52?`${age} veckor sedan`:`${Math.floor(age/52)} år sedan`;
-  {const kid=kidOf(g.key)==='yum'||kidLiked(g.key);const rsH=recsOf(g.key);const ttl=rsH.length===1&&rsH[0].t&&rsH[0].t.trim()?rsH[0].t.trim():g.t;setHeader(ttl,[`${g.n} ${g.n===1?'gång':'gånger'}`,ago?'senast '+ago:'',kid?'barnen gillar':''].filter(Boolean).join(' · '));}
+  {const kid=kidOf(g.key)==='yum'||kidLiked(g.key);dishTitle(g.key,g.t,[`${g.n} ${g.n===1?'gång':'gånger'}`,ago?'senast '+ago:'',kid?'barnen gillar':''].filter(Boolean).join(' · '));}
   const wd=[0,0,0,0,0,0,0];for(const x of g.all)wd[x.d]++;const topD=wd.indexOf(Math.max(...wd));
   const sc={},sa={};for(const x of g.all){const s=x.t.toLowerCase();const seen=new Set();
     for(const t of [...(x.tb||[]),...(x.gr||[])])seen.add(t);for(const [n,rx] of SIDE_RX)if(rx.test(s))seen.add(n);for(const t of seen)sc[t]=(sc[t]||0)+1;

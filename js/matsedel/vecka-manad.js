@@ -93,7 +93,7 @@ function renderMonth(v){
   {const c=v.querySelector('.wcirs');if(c)onSwipe(c,()=>stepDay(1),()=>stepDay(-1));}
   {const g=v.querySelector('.mcal-g');if(g)onSwipe(g,()=>nav(1,true),()=>nav(-1,true));}
   v.querySelectorAll('[data-mday]').forEach(b=>b.onclick=()=>{const [yy,ww,dd]=b.dataset.mday.split('-').map(Number);
-    if(homeWeek.y===yy&&homeWeek.w===ww&&wkSel===dd){openDaySheet(yy,ww,dd);return;}
+    if(homeWeek.y===yy&&homeWeek.w===ww&&wkSel===dd){showInList(yy,ww,dd);return;}
     homeWeek={y:yy,w:ww};wkSel=dd;wkSelKey=yy+'-'+ww;rer();
     const c=v.querySelector('.wcard');if(c&&c.getBoundingClientRect().top<0)c.scrollIntoView({block:'start',behavior:'smooth'});});
   {const cs=v.querySelector('#calStat');if(cs)cs.onclick=()=>go('arkiv');}
@@ -314,8 +314,11 @@ function wkCircles(y,w,W,cur,mon,qe,pd){
   const big=[0,1,2,3,4,5,6].reduce((a,i)=>a+[78,58,44,34][Math.min(Math.abs(i-wkSel),3)],0);
   return {card,circ:`<div class="wcirs" style="--wmax:min(78px,calc((min(100vw,520px) - 72px) * ${(78/big*0.97).toFixed(4)}))">${c}</div>`};}
 document.addEventListener('click',e=>{const ho=e.target.closest&&e.target.closest('[data-hmopen]');if(ho){const [hid,mid]=ho.dataset.hmopen.split('|');const H=home.hol.find(x=>x.id===hid),M=H&&H.meals.find(x=>x.id===mid);if(H){holOccH=H.id;holOcc=M?M.id:'';holOccName=M?M.t.toLowerCase():'';holDet=true;holMoveMode=false;holMemEdit=false;holFold.clear();holTab='food';go('hogtid-'+H.id);}return;}const b=e.target.closest&&e.target.closest('[data-wsel]');if(b){const [yy,ww,dd]=b.dataset.wday.split('-').map(Number);if(wkSel===dd&&b.classList.contains('sel')){showInList(yy,ww,dd);return;}wkSel=dd;keepScroll(()=>render0());return;}});
-// Andra trycket på den markerade cirkeln: öppna "Hela veckan" och scrolla till dagen
-function showInList(y,w,d){if(!wkListOpen){wkListOpen=true;try{localStorage.setItem('matsedel-wklist','1');}catch(x){}keepScroll(()=>render0());}
+// Andra trycket på den valda dagen: gå till veckovyn, öppna "Hela veckan" och scrolla till dagen
+function showInList(y,w,d){let redraw=false;
+  if(calMode==='m'){calMode='v';calPick=null;homeWeek={y,w};wkSel=d;wkSelKey=y+'-'+w;try{localStorage.setItem('matsedel-cal','v');}catch(x){}redraw=true;}
+  if(!wkListOpen){wkListOpen=true;try{localStorage.setItem('matsedel-wklist','1');}catch(x){}redraw=true;}
+  if(redraw)keepScroll(()=>render0());
   const t=document.querySelector(`.wc-days [data-dsheet="${y}-${w}-${d}"]`);const row=t&&t.closest('.wc-row,.tdaybox');if(row)row.scrollIntoView({block:'center',behavior:'smooth'});}
 // Fångas före knappens egen klickhanterare, som stoppar händelsen
 document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest('[data-wqi]');if(q){const id=q.dataset.wqi==='r'?'#qeRoll':'#qeSugBtn';setTimeout(()=>{const t=document.querySelector(id);t&&t.click();},300);}},true);

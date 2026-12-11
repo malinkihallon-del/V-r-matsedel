@@ -1601,3 +1601,18 @@ textarea,.ie-card textarea{border-radius:14px!important}
 .dsh-cadd{display:block;margin-top:8px;border:0;background:transparent;padding:6px 0;font:inherit;font-size:14px;font-weight:700;color:var(--accent);cursor:pointer}
 .dsh-c{display:block;box-sizing:border-box;width:100%;margin-top:10px;border:1px solid var(--line);border-radius:14px;background:var(--soft);color:var(--ink);padding:10px 12px;font:inherit;font-size:16px;resize:vertical}
 .hl-gadd1 .hl-gci,.hl-gadd1 .hl-gct b,.hl-gcard .hl-gci,.hl-gcard .hl-gct b{cursor:pointer}
+
+/* Rubrik som går att ändra på receptsidan */
+.ttl-ed{cursor:text}.ttl-ed[contenteditable=true],.ttl-ed[contenteditable=plaintext-only]{outline:0;border-bottom:2px dashed rgba(255,255,255,.55)}
+/* Skola & förskola: kompakt redigering under raden */
+.ev-r.open{background:var(--soft)}
+.ev-f{display:flex;flex-direction:column;gap:8px;padding:10px 0 12px;border-bottom:1px solid var(--line)}
+.ev-f input,.ev-f textarea{width:100%;box-sizing:border-box;margin:0;font-size:16px;padding:8px 12px;min-width:0}
+.ev-f textarea{min-height:0;border-radius:16px;resize:vertical}
+.ev-2{display:flex;gap:8px;align-items:center}
+.ev-2 input{flex:1}
+.ev-seg{display:flex;flex:none;border:1px solid var(--line);border-radius:999px;padding:2px}
+.ev-seg button{border:0;background:none;color:var(--ink);font:inherit;font-size:13px;border-radius:999px;padding:7px 9px;cursor:pointer}
+.ev-seg button.on{background:var(--head);color:var(--head-ink)}
+.ev-act{display:flex;justify-content:space-between;align-items:center}
+.ev-act .qelink{margin:0}
