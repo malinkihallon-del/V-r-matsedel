@@ -33,7 +33,7 @@ function autoSuggest(onlyDay){
   if(!editing||!canWrite)return 0;const {y,w}=editing;const cur=y===NOW.y&&w===NOW.w;const td=(today.getDay()+6)%7;
   const mRows=d=>editing.days[d].rows.filter(r=>r.s==='m');
   const isEmpty=d=>mRows(d).every(r=>!(r.full??r.t).trim());const isSug=d=>mRows(d).some(r=>r.sug);
-  const targets=onlyDay!==undefined?[onlyDay]:[0,1,2,3,4,5,6].filter(d=>(!cur||d>=td)&&(isEmpty(d)||mRows(d).some(r=>r.sug&&!r.sug.ok)));
+  const targets=onlyDay!==undefined?[onlyDay]:[0,1,2,3,4,5,6].filter(d=>(!cur||d>=td)&&!holMealOn(addDays(isoMonday(y,w),d).toISOString().slice(0,10))&&!bigDay(y,w,d)&&(isEmpty(d)||mRows(d).some(r=>r.sug&&!r.sug.ok)));
   if(!targets.length)return 0;const ctx=suggCtx(y,w);
   const T=new Set();editing.days.forEach((D,d)=>{if(targets.includes(d))return;D.rows.filter(r=>r.s==='m').forEach(r=>{const t=(r.full??r.t).trim();if(t)T.add(famOf(t).key);});});
   const isHolX=d=>!!holMood(y,w,d);const kd={};const free=targets.filter(d=>d<5&&!isHolX(d)).sort(()=>Math.random()-.5);
