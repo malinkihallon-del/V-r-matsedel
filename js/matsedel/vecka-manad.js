@@ -135,6 +135,8 @@ function artMap(){const tg=home&&home.tg;if(!tg)return new Map();if(artMap.c&&ar
 function artPickSet(t,name){const k=artKey(t);if(!k)return;const pre='im:'+k+'=';home.tg=(home.tg||[]).filter(z=>!(typeof z==='string'&&z.startsWith(pre)));if(name)home.tg.push((pre+String(name).slice(0,40)).slice(0,190));saveHome('tg',true);}
 const ART_FC=/fish ?(?:and|&|n) ?chips/i;
 const ART_RULES=[
+ [s=>/godis|fudge|marshmallow|polkagris|ischoklad|chokladtryff|(?:^|[^a-zåäö])(?:tec ?)?knäck(?![a-zåäö])|(?<!s)kola(?:kolor)?(?![a-zåäö])|karamell(?:er)?(?![a-zåäö])|toffee(?!.*(?:pudding|kaka|cake|pie))/i.test(s),'Godis'],
+ [s=>/sockerkaka|sandkaka|tigerkaka|kryddkaka|citronkaka|saffranskaka|mjuk kaka|pound ?cake|bundt|madeira ?cake|sticky toffee/i.test(s),'Sockerkaka'],
  [s=>!/soppa/i.test(s)&&/(?:mie|mee) ?goreng|(?:^|[^a-zåäö])(?:bami|bakmi)(?![a-zåäö])|yakisoba|lo ?mein|chow ?mein|japchae|pancit|pad ?see|pad ?thai|nudl|noodle/i.test(s),'Nudlar'],
  [s=>/tunnbröds?rull/i.test(s),'Korv'],
  [s=>!/sandwich|macka/i.test(s)&&/sunday ?(?:roast|dinner|lunch)|roast ?dinner|(?:christmas|xmas) ?dinner|thanksgiving|carvery|söndagsstek|yorkshire pudding|roast (?:beef|chicken|pork|lamb|turkey|gammon)|^\s*roast\s*$/i.test(s),'Roast dinner'],
@@ -174,7 +176,7 @@ function dishCands(t,c){const s=String(t||'');const out=[];const add=a=>{if(a&&!
   if(DISH_CAT[c])add(by(DISH_CAT[c]));return out;}
 function dishArt(t,c){const o=artMap().get(artKey(t));if(o){const a=DISH_ART.find(x=>x[0]===o);if(a)return a;}return dishCands(t,c)[0]||null;}
 // Närbesläktade bilder som fyller ut väljaren när rättens namn bara ger någon enstaka träff
-const ART_KIN=[['Nudlar','Kinamat','Asiatisk färs','Wontons'],['Pasta','Gratäng'],['Soppa','Krämig soppa','Gryta'],['Gryta','Ris & curry','Thaicurry'],['Kyckling','Panerad kyckling','Grillspett'],['Fisk','Lax','Torsk','Sprödbakad fisk','Räkor'],['Kött','Biff','Färs','Köttbullar','Färsbiffar','Roast dinner'],['Fläsk','Fläskstek','Bacon','Roast dinner'],['Korv','Grillkorv','Falukorv'],['Burgare','Snabbmat','Varm macka','Pommes'],['Tacos','Kebab'],['Färs','Cottage pie','Färsbiffar'],['Sallad','Rotfrukter'],['Potatis','Gratäng','Pommes'],['Tårta','Kakor','Bak']];
+const ART_KIN=[['Nudlar','Kinamat','Asiatisk färs','Wontons'],['Pasta','Gratäng'],['Soppa','Krämig soppa','Gryta'],['Gryta','Ris & curry','Thaicurry'],['Kyckling','Panerad kyckling','Grillspett'],['Fisk','Lax','Torsk','Sprödbakad fisk','Räkor'],['Kött','Biff','Färs','Köttbullar','Färsbiffar','Roast dinner'],['Fläsk','Fläskstek','Bacon','Roast dinner'],['Korv','Grillkorv','Falukorv'],['Burgare','Snabbmat','Varm macka','Pommes'],['Tacos','Kebab'],['Färs','Cottage pie','Färsbiffar'],['Sallad','Rotfrukter'],['Potatis','Gratäng','Pommes'],['Tårta','Sockerkaka','Kakor','Bak','Godis']];
 function dishPicks(t,c){const l=[];const add=x=>{if(l.length<5&&x&&!l.some(a=>a===x||DISH_PHOTO[a[0]]===DISH_PHOTO[x[0]]))l.push(x);};
   const hits=dishCands(t,c);hits.forEach(add);
   for(const a of [...l])for(const g of ART_KIN.filter(g=>g.includes(a[0])))for(const n of g)add(DISH_ART.find(z=>z[0]===n));
@@ -318,7 +320,7 @@ function openDaySheet(y,w,d){const W=getWeek(y,w);const dt=addDays(isoMonday(y,w
   if(q('[data-dedit]'))q('[data-dedit]').onclick=()=>{bg.remove();startEdit(y,w,d);};
   if(q('[data-dhol]'))q('[data-dhol]').onclick=()=>{bg.remove();const e=document.createElement('i');e.dataset.hmopen=hm.H.id+'|'+hm.m.id;document.body.appendChild(e);e.click();e.remove();};
 }
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-dsheet]');if(t){if(e.target.closest('.recbtn,.wbig-arr,.wbig-b,.wbig-mini'))return;const [yy,ww,dd]=t.dataset.dsheet.split('-').map(Number);if(canWrite&&t.closest('.wc-days')){const rw=t.closest('.wc-row,.tdaybox');const ex=rw&&rw.nextElementSibling;if(ex&&ex.classList.contains('ie-card')){ex.remove();return;}openDayEdit(yy,ww,dd,rw||null);return;}openDaySheet(yy,ww,dd);return;}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-dsheet]');if(t){if(e.target.closest('.recbtn,.wbig-arr,.wbig-b,button.wbig-mini'))return;const [yy,ww,dd]=t.dataset.dsheet.split('-').map(Number);if(canWrite&&t.closest('.wc-days')){const rw=t.closest('.wc-row,.tdaybox');const ex=rw&&rw.nextElementSibling;if(ex&&ex.classList.contains('ie-card')){ex.remove();return;}openDayEdit(yy,ww,dd,rw||null);return;}openDaySheet(yy,ww,dd);return;}
   const c=e.target.closest&&e.target.closest('[data-cmw]');if(c){const [yy,ww]=c.dataset.cmw.split('-').map(Number);calMode='v';calPick=null;try{localStorage.setItem('matsedel-cal','v');}catch(x){}setHomeWeek(yy,ww,'');render0();window.scrollTo(0,0);return;}
   const l=e.target.closest&&e.target.closest('[data-wklist]');if(l){wkListOpen=!wkListOpen;try{localStorage.setItem('matsedel-wklist',wkListOpen?'1':'0');}catch(x){}keepScroll(()=>render0());}});
 // Pilen är en egen knapp: genväg till receptet eller menyn. Själva bilden öppnar dagens översiktskort.
@@ -343,13 +345,15 @@ function wkCircles(y,w,W,cur,mon,qe,pd){
     const title=hmS?(hmS.m.d.slice(5)==='12-13'&&fn&&fn!==hmS.m.t?fn+' · '+hmS.m.t:hmS.m.t):fn;
     const sub=ms.length?ms.map(x=>x[2]).join(' / '):(hmS?holMealSum(hmS):'');
     const goA=hmS?` ${hmo}`:m?(has||!canWrite?` data-go="${slug(k)}"`:` data-todayadd="${esc(k)}" data-tn="${esc(famOf(m[2]).name||m[2])}" data-day="${y}-${w}-${d}"`):'';
-    card=`<div class="wbig wbig-ov wbig-fest" data-dsheet="${y}-${w}-${d}" role="button" tabindex="0" aria-label="Dagens översikt: ${esc(title)}"><span class="wbig-m"><img alt="" decoding="sync" src="${holHeroSrc(fi)}"></span><span class="wbig-sc"></span><span class="wbig-badge">${lbl}</span>${goA?wkArr(goA,hmS?'Öppna menyn':'Öppna receptet'):''}<div class="wbig-ot"><h3>${esc(title)}</h3>${sub?`<p class="wbig-sub">${esc(sub)}</p>`:''}${hmS?'<div class="wbig-chips"><span>Öppna menyn ›</span></div>':m&&!has?'<div class="wbig-chips"><span>Inget recept än</span></div>':''}${!m&&!hmS&&canWrite?`<div class="wbig-b"><button type="button" class="wbtn p"${qe(y,w,d)}>Planera</button><button type="button" class="wbtn"${qe(y,w,d)} data-wqi="i">Idéer</button></div>`:''}</div></div>`;}
+    const fm=dishMinis([...ms,...(ms.length&&W?W.m.filter(x=>x[0]===d&&x[1]==='e'):[])],'wbig-mini');
+    card=`<div class="wbig wbig-ov wbig-fest${fm?' multi':''}" data-dsheet="${y}-${w}-${d}" role="button" tabindex="0" aria-label="Dagens översikt: ${esc(title)}"><span class="wbig-m"><img alt="" decoding="sync" src="${holHeroSrc(fi)}"></span><span class="wbig-sc"></span><span class="wbig-badge">${lbl}</span>${goA?wkArr(goA,hmS?'Öppna menyn':'Öppna receptet'):''}${fm?`<div class="wbig-minis">${fm}</div>`:''}<div class="wbig-ot"><h3>${esc(title)}</h3>${sub?`<p class="wbig-sub">${esc(sub)}</p>`:''}${hmS?'<div class="wbig-chips"><span>Öppna menyn ›</span></div>':m&&!has?'<div class="wbig-chips"><span>Inget recept än</span></div>':''}${!m&&!hmS&&canWrite?`<div class="wbig-b"><button type="button" class="wbtn p"${qe(y,w,d)}>Planera</button><button type="button" class="wbtn"${qe(y,w,d)} data-wqi="i">Idéer</button></div>`:''}</div></div>`;}
   else if(hmS&&!food)card=`<div class="wbig wbig-e wbig-hm" data-dsheet="${y}-${w}-${d}" ${hmo} role="button" tabindex="0" aria-label="Öppna ${esc(hmS.m.t)}"><small>${lbl.toUpperCase()}</small><h3>${esc(hmS.m.t)}</h3><p>${esc(holMealSum(hmS))}</p><span class="wbig-hml">Öppna menyn ›</span></div>`;
   else if(ms.length){const m=ms[0],k=famOf(m[2]).key,has=recHas(recOf(k));
     const btn=has||!canWrite?`<button type="button" class="wbtn p" data-go="${slug(k)}">Öppna receptet</button>`:`<button type="button" class="wbtn p" data-todayadd="${esc(k)}" data-tn="${esc(famOf(m[2]).name||m[2])}">Lägg till recept</button>`;
     const rc0=todayRec(m),pid0=rc0&&rc0.img&&rc0.img[0],a0=dishArt(m[2],m[3]),isPh=!!(pid0||(a0&&DISH_PHOTO[a0[0]]));
     const goA=has||!canWrite?` data-go="${slug(k)}"`:` data-todayadd="${esc(k)}" data-tn="${esc(famOf(m[2]).name||m[2])}" data-day="${y}-${w}-${d}"`;
-    const minis=dishMinis([...ms.slice(1),...W.m.filter(x=>x[0]===d&&x[1]==='e')],'wbig-mini');
+    const holMini=fi?`<${hmS?`button type="button" ${hmo}`:'span'} class="wbig-mini" aria-label="${esc(hmS?'Öppna menyn för '+hmS.m.t:fest&&fest.t||'Högtid')}"><span class="dart dart-hm"><img alt="" src="${fi}"></span></${hmS?'button':'span'}>`:'';
+    const minis=holMini+dishMinis([...ms.slice(1),...W.m.filter(x=>x[0]===d&&x[1]==='e')],'wbig-mini');
     card=`<div class="wbig wbig-ov${isPh?'':' lt'}${minis?' multi':''}" data-dsheet="${y}-${w}-${d}" role="button" tabindex="0" aria-label="Dagens översikt: ${esc(m[2])}">${wkMedia(m)}<span class="wbig-sc"></span><span class="wbig-badge">${lbl}</span>${wkArr(goA,has||!canWrite?'Öppna receptet':'Lägg till recept')}${minis?`<div class="wbig-minis">${minis}</div>`:''}<div class="wbig-ot"><h3>${ms.map(mealHTML).join(' / ')}</h3><div class="wbig-chips">${wkCat(m)?`<span>${wkCat(m)}</span>`:''}${has?'':'<span>Inget recept än</span>'}</div></div></div>`;}
   else card=`<div class="wbig wbig-e"><div class="wbig-plate">${WK_PLATE}</div><small>${lbl.toUpperCase()}</small><h3>Inget planerat än</h3>${canWrite?`<p>Skriv in något, få idéer eller låt appen slumpa fram ett förslag.</p><div class="wbig-b"><button type="button" class="wbtn p"${qe(y,w,d)}>Planera</button><button type="button" class="wbtn"${qe(y,w,d)} data-wqi="i">Idéer</button></div><button type="button" class="wbig-lk"${qe(y,w,d)} data-wqi="r">Slumpa något åt oss</button>`:''}</div>`;
   const big=[0,1,2,3,4,5,6].reduce((a,i)=>a+[78,58,44,34][Math.min(Math.abs(i-wkSel),3)],0);
@@ -369,7 +373,7 @@ function scrubDays(c,pick,done){let x0=null,y0=0,d0=0,on=false,end=0;
   c.addEventListener('pointerdown',e=>{if(e.button>0)return;x0=e.clientX;y0=e.clientY;d0=wkSel;on=false;});
   c.addEventListener('pointermove',e=>{if(x0===null)return;const dx=e.clientX-x0;
     if(!on){if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(e.clientY-y0))return;on=true;try{c.setPointerCapture(e.pointerId);}catch(x){}}
-    const r=c.getBoundingClientRect();pick(Math.max(0,Math.min(6,d0+Math.round(dx/(r.width/7)))));});
+    const r=c.getBoundingClientRect();pick(Math.max(0,Math.min(6,d0+Math.round(dx/(r.width/10)))));});
   const up=()=>{x0=null;if(!on)return;on=false;end=Date.now();done();};
   c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
   c.addEventListener('click',e=>{if(Date.now()-end<400){e.stopPropagation();e.preventDefault();}},true);}

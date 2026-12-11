@@ -1643,3 +1643,6 @@ body:not([data-theme]) header.top{visibility:hidden}
 .wbig-mini{padding:0;border:2px solid var(--card);border-radius:50%;background:var(--card);line-height:0;box-shadow:0 2px 8px rgba(0,0,0,.25)}.wbig-mini .dart{width:44px;height:44px}
 .wbig.multi .wbig-ot{right:calc(var(--minis,1) * 54px + 16px)}
 .wbig.multi:has(.wbig-mini:nth-child(2)) .wbig-ot{--minis:2}.wbig.multi:has(.wbig-mini:nth-child(3)) .wbig-ot{--minis:3}
+
+/* Högtidsbilden i en liten cirkel på matbilden */
+.wbig-mini .dart-hm{display:block;width:44px;height:44px;border-radius:50%;overflow:hidden}.wbig-mini .dart-hm img{width:100%;height:100%;object-fit:cover}
