@@ -24,7 +24,7 @@ function rateWrite(k,t,vk,patch){let it=home.rate.find(x=>x.k===k);if(!it){it={k
   else Object.assign(it,patch);
   rateRoll(it);if(!rateKeep(it))home.rate=home.rate.filter(x=>x!==it);rateMap=null;saveHome('rate');}
 function setKid(k,t,v){const vk=rateVk(k,t);rateWrite(k,t,vk,{kid:rateVal(k,vk).kid===v?'':v});}
-function kidBtns(k,t,sm,vk){const on=rateVal(k,vk||rateVk(k,t)).kid==='yum';return `<span class="kidbar"><button class="rkid${on?' on':''}" data-kv="yum" aria-pressed="${on}"><span class="rkbox">${on?'✓':''}</span>Barnen gillar 😋</button></span>`;}
+function kidBtns(k,t,sm,vk){const on=rateVal(k,vk||rateVk(k,t)).kid==='yum';return `<span class="kidbar" ${rateData(k,t,vk)}><button type="button" class="rkid${on?' on':''}" data-kid="yum" aria-pressed="${on}"><span class="rkbox">${on?'✓':''}</span>Barnen gillar 😋</button></span>`;}
 function kidLiked(k){const r=recOf(k);return kidOf(k)==='yum'||(r&&(r.tags||[]).includes('barn'));}
 function recOf(k){return home.rec.find(r=>r.k===k)||null;}
 function recsOf(k){return home.rec.filter(r=>r.k===k);}
@@ -51,19 +51,18 @@ function rvLabel(rs,i){const P=rvParts(rs);const L=P.rest.map(x=>x?x.charAt(0).t
 function rvName(rs,i){if(rs.length<2)return rs[0].t;const P=rvParts(rs);const L=rvLabel(rs,i);if(!P.stem)return rs[i].t;if(!P.rest[i])return rvStem(rs);return P.p>0?rvStem(rs)+' ('+L+')':String(rs[i].t||'');}
 function setDishCat(k,t,c){let it=home.rate.find(x=>x.k===k);if(!it){it={k,t,r:'',kid:''};home.rate.push(it);}if(c)it.c=c;else delete it.c;if(!rateKeep(it))home.rate=home.rate.filter(x=>x!==it);rateMap=null;dnFor=null;seasonPicks=null;saveHome('rate');}
 function setRate(k,t,r){const vk=rateVk(k,t);rateWrite(k,t,vk,{r:(!r||rateVal(k,vk).r===r)?'':r});}
-function rateBtns(k,t,sm,vk){const cur=rateVal(k,vk||rateVk(k,t)).r;return `<span class="rseg" role="group" aria-label="Betyg">${['no','ok','fav'].map(r=>`<button class="rs r-${r}${cur===r?' on':''}" data-rv="${r}" aria-pressed="${cur===r}">${RATE[r][0]}<span>${RATE[r][1]}</span></button>`).join('')}</span>`;}
+const rateData=(k,t,vk)=>`data-rk="${esc(k)}" data-rt="${esc(t)}" data-vk="${esc(vk||rateVk(k,t))}"`;
+function rateBtns(k,t,sm,vk){const cur=rateVal(k,vk||rateVk(k,t)).r;return `<span class="rseg" role="group" aria-label="Betyg" ${rateData(k,t,vk)}>${['no','ok','fav'].map(r=>`<button type="button" class="rs r-${r}${cur===r?' on':''}" data-rv="${r}" aria-pressed="${cur===r}">${RATE[r][0]}<span>${RATE[r][1]}</span></button>`).join('')}</span>`;}
 function rerenderNow(){if(editing)keepScroll(()=>renderEdit($('#view')));else keepScroll(render);}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-kv],[data-rv],[data-rsend]');if(!b)return;e.preventDefault();e.stopPropagation();
-  const box=b.closest('.rbox');if(!box)return;
-  if(b.dataset.kv){b.classList.toggle('on');const bx=b.querySelector('.rkbox');if(bx)bx.textContent=b.classList.contains('on')?'✓':'';return;}
-  if(b.dataset.rv){const was=b.classList.contains('on');box.querySelectorAll('.rs').forEach(x=>x.classList.remove('on'));if(!was)b.classList.add('on');return;}
-  const k=b.dataset.rsend,t=b.dataset.rt;const sel=box.querySelector('.rs.on');const r=sel?sel.dataset.rv:'';const kid=!!box.querySelector('.rkid.on');
-  const vk=b.dataset.vk||rateVk(k,t),was=rateVal(k,vk);
-  if(!r&&!kid&&!was.r&&!was.kid){toast('Välj ett betyg först');return;}
-  rateWrite(k,t,vk,{r,kid:kid?'yum':(was.kid==='yum'?'':was.kid)});
-  toast((r?(r==='fav'?`❤️ ${t} sparad i kokboken`:r==='ok'?`👍 ${t}: bra`:`👎 ${t} föreslås inte mer`):'Betyget borttaget')+(kid?' · 😋 barnen gillar':''));
-  const card=b.closest('[data-rprompt]');if(card&&r)skipPrompt(card.dataset.rprompt);
-  if(b.closest('.betygcard')){if((r||kid)&&window.betygNext)window.betygNext();else renderBetyg($('#view'));}else rerenderNow();},true);
+// Betyg och "Barnen gillar" sparas direkt vid trycket
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kid],[data-rv]');if(!b)return;e.preventDefault();e.stopPropagation();
+  const g=b.closest('[data-rk]');if(!g||!canWrite)return;const k=g.dataset.rk,t=g.dataset.rt,vk=g.dataset.vk;
+  const on=!b.classList.contains('on');
+  if(b.dataset.kid){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);const bx=b.querySelector('.rkbox');if(bx)bx.textContent=on?'✓':'';rateWrite(k,t,vk,{kid:on?'yum':''});toast(on?'😋 Sparat: barnen gillar':'Borttaget');}
+  else{const r=on?b.dataset.rv:'';g.querySelectorAll('.rs').forEach(x=>{const o=on&&x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o);});rateWrite(k,t,vk,{r});
+    toast(r==='fav'?`❤️ ${t} sparad i kokboken`:r==='ok'?`👍 ${t}: bra`:r==='no'?`👎 ${t} föreslås inte mer`:'Betyget borttaget');
+    const card=b.closest('[data-rprompt]');if(card&&r)skipPrompt(card.dataset.rprompt);}
+  if(b.closest('#view [data-vc]'))rerenderNow();},true);
 // ----- dagen-efter-fråga -----
 function promptSkips(){try{return JSON.parse(localStorage.getItem('matsedel-betyg-skip')||'{}');}catch(e){return {};}}
 function skipPrompt(k){const s=promptSkips();s[k]=1;try{localStorage.setItem('matsedel-betyg-skip',JSON.stringify(s))}catch(e){}}
@@ -77,7 +76,7 @@ function ratePromptHTML(){
   for(const back of [1,2]){const dt=new Date(today.getFullYear(),today.getMonth(),today.getDate()-back);const iw=isoWeek(dt);const W=getWeek(iw.y,iw.w);if(!W)continue;const d=(dt.getDay()+6)%7;
     for(const x of W.m.filter(x=>x[0]===d&&x[1]==='m')){const k=famOf(x[2]).key;const g={k:x[4],c:x[3],t:x[2]};if(!okSuggest(g)||rateVal(k,vkOf(x[2])).r||sk[k]||out.some(o=>o.k===k))continue;out.push({k,t:x[2],when:back===1?'i går':'i förrgår'});}}
   if(!out.length)return '';const it=out[0];
-  return `<div class="card rprompt" data-rprompt="${esc(it.k)}"><button class="rx" data-rskip="${esc(it.k)}" aria-label="Inte nu">×</button><div class="rp-q">Hur blev <b>${esc(it.t)}</b> ${it.when}?</div><div class="rbox">${rateBtns(it.k,it.t,0,vkOf(it.t))}${kidBtns(it.k,it.t,0,vkOf(it.t))}<button class="btn primary rsend" data-vk="${esc(vkOf(it.t))}" data-rsend="${esc(it.k)}" data-rt="${esc(it.t)}">Spara</button></div></div>`;}
+  return `<div class="card rprompt" data-rprompt="${esc(it.k)}"><button class="rx" data-rskip="${esc(it.k)}" aria-label="Inte nu">×</button><div class="rp-q">Hur blev <b>${esc(it.t)}</b> ${it.when}?</div><div class="rbox">${rateBtns(it.k,it.t,0,vkOf(it.t))}${kidBtns(it.k,it.t,0,vkOf(it.t))}</div></div>`;}
 function bindRatePrompt(v){v.querySelectorAll('[data-rskip]').forEach(b=>b.onclick=()=>{skipPrompt(b.dataset.rskip);keepScroll(render);});}
 // ----- receptkort -----
 const imgCache=new Map();const imgWait=new Map();
