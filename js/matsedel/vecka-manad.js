@@ -100,7 +100,6 @@ function renderMonth(v){
     homeWeek={y:yy,w:ww};wkSel=dd;wkSelKey=yy+'-'+ww;rer();
     const c=v.querySelector('.wcard');if(c&&c.getBoundingClientRect().top<0)c.scrollIntoView({block:'start',behavior:'smooth'});});
   {const cs=v.querySelector('#calStat');if(cs)cs.onclick=()=>go('arkiv');}
-  {const ap=v.querySelector('#aiPlan');if(ap)ap.onclick=()=>openPlanAI();}
   // Rätt utan recept: meny ovanpå skärmen
   v.querySelectorAll('[data-todayadd]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.todayadd,tn=b.dataset.tn,day=b.dataset.day;
     const bg=sheetModal(`<h2>${esc(tn)}</h2><p class="hint" style="margin-top:0">Inget recept är kopplat till den här rätten än.</p><div class="hl-mlist"><button type="button" class="hl-mi" data-ta="link"><span>Koppla till recept i Kokboken</span></button><button type="button" class="hl-mi" data-ta="new"><span>Skapa nytt recept</span></button>${day?'<button type="button" class="hl-mi" data-ta="day"><span>Redigera dagen</span></button>':''}</div>`,tn);
@@ -233,29 +232,31 @@ function openDayEdit(y,w,d,anchor,noScroll){const W=getWeek(y,w);const dt=addDay
   const q=x=>bg.querySelector(x);let apk=null;
   const draw=()=>{const many=rows.length>1;
     q('#drows').innerHTML=rows.map((r,i)=>i!==open?`<button type="button" class="dagr-c" data-dopen="${i}" aria-expanded="false">${r[2]?dishThumb(parsed(r)):'<span class="dart dart-e"></span>'}<span class="dagr-t"><b>${esc(r[2]||'Ny rätt')}</b><small>${SL[r[1]]}</small></span><span class="caret">▾</span></button>`
-      :`<div class="dagr${many?' many':''}">${many?`<div class="dagr-h"><small>${SL[r[1]]}</small>${i?'<button type="button" data-dtop>Flytta överst</button>':''}<button type="button" data-ddel>Ta bort</button></div>`:''}
+      :`<div class="dagr${many?' many':''}">${many?`<div class="dagr-h"><button type="button" class="dagr-fold" data-dfold aria-expanded="true">${SL[r[1]]} ▴</button>${i?'<button type="button" data-dtop>Flytta överst</button>':''}<button type="button" data-ddel>Ta bort</button></div>`:''}
       <textarea id="dem" class="ie-big" rows="1" enterkeyhint="done" placeholder="${i?'Rättens namn':'Huvudrätt, t.ex. Fläskytterfilé'}">${esc(r[2]||'')}</textarea>
-      <div class="apk" id="apk"></div>
+      <div class="apk shut" id="apk"></div>
       <input id="del" value="${esc(r[9]||'')}" placeholder="Länk till receptet">
       <select id="dec">${Object.entries(CATS).map(([k,v])=>`<option value="${k}"${(r[3]||'')===k?' selected':''}>${esc(v)}</option>`).join('')}</select></div>`).join('');
-    const r=rows[open];
+    bg.querySelectorAll('[data-dopen]').forEach(b=>b.onclick=e=>{e.stopPropagation();open=+b.dataset.dopen;draw();});
+    const r=rows[open];if(!r)return;
+    {const box=q('#apk');box.addEventListener('click',e=>{if(!e.target.closest('[data-pk]'))return;if(box.classList.contains('shut')){e.stopPropagation();box.classList.remove('shut');}else box.classList.add('shut');},true);}
     const ta=q('#dem'),fit=()=>{ta.style.height='auto';if(ta.scrollHeight)ta.style.height=ta.scrollHeight+'px';};fit();setTimeout(fit,40);
     ta.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ta.blur();}};
     apk=artPicker(q('#apk'),()=>parsed(r)[2],()=>q('#dec').value,{cur:picks.get(r),onPick:p=>picks.set(r,p),...(open===0&&holSrc?{hol:holSrc,iso}:{})});
     {let tm;const a=apk;ta.addEventListener('input',e=>{r[2]=e.target.value.replace(/\n/g,' ');fit();clearTimeout(tm);tm=setTimeout(a.redraw,180);});}
     q('#del').oninput=e=>{r[9]=e.target.value;};
     q('#dec').onchange=e=>{r[3]=e.target.value;apk.redraw();};
-    bg.querySelectorAll('[data-dopen]').forEach(b=>b.onclick=e=>{e.stopPropagation();open=+b.dataset.dopen;draw();});
+    const fold=q('[data-dfold]');if(fold)fold.onclick=e=>{e.stopPropagation();open=-1;draw();};
     const top=q('[data-dtop]');if(top)top.onclick=e=>{e.stopPropagation();rows.splice(open,1);r[1]='m';rows.unshift(r);open=0;draw();};
     const del=q('[data-ddel]');if(del)del.onclick=e=>{e.stopPropagation();rows.splice(open,1);if(open===0&&rows[0][1]==='e')rows[0][1]='m';open=0;draw();};};
   draw();
   const typ=on=>{q('#dtyp').hidden=!on;q('#dadd').setAttribute('aria-expanded',String(on));};
   q('#dadd').onclick=()=>typ(q('#dtyp').hidden);
   bg.querySelectorAll('[data-dx]').forEach(b=>b.onclick=()=>{typ(false);rows.push(mk(b.dataset.dx));open=rows.length-1;draw();q('#dem').focus();});
-  q('#dekb').onclick=()=>kbPickSheet(rc=>{const r=rows[open];setDish(r,kbName(rc));if(rc.rv&&CATS[rc.rv]!==undefined)r[3]=rc.rv;if(rc.link)r[9]=rc.link;draw();});
+  q('#dekb').onclick=()=>kbPickSheet(rc=>{if(open<0)open=0;const r=rows[open];setDish(r,kbName(rc));if(rc.rv&&CATS[rc.rv]!==undefined)r[3]=rc.rv;if(rc.link)r[9]=rc.link;draw();});
   q('#deidea').onclick=()=>{const week=(W?W.m:[]).filter(x=>x[1]==='m'),cats={};for(const x of week){const k=x[3]||guessCat(x[2]);cats[k]=(cats[k]||0)+1;}
     const ctx={y,w,d,cats,names:new Set(week.map(x=>x[2].trim().toLowerCase())),keys:new Set(week.map(x=>famOf(x[2]).key))};
-    openSuggest(d,null,{y,w,ctx,modal:true,onPick:(name,c,sid)=>{const r=rows[open];setDish(r,name);r[3]=c&&CATS[c]!==undefined?c:catFor(name);
+    openSuggest(d,null,{y,w,ctx,modal:true,onPick:(name,c,sid)=>{if(open<0)open=0;const r=rows[open];setDish(r,name);r[3]=c&&CATS[c]!==undefined?c:catFor(name);
       const s=sid&&home.soon.find(z=>z.id===sid);if(s){wish.set(r,sid);if(s.link)r[9]=s.link;if(s.note&&!q('#den').value)q('#den').value=s.note;}draw();}});};
   q('#dsave').onclick=async()=>{ieOpen=null;
     const kept=rows.filter(r=>(r[2]||'').trim());const nr=kept.map(r=>{const o=parsed(r),l=String(r[9]||'').trim();if(!o[3]&&o[2]!==orig.get(r))o[3]=catFor(o[2]);o[9]=l?(/^https?:\/\//i.test(l)?l.slice(0,400):'https://'+l.slice(0,390)):'';if(orig.get(r)&&famOf(o[2]).key!==famOf(orig.get(r)).key)o[11]=null;if(r===first)o[10]='';return o;});
@@ -335,7 +336,7 @@ function openDaySheet(y,w,d){const W=getWeek(y,w);const dt=addDays(isoMonday(y,w
   if(q('[data-dedit]'))q('[data-dedit]').onclick=()=>{bg.remove();openDayEdit(y,w,d,null);};
   if(q('[data-dhol]'))q('[data-dhol]').onclick=()=>{bg.remove();const e=document.createElement('i');e.dataset.hmopen=hm.H.id+'|'+hm.m.id;document.body.appendChild(e);e.click();e.remove();};
 }
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-dsheet]');if(t){if(e.target.closest('.recbtn,.wbig-arr,.wbig-b,button.wbig-mini'))return;const [yy,ww,dd]=t.dataset.dsheet.split('-').map(Number);if(canWrite&&t.closest('.wc-days')){const rw=t.closest('.wc-row,.tdaybox');const ex=rw&&rw.nextElementSibling;if(ex&&ex.classList.contains('ie-card')){ex.remove();return;}openDayEdit(yy,ww,dd,rw||null);return;}openDaySheet(yy,ww,dd);return;}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-dsheet]');if(t){if(e.target.closest('.recbtn,.wfb-ic,.wfb-peek,.wbig-arr,.wbig-b,button.wbig-mini'))return;const [yy,ww,dd]=t.dataset.dsheet.split('-').map(Number);if(canWrite&&t.closest('.wc-days')){const rw=t.closest('.wc-row,.tdaybox');const ex=rw&&rw.nextElementSibling;if(ex&&ex.classList.contains('ie-card')){ex.remove();return;}openDayEdit(yy,ww,dd,rw||null);return;}openDaySheet(yy,ww,dd);return;}
   const c=e.target.closest&&e.target.closest('[data-cmw]');if(c){const [yy,ww]=c.dataset.cmw.split('-').map(Number);calMode='v';calPick=null;try{localStorage.setItem('matsedel-cal','v');}catch(x){}setHomeWeek(yy,ww,'');render0();window.scrollTo(0,0);return;}
   const l=e.target.closest&&e.target.closest('[data-wklist]');if(l){wkListOpen=!wkListOpen;try{localStorage.setItem('matsedel-wklist',wkListOpen?'1':'0');}catch(x){}keepScroll(()=>render0());}});
 // Pilen är en egen knapp: genväg till receptet eller menyn. Själva bilden öppnar dagens översiktskort.

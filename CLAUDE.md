@@ -36,7 +36,7 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 | `snabbredigering.js` | Snabbredigering av en middag |
 | `onskelista-planering.js` | Önskelista och planeringsval |
 | `sondag-omdomen.js`, `forberedelser.js`, `statistik-arkiv.js` | Omdömen, förberedelser, statistik och arkiv |
-| **`js/kokbok/`** | `kokbok.js` (listan), `rattsida.js`, `receptkort.js` (även bilduppladdning), `receptformular.js`, `receptimport.js`, `laga-mat.js`, `ideer.js`, `ai-forslag.js` |
+| **`js/kokbok/`** | `kokbok.js` (listan), `rattsida.js`, `receptkort.js` (även bilduppladdning), `receptformular.js`, `receptimport.js`, `laga-mat.js`, `ideer.js` |
 | **`js/hemma/`** | `hemma.js`, `lager.js` |
 | **`js/listor/`** | `listor.js`, `anteckningar.js` |
 | **`js/hogtider/`** | `hogtider.js` (innehåller även inbyggda ikoner, så vissa rader är enormt långa) |

@@ -140,9 +140,13 @@ function wfbGet(y,w){return (home.wfb||[]).find(e=>e.y===y&&e.w===w)||null;}
 function wfbEnsure(y,w){let e=wfbGet(y,w);if(!e){e={y,w,days:{},msgs:[],seen:{},lu:'',at:''};(home.wfb=home.wfb||[]).push(e);}return e;}
 function wfbUnseen(e){return !!(e&&meId&&e.lu&&!fbMine(e.lu)&&!Object.entries(e.seen).some(([k,v])=>fbMine(k)&&v>=e.at));}
 function wfbHas(e){return !!(e&&(e.msgs.length||Object.keys(e.days).length));}
-function wfbDayIc(y,w,d){const e=wfbGet(y,w);const o=e&&e.days[d];if(!o)return '';return `<span class="wfb-ic" title="${esc(o.c||WFB_R[o.r]&&WFB_R[o.r][1]||'')}">${o.r?WFB_R[o.r][0]:''}${o.c?'💬':''}</span>`;}
+function wfbDayIc(y,w,d){const e=wfbGet(y,w);const o=e&&e.days[d];if(!o)return '';return `<button type="button" class="wfb-ic" data-wfbd="${y}-${w}-${d}" aria-label="Visa kommentaren" aria-expanded="false">${o.r?WFB_R[o.r][0]:''}${o.c?'💬':''}</button>`;}
+function wfbPeek(btn){const row=btn.closest('.wc-row,.tdaybox,.m4r');if(!row)return;const old=row.querySelector('.wfb-peek');document.querySelectorAll('.wfb-peek').forEach(x=>x.remove());document.querySelectorAll('[data-wfbd]').forEach(x=>x.setAttribute('aria-expanded','false'));if(old)return;
+  const [y,w,d]=btn.dataset.wfbd.split('-').map(Number);const e=wfbGet(y,w);const o=e&&e.days[d];if(!o)return;const el=document.createElement('div');el.className='wfb-peek';
+  el.innerHTML=`<b>${fbMine(o.u)?'Du':esc(fbNm(o.u))}:</b> ${o.r?WFB_R[o.r][0]+' '+WFB_R[o.r][1]:''}${o.r&&o.c?' · ':''}${o.c?esc(o.c):''}`;row.appendChild(el);btn.setAttribute('aria-expanded','true');}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-wfbd]');if(b){ev.stopPropagation();ev.preventDefault();wfbPeek(b);}});
 function wfbHTML(y,w,has){const e=wfbGet(y,w);const fbOn=canWrite&&meId;const him=fbOn&&(!meOwner||meId==='lee');
-  if(!wfbHas(e))return him?`<div class="wfb-row">${has?`<button type="button" class="wfb-go" data-wfb="${y}-${w}">💬 Tyck till om veckan</button>`:''}<button type="button" class="wfb-go" data-wishpop>💭 Önska en rätt</button></div>`:fbOn&&!fbUser&&has?`<div class="wfb-row"><button type="button" class="wfb-go" data-wfbr="${y}-${w}">💬 Kommentera veckan</button></div>`:'';
+  if(!wfbHas(e))return him?`<div class="wfb-row">${has?`<button type="button" class="wfb-go" data-wfb="${y}-${w}">💬 Tyck till om veckan</button>`:''}<button type="button" class="wfb-go" data-wishpop>💭 Önska en rätt</button></div>`:fbOn&&!fbUser&&has?`<button type="button" class="wfb-lk" data-wfbr="${y}-${w}">Kommentera veckan ›</button>`:'';
   const W=getWeek(y,w);const mon=isoMonday(y,w);const un=wfbUnseen(e);
   const dl=Object.entries(e.days).sort((a,b)=>a[0]-b[0]).map(([d,o])=>{const dt=addDays(mon,+d);const ms=W?W.m.filter(x=>x[0]===+d&&x[1]==='m'):[];return `<div class="wfb-l"><b>${DAYS3[d]} ${dt.getUTCDate()}</b> ${o.r?WFB_R[o.r][0]+' '+WFB_R[o.r][1]:''}${o.c?`${o.r?' · ':''}<i>”${esc(o.c)}”</i>`:''}${ms[0]&&!o.c&&o.r==='swap'?` <small>(${esc(ms[0][2])})</small>`:''}</div>`;}).join('');
   const ml=e.msgs.map(m=>`<div class="wfb-m${fbMine(m.u)?' me':''}"><b>${fbMine(m.u)?'Du':esc(fbNm(m.u))}:</b> ${esc(m.c)}</div>`).join('');
@@ -175,14 +179,6 @@ function wfbDot(){const b=document.querySelector('.tabbar [data-tab="vecka"]');i
 
 // ----- recept: stegrader, kortversion
 
-async function rfApplyChanges(S,ch){const Sm=await smGetSample();if(!Sm)throw new Error('none');const ing=S.ing.filter(x=>x.trim()),st=S.steps.split('\n').filter(x=>x.trim());
-  const r=await Sm.json(`Du uppdaterar ett recept enligt användarens ändringar. Ändra BARA det ändringarna gäller: justera mängder, lägg till eller ta bort ingredienser som nämns, och justera steg som påverkas (t.ex. när en ny ingrediens ska tillsättas). Allt annat ska vara exakt likadant, rad för rad. Rader som börjar med "# " är rubriker – behåll dem.
-Ändringar: ${ch}
-Ingredienser (JSON): ${JSON.stringify(ing)}
-Steg (JSON): ${JSON.stringify(st)}
-Svara ENDAST med JSON: {"ing":[...],"steps":[...]}`,{modelTier:'quick',cache:false});
-  if(!r||!Array.isArray(r.ing)||!Array.isArray(r.steps))return null;const I=r.ing.filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim().slice(0,200)),T=r.steps.filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim().slice(0,600));
-  if(I.length<ing.length-3||T.length<st.length-2)return null;return {ing:I,steps:T.join('\n')};}
 function rfStRows(S,v2){const L=S.steps.split('\n').filter(l=>l.trim());const A=L.length?L:[''];let n=0;return A.map((l,k)=>{const hd=/^#/.test(l);if(!hd)n++;const tx=hd?l.replace(/^#+\s*/,''):rfStripNum(l);return `<div class="rfs${hd?' rfs-hd':''}">${v2?'':'<button type="button" class="rfh" aria-label="Flytta steget">⋮⋮</button>'}<span class="rfs-n">${hd?'':n}</span><textarea rows="1" data-h="${hd?1:''}" placeholder="${hd?'Rubrik, t.ex. Smet':k?'Nästa steg':'Fräs löken 5 min.'}">${esc(tx)}</textarea><span class="rfs-b"><button type="button" data-rfsdel="${k}" aria-label="Ta bort">×</button></span></div>`;}).join('');}
 function rfStSync(sh){const h=sh.querySelector('#rfSteps');if(!h)return;h.value=[...sh.querySelectorAll('.rfst textarea')].map(t=>{const v=t.value.replace(/\n+/g,' ').trim();return t.dataset.h&&v?'# '+v.replace(/^#+\s*/,''):v;}).filter(Boolean).join('\n');}
 function rfStFit(sh,one){for(const t of one?[one]:sh.querySelectorAll('.rfst textarea,.rfing textarea')){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px';}}
@@ -196,26 +192,9 @@ function rfShortRules(ing,steps){const L=String(steps||'').split('\n').map(x=>x.
     t=t.split(/(?<=[.!?])\s+/).filter(z=>!/^(det |this |that |don'?t |tips|obs|gärna |du kan |you can |if you|om du vill)/i.test(z)).join(' ');
     t=t.replace(/\s+[–—-]\s+[^.]*\./g,'.').replace(/\s{2,}/g,' ').replace(/\s+([,.])/g,'$1').trim();return t;}).filter(Boolean);
   return L.join(' ');}
-function rfShortCheck(ing,kort,steps){const low=kort.toLowerCase();const miss=[];
-  for(const l of String(ing||'').split('\n')){const n=rfIngName(l);if(!n||n.length<3)continue;const w=n.split(' ').filter(x=>x.length>=3&&!RF_ADJ.test(x));if(!w.length||w.some(x=>RF_STAPLE.test(x)))continue;if(!w.some(x=>low.includes(x.slice(0,Math.max(4,Math.min(x.length-2,6))))))miss.push(n);}
-  const nums=x=>new Set((String(x).match(/\d+(?:[–-]\d+)?\s*(?:min|minuter|tim|h|°)/gi)||[]).map(z=>z.replace(/\s+/g,'').replace(/minuter/,'min').toLowerCase()));
-  const a=nums(steps),b=nums(kort);const bad=[...b].filter(z=>a.size&&!a.has(z));return {miss,bad};}
-async function rfShortClaude(t,ing,steps,missFix){const S=await smGetSample();if(!S)throw new Error('none');
-  const sv=/[åäö]/i.test(ing+steps)||!/\b(the|and|with)\b/i.test(steps);
-  const prompt=`Skriv en kortversion av receptet "${t}", som "abbreviated recipe" hos RecipeTin Eats: ett eller två korta stycken, bara det man gör.
-Regler: Skriv på ${sv?'svenska':'samma språk som receptet'}. Stegen i den ordning man faktiskt gör dem ("Skär korven i slantar och stek", inte "Stek korven, skär i slantar"). Nämn varje ingrediens med namn (mängder behövs inte). Behåll alla tider och temperaturer exakt som i receptet. Inga förklaringar, tips eller "varför". Hitta inte på något.${missFix?' Förra försöket glömde: '+missFix.join(', ')+'. Ta med dem.':''}
-Ingredienser:
-${String(ing).slice(0,3000)}
-Gör så här:
-${String(steps).slice(0,5000)}
-Svara ENDAST med JSON: {"kort":"…"}`;
-  const r=await S.json(prompt,{modelTier:'quick',cache:false});const k=r&&typeof r.kort==='string'?r.kort.trim():'';if(!k)throw new Error('empty');return k.slice(0,3000);}
-async function rfShortUI(sh,S){const q=x=>sh.querySelector(x);const ta=q('#rfKort'),st=q('#rfKs'),btn=q('[data-rfkort]');rfStSync(sh);
-  const ing=[...sh.querySelectorAll('.rfing .rfv')].map(i=>i.value).filter(Boolean).join('\n'),steps=q('#rfSteps').value,t=(q('#rfT')||{}).value||'';
+function rfShortUI(sh,S){const q=x=>sh.querySelector(x);const ta=q('#rfKort'),st=q('#rfKs'),btn=q('[data-rfkort]');rfStSync(sh);
+  const ing=[...sh.querySelectorAll('.rfing .rfv')].map(i=>i.value).filter(Boolean).join('\n'),steps=q('#rfSteps').value;
   if(!steps.trim()){st.textContent='Skriv eller klistra in stegen först.';return;}
-  let k='',how='regler';btn.disabled=true;btn.textContent='✂️ Kortar …';
-  if(smOn()){try{k=await rfShortClaude(t,ing,steps);how='claude';let c=rfShortCheck(ing,k,steps);if(c.miss.length||c.bad.length){const k2=await rfShortClaude(t,ing,steps,[...c.miss,...c.bad]);const c2=rfShortCheck(ing,k2,steps);if(c2.miss.length+c2.bad.length<=c.miss.length+c.bad.length)k=k2;}}catch(e){k='';}}
-  if(!k){k=rfShortRules(ing,steps);how='regler';}
-  btn.disabled=false;btn.textContent='✂️ Korta ner';const old=ta.value;ta.value=k;S.kort=k;ta.style.height='auto';ta.style.height=(ta.scrollHeight+2)+'px';
-  const c=rfShortCheck(ing,k,steps);st.innerHTML=(how==='claude'?'✨ Förslag från Claude. ':'Förslag utan Claude – läs igenom och justera. ')+(how!=='claude'?'':c.miss.length?`<span style="color:#a15c00">⚠️ Nämns inte: ${esc(c.miss.join(', '))}. </span>`:'✓ Alla ingredienser nämns. ')+(how==='claude'&&c.bad.length?`<span style="color:#a15c00">⚠️ Kolla tiden: ${esc(c.bad.join(', '))}. </span>`:'')+(old.trim()?'<button type="button" class="qelink" id="rfKu">Ångra</button>':'')+' Originalet ändras inte.';
+  const k=rfShortRules(ing,steps);const old=ta.value;ta.value=k;S.kort=k;ta.style.height='auto';ta.style.height=(ta.scrollHeight+2)+'px';
+  st.innerHTML='Läs igenom och justera. '+(old.trim()?'<button type="button" class="qelink" id="rfKu">Ångra</button>':'')+' Originalet ändras inte.';
   const u=q('#rfKu');if(u)u.onclick=()=>{ta.value=old;S.kort=old;st.textContent='';};}

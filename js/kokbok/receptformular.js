@@ -1,55 +1,30 @@
 /* Kokboken: lägg till och redigera recept */
 function openRecipeAdd(o){o=o||{};const bg=sheet('','Nytt recept');const sh=bg.querySelector('.sheet');sh.classList.add('tall','ra-sheet');
-  let P=null,orig=null,conn=true,sv=false,dl=false,busy='',err='';const cache={};
-  const EN_RX=/\b(the|and|cups?|tbsp|tsp|large|chopped|minced|into|with|until|heat|add)\b/gi,US_RX=/\b(cups?|oz|ounces?|tbsp|tablespoons?|tsp|teaspoons?|lbs?|pounds?|°F|fahrenheit)\b/i;
+  let P=null,conn=true;
+  const EN_RX=/\b(the|and|cups?|tbsp|tsp|large|chopped|minced|into|with|until|heat|add)\b/gi;
   const allTx=()=>P?[P.title,...P.ing,P.steps].join('\n'):'';
   const matchG=()=>{const k=o.forceKey||famOf(P.title||o.title||'').key;const g=mGroups().find(x=>x.key===k);return g?{k,t:g.t,n:g.n}:o.forceKey?{k,t:o.title,n:0}:null;};
-  const step1=()=>{sh.innerHTML=`<h2>${o.title?'Recept till '+esc(o.title):'Nytt recept'}</h2><button type="button" class="ra-own ra-top" id="raImg">📷 Från skärmdump ›</button><input type="file" id="raFile" accept="image/*" multiple hidden><textarea id="raT" rows="6" class="ra-in" placeholder="Håll in här och välj Klistra in …"></textarea><div class="ra-hint">Öppna receptet, markera all text och kopiera. Klistra sedan in här.</div><textarea id="raCh" rows="2" class="ra-in" style="min-height:0;margin-top:10px" placeholder="Dina ändringar (valfritt) – t.ex. 2 dl ketchup räcker, tillsätt 400 g krossade tomater"></textarea><div class="rf-ksm" style="margin-top:8px"><button type="button" class="qelink" id="raSm"></button><span class="small muted" id="raSmH"></span></div><div id="raMsg" class="ra-err"></div><button type="button" class="btn primary ra-go" id="raGo" disabled>Läs in receptet</button><button type="button" class="ra-own" id="raOwn">eller skriv eget ›</button>`;
-    {const sb=sh.querySelector('#raSm'),sh2=sh.querySelector('#raSmH');const pt=()=>{sb.textContent='✨ Claude: '+(smOn()?'På':'Av');sh2.textContent=smOn()?'läser in dina ändringar och gör kortversionen':'allt görs utan Claude';};pt();sb.onclick=()=>{try{localStorage.setItem(SM_K,smOn()?'0':'1');}catch(e){}pt();};}
-    const T=sh.querySelector('#raT'),G=sh.querySelector('#raGo'),M=sh.querySelector('#raMsg');let shots=[];T.oninput=()=>{G.disabled=!T.value.trim()&&!shots.length;};
+  const step1=()=>{sh.innerHTML=`<h2>${o.title?'Recept till '+esc(o.title):'Nytt recept'}</h2><textarea id="raT" rows="6" class="ra-in" placeholder="Håll in här och välj Klistra in …"></textarea><div class="ra-hint">Öppna receptet, markera all text och kopiera. Klistra sedan in här.</div><div id="raMsg" class="ra-err"></div><button type="button" class="btn primary ra-go" id="raGo" disabled>Läs in receptet</button><button type="button" class="ra-own" id="raOwn">eller skriv eget ›</button>`;
+    const T=sh.querySelector('#raT'),G=sh.querySelector('#raGo'),M=sh.querySelector('#raMsg');T.oninput=()=>{G.disabled=!T.value.trim();};
     sh.querySelector('#raOwn').onclick=()=>{bg.remove();openRecipeForm({src:null,kind:'rec',title:o.title,forceKey:o.forceKey,after:o.after});};
-    {const BI=sh.querySelector('#raImg'),FI=sh.querySelector('#raFile');BI.onclick=()=>FI.click();
-      FI.onchange=()=>{const fl=[...FI.files].filter(f=>/^image\//.test(f.type)).slice(0,6);FI.value='';if(!fl.length)return;shots=fl;BI.textContent='📷 '+fl.length+(fl.length===1?' skärmdump vald':' skärmdumpar valda')+' · byt ›';G.disabled=false;M.textContent='';sh.querySelector('#raCh').focus();toast('Skriv gärna dina ändringar och tryck Läs in receptet');};
-      const runShots=async()=>{const fl=shots;const BI=sh.querySelector('#raImg');
-        M.textContent='';G.disabled=true;BI.disabled=true;const t0=G.textContent;G.textContent='Claude läser skärmdumparna …';
-        const fail=m=>{M.textContent=m;G.disabled=false;BI.disabled=false;G.textContent=t0;};
-        try{const R=await rfShotsRecipe(fl,((sh.querySelector('#raCh')||{}).value||'').trim());
-          P={title:String(o.title||R.title||'').slice(0,100),ing:R.ing,steps:R.steps,port:R.port,min:R.min,link:''};
-          orig=JSON.parse(JSON.stringify(P));sv=false;dl=false;
-          {const en=(allTx().match(EN_RX)||[]).length;if(en<8){bg.remove();openRecipeForm({src:null,kind:'rec',title:o.title||P.title,forceKey:o.forceKey,after:o.after,prefill:P,changes:''});toast('Kolla att allt stämmer – du kan ändra fritt');return;}}
-          step2();
-        }catch(e){fail(rfShotsErr(e));}};sh._runShots=runShots;}
-    G.onclick=async()=>{const txt=T.value.trim();if(!txt&&shots.length){sh._runShots();return;}if(!txt)return;M.textContent='';
+    G.onclick=async()=>{const txt=T.value.trim();if(!txt)return;M.textContent='';
       if(/^https?:\/\/\S+$/i.test(txt)){G.disabled=true;G.textContent='Hämtar receptet…';const p=await rfFetchRecipe(txt);G.disabled=false;G.textContent='Läs in receptet';
         if(p&&(p.ing.length||p.steps)){P={title:o.title||p.title||'',ing:p.ing.map(rfClean).filter(Boolean),steps:(p.steps||'').split('\n').map(x=>rfStripNum(rfClean(x))).filter(Boolean).join('\n'),port:p.port||'',min:p.min||0,link:txt};}
         else{M.textContent='Länkar kan inte hämtas härifrån. Kopiera texten på receptsidan och klistra in den här i stället.';return;}}
       else{const p=parseRecipeText(txt);if(!p||(!p.ing.length&&!p.steps)){M.textContent='Jag hittade inget recept i texten. Ta med ingredienser och instruktioner.';return;}
         P={title:o.title||p.title||'',ing:p.ing.map(rfClean).filter(Boolean),steps:(p.steps||'').split('\n').map(x=>rfStripNum(rfClean(x))).filter(Boolean).join('\n'),port:p.port||'',min:p.min||0,link:p.link||''};}
-      orig=JSON.parse(JSON.stringify(P));sv=false;dl=false;
-      {const en=(allTx().match(EN_RX)||[]).length;const ch=(sh.querySelector('#raCh')||{}).value||'';if(en<8||ch.trim()){bg.remove();openRecipeForm({src:null,kind:'rec',title:o.title||P.title,forceKey:o.forceKey,after:o.after,prefill:P,changes:ch.trim()});return;}}
+            {const en=(allTx().match(EN_RX)||[]).length;if(en<8){bg.remove();openRecipeForm({src:null,kind:'rec',title:o.title||P.title,forceKey:o.forceKey,after:o.after,prefill:P});return;}}
       step2();};
     setTimeout(()=>T.focus(),80);};
-  const ai=async()=>{const k=(sv?'s':'')+(dl?'d':'');if(!k){P={...JSON.parse(JSON.stringify(orig)),title:P.title};step2();return;}if(cache[k]){P=JSON.parse(JSON.stringify(cache[k]));step2();return;}
-    busy='Gör om receptet…';err='';step2();let sample=null;try{sample=await window.claude.use('sample');}catch(e){}
-    if(!sample){busy='';err='Den här funktionen finns inte här just nu.';sv=dl=false;step2();return;}
-    const want=[sv?'Översätt allt till naturlig svenska (titel, ingredienser, steg).':'Behåll språket.',dl?'Gör om amerikanska mått (cups, oz, lb, tbsp, tsp, °F) till svenska mått: dl, g, msk, tsk, krm, °C. Avrunda rimligt.':'Behåll måtten som de är.'].join(' ');
-    try{const r=await sample.json(`Du hjälper en svensk familj att spara ett recept. ${want} Ändra inget annat, lägg inte till eller ta bort ingredienser eller steg. Svara bara med JSON på formen {"title":string,"ing":[string],"steps":[string]}.\n\nRecept:\n${JSON.stringify({title:orig.title,ing:orig.ing,steps:orig.steps.split('\n')})}`,{modelTier:'quick'});
-      if(!r||!Array.isArray(r.ing))throw new Error('format');P={...orig,title:String(r.title||orig.title).slice(0,100),ing:r.ing.map(x=>String(x).slice(0,200)).filter(Boolean),steps:(Array.isArray(r.steps)?r.steps:[]).map(x=>String(x).slice(0,600)).filter(Boolean).join('\n')||orig.steps};cache[k]=JSON.parse(JSON.stringify(P));busy='';}
-    catch(e){busy='';err=e&&e.code==='not_granted'?'Claude fick inte hjälpa till den här gången.':e&&e.code==='rate_limited'?'För många förfrågningar just nu. Prova igen om en stund.':'Det gick inte att göra om receptet. Prova igen.';if(sv&&!cache[k])sv=sv;}
-    step2();};
-  const step2=()=>{const g=matchG();const isEn=(orig?[orig.title,...orig.ing,orig.steps].join(' '):'').match(EN_RX);const showSv=(isEn&&isEn.length>=3)||sv,showDl=US_RX.test(orig?[...orig.ing,orig.steps].join(' '):'')||dl;
-    const host=P.link?P.link.replace(/^https?:\/\/(www\.)?/,'').split('/')[0]:'';const meta=[P.port?P.port+' portioner':'',P.min?P.min+' min':'',host].filter(Boolean).join(' · ');
+  const step2=()=>{const g=matchG();    const host=P.link?P.link.replace(/^https?:\/\/(www\.)?/,'').split('/')[0]:'';const meta=[P.port?P.port+' portioner':'',P.min?P.min+' min':'',host].filter(Boolean).join(' · ');
     sh.innerHTML=`<div class="ra-h"><button type="button" class="hl-fmb" id="raBack">‹ Tillbaka</button><b>Granska</b><span></span></div>
     <div class="ra-card"><input class="ra-title" id="raTitle" value="${esc(P.title)}" placeholder="Vad heter receptet?" aria-label="Receptets namn">${meta?`<div class="ra-meta">${esc(meta)}</div>`:''}
     ${g?`<button type="button" class="ra-conn${conn?' on':''}" id="raConn"><span>Koppla till <b>${esc(g.t)}</b>${g.n?` · lagad ${g.n} ${g.n===1?'gång':'gånger'}`:''}</span><i>${conn?'✓':''}</i></button>`:''}
-    ${showSv||showDl?`<div class="ra-tg">${showSv?`<button type="button" class="${sv?'on':''}" id="raSv"${busy?' disabled':''}>Översätt till svenska</button>`:''}${showDl?`<button type="button" class="${dl?'on':''}" id="raDl"${busy?' disabled':''}>Gör om till dl/msk</button>`:''}</div>`:''}
-    ${busy?`<div class="ra-busy">${esc(busy)}</div>`:''}${err?`<div class="ra-err">${esc(err)}</div>`:''}
     <div class="ra-sec"><b>Ingredienser</b><button type="button" class="gf-lnk" data-raedit>Ändra</button></div>${P.ing.map(x=>`<div class="ra-ing">${esc(x)}</div>`).join('')||'<div class="muted small">Inga hittades</div>'}
     <div class="ra-sec"><b>Gör så här</b><button type="button" class="gf-lnk" data-raedit>Ändra</button></div>${(()=>{let rn=0;return P.steps.split('\n').filter(Boolean).map(x=>/^#/.test(x)?`<div class="ra-sh">${esc(x.replace(/^#+\s*/,''))}</div>`:`<div class="ra-st"><b>${++rn}</b><span>${esc(x)}</span></div>`).join('')||'<div class="muted small">Inga steg hittades</div>';})()}</div>
-    <div class="hl-stk"><button type="button" class="btn primary" id="raSave" style="width:100%"${busy?' disabled':''}>Spara recept</button></div>`;sh.scrollTop=0;
+    <div class="hl-stk"><button type="button" class="btn primary" id="raSave" style="width:100%">Spara recept</button></div>`;sh.scrollTop=0;
     const ti=sh.querySelector('#raTitle');ti.oninput=()=>{P.title=ti.value;};ti.onchange=()=>{if(!o.forceKey)step2();};
     sh.querySelector('#raBack').onclick=step1;const c=sh.querySelector('#raConn');if(c)c.onclick=()=>{conn=!conn;step2();};
-    const a=sh.querySelector('#raSv');if(a)a.onclick=()=>{sv=!sv;ai();};const b=sh.querySelector('#raDl');if(b)b.onclick=()=>{dl=!dl;ai();};
     sh.querySelectorAll('[data-raedit]').forEach(x=>x.onclick=()=>{const g2=matchG();bg.remove();openRecipeForm({src:{t:P.title,ing:P.ing.join('\n'),steps:P.steps,port:P.port?String(P.port):'4',time:rfTimeFromMin(P.min),link:P.link||''},kind:'rec',title:P.title,forceKey:conn&&g2?g2.k:o.forceKey,after:o.after});});
     sh.querySelector('#raSave').onclick=()=>{const t0=cap1(String(P.title||'').trim()).slice(0,100);if(!t0){toast('Skriv vad receptet heter');ti.focus();return;}const g2=matchG();const k=conn&&g2?g2.k:famOf(t0).key;
       const prev=home.rec.find(x=>x.k===k&&!(x.ing||x.steps))||null;const meal=g2&&conn?'middag':rkGuessMeal(t0);
@@ -58,19 +33,14 @@ function openRecipeAdd(o){o=o||{};const bg=sheet('','Nytt recept');const sh=bg.q
       sh.innerHTML=`<div class="ra-done"><div class="ra-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>Sparat i Kokboken</h2><p>${g2&&conn&&g2.n?`Receptet ligger nu på ${esc(g2.t)}, bredvid de ${g2.n} gånger ni lagat den.`:'Receptet finns nu i Kokboken.'}</p><button type="button" class="btn primary" id="raOpen" style="width:100%">Öppna receptet</button></div>`;
       sh.querySelector('#raOpen').onclick=()=>{bg.remove();if(o.after&&o.forceKey)o.after();else go(slug(k));};};};
   step1();}
-function openRecipeImport(onApply){const bg=sheet(`<h2>✨ Importera recept</h2><p class="hint" style="margin-top:0">Klistra in en webbadress eller hela receptet som text, så fyller jag i formuläret åt dig.</p><textarea id="riT" rows="10" class="qeinput" placeholder="https://…  eller klistra in hela recepttexten här" style="width:100%;box-sizing:border-box"></textarea><div class="rf-ksm"><button type="button" class="qelink" id="riSm"></button><span class="small muted" id="riSmH"></span></div><textarea id="riCh" rows="2" class="qeinput" style="width:100%;box-sizing:border-box;margin-top:8px" placeholder="Dina ändringar (valfritt) – t.ex. halvera mängderna, byt grädde mot havregrädde"></textarea><div id="riMsg" class="hint"></div><button type="button" class="qelink" id="riImg">📷 Eller välj skärmdumpar av receptet</button><input type="file" id="riFile" accept="image/*" multiple hidden><div class="tagbtns"><button class="btn" data-close>Avbryt</button><button class="btn primary" id="riGo">Tolka recept</button></div>`,'Importera recept');
-  {const sb=bg.querySelector('#riSm'),hh=bg.querySelector('#riSmH');const pt=()=>{sb.textContent='✨ Claude: '+(smOn()?'På':'Av');hh.textContent=smOn()?'gör också en kortversion':'delar bara upp texten';};pt();sb.onclick=()=>{try{localStorage.setItem(SM_K,smOn()?'0':'1');}catch(e){}pt();};}
-  bg.querySelector('.sheet').classList.add('tall');const T=bg.querySelector('#riT'),M=bg.querySelector('#riMsg'),B=bg.querySelector('#riGo');const CH=()=>((bg.querySelector('#riCh')||{}).value||'').trim();setTimeout(()=>T.focus(),60);
-  {const BI=bg.querySelector('#riImg'),FI=bg.querySelector('#riFile');BI.onclick=()=>FI.click();
-    FI.onchange=async()=>{const fl=[...FI.files].filter(f=>/^image\//.test(f.type)).slice(0,6);FI.value='';if(!fl.length)return;M.textContent='Claude läser skärmdumparna …';BI.disabled=true;B.disabled=true;
-      try{const R=await rfShotsRecipe(fl,(bg.querySelector('#riCh').value||'').trim());bg.remove();onApply({title:R.title,port:R.port,min:R.min,ing:R.ing,steps:R.steps,temp:R.temp},`✨ Receptet är inläst från skärmdumparna: ${R.ing.length} ingredienser och ${R.steps?R.steps.split('\n').length:0} steg. Kolla att allt stämmer.`);}
-      catch(e){M.textContent=rfShotsErr(e);BI.disabled=false;B.disabled=false;}};}
+function openRecipeImport(onApply){const bg=sheet(`<h2>✨ Importera recept</h2><p class="hint" style="margin-top:0">Klistra in en webbadress eller hela receptet som text, så fyller jag i formuläret åt dig.</p><textarea id="riT" rows="10" class="qeinput" placeholder="https://…  eller klistra in hela recepttexten här" style="width:100%;box-sizing:border-box"></textarea><div id="riMsg" class="hint"></div><div class="tagbtns"><button class="btn" data-close>Avbryt</button><button class="btn primary" id="riGo">Tolka recept</button></div>`,'Importera recept');
+  bg.querySelector('.sheet').classList.add('tall');const T=bg.querySelector('#riT'),M=bg.querySelector('#riMsg'),B=bg.querySelector('#riGo');setTimeout(()=>T.focus(),60);
   B.onclick=async()=>{const txt=T.value.trim();if(!txt){T.focus();return;}
     if(/^https?:\/\/\S+$/i.test(txt)){B.disabled=true;M.textContent='Hämtar receptet…';const p=await rfFetchRecipe(txt);B.disabled=false;
-      if(p&&(p.ing.length||p.steps)){bg.remove();onApply({...p,link:txt},'✨ Receptet hämtades från sidan. Kolla att allt stämmer.',CH());}
+      if(p&&(p.ing.length||p.steps)){bg.remove();onApply({...p,link:txt},'✨ Receptet hämtades från sidan. Kolla att allt stämmer.');}
       else{bg.remove();onApply({link:txt},'Sajten tillät inte automatisk hämtning – kopiera bara texten på receptsidan och klistra in den här så delar jag upp den åt dig!');}return;}
     const p=parseRecipeText(txt);if(!p||(!p.ing.length&&!p.steps&&!p.title)){M.textContent='Jag hittade inget recept i texten. Prova att klistra in ingredienser och instruktioner.';return;}
-    const ch1=CH();bg.remove();onApply(p,`✨ Receptet är tolkat: ${p.ing.length} ingredienser och ${p.steps?p.steps.split('\n').length:0} steg. Kolla att allt stämmer.`,ch1);};}
+    bg.remove();onApply(p,`✨ Receptet är tolkat: ${p.ing.length} ingredienser och ${p.steps?p.steps.split('\n').length:0} steg. Kolla att allt stämmer.`);};}
 function rfDeg(t){return String(t||'').replace(/(\d+)\s*(?:°\s*c\b|°|grader|grad|c\b)(?!\s*°)/gi,'$1°C').replace(/(\d+)\s*°C\s*varmluft/gi,'$1°C varmluft');}
 function rfDraftGet(){try{return JSON.parse(localStorage.getItem('matsedel-rf-draft')||'null')}catch(e){return null}}
 function rfDraftClear(){try{localStorage.removeItem('matsedel-rf-draft')}catch(e){}}
@@ -93,11 +63,11 @@ function openRecipeForm(o){o=o||{};const src=o.src||null;const kind=o.kind||'rec
   if(inl){setHeader(src?'Redigera recept':'Nytt recept',src&&src.t?src.t:'');bg=document.createElement('div');bg.className='rfinline';sh=document.createElement('div');sh.className='rfsheet rfin';bg.appendChild(sh);o.mount.innerHTML='';o.mount.appendChild(bg);try{window.scrollTo(0,0);}catch(e){}}
   else{bg=sheet('','Recept');sh=bg.querySelector('.sheet');sh.classList.add('tall','rfsheet');}
   const q=s=>sh.querySelector(s);
-  const collect=()=>{if(!q('#rfT'))return;S.title=q('#rfT').value;S.ing=[...sh.querySelectorAll('.rfing .rfv')].map(i=>i.value);if(!S.ing.length)S.ing=[''];S.steps=q('#rfSteps').value;S.kort=q('#rfKort')?q('#rfKort').value:S.kort;S.adj=q('#rfAdj')?q('#rfAdj').value:(S.adj||'');[['#rfTemp','temp'],['#rfNote','note'],['#rfTime','time'],['#rfLink','link'],['#rfBook','book']].forEach(([i,k])=>{const e=q(i);if(e)S[k]=e.value;});};
+  const collect=()=>{if(!q('#rfT'))return;S.title=q('#rfT').value;S.ing=[...sh.querySelectorAll('.rfing .rfv')].map(i=>i.value);if(!S.ing.length)S.ing=[''];S.steps=q('#rfSteps').value;S.kort=q('#rfKort')?q('#rfKort').value:S.kort;[['#rfTemp','temp'],['#rfNote','note'],['#rfTime','time'],['#rfLink','link'],['#rfBook','book']].forEach(([i,k])=>{const e=q(i);if(e)S[k]=e.value;});};
   const chips=(arr,sel,attr,multi)=>arr.map(([id,lab])=>`<button type="button" class="chip${(multi?sel.includes(id):sel===id)?' on':''}" data-${attr}="${esc(id)}">${lab}</button>`).join('');
   const tplIn=timeOpts=>`<div class="rfbar"><button type="button" class="rfb-l" data-rfcancel>Avbryt</button><b>${cur?'Redigerar':'Nytt recept'}</b><button type="button" class="btn primary small" data-rfok>Klar</button></div>
     ${S.tip?`<div class="rf-tip">${esc(S.tip)}</div>`:''}
-    ${cur?'':'<button type="button" class="rf-lnk" data-rfimp2>Importera från text, länk eller skärmdump</button>'}<div class="rf-nmw"><button type="button" class="rfb-i rf-more" data-rfmore aria-label="Mer">⋯</button><label class="fl">Namn<input id="rfT" autocomplete="off" placeholder="t.ex. Carbonara" value="${esc(S.title)}"></label></div><div id="rfSug" class="rpl"></div><div id="rfLinkInfo" class="hint" style="margin:2px 0 0"></div>
+    ${cur?'':'<button type="button" class="rf-lnk" data-rfimp2>Importera från text eller länk</button>'}<div class="rf-nmw"><button type="button" class="rfb-i rf-more" data-rfmore aria-label="Mer">⋯</button><label class="fl">Namn<input id="rfT" autocomplete="off" placeholder="t.ex. Carbonara" value="${esc(S.title)}"></label></div><div id="rfSug" class="rpl"></div><div id="rfLinkInfo" class="hint" style="margin:2px 0 0"></div>
     <div class="rf-qa"><button type="button" class="chip${S.link||S.book?' on':''}" data-rfmm="src">Länk och kokbok</button><button type="button" class="chip${S.note.trim()?' on':''}" data-rfmm="note">Fusklapp</button><button type="button" class="chip${S.temp.trim()?' on':''}" data-rfmm="temp">Ugn och tid</button>${cur?'<button type="button" class="chip" data-rfmm="imp">Importera</button>':''}</div>
     <div class="rc-edimgs">${S.img.map((id,i)=>`<span class="rc-edimg">${imgTag(id)}${i?`<button type="button" class="rc-cov" data-rfcov="${i}" aria-label="Gör till omslagsbild"></button>`:'<span class="rc-cvb">Omslag</span>'}<button type="button" class="rc-crp" data-rfcrop="${i}" aria-label="Beskär och zooma"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg></button><button type="button" data-rfrm="${i}" aria-label="Ta bort bilden">×</button></span>`).join('')}${S.img.length<6&&db?`<label class="rc-add">📷<span>Lägg till bild</span><input type="file" accept="image/*" id="rfFile" hidden></label>`:''}</div>${S.img.length>1?'<div class="rc-dh">Dra bilderna i sidled – den första blir omslag</div>':''}
     <div class="rf-tags"><div class="rf-sum" id="rfSum" data-h="${esc(rfSumHTML(S))}">${rfSumHTML(S)}</div><button type="button" class="btn small" data-rftog>${S.tagOpen?'Klar':'Ändra'}</button></div>
@@ -120,11 +90,11 @@ function openRecipeForm(o){o=o||{};const src=o.src||null;const kind=o.kind||'rec
       src:()=>sf('Länk och kokbok',`<label class="fl">Receptlänk<input id="sfA" type="url" inputmode="url" placeholder="https://…" value="${esc(S.link)}"></label><label class="fl">Kokbok och sida<input id="sfB" placeholder="t.ex. Nagi s. 73" value="${esc(S.book)}"></label>`,b=>{S.link=b.querySelector('#sfA').value;S.book=b.querySelector('#sfB').value;}),
       imp:()=>sh.querySelector('[data-rfimp]').click(),del:()=>{const x=sh.querySelector('[data-rfdelrec]');if(x)x.click();}};
     if(only&&mm[only]){mm[only]();return;}
-    const b1=sheet(`<h2>Mer</h2><div class="rf-mm"><button data-mm="imp">Importera från text, länk eller skärmdump</button><button data-mm="note">Fusklapp${S.note.trim()?' <span class="flh">ifylld</span>':''}</button><button data-mm="temp">Ugnstemperatur och tid${S.temp.trim()?' <span class="flh">ifylld</span>':''}</button><button data-mm="src">Länk och kokbok${S.link||S.book?' <span class="flh">ifylld</span>':''}</button>${cur&&canWrite?'<button data-mm="del" class="dng">Ta bort receptet</button>':''}</div>`,'Mer');
+    const b1=sheet(`<h2>Mer</h2><div class="rf-mm"><button data-mm="imp">Importera från text eller länk</button><button data-mm="note">Fusklapp${S.note.trim()?' <span class="flh">ifylld</span>':''}</button><button data-mm="temp">Ugnstemperatur och tid${S.temp.trim()?' <span class="flh">ifylld</span>':''}</button><button data-mm="src">Länk och kokbok${S.link||S.book?' <span class="flh">ifylld</span>':''}</button>${cur&&canWrite?'<button data-mm="del" class="dng">Ta bort receptet</button>':''}</div>`,'Mer');
     b1.querySelectorAll('[data-mm]').forEach(x=>x.onclick=()=>{const k=x.dataset.mm;b1.remove();mm[k]();});};
   const op=(id,has)=>(S.open[id]===undefined?has:S.open[id])?' open':'';const paint=()=>{const top=inl?(window.scrollY||0):sh.scrollTop;const timeOpts=[...RF_TIME,...(S.time&&!RF_TIME.includes(S.time)?[S.time]:[])];
     sh.innerHTML=inl?tplIn(timeOpts):`<h2>📖 ${cur?'Redigera recept':'Nytt recept'}</h2>
-    <button type="button" class="btn rf-imp" data-rfimp>✨ Importera från text, länk eller skärmdump</button>
+    <button type="button" class="btn rf-imp" data-rfimp>✨ Importera från text eller länk</button>
     ${S.tip?`<div class="rf-tip">${esc(S.tip)}</div>`:''}
     <label class="fl">Vad heter receptet?<input id="rfT" autocomplete="off" placeholder="t.ex. Carbonara" value="${esc(S.title)}"></label><div id="rfSug" class="rpl"></div><div id="rfLinkInfo" class="hint" style="margin:2px 0 0"></div>
     <div class="fl">Bilder</div><div class="rc-edimgs">${S.img.map((id,i)=>`<span class="rc-edimg">${imgTag(id)}${i?`<button type="button" class="rc-cov" data-rfcov="${i}" aria-label="Gör till omslagsbild"></button>`:'<span class="rc-cvb">Omslag</span>'}<button type="button" class="rc-crp" data-rfcrop="${i}" aria-label="Beskär och zooma"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg></button><button type="button" data-rfrm="${i}" aria-label="Ta bort bilden">×</button></span>`).join('')}${S.img.length<6&&db?`<label class="rc-add">📷<span>Lägg till bild</span><input type="file" accept="image/*" id="rfFile" hidden></label>`:''}</div>${S.img.length>1?'<div class="rc-dh">Dra bilderna i sidled – den första blir omslag</div>':''}
@@ -203,13 +173,9 @@ function openRecipeForm(o){o=o||{};const src=o.src||null;const kind=o.kind||'rec
     if('rfcancel' in d){collect();const fin=()=>{S.dead=true;rfDraftClear();bg.remove();if(o.after)o.after();else keepScroll(render);};
       if(JSON.stringify(rfSnap(S))===base){fin();return;}
       const b2=sheet(`<h2>Kasta ändringarna?</h2><p class="hint" style="margin-top:0">Det du ändrat sparas inte.</p><div class="tagbtns"><button class="btn" data-close>Fortsätt redigera</button><button class="btn primary" id="rfKast">Kasta</button></div>`,'Kasta');b2.querySelector('#rfKast').onclick=()=>{b2.remove();fin();};return;}
-    if('rfadj' in d){const ch=(q('#rfAdj').value||'').trim();if(!ch)return;collect();
-      if(!smOn()){S.note=(S.note?S.note+'\n':'')+ch;S.adj='';toast('Sparat under Bra att veta – slå på Claude för att ändra receptet');paint();return;}
-      b.disabled=true;b.textContent='Uppdaterar …';
-      rfApplyChanges(S,ch).then(r=>{if(r){S.ing=r.ing;S.steps=r.steps;S.adj='';S.open.ing=true;S.open.steps=true;S.tip='✨ Ändringen är inlagd – kolla att det blev rätt.';}else{S.adj=ch;S.tip='Det gick inte att uppdatera – försök igen med andra ord.';}if(sh.isConnected)paint();}).catch(()=>{S.adj=ch;S.tip='Claude svarade inte – försök igen.';if(sh.isConnected)paint();});return;}
     if('rfx' in d){collect();const k=d.rfx;if(k.startsWith('rv:')){touch.rv=true;S.rvs=S.rvs.filter(x=>x!==k.slice(3));}else if(k==='kok'){touch.kok=true;S.kok='';}else if(k.startsWith('e:')){touch.egen=true;S.egen=S.egen.filter(x=>x!==k.slice(2));}paint();return;}
     if('rftog' in d){collect();S.tagOpen=!S.tagOpen;paint();return;}
-    if('rfimp' in d){collect();openRecipeImport((p,tip,ch)=>{apply(p,tip);S.open.ing=false;S.open.steps=false;paint();if(ch)runCh(ch);});return;}
+    if('rfimp' in d){collect();openRecipeImport((p,tip)=>{apply(p,tip);S.open.ing=false;S.open.steps=false;paint();});return;}
     if('rfpar' in d){collect();let n=0;S.ing=S.ing.map(x=>{const y=rfParen(x);if(y!==x)n++;return y;});toast(n?n+' rader förenklade':'Inget att ta bort');paint();return;}
     if('rfshort' in d){collect();const f=S.steps;const sh=rfShorten(f);if(sh!==f){S.stepsFull=f;S.steps=sh;}paint();return;}
     if('rforig' in d){collect();S.steps=S.stepsFull||S.steps;S.stepsFull='';paint();return;}
@@ -229,7 +195,6 @@ function openRecipeForm(o){o=o||{};const src=o.src||null;const kind=o.kind||'rec
     else if('rfsdel' in d){const L=S.steps.split('\n').filter(l=>l.trim());L.splice(+d.rfsdel,1);S.steps=L.join('\n');}
     else if('rfsup' in d){const L=S.steps.split('\n').filter(l=>l.trim());const k=+d.rfsup;if(k>0){[L[k-1],L[k]]=[L[k],L[k-1]];S.steps=L.join('\n');}}
     else if('rfkort' in d){rfShortUI(sh,S);return;}
-    else if('rfsm' in d){try{localStorage.setItem(SM_K,smOn()?'0':'1');}catch(e){}toast(smOn()?'Claude är på':'Claude är av');paint();return;}
     else if('rfadd' in d){S.open.ing=true;S.ing.push('');paint();setTimeout(()=>{const l=sh.querySelectorAll('.rfing .rfv');if(l.length)l[l.length-1].focus();},30);return;}
     else if('rfcov' in d){const i=+d.rfcov;if(i>0){const x=S.img.splice(i,1)[0];S.img.unshift(x);}}
     else if('rfcrop' in d){const i=+d.rfcrop;openCrop(S.img[i],async nid=>{removed.push(S.img[i]);S.img[i]=nid;paint();});return;}
@@ -237,10 +202,6 @@ function openRecipeForm(o){o=o||{};const src=o.src||null;const kind=o.kind||'rec
     else if('rfpaste' in d){const b2=sheet(`<h2>📋 Klistra in ingredienslista</h2><p class="hint" style="margin-top:0">Klistra in flera rader på en gång, så blir varje rad en ingrediens.</p><textarea id="rpT" rows="9" class="qeinput" style="width:100%;box-sizing:border-box" placeholder="500 g köttfärs&#10;1 gul lök&#10;2 dl grädde"></textarea><div class="tagbtns"><button class="btn" data-close>Avbryt</button><button class="btn primary" id="rpGo">Dela upp</button></div>`,'Ingredienser');
       setTimeout(()=>b2.querySelector('#rpT').focus(),60);b2.querySelector('#rpGo').onclick=()=>{const l=b2.querySelector('#rpT').value.split(/\r?\n/).map(x=>x.replace(/^[\s\-•*▪☐□▢✓✔]+/,'').replace(/\s+([,.;:])/g,'$1').trim()).filter(x=>x&&!RF_JUNK.test(x)).map(x=>(/[A-ZÅÄÖ]{3}/.test(x)&&x===x.toUpperCase()&&!/\d/.test(x))?'# '+rfTitleCase(x):x);if(l.length){S.ing=[...S.ing.filter(x=>x.trim()),...l];}b2.remove();paint();toast(l.length?`${l.length} ingredienser tillagda`:'Inget att lägga till');};return;}
     paint();});
-  if(o.prefill){apply(o.prefill,'✨ Receptet är inläst. Öppna ingredienser och steg för att se allt.');S.open.ing=false;S.open.steps=false;paint();
-    runCh(o.changes);}
-  async function runCh(ch0){const ch=(ch0||'').trim();
-      if(ch){let done=false;if(smOn()){S.tip='✨ Lägger in dina ändringar …';paint();try{const r=await rfApplyChanges(S,ch);if(r){S.ing=r.ing;S.steps=r.steps;S.tip='✨ Dina ändringar är inlagda – kolla att det blev rätt.';done=true;}}catch(e){}}
-        if(!done){S.note=(S.note?S.note+'\n':'')+ch;S.tip=smOn()?'Claude svarade inte – ändringarna ligger under Bra att veta.':'Ändringarna ligger under Bra att veta.';}paint();}}
+  if(o.prefill){apply(o.prefill,'✨ Receptet är inläst. Öppna ingredienser och steg för att se allt.');S.open.ing=false;S.open.steps=false;paint();}
 }
 function openRecPick(after){openRecipeForm({after});}

@@ -227,8 +227,6 @@ const lkWkNow=()=>{const d=new Date();const t=new Date(Date.UTC(d.getFullYear(),
 let lkHwEd=false;
 
 // ----- smart inmatning i Listor
-const SM_K='matsedel-smart';const smOn=()=>{try{return localStorage.getItem(SM_K)!=='0';}catch(e){return true;}};
-let smSample;async function smGetSample(){if(smSample!==undefined)return smSample;try{smSample=window.claude&&window.claude.use?await window.claude.use('sample'):null;}catch(e){smSample=null;}return smSample;}
 function smPlain(){return home.lists.filter(x=>!x.kind&&!x.tpl&&x.id!=='todo');}
 function smShopL(){return home.lists.find(x=>!x.kind&&!x.tpl&&/^att köpa$/i.test(x.t))||null;}
 const SM_SCH=/skol|\bfsk\b|förskol|school|nursery|preschool|kindergarten|fritids|klass|lucia|temadag|utflykt|ta med|bring|pick(ed)? ?up|hämta|lämna|drop ?off|\bpe\b|gympa|idrott|föräldramöte|utvecklingssamtal|parents'? evening/i;
@@ -272,39 +270,6 @@ function hwFixMaybe(){try{if(localStorage.getItem('matsedel-hwfix-1')||!canWrite
     if(!has){const r=lkHwParse(HWFIX_RAW);let X=home.lists.find(x=>x.kind==='laxa');if(!X)X=lkAddList('Läxor');lkHwNorm(X);lkHwInsert(X,{wk:r.wk||lkWkNow(),dt:r.dt||'',p:r.p,s:r.s,q:r.q});}
     try{localStorage.setItem('matsedel-hwfix-1','1');}catch(e){}saveHome('lists');bg.remove();keepScroll(render);toast('Läxan ligger nu samlad');};}catch(e){}}
 function smIsHw(raw){const nz=String(raw).split('\n').filter(x=>x.trim());if(nz.length<3)return false;return /(^|\n)\s*fr[åa]gor\b/i.test(raw)||/\bläxa\b/i.test(raw)||(/\bläs\b/i.test(raw)&&/\b(sid\.?|sidor|kapitel)\b/i.test(raw));}
-async function smClaude(txt,mode){const S=await smGetSample();if(!S)throw new Error('none');
-  const P=smPlain().filter(L=>!/^att köpa$/i.test(L.t)).map(L=>({id:L.id,title:L.t,headings:L.items.filter(i=>i.hd).map(h=>({id:h.id,title:h.t}))}));
-  const SL=smShopL();const stores=[...new Set([...(SL?SL.items.filter(i=>i.hd).map(h=>h.t):[]),...LK_STORES])];
-  const now=new Date();const td=lkTd();const wd=['söndag','måndag','tisdag','onsdag','torsdag','fredag','lördag'][now.getDay()];
-  const prompt=`Du sorterar anteckningar i en svensk familjs app. Texten kan vara på svenska, engelska eller blandat, slarvigt skriven. Dela upp den i separata saker och bestäm vart varje sak ska.
-Idag är ${wd} ${td}. ”next <veckodag>” / ”nästa <veckodag>” betyder den veckodagen i NÄSTA vecka (måndag–söndag), ”next week” betyder nästa måndag. ${mode==='hand'?'Användaren står på sidan Skola & förskola, så om det är oklart: välj "hand".':''}
-Destinationer:
-- "todo": Att göra (vanliga uppgifter, påminnelser, tider). Sätt "date" om ett datum/en dag nämns.
-- "kop": Att köpa (saker att köpa/handla). "store" = butik om den nämns eller är uppenbar, välj helst bland: ${stores.slice(0,60).join(', ')}. Annars "".
-- "list": en av familjens egna listor nedan. Ange "list" (id) och ev. "heading" (id) om saken passar under en rubrik (t.ex. ett barns namn).
-- "hand": Skola & förskola – händelser för barnen med datum (temadagar, lucia, utflykter, hämtning/lämning, tidig slutning, PE/gympa). Kräver "date". "who": "s" skola, "f" förskola, "" okänt. "bring": vad som ska tas med, annars "".
-- "laxa": läxa (t.ex. "läs sid 40–43 till fredag"). "date" = när den ska vara klar.
-- "newlist": bara om användaren ber om en ny lista ("ny lista Packlista: …"). "text" = listans namn, "items" = punkterna.
-- "note": om användaren skriver "anteckning:"/"note:" eller en längre löpande text som inte är uppgifter. "text" = kort rubrik, "body" = hela texten.
-Ett helt skolbrev: gör en "hand"-sak per datum/händelse, och en "laxa" om det finns läxa.
-Familjens listor: ${JSON.stringify(P)}
-Regler: Behåll språket som användaren skrev på. Gör texten kort och tydlig med stor första bokstav. Ta bort datumord som du har lagt i "date" (t.ex. "imorgon", "next tuesday"), men behåll klockslag skrivna som "kl 14.30". Datum som YYYY-MM-DD; "nästa tisdag"/"next tuesday" = den närmast kommande tisdagen. Hitta inte på saker.
-Svara ENDAST med JSON: {"items":[{"text":"…","dest":"todo|kop|list|hand|laxa","list":"","heading":"","date":"","store":"","who":"","bring":"","items":[],"body":""}]}
-Text:
-<<<
-${String(txt).slice(0,3000)}
->>>`;
-  let r;try{r=await S.json(prompt,{modelTier:'quick'});}catch(e){if(e&&e.code==='not_granted')smSample=null;throw e;}
-  const A=Array.isArray(r)?r:r&&Array.isArray(r.items)?r.items:null;if(!A)throw new Error('bad');
-  const ok=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)?d:'';
-  return A.filter(o=>o&&typeof o.text==='string'&&o.text.trim()).slice(0,40).map(o=>{const t=lkTidy(o.text.trim()).slice(0,120);const d=ok(o.date);
-    if(o.dest==='list'){const L=home.lists.find(x=>x.id===o.list&&!x.kind);if(L){const hd=L.items.find(i=>i.hd&&i.id===o.heading);return {t,dest:'l:'+L.id,hd:hd?hd.id:'',d:''};}}
-    if(o.dest==='kop')return {t,dest:'kop',store:typeof o.store==='string'?o.store.slice(0,30):'',d:''};
-    if(o.dest==='hand'&&d)return {t,dest:'hand',d,w:o.who==='s'||o.who==='f'?o.who:'',tk:typeof o.bring==='string'?o.bring.slice(0,200):''};
-    if(o.dest==='laxa')return {t,dest:'laxa',d};
-    if(o.dest==='newlist')return {t:t.slice(0,60),dest:'newlist',items:(Array.isArray(o.items)?o.items:[]).filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim().slice(0,120)).slice(0,60)};
-    if(o.dest==='note')return {t:t.slice(0,60),dest:'note',txt:typeof o.body==='string'?o.body.slice(0,20000):''};
-    return {t,dest:'todo',d};});}
 function smDestLbl(r){const dt=r.d?' · '+lkDLabel(r.d).replace(/^(Idag|Imorgon) · .*/,'$1').replace(/ · om \d+ dagar/,''):'';
   if(r.dest==='newlist')return '📝 Ny lista'+(r.items&&r.items.length?' · '+r.items.length+' punkter':'');if(r.dest==='note')return '🗒️ Ny anteckning';
   if(r.dest==='todo')return '✓ Att göra'+dt;if(r.dest==='kop')return '🛒 Att köpa'+(r.store?' · '+r.store:'');if(r.dest==='hand')return '📅 Skola & förskola'+dt+(r.w?' · '+LK_W[r.w]:'');if(r.dest==='laxa')return '📚 Läxa'+dt;
@@ -328,8 +293,8 @@ function smSave(rows,rer){const before=JSON.stringify(home.lists);let n=0;
     if(r.dest==='laxa'){let X=home.lists.find(x=>x.kind==='laxa');if(!X)X=lkAddList('Läxor');lkHwNorm(X);lkHwInsert(X,{wk:r.d?lkWkOf(r.d):lkWkNow(),dt:r.d||'',p:t.slice(0,160),s:'',q:''});continue;}
     lkPut(lkTodoEnsure(),'',{id:uid(),t,done:false,note:'',...(r.d?{dd:r.d}:{})});}
   saveHome('lists');rer();if(n)toastUndo(n+(n===1?' sak sorterad':' saker sorterade'),()=>{home.lists=cleanHome({lists:JSON.parse(before)}).lists;saveHome('lists');rer();});}
-function smPreview(rows,rer,raw,mode,how){
-  const bg=sheet(`<h2>Det här hittade jag</h2><div class="small muted" style="margin:-6px 2px 10px">${how==='claude'?'✨ Sorterat med Claude. ':''}Tryck på platsen för att ändra.</div><div id="smB"></div><button type="button" class="btn primary" id="smOk" style="width:100%;margin-top:12px;justify-content:center">Lägg in</button><div class="qesub"><button type="button" class="qelink" id="smBack">‹ Ändra texten</button><span></span></div>`,'Förhandsvisning');
+function smPreview(rows,rer,raw,mode){
+  const bg=sheet(`<h2>Det här hittade jag</h2><div class="small muted" style="margin:-6px 2px 10px">Tryck på platsen för att ändra.</div><div id="smB"></div><button type="button" class="btn primary" id="smOk" style="width:100%;margin-top:12px;justify-content:center">Lägg in</button><div class="qesub"><button type="button" class="qelink" id="smBack">‹ Ändra texten</button><span></span></div>`,'Förhandsvisning');
   const B=bg.querySelector('#smB');
   const draw=()=>{B.innerHTML=rows.map((r,k)=>`<div class="sm-r"><input type="text" data-st="${k}" maxlength="120" value="${esc(r.t)}"><button type="button" class="lk-x" data-sx="${k}" aria-label="Ta bort">×</button><button type="button" class="sm-d" data-sd="${k}">${esc(smDestLbl(r))} <span>▾</span></button>${r.tk?`<div class="sm-tk">🎒 ${esc(r.tk)}</div>`:''}${r.items&&r.items.length?`<div class="sm-tk">${esc(r.items.slice(0,8).join(', '))}${r.items.length>8?' …':''}</div>`:''}${r.dest==='note'&&r.txt?`<div class="sm-tk">${esc(r.txt.slice(0,90))}${r.txt.length>90?'…':''}</div>`:''}</div>`).join('')||'<p class="hint">Inget kvar att lägga in.</p>';
     B.querySelectorAll('[data-st]').forEach(i=>i.oninput=()=>{rows[+i.dataset.st].t=i.value;});
@@ -341,31 +306,28 @@ function smPreview(rows,rer,raw,mode,how){
 function lkSmartSheet(rer,o){o=o||{};const mode=o.mode||'main';const hand=mode==='hand';
   const bodyH=`<textarea id="smT" rows="3" placeholder="${hand?'Vad händer och när? T.ex. Lucia fre 11/12 kl 14.30, ta med lussekatter':'Skriv vad som helst – en sak eller flera. T.ex. köp mjölk imorgon, Alfie needs wellies, ring tandläkaren'}" style="width:100%;box-sizing:border-box;font-size:16px"></textarea>
     ${hand?'':`<div class="sm-ty" id="smTy"><span class="small muted">Vad är det?</span><div class="lk-chips" style="margin:6px 0 0">${SM_TYPES.map(([k,n])=>`<button type="button" data-smk="${k}" class="${(o.force||'')===k?'on':''}">${n}</button>`).join('')}</div><button type="button" class="qelink" id="smHint" hidden></button></div>`}
-    <button type="button" class="btn primary" id="smGo" style="width:100%;margin-top:10px;justify-content:center">Lägg till ›</button><div class="sm-tg" role="group" aria-label="Sortering" id="smTg"><button type="button" data-smt="1" class="${smOn()?'on':''}">✨ Med Claude</button><button type="button" data-smt="0" class="${smOn()?'':'on'}">Utan</button></div>
+    <button type="button" class="btn primary" id="smGo" style="width:100%;margin-top:10px;justify-content:center">Lägg till ›</button>
     <div class="small muted" style="text-align:center;margin-top:8px;line-height:1.45">${hand?'Klistra gärna in ett helt skolbrev.':'Klistra in ett skolbrev, skriv ”ny lista Packlista: …” eller ”anteckning: …”.'}</div>`;const inline=o.inline;const bg=inline?(inline.innerHTML=bodyH,inline):sheet(`<h2>${hand?'Skola & förskola':'Lägg till'}</h2>`+bodyH,'Lägg till');
   const rm=()=>{if(!inline){bg.remove();return;}const b=bg.querySelector('#smGo');if(b){b.disabled=false;b.textContent='Lägg till ›';}};
-  bg.querySelectorAll('[data-smt]').forEach(b=>b.onclick=()=>{try{localStorage.setItem(SM_K,b.dataset.smt);}catch(e){}bg.querySelectorAll('[data-smt]').forEach(z=>z.classList.toggle('on',z===b));});
   const ta=bg.querySelector('#smT');if(o.raw)ta.value=o.raw;if(!inline)setTimeout(()=>ta.focus(),80);
   let force=hand?'':(o.force||'');
-  const tg=bg.querySelector('#smTg');const syncTg=()=>{if(tg)tg.hidden=!!force;};syncTg();
-  bg.querySelectorAll('[data-smk]').forEach(b=>b.onclick=()=>{force=force===b.dataset.smk?'':b.dataset.smk;bg.querySelectorAll('[data-smk]').forEach(z=>z.classList.toggle('on',z.dataset.smk===force));syncTg();hint();});
-  const hint=()=>{const h=bg.querySelector('#smHint');if(!h)return;const raw=ta.value;const hw=!force&&raw.trim().length>6&&/\bläxa\b|\bkapitel\b|\bsid\.?\s*\d|\bläs\b.*\b(sid|kapitel|bok)|\bfrågor\b/i.test(raw);h.hidden=!hw;if(hw){h.textContent='Ser ut som en läxa. Tryck här för att lägga den i Läxor ›';h.onclick=()=>{force='laxa';bg.querySelectorAll('[data-smk]').forEach(z=>z.classList.toggle('on',z.dataset.smk===force));syncTg();hint();};}};
+  bg.querySelectorAll('[data-smk]').forEach(b=>b.onclick=()=>{force=force===b.dataset.smk?'':b.dataset.smk;bg.querySelectorAll('[data-smk]').forEach(z=>z.classList.toggle('on',z.dataset.smk===force));hint();});
+  const hint=()=>{const h=bg.querySelector('#smHint');if(!h)return;const raw=ta.value;const hw=!force&&raw.trim().length>6&&/\bläxa\b|\bkapitel\b|\bsid\.?\s*\d|\bläs\b.*\b(sid|kapitel|bok)|\bfrågor\b/i.test(raw);h.hidden=!hw;if(hw){h.textContent='Ser ut som en läxa. Tryck här för att lägga den i Läxor ›';h.onclick=()=>{force='laxa';bg.querySelectorAll('[data-smk]').forEach(z=>z.classList.toggle('on',z.dataset.smk===force));hint();};}};
   ta.addEventListener('input',hint);
   ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(240,ta.scrollHeight+2)+'px';});
-  const go=async()=>{const raw=ta.value.trim();if(!raw){ta.focus();return;}const btn=bg.querySelector('#smGo');let rows=null,how='rules';
+  const go=()=>{const raw=ta.value.trim();if(!raw){ta.focus();return;}const btn=bg.querySelector('#smGo');let rows=null;
     if(force){const nz=raw.split('\n').map(x=>x.trim()).filter(Boolean);rm();
       if((force==='laxa'||force==='hand')&&(nz.length>=3||raw.length>350)){lkPastePreview(rer,raw,force,{});return;}
       let R;
       if(force==='newlist')R=[{t:nz[0].slice(0,60),dest:'newlist',items:nz.slice(1).map(x=>x.replace(/^[-–•*]\s*/,'').slice(0,120)).slice(0,60)}];
       else if(force==='note')R=[{t:nz[0].slice(0,60),dest:'note',txt:nz.slice(1).join('\n')}];
       else{R=smRule(raw,mode).map(r=>({...r,dest:force}));for(const r of R){if(force==='kop')r.store=r.store||'Övrigt';if((force==='hand'||force==='laxa')&&!r.d&&force==='hand')r.d=lkTd();}}
-      smPreview(R,rer,raw,mode,'rules');return;}
+      smPreview(R,rer,raw,mode);return;}
     if(smIsHw(raw)){rm();lkPastePreview(rer,raw,'laxa',hand?{target:o.target}:{});return;}
-    if(smOn()){btn.disabled=true;btn.textContent='Sorterar …';try{rows=await smClaude(raw,mode);how='claude';}catch(e){rows=null;if(e&&e.code==='rate_limited')toast('Claude är upptagen – sorterar utan');}}
-    if(!rows||!rows.length){const nl=raw.split('\n').filter(x=>x.trim()).length;if(how==='rules'&&(raw.length>350||nl>=6)&&!/^(anteckning|note|ny lista|new list)\b/i.test(raw)){rm();lkPastePreview(rer,raw,hand?'hand':lkDetect(raw),hand?{target:o.target}:{});return;}rows=smRule(raw,mode);how='rules';}
+    {const nl=raw.split('\n').filter(x=>x.trim()).length;if((raw.length>350||nl>=6)&&!/^(anteckning|note|ny lista|new list)\b/i.test(raw)){rm();lkPastePreview(rer,raw,hand?'hand':lkDetect(raw),hand?{target:o.target}:{});return;}rows=smRule(raw,mode);}
     if(!document.body.contains(bg))return;rm();
-    if(rows.length===1&&how==='rules'&&rows[0].dest==='todo'&&!rows[0].d&&mode==='main'){smSave(rows,rer);return;}
-    smPreview(rows,rer,raw,mode,how);};
+    if(rows.length===1&&rows[0].dest==='todo'&&!rows[0].d&&mode==='main'){smSave(rows,rer);return;}
+    smPreview(rows,rer,raw,mode);};
   bg.querySelector('#smGo').onclick=go;ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!ta.value.includes('\n')&&ta.value.length<80){e.preventDefault();go();}};
 }
 const SM_TYPES=[['','Auto'],['todo','Att göra'],['kop','Inköp'],['laxa','Läxa'],['hand','Skola & fsk'],['newlist','Lista'],['note','Anteckning']];
