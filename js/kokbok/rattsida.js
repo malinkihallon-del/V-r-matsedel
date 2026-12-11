@@ -51,7 +51,15 @@ document.addEventListener('click',e=>{const a=e.target.closest('.abar,#abarm');c
   if(e.target.closest('[data-cookmode]')){e.preventDefault();const rr=window.__cookR;const cc=document.querySelector('.cook[data-p]');if(rr)openCookMode(rr,cc?+cc.dataset.p:undefined);return;}
   if(e.target.closest('.ra2-menu button')&&m)m.hidden=true;
   if(e.target.closest('[data-bedit]')){if(window.__abarEdit)window.__abarEdit();}});
-function renderRecOnly(v,r){const key=r.k;setHeader(r.t,[r.meal&&r.meal!=='middag'?rfMealName(r.meal):(r.rv?CATS[r.rv]:''),r.kok].filter(Boolean).join(' · '));
+// ----- kommentarer och betyg per lagad variant -----
+const vOpen=new Set(),vFold=new Set();
+// vilken variant en kommentar hör till: sparad variant, annars måltiden den dagen, annars namnet
+function fbVk(f,g){if(f.v)return f.v;const x=f.y&&g.all.find(z=>z.y===f.y&&z.w===f.w&&z.d===f.d);if(x)return vkOf(x.t);const n=vkOf(f.t);return g.all.some(z=>vkOf(z.t)===n)?n:'';}
+function fbRowHTML(f){const dt=f.y?addDays(isoMonday(f.y,f.w),f.d):f.at?new Date(f.at):null;return `<div><b>${f.u===meId||f.u==='me'?(f.n?'Till nästa gång':'Du'):esc(fbNm(f.u))}:</b> ${fbLine(f)}${dt?` <small>${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]}</small>`:''}</div>`;}
+function vFbHTML(g,e,vk,L){return `${L.length?`<div class="fb-dish">${L.map(fbRowHTML).join('')}</div>`:''}${canWrite?`<div class="rbox" style="margin-top:8px">${rateBtns(g.key,e.t,0,vk)}${kidBtns(g.key,e.t,0,vk)}<button class="btn primary rsend" data-vk="${esc(vk)}" data-rsend="${esc(g.key)}" data-rt="${esc(e.t)}">Spara betyg</button></div><form data-vcf="${esc(vk)}" data-vt="${esc(e.t)}" style="display:flex;gap:6px;margin-top:8px"><input class="qeinput" maxlength="500" placeholder="Kommentar om den här varianten" aria-label="Kommentar om ${esc(e.t)}" style="flex:1;min-width:0"><button type="submit" class="btn small">Spara</button></form>`:''}`;}
+function vMark(g,vk,L){const s=rateVal(g.key,vk);return [s.r?RATE[s.r][0]:'',s.kid==='yum'?'😋':'',L.some(f=>f.c)?'💬':''].filter(Boolean).join(' ');}
+function oldRateHTML(g){const s=rateVal(g.key,'');if(!s.r&&!s.kid)return '';return `<div class="sumline"><span class="muted small">Tidigare betyg för hela rätten</span> ${[s.r?RATE[s.r][0]+' '+RATE[s.r][1]:'',s.kid==='yum'?'😋 Barnen gillar':''].filter(Boolean).join(' · ')}${canWrite?' <button type="button" class="gf-lnk" id="oldRate">Ta bort</button>':''}</div>`;}
+function renderRecOnly(v,r){const key=r.k;setHeader(r.t,[r.meal&&r.meal!=='middag'?rfMealName(r.meal):rvsOf(r).map(c=>CATS[c]).join(' och '),r.kok].filter(Boolean).join(' · '));
   let h='';
   h+=recBody(r,canWrite,undefined,{act:1,c:r.rv||'',gk:key});
   h+=compStatsHTML('k:'+key,key);h+=`<details class="card fold"><summary><b>Betyg</b> <span class="muted small">favorit, barnens betyg</span></summary><div class="rbox" style="margin-top:8px">${rateBtns(key,r.t)}${kidBtns(key,r.t)}<button class="btn primary rsend" data-rsend="${esc(key)}" data-rt="${esc(r.t)}">Spara betyg</button></div></details>`;v.innerHTML=h;
@@ -88,7 +96,8 @@ function renderRatt(v){
   const rr=recOf(g.key),hasRec=!!(rr&&recHas(rr));const curTab=rtTabFor[g.key]||(hasRec?'r':'h');
   if(hasRec)h+=recCardHTML(g);
   else if(canWrite)h+=`<div class="rt-none"><span>Inget recept än</span><button type="button" id="rtImp">Klistra in</button><i>·</i><button type="button" id="rtOwn">Skriv eget</button><i>·</i><button type="button" id="rtLink">Koppla till recept</button></div>`;
-  h+=fbDishHTML(g.key);
+  const fbV=new Map();for(const f of fbOf(g.key)){const k=fbVk(f,g);if(!fbV.has(k))fbV.set(k,[]);fbV.get(k).push(f);}
+  if(fbV.has(''))h+=`<div class="fb-dish">${fbV.get('').slice(0,3).map(fbRowHTML).join('')}</div>`;
   h+=fbPhotosHTML(g.key);
   {const yrs=[];for(let y=NOW.y-4;y<=NOW.y;y++)yrs.push(y);const mx5=Math.max(1,...yrs.map(y=>py[y]||0));
   h+=`<div class="card rt-stat"><div class="rt-h">Så ofta lagas den</div><div class="rt-3"><div><b>${g.n}</b><small>gånger totalt</small></div><div><b>${DAYN[topD].toLowerCase()}</b><small>vanligast</small></div><div><b>${l?'v. '+l.w:'–'}</b><small>senast${l&&l.y!==NOW.y?' '+l.y:''}</small></div></div>`;
@@ -99,16 +108,19 @@ function renderRatt(v){
   for(const x of g.all){const k=x.t.toLowerCase().replace(/\s+/g,' ').trim();let e=vm.get(k);if(!e)vm.set(k,e={t:x.t,c:x.c,list:[]});e.list.push(x);}
   const vs=[...vm.values()].map(e=>{e.list.sort((a,b)=>(b.y*100+b.w)-(a.y*100+a.w)||b.d-a.d);return e;}).sort((a,b)=>b.list.length-a.list.length||(b.list[0].y*100+b.list[0].w)-(a.list[0].y*100+a.list[0].w));
   const vsAll=vs,vsVis=vs.filter(e=>!hidHas(e.t)),vsHid=vs.filter(e=>hidHas(e.t));
-  if(vsAll.length>1){h+=`<details class="rt-fold"${vTidy?' open':''}><summary>Varianter · ${vsVis.length}<i>▾</i></summary><div class="rt-fb">${canWrite?`<div style="text-align:right;margin-bottom:6px"><button type="button" class="gf-lnk" id="vTidy">${vTidy?'Klar':'Städa varianter'}</button></div>`:''}`;
+  if(vsAll.length){h+=`<details class="rt-fold" id="vFold"${vTidy||vFold.has(g.key)?' open':''}><summary>Varianter, betyg och kommentarer · ${vsVis.length}<i>▾</i></summary><div class="rt-fb">${oldRateHTML(g)}${canWrite&&vsAll.length>1?`<div style="text-align:right;margin-bottom:6px"><button type="button" class="gf-lnk" id="vTidy">${vTidy?'Klar':'Städa varianter'}</button></div>`:''}`;
     if(vTidy){h+=`<p class="hint" style="margin:2px 2px 8px">Kryssa bort varianter du inte vill se. De försvinner här och ur förslagen, men finns kvar i arkivet.</p><div class="card vt-list">${vsVis.map(e=>`<div class="vt-row"><span class="t">${esc(e.t)}</span><span class="vn">${e.list.length}×</span><button type="button" class="vt-x" data-vhide="${esc(hidNorm(e.t))}" aria-label="Dölj ${esc(e.t)}">✕</button></div>`).join('')||'<div class="muted small" style="padding:8px 0">Inga kvar.</div>'}</div>`;
       if(vsHid.length)h+=`<details class="card fold"><summary><b>Dolda varianter</b> <span class="muted small">${vsHid.length}</span></summary><div class="wrapchips" style="margin-top:8px">${vsHid.map(e=>`<button type="button" class="chip" data-vshow="${esc(hidNorm(e.t))}">↶ ${esc(e.t)}</button>`).join('')}</div></details>`;}
-    else if(vsVis.length>1){h+=`<div class="vgrid">`;
-    const vcard=e=>`<details class="vcard"><summary><span class="t">${esc(e.t)}</span><span class="vn">${e.list.length}×</span></summary><div class="wchips">${e.list.map(x=>`<button class="wchip" data-go="v-${x.y}-${x.w}" data-hd="${x.d}">${DAYS3[x.d].toLowerCase()} v. ${x.w} · ${x.y}</button>`).join('')}</div>${canWrite?`<button class="btn small" style="margin-top:8px" data-plan-dish="${esc(e.t)}" data-c="${e.c}">+ Planera in den här</button>`:''}</details>`;
+    else if(vsVis.length){h+=`<div class="vgrid">`;
+    const vcard=e=>{const vk=vkOf(e.t),L=fbV.get(vk)||[],id=g.key+'|'+vk;return `<details class="vcard" data-vc="${esc(vk)}"${vOpen.has(id)?' open':''}><summary><span class="t">${esc(e.t)}</span><span class="vn">${vMark(g,vk,L)} ${e.list.length}×</span></summary><div class="wchips">${e.list.map(x=>`<button class="wchip" data-go="v-${x.y}-${x.w}" data-hd="${x.d}">${DAYS3[x.d].toLowerCase()} v. ${x.w} · ${x.y}</button>`).join('')}</div>${canWrite?`<button class="btn small" style="margin-top:8px" data-plan-dish="${esc(e.t)}" data-c="${e.c}">+ Planera in den här</button>`:''}${vFbHTML(g,e,vk,L)}</details>`;};
     h+=vsVis.slice(0,6).map(vcard).join('');if(vsVis.length>6)h+=`<details class="morevars"><summary class="btn small">Visa alla ${vsVis.length} varianter</summary><div class="vgrid" style="margin-top:8px">${vsVis.slice(6).map(vcard).join('')}</div><button class="btn small morefewer" type="button" style="margin-top:8px">Visa färre</button></details>`;
     h+=`</div>`;}h+=`</div></details>`;}
   h+=`<details class="rt-fold alldates"><summary>Alla datum · ${list.length}<i>▾</i></summary><div class="dlist">${list.map(x=>{const dt=addDays(isoMonday(x.y,x.w),x.d);return `<button class="drow" data-go="v-${x.y}-${x.w}" data-hd="${x.d}"><span class="dd">${DAYS3[x.d].toLowerCase()} ${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]} ${x.y}</span><span class="dt">${esc(x.t)}${holTag(x)}</span></button>`;}).join('')}</div></details>`;
-  h+=`<details class="rt-fold"><summary>Betyg<i>▾</i></summary><div class="rt-fb"><div class="rbox">${rateBtns(g.key,g.t)}${kidBtns(g.key,g.t)}<button class="btn primary rsend" data-rsend="${esc(g.key)}" data-rt="${esc(g.t)}">Spara betyg</button></div></div></details>`;
   v.innerHTML=h;
+  {const fd=v.querySelector('#vFold');if(fd)fd.addEventListener('toggle',()=>{fd.open?vFold.add(g.key):vFold.delete(g.key);});}
+  v.querySelectorAll('[data-vc]').forEach(d=>d.addEventListener('toggle',()=>{const id=g.key+'|'+d.dataset.vc;d.open?vOpen.add(id):vOpen.delete(id);}));
+  v.querySelectorAll('[data-vcf]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const c=f.querySelector('input').value.trim();if(!c)return;(home.fb=home.fb||[]).push({id:uid(),u:meId||'me',y:0,w:0,d:0,t:f.dataset.vt.slice(0,100),k:g.key,r:0,c:c.slice(0,500),v:f.dataset.vcf,at:new Date().toISOString()});saveHome('fb',true);toast('Kommentaren är sparad');keepScroll(()=>renderRatt(v));});
+  {const ob=v.querySelector('#oldRate');if(ob)ob.onclick=()=>{rateWrite(g.key,g.t,'',{r:'',kid:''});keepScroll(()=>renderRatt(v));};}
   v.querySelectorAll('.rt-tab').forEach(b=>b.onclick=()=>{v.querySelectorAll('.rt-tab').forEach(x=>x.classList.toggle('on',x===b));v.querySelectorAll('.rt-pane').forEach(p=>p.hidden=p.dataset.pane!==b.dataset.rt);rtTabFor[g.key]=b.dataset.rt;});
   {const rl=v.querySelector('#rtLink');if(rl)rl.onclick=()=>recLinkSheet(g.key,g.t);}
   v.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>go(b.dataset.ar));

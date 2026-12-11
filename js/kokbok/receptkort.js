@@ -7,8 +7,24 @@ let rateMap=null;
 function rateItem(k){if(!rateMap){rateMap=new Map();for(const r of home.rate)rateMap.set(r.k,r);}return rateMap.get(k)||null;}
 function rateOf(k){const r=rateItem(k);return r&&r.r||'';}
 function kidOf(k){const r=rateItem(k);return r&&r.kid||'';}
-function setKid(k,t,v){let it=home.rate.find(x=>x.k===k);if(!it){it={k,t,r:'',kid:''};home.rate.push(it);}it.kid=it.kid===v?'':v;if(!it.r&&!it.kid&&!it.c)home.rate=home.rate.filter(x=>x!==it);rateMap=null;saveHome('rate');}
-function kidBtns(k,t,sm){const on=kidOf(k)==='yum';return `<span class="kidbar"><button class="rkid${on?' on':''}" data-kv="yum" aria-pressed="${on}"><span class="rkbox">${on?'✓':''}</span>Barnen gillar 😋</button></span>`;}
+// ----- betyg per lagad variant -----
+const vkOf=t=>String(t||'').toLowerCase().replace(/\s+/g,' ').trim();
+function dishVks(k){const g=groupDishes(allMeals().filter(x=>x.s!=='l')).find(z=>z.key===k);return g?[...new Set(g.all.map(x=>vkOf(x.t)))]:[];}
+// namnet räknas som variant om rätten faktiskt lagats under det
+function rateVk(k,t){const v=vkOf(t);return dishVks(k).includes(v)?v:'';}
+function rateVal(k,vk){const it=rateItem(k);if(!it)return {r:'',kid:''};const o=vk?(it.vars&&it.vars[vk])||{}:it.vars?{r:it.r0,kid:it.kid0}:it;return {r:o.r||'',kid:o.kid||''};}
+function rateKeep(it){return !!(it.r||it.kid||it.c||it.vars);}
+// sammanväg: en bra variant räcker, "inte igen" för hela rätten först när alla varianter fått det
+function rateRoll(it){if(!it.vars)return;const V=Object.values(it.vars);if(!V.length){it.r=it.r0||'';it.kid=it.kid0||'';delete it.vars;delete it.r0;delete it.kid0;return;}
+  const has=r=>V.some(v=>v.r===r);const allNo=()=>{const L=dishVks(it.k);return L.length>0&&L.every(x=>it.vars[x]&&it.vars[x].r==='no');};
+  it.r=has('fav')?'fav':has('ok')?'ok':it.r0||(allNo()?'no':'');it.kid=V.some(v=>v.kid==='yum')?'yum':it.kid0||'';}
+function rateWrite(k,t,vk,patch){let it=home.rate.find(x=>x.k===k);if(!it){it={k,t,r:'',kid:''};home.rate.push(it);}
+  if(vk){if(!it.vars){it.vars={};it.r0=it.r||'';it.kid0=it.kid||'';}const v={r:'',kid:'',...it.vars[vk],...patch,t};if(v.r||v.kid)it.vars[vk]=v;else delete it.vars[vk];}
+  else if(it.vars){if('r' in patch)it.r0=patch.r;if('kid' in patch)it.kid0=patch.kid;}
+  else Object.assign(it,patch);
+  rateRoll(it);if(!rateKeep(it))home.rate=home.rate.filter(x=>x!==it);rateMap=null;saveHome('rate');}
+function setKid(k,t,v){const vk=rateVk(k,t);rateWrite(k,t,vk,{kid:rateVal(k,vk).kid===v?'':v});}
+function kidBtns(k,t,sm,vk){const on=rateVal(k,vk||rateVk(k,t)).kid==='yum';return `<span class="kidbar"><button class="rkid${on?' on':''}" data-kv="yum" aria-pressed="${on}"><span class="rkbox">${on?'✓':''}</span>Barnen gillar 😋</button></span>`;}
 function kidLiked(k){const r=recOf(k);return kidOf(k)==='yum'||(r&&(r.tags||[]).includes('barn'));}
 function recOf(k){return home.rec.find(r=>r.k===k)||null;}
 function recsOf(k){return home.rec.filter(r=>r.k===k);}
@@ -33,18 +49,18 @@ function rvReorder(key,from,to){const rs=recsOf(key);if(from===to||!rs[from]||!r
     window.addEventListener('pointermove',mv,{passive:false});window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);});})();
 function rvLabel(rs,i){const P=rvParts(rs);const L=P.rest.map(x=>x?x.charAt(0).toUpperCase()+x.slice(1):'Vanlig');if(new Set(L).size<L.length||!P.stem)return String(rs[i].t||'').trim()||'Vanlig';return L[i];}
 function rvName(rs,i){if(rs.length<2)return rs[0].t;const P=rvParts(rs);const L=rvLabel(rs,i);if(!P.stem)return rs[i].t;if(!P.rest[i])return rvStem(rs);return P.p>0?rvStem(rs)+' ('+L+')':String(rs[i].t||'');}
-function setDishCat(k,t,c){let it=home.rate.find(x=>x.k===k);if(!it){it={k,t,r:'',kid:''};home.rate.push(it);}if(c)it.c=c;else delete it.c;if(!it.r&&!it.kid&&!it.c)home.rate=home.rate.filter(x=>x!==it);rateMap=null;dnFor=null;seasonPicks=null;saveHome('rate');}
-function setRate(k,t,r){let it=home.rate.find(x=>x.k===k);if(!it){it={k,t,r:'',kid:''};home.rate.push(it);}it.r=(!r||it.r===r)?'':r;if(!it.r&&!it.kid&&!it.c)home.rate=home.rate.filter(x=>x!==it);rateMap=null;saveHome('rate');}
-function rateBtns(k,t,sm){const cur=rateOf(k);return `<span class="rseg" role="group" aria-label="Betyg">${['no','ok','fav'].map(r=>`<button class="rs r-${r}${cur===r?' on':''}" data-rv="${r}" aria-pressed="${cur===r}">${RATE[r][0]}<span>${RATE[r][1]}</span></button>`).join('')}</span>`;}
+function setDishCat(k,t,c){let it=home.rate.find(x=>x.k===k);if(!it){it={k,t,r:'',kid:''};home.rate.push(it);}if(c)it.c=c;else delete it.c;if(!rateKeep(it))home.rate=home.rate.filter(x=>x!==it);rateMap=null;dnFor=null;seasonPicks=null;saveHome('rate');}
+function setRate(k,t,r){const vk=rateVk(k,t);rateWrite(k,t,vk,{r:(!r||rateVal(k,vk).r===r)?'':r});}
+function rateBtns(k,t,sm,vk){const cur=rateVal(k,vk||rateVk(k,t)).r;return `<span class="rseg" role="group" aria-label="Betyg">${['no','ok','fav'].map(r=>`<button class="rs r-${r}${cur===r?' on':''}" data-rv="${r}" aria-pressed="${cur===r}">${RATE[r][0]}<span>${RATE[r][1]}</span></button>`).join('')}</span>`;}
 function rerenderNow(){if(editing)keepScroll(()=>renderEdit($('#view')));else keepScroll(render);}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-kv],[data-rv],[data-rsend]');if(!b)return;e.preventDefault();e.stopPropagation();
   const box=b.closest('.rbox');if(!box)return;
   if(b.dataset.kv){b.classList.toggle('on');const bx=b.querySelector('.rkbox');if(bx)bx.textContent=b.classList.contains('on')?'✓':'';return;}
   if(b.dataset.rv){const was=b.classList.contains('on');box.querySelectorAll('.rs').forEach(x=>x.classList.remove('on'));if(!was)b.classList.add('on');return;}
   const k=b.dataset.rsend,t=b.dataset.rt;const sel=box.querySelector('.rs.on');const r=sel?sel.dataset.rv:'';const kid=!!box.querySelector('.rkid.on');
-  if(!r&&!kid&&!rateOf(k)&&!kidOf(k)){toast('Välj ett betyg först');return;}
-  let it=home.rate.find(x=>x.k===k);if(!it){it={k,t,r:'',kid:''};home.rate.push(it);}
-  it.r=r;it.kid=kid?'yum':(it.kid==='yum'?'':it.kid);if(!it.r&&!it.kid)home.rate=home.rate.filter(x=>x!==it);rateMap=null;saveHome('rate');
+  const vk=b.dataset.vk||rateVk(k,t),was=rateVal(k,vk);
+  if(!r&&!kid&&!was.r&&!was.kid){toast('Välj ett betyg först');return;}
+  rateWrite(k,t,vk,{r,kid:kid?'yum':(was.kid==='yum'?'':was.kid)});
   toast((r?(r==='fav'?`❤️ ${t} sparad i kokboken`:r==='ok'?`👍 ${t}: bra`:`👎 ${t} föreslås inte mer`):'Betyget borttaget')+(kid?' · 😋 barnen gillar':''));
   const card=b.closest('[data-rprompt]');if(card&&r)skipPrompt(card.dataset.rprompt);
   if(b.closest('.betygcard')){if((r||kid)&&window.betygNext)window.betygNext();else renderBetyg($('#view'));}else rerenderNow();},true);
@@ -59,9 +75,9 @@ function bindBackupPrompt(v){const a=v.querySelector('#bkNow');if(!a)return;a.on
 function ratePromptHTML(){
   if(!canWrite)return '';const sk=promptSkips();const out=[];
   for(const back of [1,2]){const dt=new Date(today.getFullYear(),today.getMonth(),today.getDate()-back);const iw=isoWeek(dt);const W=getWeek(iw.y,iw.w);if(!W)continue;const d=(dt.getDay()+6)%7;
-    for(const x of W.m.filter(x=>x[0]===d&&x[1]==='m')){const k=famOf(x[2]).key;const g={k:x[4],c:x[3],t:x[2]};if(!okSuggest(g)||rateOf(k)||sk[k]||out.some(o=>o.k===k))continue;out.push({k,t:x[2],when:back===1?'i går':'i förrgår'});}}
+    for(const x of W.m.filter(x=>x[0]===d&&x[1]==='m')){const k=famOf(x[2]).key;const g={k:x[4],c:x[3],t:x[2]};if(!okSuggest(g)||rateVal(k,vkOf(x[2])).r||sk[k]||out.some(o=>o.k===k))continue;out.push({k,t:x[2],when:back===1?'i går':'i förrgår'});}}
   if(!out.length)return '';const it=out[0];
-  return `<div class="card rprompt" data-rprompt="${esc(it.k)}"><button class="rx" data-rskip="${esc(it.k)}" aria-label="Inte nu">×</button><div class="rp-q">Hur blev <b>${esc(it.t)}</b> ${it.when}?</div><div class="rbox">${rateBtns(it.k,it.t)}${kidBtns(it.k,it.t)}<button class="btn primary rsend" data-rsend="${esc(it.k)}" data-rt="${esc(it.t)}">Spara</button></div></div>`;}
+  return `<div class="card rprompt" data-rprompt="${esc(it.k)}"><button class="rx" data-rskip="${esc(it.k)}" aria-label="Inte nu">×</button><div class="rp-q">Hur blev <b>${esc(it.t)}</b> ${it.when}?</div><div class="rbox">${rateBtns(it.k,it.t,0,vkOf(it.t))}${kidBtns(it.k,it.t,0,vkOf(it.t))}<button class="btn primary rsend" data-vk="${esc(vkOf(it.t))}" data-rsend="${esc(it.k)}" data-rt="${esc(it.t)}">Spara</button></div></div>`;}
 function bindRatePrompt(v){v.querySelectorAll('[data-rskip]').forEach(b=>b.onclick=()=>{skipPrompt(b.dataset.rskip);keepScroll(render);});}
 // ----- receptkort -----
 const imgCache=new Map();const imgWait=new Map();
@@ -153,11 +169,12 @@ function recBody(r,editable,label,o){const has=recHas(r);if(r&&(r.ing||r.steps))
 // ----- receptboken -----
 const EXTRA_CATS=[['sott','🍰','Sötsaker'],['bak','🥐','Bröd & bak'],['plock','🧀','Plock & tilltugg'],['frukost','🥞','Frukost & mellis'],['sas','🥣','Sås & tillbehör'],['dryck','🍹','Drycker'],['ovr','📌','Övrigt']];
 let recCats=new Set(),recRates=new Set(),recAll=false;
+function dishCats(g){const l=[...new Set(recsOf(g.key).flatMap(rvsOf))];return l.length?l:[g.c];}
 function favGroups(){const groups=mGroups();const gm=new Map(groups.map(g=>[g.key,g]));const G=r=>gm.get(r.k)||{key:r.k,t:r.t,c:catFor(r.t),n:0,last:null,nv:1};
   return {gm,G,favs:home.rate.filter(r=>r.r==='fav').map(G),kids:home.rate.filter(r=>r.kid==='yum'||kidLiked(r.k)).map(G),own:[...new Set(home.rec.filter(r=>r.ing||r.steps||r.link||r.book).map(r=>r.k))].map(k=>{const rs=recsOf(k);return G({k,t:(rs.length>1&&rvStem(rs))||rs[0].t});})};}
 const CH_COL={'w-onskan':['color-mix(in srgb,var(--soft) 100%,var(--card))','var(--ink)'],'w-ny':['color-mix(in srgb,var(--soft) 100%,var(--card))','var(--ink)'],familj:['color-mix(in srgb,var(--soft) 45%,var(--card))','var(--ink)'],fav:['color-mix(in srgb,var(--soft) 65%,var(--card))','var(--ink)'],barn:['color-mix(in srgb,var(--soft) 55%,var(--card))','var(--ink)'],egna:['color-mix(in srgb,var(--soft) 80%,var(--card))','var(--ink)'],snart:['color-mix(in srgb,var(--soft) 100%,var(--card))','var(--ink)'],'c-k':['#FFF1C2','#6E5100'],'c-n':['#F1E2D6','#6B3418'],'c-fl':['#FBEAF0','#72243E'],'c-f':['#E6F1FB','#0C447C'],'c-v':['#EAF3DE','#27500A'],'x-sott':['color-mix(in srgb,var(--soft) 70%,var(--card))','var(--ink)'],'x-bak':['color-mix(in srgb,var(--soft) 40%,var(--card))','var(--ink)'],'x-plock':['color-mix(in srgb,var(--soft) 50%,var(--card))','var(--ink)'],'x-dryck':['color-mix(in srgb,var(--soft) 45%,var(--card))','var(--ink)'],'x-ovr':['color-mix(in srgb,var(--soft) 85%,var(--card))','var(--ink)'],'x-alla':['color-mix(in srgb,var(--soft) 45%,var(--card))','var(--ink)']};
 function chapterLists(){const {favs,kids,own,G}=favGroups();const by=l=>l.slice().sort((a,b)=>(b.n||0)-(a.n||0));
   const fam=favs.filter(g=>kidOf(g.key)==='yum');
   const L={familj:['👨‍👩‍👧‍👦','Hela familjen',by(fam)],fav:['❤️','Vuxnas favoriter',by(favs)],barn:['😋','Barnens favoriter',by(kids)],egna:['📖','Med recept',by(own)]};
-  for(const c of CAT_ORDER.filter(c=>c&&c!=='ö'))L['c-'+c]=[CAT_ICON[c],CATS[c],by(favs.filter(g=>g.c===c))];
+  for(const c of CAT_ORDER.filter(c=>c&&c!=='ö'))L['c-'+c]=[CAT_ICON[c],CATS[c],by(favs.filter(g=>dishCats(g).includes(c)))];
   return {L,favs,own,G};}

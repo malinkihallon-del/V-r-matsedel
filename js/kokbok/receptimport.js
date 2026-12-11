@@ -4,7 +4,7 @@
 function rfStripNum(l){let p;do{p=l;l=l.replace(/^(?:steg\s*)?\d+\s*[.):]\s*/i,'');}while(l!==p);return l.trim();}
 function rfTitleCase(t){t=t.toLowerCase();return t.charAt(0).toUpperCase()+t.slice(1);}
 const RF_JUNK=/^(?:(?:cups?|metric|us|imperial|us customary|print|pin|save|scale|share|rate|jump to recipe|print recipe|pin recipe|save recipe|1x|2x|3x|ingredients?|instructions?|method|gör så här|directions?|notes?)\s*(?:[|\/·,]\s*)?)+:?$/i;
-function rfSumHTML(S){const t=[[rfMealName(S.meal),'']];if(S.meal==='middag'&&S.rv)t.push([(RF_RV.find(z=>z[0]===S.rv)||['',''])[1],'rv']);if(S.kok)t.push([S.kok,'kok']);for(const e of S.egen)t.push([(RF_EGEN.find(z=>z[0]===e)||['',''])[1].replace(/^[^\p{L}]+/u,''),'e:'+e]);return t.map(([x,k])=>`<span class="rf-t">${esc(x)}${k?`<button type="button" data-rfx="${k}" aria-label="Ta bort ${esc(x)}">×</button>`:''}</span>`).join('');}
+function rfSumHTML(S){const t=[[rfMealName(S.meal),'']];if(S.meal==='middag')for(const v of S.rvs)t.push([(RF_RV.find(z=>z[0]===v)||['',''])[1],'rv:'+v]);if(S.kok)t.push([S.kok,'kok']);for(const e of S.egen)t.push([(RF_EGEN.find(z=>z[0]===e)||['',''])[1].replace(/^[^\p{L}]+/u,''),'e:'+e]);return t.map(([x,k])=>`<span class="rf-t">${esc(x)}${k?`<button type="button" data-rfx="${k}" aria-label="Ta bort ${esc(x)}">×</button>`:''}</span>`).join('');}
 function rfAuto(S){const title=S.title||'',ing=S.ing.join(' '),all=(title+' '+ing+' '+S.steps+' '+S.temp+' '+S.note).toLowerCase(),tl=title.toLowerCase().replace(/pannkak\w*/g,'');
   let meal='middag';
   if(/bulle|bullar|bröd|fralla|limpa|focaccia|ciabatta|baguette|scones|croissant|bagel|\bdeg\b|knäcke|kex\b/.test(tl))meal='bak';
