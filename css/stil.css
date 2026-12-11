@@ -1489,7 +1489,7 @@ body,body[data-theme]{--bg:#F5EEE2;--card:#FFFBF5;--ink:#3A2A20;--muted:#8A7765;
 .hl-gback{margin-left:auto;align-self:flex-start;background:none;border:0;font:inherit;font-size:14px;font-weight:600;color:var(--muted);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--muted) 45%,transparent);text-underline-offset:4px;padding:8px 4px}
 .hl-cbr{display:flex;align-items:center;gap:8px;margin-left:auto}.hl-cbr .hl-vis{border:0;background:none;color:var(--accent,var(--ink));font:inherit;font-size:13px;font-weight:600;padding:7px 4px;cursor:pointer}
 .hol-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 6px;padding:4px 0}.hol-grid .hol-ci{flex:none;min-width:0}.hol-grid .hol-cc{width:min(96px,26vw);height:min(96px,26vw)}.hol-grid .hol-ci b{font-size:14px;margin:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hol-grid .hol-ci small{text-align:center;line-height:1.25}
-.dart-hm{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden}.dart-hm img{width:100%;height:100%;object-fit:cover;display:block}.wbig-hm{cursor:pointer}.wbig-hm img{width:132px;height:132px;border-radius:50%;object-fit:cover;box-shadow:0 4px 14px rgba(60,40,20,.18)}.wbig-hm .wbig-hml{font-size:13px;font-weight:600;color:var(--accent)}.wbig-hl{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:8px 14px 8px 8px;border:1px solid var(--line);border-radius:999px;background:var(--card);font:inherit;font-size:14px;color:var(--ink);text-align:left;cursor:pointer}.wbig-hl img{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none}.wbig-hl span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wbig-hl i{font-style:normal;color:var(--muted)}
+.dart-hm{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden}.dart-hm img{width:100%;height:100%;object-fit:cover;display:block}.wbig-hm{cursor:pointer}.wbig-hm .wbig-hml{font-size:13px;font-weight:600;color:var(--accent)}.wbig-hl{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:8px 14px 8px 8px;border:1px solid var(--line);border-radius:999px;background:var(--card);font:inherit;font-size:14px;color:var(--ink);text-align:left;cursor:pointer}.wbig-hl img{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none}.wbig-hl span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wbig-hl i{font-style:normal;color:var(--muted)}
 .hl-bimgr{display:flex;justify-content:flex-end;margin:-2px 2px 6px}.hl-bimgb{border:0;background:none;font:inherit;font-size:13px;color:var(--muted);padding:6px 8px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 
 .wc-hlt{background:none;border:0;padding:0;font:inherit;color:inherit;display:flex;align-items:center;gap:8px;cursor:pointer}.wc-hlt .caret{font-size:12px;color:var(--muted)}
@@ -1535,20 +1535,22 @@ body,body[data-theme]{--bg:#F5EEE2;--card:#FFFBF5;--ink:#3A2A20;--muted:#8A7765;
 .apk{display:flex;gap:8px;align-items:center;margin:2px 0 8px}.apk small{font-size:11px;color:var(--muted);margin-right:2px}.apk-b{border:2px solid transparent;border-radius:50%;padding:2px;background:none;line-height:0}.apk-b.sel{border-color:var(--accent)}.apk-b .dart{width:46px;height:46px}
 /* Månadskalendern under karusellen */
 .wcirs{touch-action:pan-y}
-.mcal{border-top:1px solid var(--line);margin-top:6px;padding:10px 8px 14px}
+.mcal{border-top:1px solid var(--line);margin-top:6px;padding:10px 5px 14px}
 .mcal-nav{display:flex;align-items:center;gap:4px;margin-bottom:8px}
 .mcal-nav .caltitle{flex:none}
 .mcal-now{margin-left:auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;font:inherit;font-size:12.5px;font-weight:700;padding:7px 14px}
-.mcal-g{display:grid;grid-template-columns:20px repeat(7,minmax(0,1fr));gap:5px;touch-action:pan-y}
+.mcal-g{display:grid;grid-template-columns:15px repeat(7,minmax(0,1fr));gap:3px;touch-action:pan-y}
 .mcal-g.out-l,.mcal-g.out-r{opacity:.6}
 .mcal-h{text-align:center;font-size:11px;font-weight:700;color:var(--muted)}
 .mcal-w{border:0;background:none;padding:0;font:inherit;font-size:10px;color:var(--muted);opacity:.7}
 .mcal-w.cur{opacity:1;font-weight:700;color:var(--ink)}
-.mcal-c{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;min-height:60px;padding:5px 1px 10px;border:0;border-radius:16px;background:color-mix(in srgb,var(--soft) 55%,var(--card));color:var(--ink);font:inherit}
+.mcal-c{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;min-height:76px;padding:5px 1px;border:0;border-radius:14px;background:color-mix(in srgb,var(--soft) 55%,var(--card));color:var(--ink);font:inherit}
 .mcal-c b{font-size:12px;font-weight:500;line-height:1.2}
-.mcal-c img{width:min(100%,34px);aspect-ratio:1;border-radius:50%;object-fit:cover;display:block}
-.mcal-e{font-size:22px;line-height:1.3}
-.mcal-c i{position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--muted);opacity:.55}
+.mcal-c img{width:min(100%,32px);aspect-ratio:1;border-radius:50%;object-fit:cover;display:block}
+.mcal-c b+small{margin:auto 0;-webkit-line-clamp:3}
+.mcal-c.mark{background:color-mix(in srgb,var(--accent) 16%,var(--card))}
+.mcal-c small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-width:100%;font-size:9.5px;line-height:1.15;font-weight:600;text-align:center;overflow-wrap:anywhere;hyphens:manual}
+.mcal-c img+small{-webkit-line-clamp:1}
 .mcal-c.out{opacity:.38}
 .mcal-c.today{box-shadow:inset 0 0 0 1.5px var(--accent)}
 .mcal-c.today b{font-weight:800}
@@ -1569,3 +1571,14 @@ body[data-season=jul] .deco svg:not(.wide):not(.garland){right:46px}
 /* Inklistringsrutan på Nytt recept: rektangel med rundade hörn, även i det infällda kortet */
 .ie-card textarea.ra-in,textarea.ra-in{border:1px solid var(--line);border-radius:12px}
 .hl-ytb{background:var(--head);color:var(--head-ink,#fff);border:1px solid rgba(255,255,255,.28)}
+
+/* Helbild på högtidsdagar och dagens översiktskort */
+.wbig-fest{height:290px}
+.wbig-fest.still{cursor:default}
+.wbig-fest .wbig-sc{background:linear-gradient(180deg,rgba(0,0,0,.18) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,.76) 100%)}
+.wbig-sub{margin:4px 0 0;font-size:14px;line-height:1.3;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.wbig-fest .wbig-b{margin-top:12px}
+.wbig-fest .wbig-b .wbtn:not(.p){background:rgba(255,255,255,.92);color:#1F2A44;border-color:transparent}
+.dsh-no{margin:4px 0;color:var(--muted);font-size:13.5px}
+.dsh-r{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;font-size:14px}
+.dsh-r>small{font-size:10.5px;letter-spacing:.07em;color:var(--muted);font-weight:700}

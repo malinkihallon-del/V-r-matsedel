@@ -18,6 +18,8 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 | `data/arkiv.js` | Gamla veckomatsedlar |
 | `data/bilder.js` | Inbyggda bilder (mycket stor fil, öppna inte i onödan) |
 | `data/receptbibliotek.js` | Receptförslag med länkar |
+| `data/hogtidsbilder.js` | Uppladdade högtidsikoner (mycket stor fil, öppna inte i onödan) |
+| `bilder/hogtid/` | Samma högtidsbilder i större format (`nyckel.jpg`) till helbildskortet |
 | **`js/gemensamt/`** | |
 | `grund.js` | Datum, receptregister (`Recipes`), rättnamn och kopplingar, teman och dekorationer |
 | `lagring.js` | Sparning (localStorage och IndexedDB), datakontroll, ark/rutor, helgdagar |
@@ -41,7 +43,7 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 - Varm, lugn och luftig känsla. Rundade hörn överallt: kort cirka 16–22 px, knappar ofta pillerformade, runda dag- och bockcirklar.
 - Använd färgvariablerna (`--card`, `--ink`, `--muted`, `--line`, `--soft`, `--head`, `--head-ink`, `--accent`), inte egna färger. Appen byter tema efter säsong och högtid (`body[data-theme]`, `body[data-season]`).
 - Typsnitt: Fraunces för rubriker, Nunito för brödtext, Caveat som handskriven accent.
-- Månadskalendern har **inga små matfoton**. Högtidsdagar visar de uppladdade högtidsikonerna som huvudmotiv, vanliga planerade dagar bara en diskret prick.
+- Månadskalendern har **inga små matfoton**. Inga emojis i kalendern. Vanliga dagar visar bara en kort, centrerad rubrik på middagen (`mcalShort`). Högtidsdagar visar de uppladdade högtidsbilderna; nya bilder läggs i `data/hogtidsbilder.js` och kopplas i `occImg()`.
 - Julen räknar ner till julafton (24 december).
 - Inget får blinka till vid ändringar: behåll öppna kort och scrollläge vid omritning (`keepScroll`).
 - Dekorationer i sidhuvudet får inte krocka med kugghjulet uppe till höger.
