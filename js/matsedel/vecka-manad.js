@@ -253,7 +253,7 @@ function openDaySheet(y,w,d){const W=getWeek(y,w);const dt=addDays(isoMonday(y,w
   h+=exs;
   if(note)h+=`<div class="dsh-ex"><small>DAGENS NOT</small><span>${esc(note)}</span></div>`;
   // egen kommentar för den här dagen redigeras direkt i fältet, övriga visas ovanför
-  const me=meId||'me',mine=m&&canWrite?(home.fb||[]).find(f=>f.u===me&&!f.n&&f.y===y&&f.w===w&&f.d===d&&f.k===k):null;
+  const me=meId||'me',mine=m&&canWrite?(home.fb||[]).find(f=>(meId?fbMine(f.u):f.u===me)&&!f.n&&f.y===y&&f.w===w&&f.d===d&&f.k===k):null;
   if(m){const L=fbOf(k).filter(f=>f!==mine||f.r).map(f=>f===mine?{...f,c:''}:f).slice(0,4);
     h+=`<div class="dsh-r"><small>BETYG OCH KOMMENTARER</small>${L.length?`<div class="fb-dish">${L.map(fbRowHTML).join('')}</div>`:(canWrite?'':'<p class="dsh-no">Inga kommentarer än</p>')}${canWrite?`<div class="rbox">${rateBtns(k,m[2])}${kidBtns(k,m[2])}</div>${mine&&mine.c?`<textarea class="dsh-c" maxlength="500" rows="2" aria-label="Din kommentar">${esc(mine.c)}</textarea>`:'<button type="button" class="dsh-cadd">+ Lägg till kommentar</button>'}`:''}</div>`;}
   h+=`<div class="dsh-b">`;

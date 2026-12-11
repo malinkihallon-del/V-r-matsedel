@@ -32,19 +32,31 @@ function sunMaybe(){return false;const T=sunTarget();if(!T||dbState!=='ok')retur
   if(editing||document.querySelector('.sheetbg,.ie-card')||inputFocused())return false;sunOpen(T);return true;}
 let sunTries=0;function sunKick(){if(window._sunDone)return;const go=()=>{if(window._sunDone)return;if(sunMaybe()){window._sunDone=1;return;}if(++sunTries<20)setTimeout(go,3000);};setTimeout(go,1800);}
 
-// ----- omdömen (frågan efter middagen, för den som inte äger appen)
+// ----- omdömen (frågan efter middagen)
 let meOwner=true,meId='',fbUser=null;const FB_START='2026-11-23';const FB_RL={3:['😋','Jättegott'],2:['🙂','Helt okej'],1:['😕','Inte så']};
+// ----- vem använder den här enheten (valet sparas bara här och synkas inte)
+const VEM_K='matsedel-vem',VEM={malin:'Malin',lee:'Lee'};
+try{const v=localStorage.getItem(VEM_K);if(VEM[v])meId=v;}catch(e){}
+// gamla omdömen har id från Claude: de som tyckt till om veckan eller önskat var Lee
+function leeIds(){const S=new Set();for(const e of home.wfb||[])for(const o of Object.values(e.days))if(o.u&&!VEM[o.u])S.add(o.u);for(const x of home.soon||[])if(x.by&&!VEM[x.by])S.add(x.by);return S;}
+function fbWho(u){if(VEM[u])return u;if(!u||u==='me')return 'malin';const L=leeIds();return !L.size||L.has(u)?'lee':'malin';}
+function fbMine(u){if(!meId)return false;return u===meId||(VEM[meId]?fbWho(u)===meId:u==='me');}
+function vemSet(v){if(!VEM[v])return;meId=v;try{localStorage.setItem(VEM_K,v);}catch(e){}toast('Den här enheten är '+VEM[v]+'s');keepScroll(render);}
+function vemHTML(){return `<div class="card vem-card"><b>Vem använder den här enheten?</b><p class="small muted">Så får ni var sin fråga om middagen och ser vem som har kommenterat.</p><div class="vem-b">${Object.entries(VEM).map(([k,n])=>`<button type="button" class="btn${meId===k?' primary':''}" data-vem="${k}">${n}</button>`).join('')}</div></div>`;}
+function vemBox(box){if(!box||fbUser)return;box.innerHTML=vemHTML();box.onclick=e=>{if(e.target.closest('[data-vem]'))setTimeout(()=>{box.innerHTML=vemHTML();},0);};}
+function vemMount(){if(fbUser||meId||!canWrite||!syOn()||editing||!(route.tab==='vecka'||route.tab==='hemma')||(route.view&&route.view!=='month'))return;const v=$('#view');if(!v||v.querySelector('.vem-card'))return;v.insertAdjacentHTML('afterbegin',vemHTML());}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-vem]');if(b)vemSet(b.dataset.vem);});
 function fbFull(x){let t=x.t.trim();const n=(x.nt||'').trim();if(n)t+=/^(med|och|&|with|,)\s/i.test(n)?' '+n:' – '+n;const ex=[...(x.tb||[]),...(x.gr||[]),...(x.sa||[])].map(z=>typeof z==='string'?z:(z&&z.t)||'').filter(z=>z&&!t.toLowerCase().includes(z.toLowerCase())).map((z,i)=>i?z.toLowerCase():z.toLowerCase());if(ex.length)t+=(/\smed\s/i.test(t)?', ':' med ')+(ex.length>1?ex.slice(0,-1).join(', ')+' och '+ex[ex.length-1]:ex[0]);return t;}
 function fbDate(x){const d=addDays(isoMonday(x.y,x.w),x.d);return d.toISOString().slice(0,10);}
 function fbReady(x){const m=isoMonday(x.y,x.w);const d=addDays(m,x.d);return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),16)<=new Date();}
 function fbOk(x){const nm=mealName(x);if(!nm||RK_TAKE.test(nm))return null;const g=groupDishes([x])[0];if(!g||['rest','hos','snabb'].includes(g.k)||g.c==='ö'||NOSUGGEST.test(g.t)||/^sunday dinner$|\bosv\b/i.test(g.t))return null;return g;}
-function fbPending(){if(!meId)return [];const mine=new Set((home.fb||[]).filter(f=>f.u===meId).map(f=>f.y+'-'+f.w+'-'+f.d+'|'+f.k));const out=[];
+function fbPending(){if(!meId)return [];const mine=new Set((home.fb||[]).filter(f=>fbMine(f.u)).map(f=>f.y+'-'+f.w+'-'+f.d+'|'+f.k));const out=[];
   for(const x of allMeals()){if(x.s!=='m'||!fbReady(x)||fbDate(x)<FB_START)continue;const g=fbOk(x);if(!g)continue;const id=x.y+'-'+x.w+'-'+x.d+'|'+g.key;if(mine.has(id))continue;mine.add(id);out.push({x,g,t:mealName(x)});}
   return out.sort((a,b)=>(a.x.y*1000+a.x.w*10+a.x.d)-(b.x.y*1000+b.x.w*10+b.x.d));}
 function fbOf(k){const KS=aliasFrom(k);return (home.fb||[]).filter(f=>KS.includes(f.k)&&(f.r||f.c)).sort((a,b)=>b.at.localeCompare(a.at));}
 function fbLoves(k){const L=fbOf(k).filter(f=>f.r);return !!(L[0]&&L[0].r===3);}
 const fbNames={};async function fbName(id){if(fbNames[id])return fbNames[id];let n='';try{if(fbUser&&fbUser.profiles){const ps=await fbUser.profiles([id]);n=(ps&&ps[id]&&ps[id].name||'').split(' ')[0];}}catch(e){}fbNames[id]=n;return n;}
-const fbNm=id=>fbNames[id]||(meOwner?'Han':'Hon');
+const fbNm=id=>fbNames[id]||(fbUser?(meOwner?'Han':'Hon'):VEM[fbWho(id)]);
 function fbOpen(){const P=fbPending();if(!P.length)return;let i=0;
   const draw=()=>{const it=P[i];if(!it){bg.remove();toast('Tack! 💛');return;}let pick=0;
     const dt=addDays(isoMonday(it.x.y,it.x.w),it.x.d);const today=fbDate(it.x)===isoDay();
@@ -62,7 +74,7 @@ function fbPhoto(cb){const inp=document.createElement('input');inp.type='file';i
   inp.onchange=async()=>{const f=inp.files&&inp.files[0];inp.remove();if(!f)return;try{toast('Sparar bilden…');const id=await storeImg(f,'fb');cb(id);}catch(e){toast('Bilden kunde inte sparas');}};inp.click();}
 function fbEveState(){if(!meId||!canWrite||!db)return null;const nd=new Date();if(nd.getHours()<17)return null;const td=isoDay();
   for(const x of allMeals()){if(x.s!=='m'||fbDate(x)!==td||!fbReady(x))continue;const g=fbOk(x);if(!g)continue;
-    const f=(home.fb||[]).find(f=>f.u===meId&&f.y===x.y&&f.w===x.w&&f.d===x.d&&f.k===g.key)||null;return {it:{x,g,t:mealName(x)},f};}
+    const f=(home.fb||[]).find(f=>fbMine(f.u)&&f.y===x.y&&f.w===x.w&&f.d===x.d&&f.k===g.key)||null;return {it:{x,g,t:mealName(x)},f};}
   return null;}
 function fbEveSkip(){try{return localStorage.getItem('matsedel-fbe-x')||'';}catch(e){return '';}}
 function fbEveHTML(){const S=fbEveState();if(!S)return '';const {it,f}=S;if(f&&(f.img||[]).length)return '';if(fbEveSkip()===it.x.y+'-'+it.x.w+'-'+it.x.d)return '';
@@ -75,13 +87,13 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-fbecam]')){const S=fbEveState();if(!S||!S.f)return;fbPhoto(id=>{S.f.img=[id];saveHome('fb',true);fbEveMount();toast('Bilden är sparad');});return;}
   const pb=e.target.closest('[data-fbp]');if(pb){const f=(home.fb||[]).find(z=>z.id===pb.dataset.fbp);if(!f||!(f.img||[]).length)return;const dt=f.y?addDays(isoMonday(f.y,f.w),f.d):null;
     const own=canWrite&&(f.u===meId||meOwner);
-    const bg=sheet(`<img class="fbp-big" data-img="${esc(f.img[0])}" alt="" ${imgCache.get(f.img[0])?'src="'+imgCache.get(f.img[0])+'"':''}><div class="small muted" style="margin:8px 2px 0">${dt?dt.getUTCDate()+' '+MONS[dt.getUTCMonth()]+' '+dt.getUTCFullYear():''}${f.r?' · '+FB_RL[f.r][0]+' '+FB_RL[f.r][1]:''}</div>${f.c?`<p style="margin:6px 2px">${esc(f.c)}</p>`:''}${(home.fb||[]).filter(o=>o!==f&&o.k===f.k&&o.c&&o.y===f.y&&o.w===f.w&&o.d===f.d).slice(0,3).map(o=>`<p style="margin:6px 2px"><b>${o.u===meId||o.u==='me'?'Du':esc(fbNm(o.u))}:</b> ”${esc(o.c)}”</p>`).join('')}<div class="tagbtns">${own?'<button class="btn" id="fbpDel">Ta bort bilden</button>':''}<button class="btn primary" data-close>Stäng</button></div>`,'Bild');
+    const bg=sheet(`<img class="fbp-big" data-img="${esc(f.img[0])}" alt="" ${imgCache.get(f.img[0])?'src="'+imgCache.get(f.img[0])+'"':''}><div class="small muted" style="margin:8px 2px 0">${dt?dt.getUTCDate()+' '+MONS[dt.getUTCMonth()]+' '+dt.getUTCFullYear():''}${f.r?' · '+FB_RL[f.r][0]+' '+FB_RL[f.r][1]:''}</div>${f.c?`<p style="margin:6px 2px">${esc(f.c)}</p>`:''}${(home.fb||[]).filter(o=>o!==f&&o.k===f.k&&o.c&&o.y===f.y&&o.w===f.w&&o.d===f.d).slice(0,3).map(o=>`<p style="margin:6px 2px"><b>${fbMine(o.u)?'Du':esc(fbNm(o.u))}:</b> ”${esc(o.c)}”</p>`).join('')}<div class="tagbtns">${own?'<button class="btn" id="fbpDel">Ta bort bilden</button>':''}<button class="btn primary" data-close>Stäng</button></div>`,'Bild');
     loadImg(f.img[0]);const d=bg.querySelector('#fbpDel');if(d)d.onclick=()=>{for(const id of f.img)db&&db.doc('bilder/'+id).delete().catch(()=>{});f.img=[];saveHome('fb',true);bg.remove();toast('Bilden är borttagen');if(!editing)keepScroll(render);};}
 });
 function fbPhDays(k){const KS=aliasFrom(k);const S=new Set();for(const f of (home.fb||[]))if(KS.includes(f.k)&&(f.img||[]).length)S.add(f.y+'-'+f.w+'-'+f.d);return S;}
 function fbPhotosHTML(k){const KS=aliasFrom(k);const L=(home.fb||[]).filter(f=>KS.includes(f.k)&&(f.img||[]).length).sort((a,b)=>b.at.localeCompare(a.at));if(!L.length)return '';
-  return `<div class="card fb-ph"><div class="rt-h">Så blev den hos oss</div><div class="fbp-g">${L.slice(0,12).map(f=>{const dt=f.y?addDays(isoMonday(f.y,f.w),f.d):null;return `<button type="button" class="fbp" data-fbp="${esc(f.id)}">${imgTag(f.img[0],'fbp-i')}<span>${dt?dt.getUTCDate()+' '+MONS[dt.getUTCMonth()]:''}${f.r?' · '+FB_RL[f.r][0]:''}</span>${f.c?`<small>${esc(f.c)}</small>`:''}${(home.fb||[]).filter(o=>o!==f&&KS.includes(o.k)&&o.c&&o.y===f.y&&o.w===f.w&&o.d===f.d).slice(0,2).map(o=>`<small>${o.u===meId||o.u==='me'?'Du':esc(fbNm(o.u))}: ”${esc(o.c)}”</small>`).join('')}</button>`;}).join('')}</div></div>`;}
-const _render0=render0;render0=function(){const r=_render0.apply(this,arguments);try{holAutoSync();fbEveMount();hemBk();}catch(e){}try{const rk=!!document.querySelector('.rk2-top');document.body.classList.toggle('hd-slim',!!document.querySelector('.rattact,.abar'));document.body.classList.toggle('hd-hol',!!(route&&route.view==='hogtid'&&route.id&&route.id!=='kbd'&&document.querySelector('.hl-ph')));}catch(e){}return r;};
+  return `<div class="card fb-ph"><div class="rt-h">Så blev den hos oss</div><div class="fbp-g">${L.slice(0,12).map(f=>{const dt=f.y?addDays(isoMonday(f.y,f.w),f.d):null;return `<button type="button" class="fbp" data-fbp="${esc(f.id)}">${imgTag(f.img[0],'fbp-i')}<span>${dt?dt.getUTCDate()+' '+MONS[dt.getUTCMonth()]:''}${f.r?' · '+FB_RL[f.r][0]:''}</span>${f.c?`<small>${esc(f.c)}</small>`:''}${(home.fb||[]).filter(o=>o!==f&&KS.includes(o.k)&&o.c&&o.y===f.y&&o.w===f.w&&o.d===f.d).slice(0,2).map(o=>`<small>${fbMine(o.u)?'Du':esc(fbNm(o.u))}: ”${esc(o.c)}”</small>`).join('')}</button>`;}).join('')}</div></div>`;}
+const _render0=render0;render0=function(){const r=_render0.apply(this,arguments);try{holAutoSync();fbEveMount();hemBk();vemMount();}catch(e){}try{const rk=!!document.querySelector('.rk2-top');document.body.classList.toggle('hd-slim',!!document.querySelector('.rattact,.abar'));document.body.classList.toggle('hd-hol',!!(route&&route.view==='hogtid'&&route.id&&route.id!=='kbd'&&document.querySelector('.hl-ph')));}catch(e){}return r;};
 function hemBk(){if(editing||route.tab!=='hemma'||(route.view&&route.view!=='month'))return;const v=$('#view');if(!v||v.querySelector('.bkrow'))return;const h=backupPromptHTML();if(h){v.insertAdjacentHTML('afterbegin',h);bindBackupPrompt(v);}}
 function yrDishes(yr,pred){const L=allMeals().filter(x=>(x.s==='m'||x.s==='e')&&pred(x)&&fbOk(x));return groupDishes(L);}
 function yearSheet(){const yr=today.getFullYear(),ys=String(yr);const inY=x=>fbDate(x).slice(0,4)===ys&&fbDate(x)<=isoDay();
@@ -112,7 +124,7 @@ let fbTries=0;function fbKick(){if(window._fbDone)return;const go=()=>{if(window
   if(!fbPending().length){window._fbDone=1;return;}if(editing||document.querySelector('.sheetbg,.ie-card')||inputFocused()){if(++fbTries<40)setTimeout(go,3000);return;}window._fbDone=1;fbOpen();};setTimeout(go,2600);}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window._fbDone&&!meOwner&&canWrite&&!document.querySelector('.sheetbg,.ie-card')&&fbPending().length){fbOpen();}});
 function fbSeenTs(){try{return localStorage.getItem('matsedel-fb-seen')||'';}catch(e){return '';}}
-function fbNew(){if(!meOwner)return [];const ts=fbSeenTs();return [...(home.fb||[]).filter(f=>f.u!==meId&&(f.r||f.c)&&f.at>ts).map(f=>({...f,html:fbLine(f)})),...(home.soon||[]).filter(x=>x.by&&x.by!==meId&&x.at>ts&&x.at>wishSeenTs()).map(x=>({t:x.t,u:x.by,at:x.at,wid:x.id,html:'💭 Önskar sig den'+(x.note?' · <span class="fb-q">”'+esc(x.note)+'”</span>':'')}))].sort((a,b)=>b.at.localeCompare(a.at));}
+function fbNew(){if(!meOwner)return [];const ts=fbSeenTs();return [...(home.fb||[]).filter(f=>!fbMine(f.u)&&(f.r||f.c)&&f.at>ts).map(f=>({...f,html:fbLine(f)})),...(home.soon||[]).filter(x=>x.by&&!fbMine(x.by)&&x.at>ts&&x.at>wishSeenTs()).map(x=>({t:x.t,u:x.by,at:x.at,wid:x.id,html:'💭 Önskar sig den'+(x.note?' · <span class="fb-q">”'+esc(x.note)+'”</span>':'')}))].sort((a,b)=>b.at.localeCompare(a.at));}
 function fbLine(f){return `${f.r?FB_RL[f.r][0]+' ':''}${f.c?'<span class="fb-q">”'+esc(f.c)+'”</span>':FB_RL[f.r]?esc(FB_RL[f.r][1]):''}`;}
 function fbCardHTML(){const N=fbNew();if(!N.length)return '';const who=fbNm(N[0].u);
   return `<div class="card fb-card"><div class="fb-ct">💬 Nytt från ${esc(who)}</div>${N.slice(0,6).map(f=>`<button type="button" class="fb-it" ${f.wid?`data-fbw="${f.wid}"`:`data-fbk="${esc(f.t)}"`}><b>${esc(f.t)}</b><span>${f.html}</span></button>`).join('')}<button type="button" class="sun-later" id="fbSeen" style="margin-top:4px">Okej, sett</button></div>`;}
@@ -120,24 +132,24 @@ function fbBind(v,rer){const b=v.querySelector('#fbSeen');if(b)b.onclick=()=>{co
   v.querySelectorAll('[data-fbk]').forEach(x=>x.onclick=()=>dishAct(x.dataset.fbk,''));v.querySelectorAll('[data-fbw]').forEach(x=>x.onclick=()=>{const w=home.soon.find(z=>z.id===x.dataset.fbw);if(w)openWishEdit(w,()=>keepScroll(()=>render0()));});
   const N=fbNew();const ids=[...new Set(N.map(f=>f.u))].filter(id=>fbNames[id]===undefined);if(ids.length)Promise.all(ids.map(fbName)).then(()=>{if(route.tab==='recept'&&fbNew().length)rer();});}
 function fbDot(){const b=document.querySelector('.tabbar [data-tab="recept"]');if(!b)return;let d=b.querySelector('.tb-n');if(!d){d=document.createElement('span');d.className='tb-n';b.appendChild(d);}const n=fbNew().length;d.hidden=!n;d.textContent=n;}
-function fbDishHTML(k){const PD=fbPhDays(k);const L=fbOf(k).filter(f=>f.n||!PD.has(f.y+'-'+f.w+'-'+f.d));if(!L.length)return '';return `<div class="fb-dish">${L.slice(0,3).map(f=>{const dt=f.y?addDays(isoMonday(f.y,f.w),f.d):null;return `<div><b>${f.u===meId||f.u==='me'?(f.n?'Till nästa gång':'Du'):esc(fbNm(f.u))}:</b> ${fbLine(f)}${dt?` <small>${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]}</small>`:''}</div>`;}).join('')}</div>`;}
+function fbDishHTML(k){const PD=fbPhDays(k);const L=fbOf(k).filter(f=>f.n||!PD.has(f.y+'-'+f.w+'-'+f.d));if(!L.length)return '';return `<div class="fb-dish">${L.slice(0,3).map(f=>{const dt=f.y?addDays(isoMonday(f.y,f.w),f.d):null;return `<div><b>${fbMine(f.u)?(f.n?'Till nästa gång':'Du'):esc(fbNm(f.u))}:</b> ${fbLine(f)}${dt?` <small>${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]}</small>`:''}</div>`;}).join('')}</div>`;}
 
 // ----- tyck till om veckan
 const WFB_R={up:['👍','Bra'],swap:['🔄','Byt gärna']};
 function wfbGet(y,w){return (home.wfb||[]).find(e=>e.y===y&&e.w===w)||null;}
 function wfbEnsure(y,w){let e=wfbGet(y,w);if(!e){e={y,w,days:{},msgs:[],seen:{},lu:'',at:''};(home.wfb=home.wfb||[]).push(e);}return e;}
-function wfbUnseen(e){return !!(e&&meId&&e.lu&&e.lu!==meId&&e.at>(e.seen[meId]||''));}
+function wfbUnseen(e){return !!(e&&meId&&e.lu&&!fbMine(e.lu)&&!Object.entries(e.seen).some(([k,v])=>fbMine(k)&&v>=e.at));}
 function wfbHas(e){return !!(e&&(e.msgs.length||Object.keys(e.days).length));}
 function wfbDayIc(y,w,d){const e=wfbGet(y,w);const o=e&&e.days[d];if(!o)return '';return `<span class="wfb-ic" title="${esc(o.c||WFB_R[o.r]&&WFB_R[o.r][1]||'')}">${o.r?WFB_R[o.r][0]:''}${o.c?'💬':''}</span>`;}
-function wfbHTML(y,w,has){const e=wfbGet(y,w);const fbOn=canWrite&&meId;const him=fbOn&&!meOwner;
-  if(!wfbHas(e))return him?`<div class="wfb-row">${has?`<button type="button" class="wfb-go" data-wfb="${y}-${w}">💬 Tyck till om veckan</button>`:''}<button type="button" class="wfb-go" data-wishpop>💭 Önska en rätt</button></div>`:'';
+function wfbHTML(y,w,has){const e=wfbGet(y,w);const fbOn=canWrite&&meId;const him=fbOn&&(!meOwner||meId==='lee');
+  if(!wfbHas(e))return him?`<div class="wfb-row">${has?`<button type="button" class="wfb-go" data-wfb="${y}-${w}">💬 Tyck till om veckan</button>`:''}<button type="button" class="wfb-go" data-wishpop>💭 Önska en rätt</button></div>`:fbOn&&!fbUser&&has?`<div class="wfb-row"><button type="button" class="wfb-go" data-wfbr="${y}-${w}">💬 Kommentera veckan</button></div>`:'';
   const W=getWeek(y,w);const mon=isoMonday(y,w);const un=wfbUnseen(e);
   const dl=Object.entries(e.days).sort((a,b)=>a[0]-b[0]).map(([d,o])=>{const dt=addDays(mon,+d);const ms=W?W.m.filter(x=>x[0]===+d&&x[1]==='m'):[];return `<div class="wfb-l"><b>${DAYS3[d]} ${dt.getUTCDate()}</b> ${o.r?WFB_R[o.r][0]+' '+WFB_R[o.r][1]:''}${o.c?`${o.r?' · ':''}<i>”${esc(o.c)}”</i>`:''}${ms[0]&&!o.c&&o.r==='swap'?` <small>(${esc(ms[0][2])})</small>`:''}</div>`;}).join('');
-  const ml=e.msgs.map(m=>`<div class="wfb-m${m.u===meId?' me':''}"><b>${m.u===meId?'Du':esc(fbNm(m.u))}:</b> ${esc(m.c)}</div>`).join('');
-  const last=e.msgs[e.msgs.length-1];const seenOther=Object.entries(e.seen).some(([k,v])=>k!==meId&&last&&last.u===meId&&v>=last.at);
+  const ml=e.msgs.map(m=>`<div class="wfb-m${fbMine(m.u)?' me':''}"><b>${fbMine(m.u)?'Du':esc(fbNm(m.u))}:</b> ${esc(m.c)}</div>`).join('');
+  const last=e.msgs[e.msgs.length-1];const seenOther=Object.entries(e.seen).some(([k,v])=>!fbMine(k)&&last&&fbMine(last.u)&&v>=last.at);
   const k=y+'-'+w;const open=wfbOpen.has(k)?true:wfbShut.has(k)?false:un;const cnt=Object.keys(e.days).length+e.msgs.length;
-  if(!open)return `<button type="button" class="wfb-box wfb-mini" data-wfbt="${k}">${meOwner?'Kommentarer':'Tyck till om veckan'} <span>· ${cnt} ›</span></button>`;
-  return `<div class="wfb-box${un?' un':''}"><div class="wfb-h" data-wfbt="${k}" role="button"><span class="wfb-x">⌃</span>${meOwner?'Kommentarer':'Tyck till om veckan'}${un?' <span class="wfb-new">Nytt</span>':''}</div>${dl}${ml}${seenOther?'<div class="wfb-seen">Sett ✓</div>':''}
+  if(!open)return `<button type="button" class="wfb-box wfb-mini" data-wfbt="${k}">${un?esc(fbNm(e.lu))+' har kommenterat':him?'Tyck till om veckan':'Kommentarer'} <span>· ${cnt} ›</span></button>`;
+  return `<div class="wfb-box${un?' un':''}"><div class="wfb-h" data-wfbt="${k}" role="button"><span class="wfb-x">⌃</span>${un?esc(fbNm(e.lu))+' har kommenterat':him?'Tyck till om veckan':'Kommentarer'}${un?' <span class="wfb-new">Nytt</span>':''}</div>${dl}${ml}${seenOther?'<div class="wfb-seen">Sett ✓</div>':''}
     ${fbOn?`<div class="wfb-btns">${him?`<button type="button" class="wfb-b" data-wishpop>💭 Önska</button><button type="button" class="wfb-b" data-wfb="${y}-${w}">Ändra</button>`:''}<button type="button" class="wfb-b" data-wfbr="${y}-${w}">Svara</button>${un?`<button type="button" class="wfb-b pri" data-wfbok="${y}-${w}">Okej, sett</button>`:''}</div>`:''}</div>`;}
 const wfbOpen=new Set(),wfbShut=new Set();
 function wfbTouch(e){e.lu=meId;e.at=new Date().toISOString();e.seen[meId]=e.at;saveHome('wfb',true);}
@@ -154,7 +166,7 @@ function wfbSheet(y,w){const W=getWeek(y,w);const mon=isoMonday(y,w);const e=wfb
   bg.querySelector('#wfbOk').onclick=()=>{const E=wfbEnsure(y,w);const nd={};for(const [d,o] of Object.entries(D)){const c=(o.c||'').trim();if(o.r||c)nd[d]={r:o.r||'',c,u:meId};}
     const t=bg.querySelector('#wfbT').value.trim();const changed=JSON.stringify(nd)!==JSON.stringify(E.days)||t;if(!changed){bg.remove();return;}
     E.days=nd;if(t)E.msgs.push({u:meId,c:t.slice(0,600),at:new Date().toISOString()});wfbTouch(E);bg.remove();toast('Skickat 💬');keepScroll(()=>render0());};}
-function wfbReply(y,w){const bg=sheet(`<h2>Svara</h2><textarea id="wfbR" rows="3" maxlength="600" placeholder="Skriv ett svar …" style="width:100%;box-sizing:border-box"></textarea><button type="button" class="btn primary" id="wfbRok" style="width:100%;margin-top:10px;justify-content:center">Skicka</button>`,'Svara');
+function wfbReply(y,w){const bg=sheet(`<h2>${wfbHas(wfbGet(y,w))?'Svara':'Kommentera veckan'}</h2><textarea id="wfbR" rows="3" maxlength="600" placeholder="Skriv ett svar …" style="width:100%;box-sizing:border-box"></textarea><button type="button" class="btn primary" id="wfbRok" style="width:100%;margin-top:10px;justify-content:center">Skicka</button>`,'Svara');
   const ta=bg.querySelector('#wfbR');setTimeout(()=>ta.focus(),80);bg.querySelector('#wfbRok').onclick=()=>{const t=ta.value.trim();if(!t){bg.remove();return;}const E=wfbEnsure(y,w);E.msgs.push({u:meId,c:t.slice(0,600),at:new Date().toISOString()});wfbTouch(E);bg.remove();keepScroll(()=>render0());};}
 document.addEventListener('click',ev=>{const mk=ev.target.closest('[data-mkkort]');if(mk){ev.stopPropagation();const rec=home.rec.find(x=>x.k===mk.dataset.mkkort);if(rec){const sb=mk.closest('.sheetbg');if(sb)sb.remove();openRecipeForm({src:rec,kind:'rec',autoKort:true,after:()=>render0()});}return;}const kv=ev.target.closest('[data-kv]');if(kv){const root=kv.closest('.cook')||document;const full=kv.dataset.kv==='h';root.querySelectorAll('[data-kv]').forEach(b=>b.classList.toggle('on',b===kv));const a=root.querySelector('.cv-kort'),b=root.querySelector('.cv-full');if(a)a.hidden=full;if(b)b.hidden=!full;return;}const nx=ev.target.closest('[data-nxadd]');if(nx){ev.stopPropagation();ev.preventDefault();const sb=nx.closest('.sheetbg');if(sb)sb.remove();nxAdd(nx.dataset.nxadd,nx.dataset.nxt);return;}const pp=ev.target.closest('[data-prep]');if(pp){ev.stopPropagation();ev.preventDefault();const [y,w]=pp.dataset.prep.split('-').map(Number);prepSheet(y,w);return;}const tg=ev.target.closest('[data-wfbt]');if(tg){ev.stopPropagation();ev.preventDefault();const k=tg.dataset.wfbt;const isOpen=!!tg.closest('.wfb-box:not(.wfb-mini)');if(isOpen){wfbOpen.delete(k);wfbShut.add(k);}else{wfbShut.delete(k);wfbOpen.add(k);}keepScroll(()=>render0());return;}const a=ev.target.closest('[data-wfb],[data-wfbr],[data-wfbok]');if(!a)return;ev.stopPropagation();ev.preventDefault();
   const k=a.dataset.wfb||a.dataset.wfbr||a.dataset.wfbok;const [y,w]=k.split('-').map(Number);

@@ -1619,3 +1619,10 @@ textarea,.ie-card textarea{border-radius:14px!important}
 
 /* Sidhuvudet visas först när temat är valt, så att inga fel färger blinkar till vid start */
 body:not([data-theme]) header.top{visibility:hidden}
+
+/* Klar-knappen i frågan efter middagen */
+.rprompt .rp-ok{width:100%;margin-top:10px;justify-content:center}
+
+/* Vem använder enheten, och egen kommentar i frågan efter middagen */
+.vem-card .vem-b{display:flex;gap:8px}.vem-card .vem-b .btn{flex:1;justify-content:center}
+.rprompt .rp-c{width:100%;box-sizing:border-box;margin-top:10px}

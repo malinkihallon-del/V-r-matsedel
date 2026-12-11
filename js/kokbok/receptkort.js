@@ -61,9 +61,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-kid],[data
   if(b.dataset.kid){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);const bx=b.querySelector('.rkbox');if(bx)bx.textContent=on?'✓':'';rateWrite(k,t,vk,{kid:on?'yum':''});toast(on?'😋 Sparat: barnen gillar':'Borttaget');}
   else{const r=on?b.dataset.rv:'';g.querySelectorAll('.rs').forEach(x=>{const o=on&&x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o);});rateWrite(k,t,vk,{r});
     toast(r==='fav'?`❤️ ${t} sparad i kokboken`:r==='ok'?`👍 ${t}: bra`:r==='no'?`👎 ${t} föreslås inte mer`:'Betyget borttaget');
-    const card=b.closest('[data-rprompt]');if(card&&r)skipPrompt(card.dataset.rprompt);}
+    const card=b.closest('[data-rprompt]');if(card&&r)rpOpen.add(card.dataset.rprompt);}
   if(b.closest('#view [data-vc]'))rerenderNow();},true);
 // ----- dagen-efter-fråga -----
+// frågan står kvar efter betyget (så att man hinner kryssa i barnen) tills man trycker Klar
+const rpOpen=new Set();
 function promptSkips(){try{return JSON.parse(localStorage.getItem('matsedel-betyg-skip')||'{}');}catch(e){return {};}}
 function skipPrompt(k){const s=promptSkips();s[k]=1;try{localStorage.setItem('matsedel-betyg-skip',JSON.stringify(s))}catch(e){}}
 function backupPromptHTML(){if(!canWrite)return '';let at='',sn='';try{at=localStorage.getItem('matsedel-bk-at')||'';sn=localStorage.getItem('matsedel-bk-snooze')||'';}catch(e){}
@@ -71,12 +73,26 @@ function backupPromptHTML(){if(!canWrite)return '';let at='',sn='';try{at=localS
   if(days(at)<14||days(sn)<5)return '';const last=at?(()=>{const [y,m,d]=at.split('-').map(Number);return `${d} ${MONS[m-1]}${y!==today.getFullYear()?' '+y:''}`;})():'';
   return `<div class="bkrow"><span class="bkr-t">Dags för en säkerhetskopia<small>${last?` · senaste ${last}`:''}</small></span><button class="bkr-go" id="bkNow">Spara</button><button class="bkr-x" id="bkLater" aria-label="Inte nu">✕</button></div>`;}
 function bindBackupPrompt(v){const a=v.querySelector('#bkNow');if(!a)return;a.onclick=exportBackup;v.querySelector('#bkLater').onclick=()=>{try{localStorage.setItem('matsedel-bk-snooze',isoDay())}catch(e){}keepScroll(render);};}
+// mitt eget svar på en viss middag
+const MYR={no:1,ok:2,fav:3};
+function myFb(y,w,d,k,t){return (home.fb||[]).find(f=>!f.n&&fbMine(f.u)&&f.y===y&&f.w===w&&f.d===d&&(f.k===k||f.t===t)&&(f.r||f.c))||null;}
+const myData=it=>`data-my="${it.y}|${it.w}|${it.d}" data-mk="${esc(it.k)}" data-mt="${esc(it.t)}"`;
+function myRateHTML(it){const f=myFb(it.y,it.w,it.d,it.k,it.t);return `<span class="rseg" role="group" aria-label="Betyg" ${myData(it)}>${['no','ok','fav'].map(r=>{const on=!!f&&f.r===MYR[r];return `<button type="button" class="rs r-${r}${on?' on':''}" data-myrv="${r}" aria-pressed="${on}">${RATE[r][0]}<span>${RATE[r][1]}</span></button>`;}).join('')}</span>`;}
+function myNoteHTML(it){const f=myFb(it.y,it.w,it.d,it.k,it.t);return `<input class="qeinput rp-c" ${myData(it)} maxlength="500" placeholder="Kommentar (om du vill)" aria-label="Din kommentar" value="${esc(f?f.c:'')}">`;}
+function mySave(el,patch){const [y,w,d]=el.dataset.my.split('|').map(Number),k=el.dataset.mk,t=el.dataset.mt;let f=myFb(y,w,d,k,t);
+  if(!f){f={id:uid(),u:meId,y,w,d,t:t.slice(0,100),k,r:0,c:''};(home.fb=home.fb||[]).push(f);}
+  Object.assign(f,patch,{at:new Date().toISOString()});if(!f.r&&!f.c&&!(f.img||[]).length)home.fb=home.fb.filter(z=>z!==f);rpOpen.add(k);saveHome('fb',true);}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-myrv]');if(!b||!canWrite)return;e.preventDefault();const g=b.closest('[data-my]'),on=!b.classList.contains('on'),r=b.dataset.myrv;
+  g.querySelectorAll('.rs').forEach(x=>{const o=on&&x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o);});mySave(g,{r:on?MYR[r]:0});
+  // rättens betyg i Kokboken blir det senast satta
+  if(on)rateWrite(g.dataset.mk,g.dataset.mt,vkOf(g.dataset.mt),{r});});
+document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closest('.rp-c');if(i&&canWrite)mySave(i,{c:i.value.trim().slice(0,500)});});
 function ratePromptHTML(){
   if(!canWrite)return '';const sk=promptSkips();const out=[];
   for(const back of [1,2]){const dt=new Date(today.getFullYear(),today.getMonth(),today.getDate()-back);const iw=isoWeek(dt);const W=getWeek(iw.y,iw.w);if(!W)continue;const d=(dt.getDay()+6)%7;
-    for(const x of W.m.filter(x=>x[0]===d&&x[1]==='m')){const k=famOf(x[2]).key;const g={k:x[4],c:x[3],t:x[2]};if(!okSuggest(g)||rateVal(k,vkOf(x[2])).r||sk[k]||out.some(o=>o.k===k))continue;out.push({k,t:x[2],when:back===1?'i går':'i förrgår'});}}
+    for(const x of W.m.filter(x=>x[0]===d&&x[1]==='m')){const k=famOf(x[2]).key;const g={k:x[4],c:x[3],t:x[2]};if(!okSuggest(g)||((meId?myFb(iw.y,iw.w,d,k,x[2]):rateVal(k,vkOf(x[2])).r)&&!rpOpen.has(k))||sk[k]||out.some(o=>o.k===k))continue;out.push({y:iw.y,w:iw.w,d,k,t:x[2],when:back===1?'i går':'i förrgår'});}}
   if(!out.length)return '';const it=out[0];
-  return `<div class="card rprompt" data-rprompt="${esc(it.k)}"><button class="rx" data-rskip="${esc(it.k)}" aria-label="Inte nu">×</button><div class="rp-q">Hur blev <b>${esc(it.t)}</b> ${it.when}?</div><div class="rbox">${rateBtns(it.k,it.t,0,vkOf(it.t))}${kidBtns(it.k,it.t,0,vkOf(it.t))}</div></div>`;}
+  return `<div class="card rprompt" data-rprompt="${esc(it.k)}"><button class="rx" data-rskip="${esc(it.k)}" aria-label="Inte nu">×</button><div class="rp-q">Hur blev <b>${esc(it.t)}</b> ${it.when}?</div><div class="rbox">${meId?myRateHTML(it):rateBtns(it.k,it.t,0,vkOf(it.t))}${kidBtns(it.k,it.t,0,vkOf(it.t))}</div>${meId?myNoteHTML(it):''}<button type="button" class="btn primary rp-ok" data-rskip="${esc(it.k)}">Klar</button></div>`;}
 function bindRatePrompt(v){v.querySelectorAll('[data-rskip]').forEach(b=>b.onclick=()=>{skipPrompt(b.dataset.rskip);keepScroll(render);});}
 // ----- receptkort -----
 const imgCache=new Map();const imgWait=new Map();
