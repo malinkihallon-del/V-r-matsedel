@@ -1626,3 +1626,7 @@ body:not([data-theme]) header.top{visibility:hidden}
 /* Vem använder enheten, och egen kommentar i frågan efter middagen */
 .vem-card .vem-b{display:flex;gap:8px}.vem-card .vem-b .btn{flex:1;justify-content:center}
 .rprompt .rp-c{width:100%;box-sizing:border-box;margin-top:10px}
+
+/* Bildväljaren rymmer upp till sex val; kommentaren i omdömesrutan är frivillig och har därför lugn ram */
+.apk{flex-wrap:wrap;gap:6px}.apk .apk-b .dart{width:42px;height:42px}
+.rprompt .rp-c{border-color:var(--line)}.rprompt .rp-c:focus{border-color:var(--accent)}

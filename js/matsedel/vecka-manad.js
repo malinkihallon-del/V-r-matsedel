@@ -85,12 +85,15 @@ function renderMonth(v){
   const stepW=d=>{const n=d>0?nextWeeks(2,homeWeek)[1]:(homeWeek.w>1?{y:homeWeek.y,w:homeWeek.w-1}:{y:homeWeek.y-1,w:weeksInYear(homeWeek.y-1)});setHomeWeek(n.y,n.w,d>0?'r':'l');};
   const stepM=d=>{let mm=M+d,yy=Y;if(mm<0){mm=11;yy--;}if(mm>11){mm=0;yy++;}route.y=yy;route.m=mm;slideDir=d>0?'r':'l';};
   const nav=(d,month)=>{calPick=null;const box=$(month?'.mcal-g':'#wkswipe');if(box)box.classList.add(d>0?'out-l':'out-r');setTimeout(()=>{month?stepM(d):stepW(d);rer();},box?150:0);};
-  const stepDay=d=>{const n=addDays(isoMonday(homeWeek.y,homeWeek.w),wkSel+d);const iw=isoWeek(new Date(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()));
-    if(iw.y!==homeWeek.y||iw.w!==homeWeek.w){if(wk)setHomeWeek(iw.y,iw.w,'');else{homeWeek={y:iw.y,w:iw.w};route.y=n.getUTCFullYear();route.m=n.getUTCMonth();}}
-    wkSel=(n.getUTCDay()+6)%7;wkSelKey=iw.y+'-'+iw.w;rer();};
+  // byter vald dag utan att rita om cirklarna, så att fingret inte tappar greppet
+  const pickDay=(c,d)=>{if(d===wkSel)return;wkSel=d;const {y,w}=homeWeek;
+    const r=wkCircles(y,w,getWeek(y,w),y===NOW.y&&w===NOW.w,isoMonday(y,w),qe,pd);const t=document.createElement('div');t.innerHTML=r.circ;const n=t.firstElementChild;
+    c.setAttribute('style',n.getAttribute('style'));
+    [...c.children].forEach((b,i)=>{const s=n.children[i];b.className=s.className;b.setAttribute('style',s.getAttribute('style'));b.setAttribute('aria-pressed',s.getAttribute('aria-pressed'));b.querySelector('.wcir-a').setAttribute('style',s.querySelector('.wcir-a').getAttribute('style'));});
+    const old=c.previousElementSibling;if(old){old.insertAdjacentHTML('afterend',r.card);const nw=old.nextElementSibling;old.remove();nw.querySelectorAll('img[data-img]:not([src])').forEach(i=>loadImg(i.dataset.img));}};
   v.querySelectorAll('[data-cnav]').forEach(b=>b.onclick=()=>nav(+b.dataset.cnav,!!b.closest('.mcal')));
   {const box=$('#wkswipe');if(box)onSwipe(box,()=>nav(1,false),()=>nav(-1,false),'.wcirs,.mcal');}
-  {const c=v.querySelector('.wcirs');if(c)onSwipe(c,()=>stepDay(1),()=>stepDay(-1));}
+  {const c=v.querySelector('.wcirs');if(c)scrubDays(c,d=>pickDay(c,d),rer);}
   {const g=v.querySelector('.mcal-g');if(g)onSwipe(g,()=>nav(1,true),()=>nav(-1,true));}
   v.querySelectorAll('[data-mday]').forEach(b=>b.onclick=()=>{const [yy,ww,dd]=b.dataset.mday.split('-').map(Number);
     if(homeWeek.y===yy&&homeWeek.w===ww&&wkSel===dd){showInList(yy,ww,dd);return;}
@@ -128,10 +131,11 @@ const DISH_CAT={k:'Kyckling',n:'Kött',fl:'Fläsk',f:'Fisk',v:'Sallad'};
 const CAT_LBL={k:'Kyckling',n:'Nöt',fl:'Fläsk',f:'Fisk',v:'Vego'};
 const dishArtRe=DISH_ART.map(a=>a[3].split('|').map(k=>{const any=k[0]==='*';if(any)k=k.slice(1);const end=k.endsWith('$');const w=end?k.slice(0,-1):k;return new RegExp((any?'':'(?:^|[^a-zåäö0-9])')+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+(end?'(?![a-zåäö])':''),'i');}));
 function artKey(t){return String(t||'').toLowerCase().replace(/\s+/g,' ').trim().slice(0,80);}
-function artMap(){const tg=home&&home.tg;if(!tg)return new Map();if(artMap.c&&artMap.c.a===tg&&artMap.c.n===tg.length)return artMap.c.m;const m=new Map();for(const z of tg){if(typeof z==='string'&&z.startsWith('im:')){const i=z.lastIndexOf('=');if(i>3)m.set(z.slice(3,i),z.slice(i+1));}}artMap.c={a:tg,n:tg.length,m};return m;}
+function artMap(){const tg=home&&home.tg;if(!tg)return new Map();if(artMap.c&&artMap.c.a===tg&&artMap.c.n===tg.length&&artMap.c.v===rkVer)return artMap.c.m;const m=new Map();for(const z of tg){if(typeof z==='string'&&z.startsWith('im:')){const i=z.lastIndexOf('=');if(i>3)m.set(z.slice(3,i),z.slice(i+1));}}artMap.c={a:tg,n:tg.length,v:rkVer,m};return m;}
 function artPickSet(t,name){const k=artKey(t);if(!k)return;const pre='im:'+k+'=';home.tg=(home.tg||[]).filter(z=>!(typeof z==='string'&&z.startsWith(pre)));if(name)home.tg.push((pre+String(name).slice(0,40)).slice(0,190));saveHome('tg',true);}
 const ART_FC=/fish ?(?:and|&|n) ?chips/i;
 const ART_RULES=[
+ [s=>!/soppa/i.test(s)&&/(?:mie|mee) ?goreng|(?:^|[^a-zåäö])(?:bami|bakmi)(?![a-zåäö])|yakisoba|lo ?mein|chow ?mein|japchae|pancit|pad ?see|pad ?thai/i.test(s),'Nudlar'],
  [s=>/(?:^|[^a-zåäö])(?:esca|havsbaden|restaurang\w*|krogen|ute och äter|äta ute|take ?away)(?![a-zåäö])/i.test(s),'Restaurang'],
  [s=>!ART_FC.test(s)&&/falukorv|korv ?stroganoff|korvstroganoff|korvsoppa/i.test(s),'Falukorv'],
  [s=>!ART_FC.test(s)&&/korv ?med ?bröd|korvbröd|hot ?dog/i.test(s),'Korv'],
@@ -161,7 +165,11 @@ function dishCands(t,c){const s=String(t||'');const out=[];const add=a=>{if(a&&!
   h2.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);for(const h of h2)add(DISH_ART[h[1]]);
   if(DISH_CAT[c])add(by(DISH_CAT[c]));return out;}
 function dishArt(t,c){const o=artMap().get(artKey(t));if(o){const a=DISH_ART.find(x=>x[0]===o);if(a)return a;}return dishCands(t,c)[0]||null;}
-function dishPicks(t,c){const l=dishCands(t,c).slice(0,3);if(l.length<2){const n=DISH_ART.find(x=>x[0]==='Ingen bild');if(n&&!l.includes(n))l.push(n);}return l;}
+// Närbesläktade bilder som fyller ut väljaren när rättens namn bara ger någon enstaka träff
+const ART_KIN=[['Nudlar','Kinamat','Asiatisk färs','Wontons'],['Pasta','Gratäng'],['Soppa','Gryta'],['Gryta','Ris & curry','Thaicurry'],['Kyckling','Panerad kyckling','Grillspett'],['Fisk','Lax','Torsk','Sprödbakad fisk','Räkor'],['Kött','Biff','Färs','Köttbullar'],['Fläsk','Fläskstek','Bacon'],['Korv','Grillkorv','Falukorv'],['Burgare','Varm macka','Pommes'],['Sallad','Rotfrukter'],['Potatis','Gratäng','Pommes'],['Tårta','Kakor','Bak']];
+function dishPicks(t,c){const l=dishCands(t,c).slice(0,5);
+  for(const a of [...l])for(const g of ART_KIN.filter(g=>g.includes(a[0])))for(const n of g){const x=DISH_ART.find(z=>z[0]===n);if(l.length<5&&x&&!l.includes(x))l.push(x);}
+  if(l.length<2){const n=DISH_ART.find(x=>x[0]==='Ingen bild');if(n&&!l.includes(n))l.push(n);}return l;}
 (function(){try{const st=document.createElement('style');st.textContent=DISH_ART.map((a,i)=>DISH_PHOTO[a[0]]?`.dph-${i}{background:center/cover url("${DISH_PHOTO[a[0]]}")!important}`:'').join('');document.head.appendChild(st);}catch(e){}})();
 function dartHTML(t,c,cls){const a=dishArt(t,c);if(a&&DISH_PHOTO[a[0]])return `<span class="dart dph dph-${DISH_ART.indexOf(a)} ${cls||''}" role="img" aria-label="${a[0]}"></span>`;if(a)return `<span class="dart ${cls||''}" style="background:${a[1]}" role="img" aria-label="${a[0]}"><span class="dart-i">${a[2]}</span></span>`;{const pi=DISH_ART.findIndex(x=>x[0]==='Ingen bild');if(pi>=0)return `<span class="dart dph dph-${pi} ${cls||''}" role="img" aria-label="Bild saknas"></span>`;}const ini=esc(String(t||'?').trim().charAt(0).toUpperCase());return `<span class="dart dart-l ${cls||''}" aria-hidden="true">${ini}</span>`;}
 let wkSel=null,wkSelKey='';let wkListOpen=false;try{wkListOpen=localStorage.getItem('matsedel-wklist')==='1';}catch(e){}
@@ -224,7 +232,7 @@ function artPicker(box,getT,getC,cur0){let pk=cur0||null,touched=false;
   const draw=()=>{const t=String(getT()||'').trim();if(!t){box.innerHTML='';return;}const ps=dishPicks(t,getC());const rp=recPid(t);const o=artMap().get(artKey(t))||null;const cur=touched?pk:o;
     const sel=cur==='__rec'&&rp?'__rec':(cur&&ps.some(a=>a[0]===cur)?cur:(rp?'__rec':ps[0][0]));
     box.innerHTML='<small>Bild</small>'+(rp?`<button type="button" class="apk-b${sel==='__rec'?' sel':''}" data-pk="__rec" aria-label="Receptbild" title="Receptbild"><span class="dart dart-ph">${imgTag(rp)}</span></button>`:'')+ps.map(a=>`<button type="button" class="apk-b${a[0]===sel?' sel':''}" data-pk="${esc(a[0])}" aria-label="${esc(a[0])}" title="${esc(a[0])}">${artThumb(a)}</button>`).join('');};
-  box.addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;e.stopPropagation();pk=b.dataset.pk;touched=true;draw();});
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;e.stopPropagation();pk=b.dataset.pk;touched=true;{const t=String(getT()||'').trim();if(t)artPickSet(t,pk);}draw();});
   draw();return {redraw:draw,save:t=>{if(touched&&String(t||'').trim())artPickSet(t,pk);}};}
 function dayArtHTML(y,w,W,d,cls){const ms=W?W.m.filter(x=>x[0]===d&&x[1]==='m'):[];const dt=addDays(isoMonday(y,w),d);
   const rc=ms.length?todayRec(ms[0]):null;const pid=rc&&rc.img&&rc.img[0];const iso=dt.toISOString().slice(0,10),hmD=holMealOn(iso);const hmI=hmD&&holDayImg(iso,hmD.m.t);
@@ -319,7 +327,19 @@ function showInList(y,w,d){let redraw=false;
   if(calMode==='m'){calMode='v';calPick=null;homeWeek={y,w};wkSel=d;wkSelKey=y+'-'+w;try{localStorage.setItem('matsedel-cal','v');}catch(x){}redraw=true;}
   if(!wkListOpen){wkListOpen=true;try{localStorage.setItem('matsedel-wklist','1');}catch(x){}redraw=true;}
   if(redraw)keepScroll(()=>render0());
-  const t=document.querySelector(`.wc-days [data-dsheet="${y}-${w}-${d}"]`);const row=t&&t.closest('.wc-row,.tdaybox');if(row)row.scrollIntoView({block:'center',behavior:'smooth'});}
+  const t=document.querySelector(`.wc-days [data-dsheet="${y}-${w}-${d}"]`);const row=t&&t.closest('.wc-row,.tdaybox');if(!row)return;
+  // dagen öppnas direkt i listan
+  let card=row.nextElementSibling;if(!card||!card.classList.contains('ie-card')){if(canWrite){openDayEdit(y,w,d,row,true);card=row.nextElementSibling;}else card=null;}
+  (card||row).scrollIntoView({block:'center',behavior:'smooth'});}
+// Håll och dra över dagcirklarna: valet och bilden ovanför följer fingret
+function scrubDays(c,pick,done){let x0=null,y0=0,on=false,end=0;
+  c.addEventListener('pointerdown',e=>{if(e.button>0)return;x0=e.clientX;y0=e.clientY;on=false;});
+  c.addEventListener('pointermove',e=>{if(x0===null)return;const dx=e.clientX-x0;
+    if(!on){if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(e.clientY-y0))return;on=true;try{c.setPointerCapture(e.pointerId);}catch(x){}}
+    const r=c.getBoundingClientRect();pick(Math.max(0,Math.min(6,Math.floor((e.clientX-r.left)/r.width*7))));});
+  const up=()=>{x0=null;if(!on)return;on=false;end=Date.now();done();};
+  c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+  c.addEventListener('click',e=>{if(Date.now()-end<400){e.stopPropagation();e.preventDefault();}},true);}
 // Fångas före knappens egen klickhanterare, som stoppar händelsen
 document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest('[data-wqi]');if(q){const id=q.dataset.wqi==='r'?'#qeRoll':'#qeSugBtn';setTimeout(()=>{const t=document.querySelector(id);t&&t.click();},300);}},true);
 function todayMedia(m,fb){const r=todayRec(m);const c=m[3]||'';const ini=esc(((r&&r.t)||m[2]||'?').trim().charAt(0).toUpperCase());
