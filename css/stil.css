@@ -1582,3 +1582,21 @@ body[data-season=jul] .deco svg:not(.wide):not(.garland){right:46px}
 .dsh-no{margin:4px 0;color:var(--muted);font-size:13.5px}
 .dsh-r{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;font-size:14px}
 .dsh-r>small{font-size:10.5px;letter-spacing:.07em;color:var(--muted);font-weight:700}
+
+/* Finslipning: ikoner, helbild, listor, recept, Att prova och Hemma */
+.ikon{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none;display:inline-block}
+.lk-ci .ikon,.lk-svc .ikon,.gd-c .ikon,.lk-emo .ikon,.lk-hic .ikon{width:1.1em;height:1.1em;vertical-align:middle}
+button.wbig-arr{border:0;padding:0;cursor:pointer;z-index:2}
+/* kvadratiska bilder visas hela mot varm bakgrund, liggande fyller kortet */
+.wbig-fest{height:330px;background:var(--soft)}
+.wbig-fest .wbig-m img{width:auto;max-width:100%;height:100%;margin:0 auto;object-fit:contain;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%)}
+.wbig-fest.wide .wbig-m img{width:100%;object-fit:cover;-webkit-mask-image:none;mask-image:none}
+.lk-box{flex:none;align-self:center;width:24px;height:24px;border-radius:8px;border:2px solid color-mix(in srgb,var(--ink) 45%,var(--card));background:var(--card);color:var(--head-ink,#fff);font-size:15px;font-weight:800;line-height:1;padding:0;cursor:pointer;margin-right:4px}
+.lk-i.d .lk-box{background:var(--head);border-color:var(--head)}
+.gf-plw .lk-addb{border:1px dashed color-mix(in srgb,var(--ink) 28%,var(--card));background:none;border-radius:999px;color:var(--head);font:inherit;font-size:13.5px;font-weight:700;padding:7px 14px;margin:4px 3px;cursor:pointer;max-width:100%}
+textarea,.ie-card textarea{border-radius:14px!important}
+.rf-qa{flex-wrap:nowrap;gap:4px}.rf-qa .chip{flex:1 1 auto;min-width:0;white-space:nowrap;font-size:11.5px;padding:7px 4px;justify-content:center;text-align:center}
+.wc-ny .wrow2{flex-wrap:wrap;row-gap:6px}.wc-ny .wrow2 .wr-b{flex:1 1 calc(100% - 100px)}.wc-ny .wr-b b,.wc-ny .wr-n{overflow-wrap:anywhere}
+.wc-ny .wdel{order:1}.wc-ny .wr-l{order:2;margin-left:auto}.wc-ny .wr-plan{order:3;margin-left:auto}.wc-ny .wr-l+.wr-plan{margin-left:0}
+.irow2 .ir-t{padding-right:8px;overflow-wrap:anywhere;hyphens:auto}.ir-st .ir-q{min-width:46px}
+.soonb{display:inline-block;font-style:normal;font-size:10.5px;font-weight:800;line-height:1.5;padding:0 7px;border-radius:999px;background:#fbe3d3;color:#9a4a1e;white-space:nowrap}

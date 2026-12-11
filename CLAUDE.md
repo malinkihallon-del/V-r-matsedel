@@ -7,7 +7,7 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 
 - **Diskutera alltid planen och ställ motfrågor innan stora ändringar görs.** Vänta på klartecken. Små, tydliga fixar kan göras direkt.
 - **All ny kod läggs i rätt del-fil** enligt strukturen nedan. Lägg inget i `index.html` utöver struktur och script-taggar.
-- En ny fil måste läggas till i `index.html`. Ordningen på script-taggarna spelar roll: `data/` först, sedan `grund.js`, och `start.js` och `effekter.js` sist.
+- En ny fil måste läggas till i `index.html`. Ordningen på script-taggarna spelar roll: `data/` först, sedan `ikoner.js` och `grund.js`, och `start.js` och `effekter.js` sist.
 
 ## Mappar och filer
 
@@ -21,6 +21,7 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 | `data/hogtidsbilder.js` | Uppladdade högtidsikoner (mycket stor fil, öppna inte i onödan) |
 | `bilder/hogtid/` | Samma högtidsbilder i större format (`nyckel.jpg`) till helbildskortet |
 | **`js/gemensamt/`** | |
+| `ikoner.js` | Linjeikoner som ersätter emojis i gränssnittet (läses in före `grund.js`) |
 | `grund.js` | Datum, receptregister (`Recipes`), rättnamn och kopplingar, teman och dekorationer |
 | `lagring.js` | Sparning (localStorage och IndexedDB), datakontroll, ark/rutor, helgdagar |
 | `start.js` | Start av appen och databasen |

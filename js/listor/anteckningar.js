@@ -1,11 +1,11 @@
 /* Listor: läxor, lappar och inklistring */
 function lkSchoolCard(){for(const l of home.lists)if(l.kind==='laxa')lkHwNorm(l);const H=home.lists.filter(x=>x.kind==='hand'),X=home.lists.find(x=>x.kind==='laxa');if(!H.length&&!X)return '';
-  const td=lkTd();const ev=[];for(const l of H)for(const e of l.ev||[])if(e.d&&e.d>=td)ev.push({l,e});ev.sort((a,b)=>a.e.d.localeCompare(b.e.d));
+  const td=lkTd();const ev=[];for(const l of H)for(const e of l.ev||[])if(e.d&&e.d>td)ev.push({l,e});ev.sort((a,b)=>a.e.d.localeCompare(b.e.d));
   const main=H[0];const n=ev.length;
   const info=iso=>{const [y,m,d]=iso.split('-').map(Number);const dt=new Date(y,m-1,d);const t0=new Date();t0.setHours(0,0,0,0);const k=Math.round((dt-t0)/864e5);return {d,wd:lkWD[dt.getDay()],mon:lkMON[m-1],k,tag:k===0?'idag':k===1?'imorgon':'om '+k+' dagar'};};
   const card=(go,chip,bg,t,sub,tag)=>`<button type="button" class="lk-sv ev-r" data-lkgo="${go}"><span class="lk-svc" style="background:${bg}">${chip}</span><span class="lk-svb"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${tag?`<em class="${tag==='idag'||tag==='imorgon'?'hot':''}">${tag}</em>`:''}</button>`;
   let o=`<div class="lk-nl lk-sw"><div class="hm-sh"><h3>${main?esc(main.t):'Skolan'}</h3>${main?`<button type="button" class="lk-more" data-lkgo="${main.id}">${n?n+' kommande ':''}›</button>`:''}</div><div class="lk-cards">`;
-  if(X&&X.hw&&(X.hw.p||X.hw.s||X.hw.q))o+=card(X.id,'📚','#E6F1FB',esc(X.hw.p||'Veckans läxa'),esc(X.hw.wk||'Läxa'),'');
+  if(X&&X.hw&&(X.hw.p||X.hw.s||X.hw.q)&&X.hw.dt!==lkTd())o+=card(X.id,'📚','#E6F1FB',esc(X.hw.p||'Veckans läxa'),esc(X.hw.wk||'Läxa'),'');
   o+=ev.slice(0,3).map(u=>{const f=info(u.e.d);return card(u.l.id,`<b>${f.d}</b><small>${esc(f.mon)}</small>`,u.e.w==='f'?'#EAF3DE':'#FAEEDA',esc(u.e.t),[u.e.w?esc(LK_W[u.e.w]):'',u.e.tk?'🎒 '+esc(u.e.tk):''].filter(Boolean).join(' · '),f.tag);}).join('');
   if(!n&&!(X&&X.hw&&(X.hw.p||X.hw.s||X.hw.q)))o+='<div class="small muted" style="padding:8px 2px">Inget kommande.</div>';
   return o+'</div>'+(canWrite?'<div class="lk-sadd2"><button type="button" data-lknew="laxa">+ Läxa</button><button type="button" data-lknew="hand">+ Händelse</button></div>':'')+'</div>';}

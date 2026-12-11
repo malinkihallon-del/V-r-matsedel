@@ -87,7 +87,7 @@ const PH_VARS={
  'Vad blir det? T.ex. fläskstek med potatis, broccoli och gravy':['Vad blir det? T.ex. fiskgratäng med dillpotatis och sallad','Vad blir det? T.ex. köttbullar med potatismos, gräddsås och lingon','Vad blir det? T.ex. kyckling med ris, wokade grönsaker och currysås','Vad blir det? T.ex. pasta med köttfärssås och riven ost'],
  '+ Lägg till… t.ex. 2 pkt korvbröd':['+ Lägg till… t.ex. 1 kg potatis','+ Lägg till… t.ex. 3 paket pasta','+ Lägg till… t.ex. 2 liter mjölk','+ Lägg till… t.ex. 1 burk kokosmjölk'],
  '+ Lägg till på listan… t.ex. 2 burkar krossade tomater':['+ Lägg till på listan… t.ex. 500 g köttfärs','+ Lägg till på listan… t.ex. 1 kg potatis','+ Lägg till på listan… t.ex. 2 paket tortillabröd','+ Lägg till på listan… t.ex. 1 gul lök'],
- 't.ex. Thai röd curry':['t.ex. Pad thai','t.ex. Chili con carne','t.ex. Fiskgryta med saffran','t.ex. Vegetarisk lasagne'],
+ 't.ex. Thai röd curry':['t.ex. Pad thai','t.ex. Chili','t.ex. Fiskgryta','t.ex. Lasagne'],
  't.ex. såg på Instagram, utan koriander':['t.ex. från morfars kokbok','t.ex. testa till helgen, utan sellerirot','t.ex. såg hos grannen, fråga om receptet','t.ex. kan göras dagen innan'],
  'Eget tema, t.ex. Grillvecka':['Eget tema, t.ex. Soppvecka','Eget tema, t.ex. Vegovecka','Eget tema, t.ex. Pastavecka','Eget tema, t.ex. Veckan med rester'],
  't.ex. 30 min':['t.ex. 45 min','t.ex. 1 timme','t.ex. 20 min'],

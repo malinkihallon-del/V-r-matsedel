@@ -43,6 +43,11 @@ function invKeys(it){const s=it.t.toLowerCase();const keys=[];
   return keys;}
 function invMatch(name){if(!homeOn||!home.inv.length||!name)return null;if(!invIdx)invIdx=home.inv.map(it=>[it,invKeys(it)]);const s=name.toLowerCase();for(const [it,ks] of invIdx)if(ks.some(r=>r.test(s)))return it;return null;}
 function invBadge(){return '';}
+// Alla varor hemma (frys, kyl och skafferi) som passar texten
+function invAll(text){if(!homeOn||!home.inv.length||!text)return [];if(!invIdx)invIdx=home.inv.map(it=>[it,invKeys(it)]);const s=String(text).toLowerCase(),seen=new Set(),o=[];
+  for(const [it,ks] of invIdx){const n=invName(it.t).toLowerCase();if(!seen.has(n)&&ks.some(r=>r.test(s))){seen.add(n);o.push(it);}}return o;}
+// Varorna som en rätt kan använda: efter namnet och receptets ingredienser. Använd snart först.
+function invUses(name,first){const rc=recOf(famOf(name).key);const L=invAll(name+' '+((rc&&rc.ing)||''));if(first&&!L.includes(first))L.unshift(first);return L.sort((a,b)=>(invIsOld(b)?1:0)-(invIsOld(a)?1:0)).slice(0,4);}
 const invCatOpen=new Set();
 let invTab='frys',invPill='alla',invOpen=true,viewMode='1',homeOn=false;
 homeOn=true;try{homeOn=localStorage.getItem('matsedel-hemma')!=='0';}catch(e){}
@@ -140,7 +145,7 @@ const INV_NEW=[['Korvgryta med paprika och ris','fl'],['Ugnskorv med potatis och
  ['Halloumi med bulgursallad','v'],['Grönsakssoppa med ost och bröd','v'],['Pasta med broccoli och parmesan','v'],['Blomkålsgratäng','v'],['Majsplättar med avokado','v'],['Naanpizza','v'],['Quesadillas med det som finns','v']];
 function invCookIdeas(){
   if(!home.inv.length)return [];const groups=mainGroups().filter(okSuggest);
-  const all=groups.map(g=>{const it=invMatch(g.t);if(!it)return null;const age=invAgeDays(it)||0;return {g,it,sc:Math.log(1+g.n)*1.5+(invIsOld(it)?6:0)+Math.min(age,120)/30+(weekAge(g.last)<3?-8:0)+Math.random()*4};}).filter(Boolean).sort((a,b)=>b.sc-a.sc);
+  const all=groups.map(g=>{const it=invMatch(g.t);if(!it)return null;const age=invAgeDays(it)||0;const U=invUses(g.t,it);return {g,it,sc:Math.log(1+g.n)*1.5+(U.some(invIsOld)?6:0)+(new Set(U.map(x=>x.loc)).size-1)*2+Math.min(age,120)/30+(weekAge(g.last)<3?-8:0)+Math.random()*4};}).filter(Boolean).sort((a,b)=>b.sc-a.sc);
   const out=[],used=new Map();for(const o of all){const n=used.get(o.it.id)||0;if(n>=1&&out.length<4)continue;used.set(o.it.id,n+1);out.push(o);if(out.length>=4)break;}
   if(out.length<4)for(const o of all)if(!out.includes(o)&&out.length<4)out.push(o);
   return out;}
@@ -165,7 +170,7 @@ function invRestSheet(rer){const L=home.inv.filter(x=>x.cat==='rest');
   bg.querySelectorAll('[data-invitem]').forEach(b=>b.onclick=()=>{const it=home.inv.find(x=>x.id===b.dataset.invitem);if(it){bg.remove();openInvItem(it,rer);}});}
 function invCookSheet(){const shown=[];
   const bg=sheet(`<h2>Vad kan vi laga?</h2><div id="ckB"></div><button type="button" class="btn" id="ckMore" style="width:100%;margin-top:12px;justify-content:center">↻ Andra förslag</button><div class="tagbtns"><button class="btn" data-close>Stäng</button></div>`,'Laga av hemma');
-  const row=(t,c,it,nw)=>`<div class="cookrow"><button class="cooklink" data-dact="${esc(t)}" data-c="${c||''}"><span class="ct"><span class="dot c-${c||''}"></span>${esc(t)}</span><span class="small muted">med ${esc(invName(it.t).toLowerCase())}${invIsOld(it)?' · <span class="oldtxt">använd snart</span>':''}${nw?` · <a class="glink-t" href="${recLink(t)}" target="_blank" rel="noopener">Vad är det? ↗</a>`:''}</span></button>${canWrite?`<button type="button" class="ck-plan" data-plan-dish="${esc(t)}" data-c="${c||''}">Planera in</button>`:''}</div>`;
+  const row=(t,c,it,nw)=>`<div class="cookrow"><button class="cooklink" data-dact="${esc(t)}" data-c="${c||''}"><span class="ct"><span class="dot c-${c||''}"></span>${esc(t)}</span><span class="small muted">med ${invUses(t,it).map(u=>`${esc(invName(u.t).toLowerCase())} <small>(${HM_LN[u.loc]})</small>${invIsOld(u)?' <em class="soonb">använd snart</em>':''}`).join(', ')}${nw?` · <a class="glink-t" href="${recLink(t)}" target="_blank" rel="noopener">Vad är det? ↗</a>`:''}</span></button>${canWrite?`<button type="button" class="ck-plan" data-plan-dish="${esc(t)}" data-c="${c||''}">Planera in</button>`:''}</div>`;
   const draw=()=>{const cook=invCookIdeas();const nw=invNewIdeas(shown);nw.forEach(n=>shown.push(n.t));
     bg.querySelector('#ckB').innerHTML=(cook.length?`<div class="lk-st" style="margin-top:4px">Från er kokbok</div><div class="cook2">${cook.map(({g,it})=>row(g.t,g.c,it,false)).join('')}</div>`:'')
       +(nw.length?`<div class="lk-st" style="margin-top:14px">✨ Nytt att testa</div><div class="cook2">${nw.map(n=>row(n.t,n.c,n.it,true)).join('')}</div>`:'')
