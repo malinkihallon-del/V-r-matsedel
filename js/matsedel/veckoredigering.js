@@ -195,8 +195,8 @@ function renderEdit(v){
   h+=(only!==null||editing.swp!==undefined)?`<div class="wstrip">${[0,1,2,3,4,5,6].map(d=>{const D=editing.days[d];const t=D.rows.filter(r=>r.s==='m'&&r.t.trim()).map(fullOf).join(' / ');
     return `<button class="ws${d===only?' on':''}${D.fest?' fest':''}${editing.swp===d?' swsel':''}" data-ws="${d}"><span class="wsd">${DAYS3[d]}</span><span class="wsn">${addDays(mon,d).getUTCDate()}</span><span class="wst">${D.fest?D.fest.ic+' ':''}${esc(t)||'<span class="muted">–</span>'}</span>${(()=>{const f0=D.rows.find(r=>r.s==='m'&&(r.full??r.t).trim());return f0?`<span class="ws-art">${dartHTML(f0.full??f0.t,f0.c||'','')}</span>`:'<span class="ws-art ws-pl">+</span>';})()}</button>`;}).join('')}</div>`:'';
   h+=`  ${editing.swp!==undefined?`<p class="hint" style="margin:0 2px 8px">${editing.swp===-1?'Tryck på den dag du vill flytta, sedan på dagen den ska byta plats med.':DAYN[editing.swp]+' vald. Tryck på en annan dag.'}</p>`:''}<div class="wsnav">${only!==null?`<button class="btn small" id="allWeek">‹ Hela veckan</button>`:''}${editing.swp!==undefined?'<button class="btn small" id="edSwap">Klar</button>':''}</div>`;
-  if(only===null)h+=`<div class="ed-tabs"><button type="button" id="edPrep">📝 Inför veckan</button><button type="button" id="fpTab" class="${planFold.fp?'on':''}">🔤 Egna ord</button></div>`;
-  if(only===null)h+=`<details class="card freeplan fold fp-nosum" id="fpFold"${planFold.fp?' open':''}><summary>✍️ Skriv med egna ord</summary><textarea id="fpT" rows="2" placeholder="t.ex. På måndag tacos och på söndag pannkakor till lunch och lax till middag">${esc(editing.fp||'')}</textarea><div class="fprow"><button class="btn small" id="fpClr">🧹 Rensa veckan</button><button class="btn small primary" id="fpGo">Lägg in</button></div><div class="small muted" style="margin-top:6px">Du kan också skriva ”fyll övriga dagar med favoriter” eller ”rensa veckan”.</div></details>`;
+  if(only===null)h+=`<div class="ed-tabs"><button type="button" id="phBtn">✨ Hjälp mig planera</button></div>`;
+  if(only===null)h+=`<details class="card freeplan fold fp-nosum" id="fpFold"${planFold.fp?' open':''}><summary>Skriv vad ni vill äta</summary><div class="small muted" style="margin:0 0 6px">Skriv dag och rätt, som när ni pratar.</div><textarea id="fpT" rows="2" placeholder="tacos på måndag, lax på tisdag">${esc(editing.fp||'')}</textarea><div class="fprow"><button class="qelink" id="fpClr">🧹 Rensa veckan</button><button class="btn small primary" id="fpGo">Lägg in</button></div></details>`;
   if(only===null)h+='<div class="edtl">';
   editing.days.forEach((D,d)=>{
     if(only!==null&&d!==only)return;
@@ -286,7 +286,7 @@ function renderEdit(v){
   const br=$('#browseIdeas');if(br)br.onclick=()=>{const d=only;saveEdit(()=>{planTarget={y,w,d};go('ideer');});};
   $('#cancelEd').onclick=()=>{endEdit();render();updateBack();window.scrollTo(0,editScroll);};
   $('#saveEd').onclick=()=>saveEdit();
-  {const ep=$('#edPrep');if(ep)ep.onclick=()=>saveEdit(()=>setTimeout(()=>prepSheet(y,w),250));const ft=$('#fpTab'),ff=$('#fpFold');if(ft&&ff)ft.onclick=()=>{ff.open=!ff.open;planFold.fp=ff.open;ft.classList.toggle('on',ff.open);if(ff.open)setTimeout(()=>{const t=$('#fpT');if(t){t.focus();ff.scrollIntoView({block:'center',behavior:'smooth'});}},60);};}
+  {const pb=$('#phBtn');if(pb)pb.onclick=()=>phMenu(v);}
   const fw=$('#fillWeek');if(fw)fw.onclick=()=>{const n=autoSuggest();rr();if(!n)toast('Inga tomma dagar att föreslå för');};
   v.querySelectorAll('[data-sugauto]').forEach(b=>b.onclick=()=>{const n=autoSuggest(+b.dataset.sugauto);rr();if(!n)toast('Hittade inget förslag just nu');});
   v.querySelectorAll('[data-sugr]').forEach(b=>b.onclick=()=>{autoSuggest(+b.dataset.sugr);rr();});

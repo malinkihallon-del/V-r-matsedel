@@ -33,6 +33,7 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 | **`js/matsedel/`** | |
 | `vecka-manad.js` | Veckovy, dag-karusell, månadskalender, dagkort |
 | `veckoredigering.js` | Planera vecka/dag, välj ur Kokboken (`kbPickSheet`) |
+| `planeringshjalp.js` | Knappen Hjälp mig planera: val, sökning och förslag |
 | `snabbredigering.js` | Snabbredigering av en middag |
 | `onskelista-planering.js` | Önskelista och planeringsval |
 | `sondag-omdomen.js`, `forberedelser.js`, `statistik-arkiv.js` | Omdömen, förberedelser, statistik och arkiv |

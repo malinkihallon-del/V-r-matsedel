@@ -31,7 +31,7 @@ function renderMonth(v){
     const navH=`<div class="wc-top wc-nav"><button class="calarr" data-cnav="-1" aria-label="Föregående vecka">‹</button><button class="caltitle" id="calT" aria-expanded="${calPick?'true':'false'}"><span class="wc-lbl">Vecka ${w}${y!==today.getFullYear()?' · '+y:''}</span><span class="wc-rng">${fmtRange(y,w)}</span><span class="caret">▾</span></button><button class="calarr" data-cnav="1" aria-label="Nästa vecka">›</button></div>${calMode!=='m'?pickH:''}`;
     const planBtn=canWrite?`<button type="button" class="wc-plan" data-planweek="${y}-${w}" aria-label="Planera vecka ${w}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg></button>`:'';
     const WC=(has||canWrite)?wkCircles(y,w,W,cur,mon,qe,pd):null;
-    h+=`<div class="card wcard${cur?' cur':''}">${WC?WC.card+WC.circ:''}<div class="wc-pillw">${navH}</div>`;
+    h+=`<div class="card wcard${cur?' cur':''}">${WC?WC.card+WC.circ:''}<div class="wc-pillw">${navH}</div>${!cur&&wk?'<button type="button" class="wc-now" data-cptoday>↩ Till den här veckan</button>':''}`;
     if(W&&W.tag)h+=`<div class="wc-tag">${tagBadge(W.tag)}</div>`;
     if(!has)h+=`<div class="wc-emptynote">Ingen matsedel för vecka ${w} än</div>`;
     if(!wk)h+=monthCal();
@@ -210,7 +210,7 @@ function openDayEdit(y,w,d,anchor,noScroll){const W=getWeek(y,w);const dt=addDay
   // den översta rätten ger dagens bild
   const rows=[dinSrc?[...dinSrc]:mk('m'),...all.filter(x=>x!==dinSrc&&(x[1]==='m'||x[1]==='l'||x[1]==='e')).map(x=>[...x])];
   const other=all.filter(x=>x[1]!=='m'&&x[1]!=='l'&&x[1]!=='e');
-  const orig=new Map(rows.map(r=>[r,r[2]||''])),picks=new Map(),first=rows[0];let note=first[10]||'',open=0;
+  const orig=new Map(rows.map(r=>[r,r[2]||''])),picks=new Map(),first=rows[0];let note=first[10]||'',open=rows.length>1?-1:0;
   // middagen visas med hela namnet (”… med ris och naanbröd”) och delas upp igen när man sparar
   const src=new Map(),wish=new Map();
   for(const r of rows)if(r[1]==='m'&&r[2]){const md=medText(r),txt=r[2]+(md?' '+md:'');src.set(r,{txt,t:r[2],tb:r[6],sa:r[7],gr:r[8]});r[2]=txt;}
