@@ -135,7 +135,14 @@ function artMap(){const tg=home&&home.tg;if(!tg)return new Map();if(artMap.c&&ar
 function artPickSet(t,name){const k=artKey(t);if(!k)return;const pre='im:'+k+'=';home.tg=(home.tg||[]).filter(z=>!(typeof z==='string'&&z.startsWith(pre)));if(name)home.tg.push((pre+String(name).slice(0,40)).slice(0,190));saveHome('tg',true);}
 const ART_FC=/fish ?(?:and|&|n) ?chips/i;
 const ART_RULES=[
- [s=>!/soppa/i.test(s)&&/(?:mie|mee) ?goreng|(?:^|[^a-zåäö])(?:bami|bakmi)(?![a-zåäö])|yakisoba|lo ?mein|chow ?mein|japchae|pancit|pad ?see|pad ?thai/i.test(s),'Nudlar'],
+ [s=>!/soppa/i.test(s)&&/(?:mie|mee) ?goreng|(?:^|[^a-zåäö])(?:bami|bakmi)(?![a-zåäö])|yakisoba|lo ?mein|chow ?mein|japchae|pancit|pad ?see|pad ?thai|nudl|noodle/i.test(s),'Nudlar'],
+ [s=>/tunnbröds?rull/i.test(s),'Korv'],
+ [s=>!/sandwich|macka/i.test(s)&&/sunday ?(?:roast|dinner|lunch)|roast ?dinner|(?:christmas|xmas) ?dinner|thanksgiving|carvery|söndagsstek|yorkshire pudding|roast (?:beef|chicken|pork|lamb|turkey|gammon)|^\s*roast\s*$/i.test(s),'Roast dinner'],
+ [s=>/cottage ?pie|she(?:p|ph|phe|ap|phea)e?rd'?s? ?pie|shepherd|shepheard|hachis parmentier/i.test(s),'Cottage pie'],
+ [s=>/pannbiff|rissole|färsbiff|wallenbergare|salisbury/i.test(s),'Färsbiffar'],
+ [s=>/kebab|kebap/i.test(s),'Kebab'],
+ [s=>/snabbmat|hämtmat|fast ?food|mc ?donald|(?:^|[^a-zåäö])(?:mcd|donken)(?![a-zåäö])|^\s*max\s*$|max ?(?:hamburg|burgers)|burger ?king|frasses|sibylla|hesburger/i.test(s),'Snabbmat'],
+ [s=>/soppa|soup|chowder/i.test(s)&&/kyckling|chicken|potatis|purjo|blomkål|jordärtskock|palsternack|sparris|svamp|kantarell|krämig|chowder|creamy/i.test(s),'Krämig soppa'],
  [s=>/(?:^|[^a-zåäö])(?:esca|havsbaden|restaurang\w*|krogen|ute och äter|äta ute|take ?away)(?![a-zåäö])/i.test(s),'Restaurang'],
  [s=>!ART_FC.test(s)&&/falukorv|korv ?stroganoff|korvstroganoff|korvsoppa/i.test(s),'Falukorv'],
  [s=>!ART_FC.test(s)&&/korv ?med ?bröd|korvbröd|hot ?dog/i.test(s),'Korv'],
@@ -153,7 +160,8 @@ const ART_RULES=[
  [s=>!ART_FC.test(s)&&!/soppa|sushi|pizza|paj/i.test(s)&&/(?:^|[^a-zåäö])lax|salmon|gravad/i.test(s),'Lax'],
  [s=>!ART_FC.test(s)&&!/soppa|pizza|paj/i.test(s)&&/torsk|kolja|(?:^|[^a-zåäö])sej(?![a-zåäö])|gös|hälleflundra|rödspätta|piggvar|havskatt|vitling|vitfisk|ugnsbakad fisk|fiskfil[eé]/i.test(s),'Torsk'],
  [s=>/fläskstek|fläskkarré|karréstek|kamstek|skinkstek|julskinka|julstek|fläskfilé|stekt fläsk|ugnsstekt fläsk|kassler/i.test(s),'Fläskstek'],
- [s=>(/entrec[oô]te|oxfil[eé]|biffstek|ryggbiff|\bsteak|filé? ?mignon|bearnaise/i.test(s)||/planka/i.test(s)&&!/fisk|lax|torsk|sej|räk|skaldjur|havs/i.test(s))&&!/falsk|färs/i.test(s),'Biff'],
+ [s=>/plank/i.test(s)&&!/fisk|lax|torsk|sej|räk|skaldjur|havs/i.test(s),'Biff'],
+ [s=>/entrec[oô]te|oxfil[eé]|biffstek|ryggbiff|\bsteak|filé? ?mignon/i.test(s)&&!/falsk|färs/i.test(s),'Kött'],
  [s=>/bacon/i.test(s)&&!/carbonara|pasta/i.test(s),'Bacon'],
  [s=>!/soppa/i.test(s)&&/curry|korma|tikka|masala|dhansak|butter chicken|tandoori|vindaloo|biryani|madras|jalfrezi|\bdahl?\b/i.test(s),'Ris & curry']];
 function dishCands(t,c){const s=String(t||'');const out=[];const add=a=>{if(a&&!out.includes(a))out.push(a);};const by=n=>DISH_ART.find(x=>x[0]===n);
@@ -166,9 +174,10 @@ function dishCands(t,c){const s=String(t||'');const out=[];const add=a=>{if(a&&!
   if(DISH_CAT[c])add(by(DISH_CAT[c]));return out;}
 function dishArt(t,c){const o=artMap().get(artKey(t));if(o){const a=DISH_ART.find(x=>x[0]===o);if(a)return a;}return dishCands(t,c)[0]||null;}
 // Närbesläktade bilder som fyller ut väljaren när rättens namn bara ger någon enstaka träff
-const ART_KIN=[['Nudlar','Kinamat','Asiatisk färs','Wontons'],['Pasta','Gratäng'],['Soppa','Gryta'],['Gryta','Ris & curry','Thaicurry'],['Kyckling','Panerad kyckling','Grillspett'],['Fisk','Lax','Torsk','Sprödbakad fisk','Räkor'],['Kött','Biff','Färs','Köttbullar'],['Fläsk','Fläskstek','Bacon'],['Korv','Grillkorv','Falukorv'],['Burgare','Varm macka','Pommes'],['Sallad','Rotfrukter'],['Potatis','Gratäng','Pommes'],['Tårta','Kakor','Bak']];
-function dishPicks(t,c){const l=dishCands(t,c).slice(0,5);
-  for(const a of [...l])for(const g of ART_KIN.filter(g=>g.includes(a[0])))for(const n of g){const x=DISH_ART.find(z=>z[0]===n);if(l.length<5&&x&&!l.includes(x))l.push(x);}
+const ART_KIN=[['Nudlar','Kinamat','Asiatisk färs','Wontons'],['Pasta','Gratäng'],['Soppa','Krämig soppa','Gryta'],['Gryta','Ris & curry','Thaicurry'],['Kyckling','Panerad kyckling','Grillspett'],['Fisk','Lax','Torsk','Sprödbakad fisk','Räkor'],['Kött','Biff','Färs','Köttbullar','Färsbiffar','Roast dinner'],['Fläsk','Fläskstek','Bacon','Roast dinner'],['Korv','Grillkorv','Falukorv'],['Burgare','Snabbmat','Varm macka','Pommes'],['Tacos','Kebab'],['Färs','Cottage pie','Färsbiffar'],['Sallad','Rotfrukter'],['Potatis','Gratäng','Pommes'],['Tårta','Kakor','Bak']];
+function dishPicks(t,c){const l=[];const add=x=>{if(l.length<5&&x&&!l.some(a=>a===x||DISH_PHOTO[a[0]]===DISH_PHOTO[x[0]]))l.push(x);};
+  const hits=dishCands(t,c);hits.forEach(add);
+  for(const a of [...l])for(const g of ART_KIN.filter(g=>g.includes(a[0])))for(const n of g)add(DISH_ART.find(z=>z[0]===n));
   if(l.length<2){const n=DISH_ART.find(x=>x[0]==='Ingen bild');if(n&&!l.includes(n))l.push(n);}return l;}
 (function(){try{const st=document.createElement('style');st.textContent=DISH_ART.map((a,i)=>DISH_PHOTO[a[0]]?`.dph-${i}{background:center/cover url("${DISH_PHOTO[a[0]]}")!important}`:'').join('');document.head.appendChild(st);}catch(e){}})();
 function dartHTML(t,c,cls){const a=dishArt(t,c);if(a&&DISH_PHOTO[a[0]])return `<span class="dart dph dph-${DISH_ART.indexOf(a)} ${cls||''}" role="img" aria-label="${a[0]}"></span>`;if(a)return `<span class="dart ${cls||''}" style="background:${a[1]}" role="img" aria-label="${a[0]}"><span class="dart-i">${a[2]}</span></span>`;{const pi=DISH_ART.findIndex(x=>x[0]==='Ingen bild');if(pi>=0)return `<span class="dart dph dph-${pi} ${cls||''}" role="img" aria-label="Bild saknas"></span>`;}const ini=esc(String(t||'?').trim().charAt(0).toUpperCase());return `<span class="dart dart-l ${cls||''}" aria-hidden="true">${ini}</span>`;}
@@ -331,12 +340,12 @@ function showInList(y,w,d){let redraw=false;
   // dagen öppnas direkt i listan
   let card=row.nextElementSibling;if(!card||!card.classList.contains('ie-card')){if(canWrite){openDayEdit(y,w,d,row,true);card=row.nextElementSibling;}else card=null;}
   (card||row).scrollIntoView({block:'center',behavior:'smooth'});}
-// Håll och dra över dagcirklarna: valet och bilden ovanför följer fingret
-function scrubDays(c,pick,done){let x0=null,y0=0,on=false,end=0;
-  c.addEventListener('pointerdown',e=>{if(e.button>0)return;x0=e.clientX;y0=e.clientY;on=false;});
+// Håll var som helst på cirklarna och dra: markeringen flyttar sig från där den står, bilden ovanför följer med
+function scrubDays(c,pick,done){let x0=null,y0=0,d0=0,on=false,end=0;
+  c.addEventListener('pointerdown',e=>{if(e.button>0)return;x0=e.clientX;y0=e.clientY;d0=wkSel;on=false;});
   c.addEventListener('pointermove',e=>{if(x0===null)return;const dx=e.clientX-x0;
     if(!on){if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(e.clientY-y0))return;on=true;try{c.setPointerCapture(e.pointerId);}catch(x){}}
-    const r=c.getBoundingClientRect();pick(Math.max(0,Math.min(6,Math.floor((e.clientX-r.left)/r.width*7))));});
+    const r=c.getBoundingClientRect();pick(Math.max(0,Math.min(6,d0+Math.round(dx/(r.width/7)))));});
   const up=()=>{x0=null;if(!on)return;on=false;end=Date.now();done();};
   c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
   c.addEventListener('click',e=>{if(Date.now()-end<400){e.stopPropagation();e.preventDefault();}},true);}
