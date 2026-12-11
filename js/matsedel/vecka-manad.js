@@ -202,7 +202,8 @@ function inlineWrap(html,anchor){document.querySelectorAll('.ie-card').forEach(x
 function ieScroll(d){setTimeout(()=>{try{d.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}},30);}
 function ieRestore(v){if(!ieOpen||document.querySelector('.ie-card'))return;const o=ieOpen;
   if(o.k==='day'){const hw=homeWeek;const r=document.querySelector(`.wc-days [data-dsheet="${o.y}-${o.w}-${o.d}"]`);const rw=r&&r.closest('.wc-row,.tdaybox');if(rw)openDayEdit(o.y,o.w,o.d,rw,true);else ieOpen=null;}
-  else if(o.k==='hol'){const H=holById(o.hid);const row=document.querySelector(`[data-iid="${o.id}"],[data-hed="${o.id}"]`);const it=row&&row.closest('.hl-it');if(H&&it&&holFind(H,o.id)&&v)holItemSheet(H,o.id,()=>keepScroll(()=>renderHogtid(v)),it,true);else ieOpen=null;}}
+  else if(o.k==='hol'){const H=holById(o.hid);const row=document.querySelector(`[data-iid="${o.id}"],[data-hed="${o.id}"]`);const it=row&&row.closest('.hl-it');if(H&&it&&holFind(H,o.id)&&v)holItemSheet(H,o.id,()=>keepScroll(()=>renderHogtid(v)),it,true);else ieOpen=null;}
+  else if(o.k==='holadd'){const a=holById(o.hid)&&holAddAnchor(o.mid,o.gid);if(a&&v)holAddInline(o.hid,o.mid,o.gid,()=>keepScroll(()=>renderHogtid(v)),a,true);else ieOpen=null;}}
 // Dagens ruta: en rad per rätt med egen bild, länk och kategori. Bara en rätt är utfälld i taget.
 function openDayEdit(y,w,d,anchor,noScroll){const W=getWeek(y,w);const dt=addDays(isoMonday(y,w),d);const all=W?W.m.filter(x=>x[0]===d):[];
   const mk=(s)=>[d,s,'','','','',[],[],[],'','',null];

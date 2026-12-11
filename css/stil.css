@@ -1646,3 +1646,19 @@ body:not([data-theme]) header.top{visibility:hidden}
 
 /* Högtidsbilden i en liten cirkel på matbilden */
 .wbig-mini .dart-hm{display:block;width:44px;height:44px;border-radius:50%;overflow:hidden}.wbig-mini .dart-hm img{width:100%;height:100%;object-fit:cover}
+
+/* Högtidsmenyn: ändra och lägga till rätter på plats */
+.hl-pc .hl-it.hl-pi:has(+.ie-card),.hl-pc .hl-addw:has(+.ie-card),.hl-pc .hl-genw:has(+.ie-card){display:none}
+.ie-card.hl-ed{background:var(--soft);padding:10px;margin:6px 0 10px;font-family:'Nunito',sans-serif}
+.ie-card.hl-ed>.ie-x{display:none}
+.ie-card.hl-ed input,.ie-card.hl-ed textarea{background:var(--card);margin:0 0 6px}
+.ie-card.hl-ed [hidden]{display:none}
+.hl-seg{display:flex;gap:6px;margin-bottom:8px}.hl-seg button{flex:1}
+.hl-chs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:8px}.hl-chs:empty{display:none}
+.hl-seg button,.hl-chs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 11px;font:inherit;font-size:13px;cursor:pointer}
+.hl-seg button[aria-pressed=true],.hl-chs button[aria-pressed=true]{background:var(--head);border-color:var(--head);color:var(--head-ink,#fff)}
+.hl-edf{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hl-lnk{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;padding:8px 6px;cursor:pointer}
+.hl-ok{border:0;border-radius:999px;background:var(--accent);color:#fff;font:inherit;font-size:14px;padding:8px 20px;cursor:pointer}
+.hl-genw{text-align:center;margin:14px 0 2px}
+.hl-genw button{border:1px dashed var(--line);background:none;color:var(--muted);border-radius:999px;font:inherit;font-size:14px;padding:8px 18px;cursor:pointer}
