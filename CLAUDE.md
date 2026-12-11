@@ -15,6 +15,7 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 | --- | --- |
 | `index.html` | Sidhuvud, flikrad och inläsning av alla filer |
 | `sw.js` | Gör att appen går att öppna utan täckning (hämtar fillistan ur `index.html`) |
+| `manifest.json`, `bilder/app/` | Namn och ikoner så att appen kan installeras på telefonen |
 | `css/stil.css` | All stil. Senare regler vinner, så nytt läggs sist med en rubrikkommentar |
 | `data/arkiv.js` | Gamla veckomatsedlar |
 | `data/bilder.js` | Inbyggda bilder (mycket stor fil, öppna inte i onödan) |
