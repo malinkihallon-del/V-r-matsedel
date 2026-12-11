@@ -1662,3 +1662,7 @@ body:not([data-theme]) header.top{visibility:hidden}
 .hl-ok{border:0;border-radius:999px;background:var(--accent);color:#fff;font:inherit;font-size:14px;padding:8px 20px;cursor:pointer}
 .hl-genw{text-align:center;margin:14px 0 2px}
 .hl-genw button{border:1px dashed var(--line);background:none;color:var(--muted);border-radius:999px;font:inherit;font-size:14px;padding:8px 18px;cursor:pointer}
+/* Dagrutan: hela rättnamnet och visning som egen ruta */
+.ie-card textarea#dem{resize:none;overflow:hidden;line-height:1.35}
+.sheet .dwrap+.ie-card{border:0;margin:0;padding:0;background:none}
+.sheet .dwrap+.ie-card .hsh-k{margin-bottom:18px}

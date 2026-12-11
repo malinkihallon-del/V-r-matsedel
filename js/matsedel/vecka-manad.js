@@ -104,7 +104,7 @@ function renderMonth(v){
   // Rätt utan recept: meny ovanpå skärmen
   v.querySelectorAll('[data-todayadd]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.todayadd,tn=b.dataset.tn,day=b.dataset.day;
     const bg=sheetModal(`<h2>${esc(tn)}</h2><p class="hint" style="margin-top:0">Inget recept är kopplat till den här rätten än.</p><div class="hl-mlist"><button type="button" class="hl-mi" data-ta="link"><span>Koppla till recept i Kokboken</span></button><button type="button" class="hl-mi" data-ta="new"><span>Skapa nytt recept</span></button>${day?'<button type="button" class="hl-mi" data-ta="day"><span>Redigera dagen</span></button>':''}</div>`,tn);
-    bg.addEventListener('click',e2=>{const a=e2.target.closest('[data-ta]');if(!a)return;bg.remove();if(a.dataset.ta==='new')openRecipeAdd({title:tn,forceKey:k,after:()=>render0()});else if(a.dataset.ta==='link')recLinkSheet(k,tn);else startEdit(...day.split('-').map(Number));});});
+    bg.addEventListener('click',e2=>{const a=e2.target.closest('[data-ta]');if(!a)return;bg.remove();if(a.dataset.ta==='new')openRecipeAdd({title:tn,forceKey:k,after:()=>render0()});else if(a.dataset.ta==='link')recLinkSheet(k,tn);else openDayEdit(...day.split('-').map(Number),null);});});
   v.querySelectorAll('[data-todaycook]').forEach(b=>b.onclick=e=>{e.stopPropagation();const rs=recsOf(b.dataset.todaycook);const r=rs.find(x=>x.ing||x.steps)||rs[0];if(r)openCookMode(r);});
   v.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{const m=b.dataset.cm;if(m===calMode)return;calMode=m;calPick=null;try{localStorage.setItem('matsedel-cal',m)}catch(e){}
     if(m==='v'){const th=thuDate(homeWeek.y,homeWeek.w);if(th.getFullYear()!==Y||th.getMonth()!==M){const ws2=monthWeeks(Y,M);const hit=ws2.find(o=>o.y===NOW.y&&o.w===NOW.w);homeWeek=hit?{...NOW}:{...ws2[0]};}}
@@ -115,7 +115,7 @@ function renderMonth(v){
   v.querySelectorAll('[data-cpm]').forEach(b=>b.onclick=()=>{const i=+b.dataset.cpm;if(wk){calPick.m=i;rer();}else{route.y=calPick.y;route.m=i;calPick=null;rer();}});
   v.querySelectorAll('[data-cpw]').forEach(b=>b.onclick=()=>{const [yy,ww]=b.dataset.cpw.split('-').map(Number);calPick=null;setHomeWeek(yy,ww,yy*100+ww>homeWeek.y*100+homeWeek.w?'r':'l');rer();});
   v.querySelectorAll('[data-cptoday]').forEach(b=>b.onclick=()=>{calPick=null;setHomeWeek(NOW.y,NOW.w,'');wkSel=(today.getDay()+6)%7;wkSelKey=NOW.y+'-'+NOW.w;route.y=today.getFullYear();route.m=today.getMonth();rer();});
-  v.querySelectorAll('[data-pday]').forEach(b=>b.onclick=()=>{const [yy,ww,dd]=b.dataset.pday.split('-').map(Number);startEdit(yy,ww,dd);});
+  v.querySelectorAll('[data-pday]').forEach(b=>b.onclick=()=>{const [yy,ww,dd]=b.dataset.pday.split('-').map(Number);openDayEdit(yy,ww,dd,null);});
   v.querySelectorAll('[data-planweek]').forEach(b=>b.onclick=()=>{const [yy,ww]=b.dataset.planweek.split('-').map(Number);startEdit(yy,ww);});
   bindQE(v);bindInv(v,rer);bindSoon(v,rer);bindRatePrompt(v);bindBackupPrompt(v);
 }
@@ -212,26 +212,37 @@ function openDayEdit(y,w,d,anchor,noScroll){const W=getWeek(y,w);const dt=addDay
   const rows=[dinSrc?[...dinSrc]:mk('m'),...all.filter(x=>x!==dinSrc&&(x[1]==='m'||x[1]==='l'||x[1]==='e')).map(x=>[...x])];
   const other=all.filter(x=>x[1]!=='m'&&x[1]!=='l'&&x[1]!=='e');
   const orig=new Map(rows.map(r=>[r,r[2]||''])),picks=new Map(),first=rows[0];let note=first[10]||'',open=0;
+  // middagen visas med hela namnet (”… med ris och naanbröd”) och delas upp igen när man sparar
+  const src=new Map(),wish=new Map();
+  for(const r of rows)if(r[1]==='m'&&r[2]){const md=medText(r),txt=r[2]+(md?' '+md:'');src.set(r,{txt,t:r[2],tb:r[6],sa:r[7],gr:r[8]});r[2]=txt;}
+  const parsed=r=>{const o=[...r],s=src.get(r),text=String(r[2]||'').trim();o[2]=text;if(r[1]!=='m')return o;
+    if(s&&r[2]===s.txt){o[2]=s.t;o[6]=s.tb;o[7]=s.sa;o[8]=s.gr;return o;}
+    const hints={};if(s)for(const [k,l] of [['tb',s.tb],['sa',s.sa],['gr',s.gr]])for(const t of l||[])hints[t.toLowerCase()]=k;
+    const p=text?parseDish(text,hints):null;o[2]=p?p.t:text&&cap1(text);o[6]=p?p.tb:[];o[7]=p?p.sa:[];o[8]=p?p.gr:[];return o;};
+  const setDish=(r,name)=>{src.delete(r);wish.delete(r);r[2]=name;r[6]=[];r[7]=[];r[8]=[];};
   const SL={m:'Middag',l:'Lunch',e:'Även'},iso=dt.toISOString().slice(0,10),holSrc=calIcon(y,w,d,W,festFor(y,w,d,W));
   const html=`<div class="hsh-k">${DAYN[d]} ${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]} · vecka ${w}</div>
   <div id="drows"></div>
   <div class="addbtns"><button type="button" class="wbtn" id="dadd" aria-expanded="false">+ Lägg till rätt</button><button type="button" class="wbtn" id="dekb">📖 Kokboken</button><button type="button" class="wbtn" id="deidea">Idéer</button></div>
   <div class="addbtns dtyp" id="dtyp" hidden>${Object.entries(SL).map(([k,v])=>`<button type="button" class="wbtn" data-dx="${k}">${v}</button>`).join('')}</div>
   <input id="den" value="${esc(note)}" placeholder="Anteckning, t.ex. barnen gillar det">
-  <div class="tagbtns"><button type="button" class="ie-lk" id="dfull">Fler val</button><button class="btn" data-close>Avbryt</button><button class="btn primary" id="dsave">Spara</button></div>`;
-  const bg=anchor?inlineWrap(html,anchor):sheet(`<h2 style="height:0;margin:0;overflow:hidden">Ändra dagen</h2>`+html,'Ändra dagen');
+  <div class="tagbtns"><button class="btn" data-close>Avbryt</button><button class="btn primary" id="dsave">Spara</button></div>`;
+  const wrap=anchor?null:sheetModal('<div class="dwrap"></div>','Ändra dagen');
+  const bg=inlineWrap(html,anchor||wrap.querySelector('.dwrap'));const done=()=>{bg.remove();if(wrap)wrap.remove();};
   if(anchor){ieOpen={k:'day',y,w,d,el:bg};if(!noScroll)ieScroll(bg);}
   const q=x=>bg.querySelector(x);let apk=null;
   const draw=()=>{const many=rows.length>1;
-    q('#drows').innerHTML=rows.map((r,i)=>i!==open?`<button type="button" class="dagr-c" data-dopen="${i}" aria-expanded="false">${r[2]?dishThumb(r):'<span class="dart dart-e"></span>'}<span class="dagr-t"><b>${esc(r[2]||'Ny rätt')}</b><small>${SL[r[1]]}</small></span><span class="caret">▾</span></button>`
+    q('#drows').innerHTML=rows.map((r,i)=>i!==open?`<button type="button" class="dagr-c" data-dopen="${i}" aria-expanded="false">${r[2]?dishThumb(parsed(r)):'<span class="dart dart-e"></span>'}<span class="dagr-t"><b>${esc(r[2]||'Ny rätt')}</b><small>${SL[r[1]]}</small></span><span class="caret">▾</span></button>`
       :`<div class="dagr${many?' many':''}">${many?`<div class="dagr-h"><small>${SL[r[1]]}</small>${i?'<button type="button" data-dtop>Flytta överst</button>':''}<button type="button" data-ddel>Ta bort</button></div>`:''}
-      <input id="dem" class="ie-big" value="${esc(r[2]||'')}" placeholder="${i?'Rättens namn':'Huvudrätt, t.ex. Fläskytterfilé'}">
+      <textarea id="dem" class="ie-big" rows="1" enterkeyhint="done" placeholder="${i?'Rättens namn':'Huvudrätt, t.ex. Fläskytterfilé'}">${esc(r[2]||'')}</textarea>
       <div class="apk" id="apk"></div>
       <input id="del" value="${esc(r[9]||'')}" placeholder="Länk till receptet">
       <select id="dec">${Object.entries(CATS).map(([k,v])=>`<option value="${k}"${(r[3]||'')===k?' selected':''}>${esc(v)}</option>`).join('')}</select></div>`).join('');
     const r=rows[open];
-    apk=artPicker(q('#apk'),()=>q('#dem').value,()=>q('#dec').value,{cur:picks.get(r),onPick:p=>picks.set(r,p),...(open===0&&holSrc?{hol:holSrc,iso}:{})});
-    {let tm;const a=apk;q('#dem').addEventListener('input',e=>{r[2]=e.target.value;clearTimeout(tm);tm=setTimeout(a.redraw,180);});}
+    const ta=q('#dem'),fit=()=>{ta.style.height='auto';if(ta.scrollHeight)ta.style.height=ta.scrollHeight+'px';};fit();setTimeout(fit,40);
+    ta.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ta.blur();}};
+    apk=artPicker(q('#apk'),()=>parsed(r)[2],()=>q('#dec').value,{cur:picks.get(r),onPick:p=>picks.set(r,p),...(open===0&&holSrc?{hol:holSrc,iso}:{})});
+    {let tm;const a=apk;ta.addEventListener('input',e=>{r[2]=e.target.value.replace(/\n/g,' ');fit();clearTimeout(tm);tm=setTimeout(a.redraw,180);});}
     q('#del').oninput=e=>{r[9]=e.target.value;};
     q('#dec').onchange=e=>{r[3]=e.target.value;apk.redraw();};
     bg.querySelectorAll('[data-dopen]').forEach(b=>b.onclick=e=>{e.stopPropagation();open=+b.dataset.dopen;draw();});
@@ -241,15 +252,18 @@ function openDayEdit(y,w,d,anchor,noScroll){const W=getWeek(y,w);const dt=addDay
   const typ=on=>{q('#dtyp').hidden=!on;q('#dadd').setAttribute('aria-expanded',String(on));};
   q('#dadd').onclick=()=>typ(q('#dtyp').hidden);
   bg.querySelectorAll('[data-dx]').forEach(b=>b.onclick=()=>{typ(false);rows.push(mk(b.dataset.dx));open=rows.length-1;draw();q('#dem').focus();});
-  q('#dekb').onclick=()=>kbPickSheet(rc=>{const r=rows[open];r[2]=kbName(rc);if(rc.rv&&CATS[rc.rv]!==undefined)r[3]=rc.rv;if(rc.link)r[9]=rc.link;draw();});
-  q('#deidea').onclick=()=>{bg.remove();startEdit(y,w,d);};
-  q('#dfull').onclick=()=>{bg.remove();startEdit(y,w,d);};
+  q('#dekb').onclick=()=>kbPickSheet(rc=>{const r=rows[open];setDish(r,kbName(rc));if(rc.rv&&CATS[rc.rv]!==undefined)r[3]=rc.rv;if(rc.link)r[9]=rc.link;draw();});
+  q('#deidea').onclick=()=>{const week=(W?W.m:[]).filter(x=>x[1]==='m'),cats={};for(const x of week){const k=x[3]||guessCat(x[2]);cats[k]=(cats[k]||0)+1;}
+    const ctx={y,w,d,cats,names:new Set(week.map(x=>x[2].trim().toLowerCase())),keys:new Set(week.map(x=>famOf(x[2]).key))};
+    openSuggest(d,null,{y,w,ctx,modal:true,onPick:(name,c,sid)=>{const r=rows[open];setDish(r,name);r[3]=c&&CATS[c]!==undefined?c:catFor(name);
+      const s=sid&&home.soon.find(z=>z.id===sid);if(s){wish.set(r,sid);if(s.link)r[9]=s.link;if(s.note&&!q('#den').value)q('#den').value=s.note;}draw();}});};
   q('#dsave').onclick=async()=>{ieOpen=null;
-    const nr=rows.filter(r=>(r[2]||'').trim()).map(r=>{const o=[...r],l=String(r[9]||'').trim();o[2]=r[2].trim();o[9]=l?(/^https?:\/\//i.test(l)?l.slice(0,400):'https://'+l.slice(0,390)):'';if(orig.get(r)&&famOf(o[2]).key!==famOf(orig.get(r)).key)o[11]=null;if(r===first)o[10]='';return o;});
+    const kept=rows.filter(r=>(r[2]||'').trim());const nr=kept.map(r=>{const o=parsed(r),l=String(r[9]||'').trim();if(!o[3]&&o[2]!==orig.get(r))o[3]=catFor(o[2]);o[9]=l?(/^https?:\/\//i.test(l)?l.slice(0,400):'https://'+l.slice(0,390)):'';if(orig.get(r)&&famOf(o[2]).key!==famOf(orig.get(r)).key)o[11]=null;if(r===first)o[10]='';return o;});
     // anteckningen hör till dagen och följer den översta rätten
     if(nr.length)nr[0][10]=q('#den').value.trim().slice(0,300);
     const m=(W?W.m:[]).filter(x=>x[0]!==d).concat(nr,other);
-    try{await writeWeek(y,w,m,W?W.n:{},W?W.tag:'',W?W.f:{});bg.remove();for(const [r,p] of picks)if(rows.includes(r)&&p!=='__hol'&&(r[2]||'').trim())artPickSet(r[2].trim(),p);toast('Sparat');render0();}catch(e){toast(errMsg(e));}};}
+    try{await writeWeek(y,w,m,W?W.n:{},W?W.tag:'',W?W.f:{});done();for(const [r,p] of picks)if(rows.includes(r)&&p!=='__hol'&&(r[2]||'').trim())artPickSet(parsed(r)[2],p);
+      const used=new Set(kept.map(r=>wish.get(r)).filter(Boolean));if(used.size){home.soon.filter(s=>used.has(s.id)).forEach(s=>wishToRec(s.t,s.link,s.note));home.soon=home.soon.filter(s=>!used.has(s.id));saveHome('soon');}toast('Sparat');render0();}catch(e){toast(errMsg(e));}};}
 // På högtidsdagar visas högtidsbilden, om man inte själv har valt en matbild för just den dagen
 const holFood=iso=>artMap().get(artKey('@'+iso))==='mat';
 const dishesOf=(W,d,ms)=>[...ms,...(W?W.m.filter(x=>x[0]===d&&x[1]==='e'):[])];
@@ -318,7 +332,7 @@ function openDaySheet(y,w,d){const W=getWeek(y,w);const dt=addDays(isoMonday(y,w
   if(q('[data-dgo]'))q('[data-dgo]').onclick=()=>{bg.remove();go(slug(k));};
   if(q('[data-dadd]'))q('[data-dadd]').onclick=()=>{bg.remove();const tn=famOf(m[2]).name||m[2];openRecipeAdd({title:tn,forceKey:k,after:()=>render0()});};
   if(q('[data-dlink]'))q('[data-dlink]').onclick=()=>{bg.remove();recLinkSheet(k,famOf(m[2]).name||m[2]);};
-  if(q('[data-dedit]'))q('[data-dedit]').onclick=()=>{bg.remove();startEdit(y,w,d);};
+  if(q('[data-dedit]'))q('[data-dedit]').onclick=()=>{bg.remove();openDayEdit(y,w,d,null);};
   if(q('[data-dhol]'))q('[data-dhol]').onclick=()=>{bg.remove();const e=document.createElement('i');e.dataset.hmopen=hm.H.id+'|'+hm.m.id;document.body.appendChild(e);e.click();e.remove();};
 }
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-dsheet]');if(t){if(e.target.closest('.recbtn,.wbig-arr,.wbig-b,button.wbig-mini'))return;const [yy,ww,dd]=t.dataset.dsheet.split('-').map(Number);if(canWrite&&t.closest('.wc-days')){const rw=t.closest('.wc-row,.tdaybox');const ex=rw&&rw.nextElementSibling;if(ex&&ex.classList.contains('ie-card')){ex.remove();return;}openDayEdit(yy,ww,dd,rw||null);return;}openDaySheet(yy,ww,dd);return;}

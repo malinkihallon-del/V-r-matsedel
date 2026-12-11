@@ -79,7 +79,7 @@ function quickEdit(el,y,w,d){
   bg.querySelector('#qeOk').onclick=commit;
   bg.querySelector('#qeKb').onclick=()=>kbPickSheet(rc=>{setVal(kbName(rc));soonId=null;ac.innerHTML='';const le=lnk();if(le&&rc.link){le.value=rc.link;bg.querySelector('.qemore').open=true;if(bg._syncL)bg._syncL();}});
   {const rb=bg.querySelector('#qeRec');if(rb)rb.onclick=()=>{const t0=mains[0][2],k=famOf(t0).key;if(!recOf(k)&&canWrite){home.rec.push({k,t:t0,tags:[],link:'',note:'',own:true});saveHome('rec');}bg.remove();go(slug(k));};}
-  bg.querySelector('#qeDet').onclick=()=>{bg.remove();startEdit(y,w,d);};
+  bg.querySelector('#qeDet').onclick=()=>{bg.remove();openDayEdit(y,w,d,null);};
   bg.querySelector('#qeWeek').onclick=()=>{bg.remove();startEdit(y,w);};
   {const sug=bg.querySelector('#qeSug'),sb=bg.querySelector('#qeSugBtn');
    const cats={};for(const x of W.m)if(x[1]==='m'){const k=x[3]||guessCat(x[2]);cats[k]=(cats[k]||0)+1;}
