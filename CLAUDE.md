@@ -14,6 +14,7 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 | Fil | Innehåll |
 | --- | --- |
 | `index.html` | Sidhuvud, flikrad och inläsning av alla filer |
+| `sw.js` | Gör att appen går att öppna utan täckning (hämtar fillistan ur `index.html`) |
 | `css/stil.css` | All stil. Senare regler vinner, så nytt läggs sist med en rubrikkommentar |
 | `data/arkiv.js` | Gamla veckomatsedlar |
 | `data/bilder.js` | Inbyggda bilder (mycket stor fil, öppna inte i onödan) |
@@ -23,7 +24,7 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 | **`js/gemensamt/`** | |
 | `ikoner.js` | Linjeikoner som ersätter emojis i gränssnittet (läses in före `grund.js`) |
 | `grund.js` | Datum, receptregister (`Recipes`), rättnamn och kopplingar, teman och dekorationer |
-| `lagring.js` | Sparning (localStorage och IndexedDB), datakontroll, ark/rutor, helgdagar |
+| `lagring.js` | Sparning (localStorage och IndexedDB), datakontroll, ark/rutor, helgdagar, familjesynk mot Firebase |
 | `start.js` | Start av appen och databasen |
 | `sakerhetskopia.js` | Backup och återställning |
 | `forslag-tema.js` | Förslag, svepning (`onSwipe`), temaval |
@@ -54,4 +55,5 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 - Skriv i samma stil som filen du ändrar.
 - Text från användaren går alltid genom `esc()` innan den hamnar i HTML.
 - Veckor sparas med `writeWeek()`, övrigt med `saveHome(del)`.
+- Familjesynken sker automatiskt i de två sparfunktionerna. Den hemliga familjenyckeln får aldrig skrivas in i koden.
 - Foton sparas alltid med `storeImg()`, som komprimerar dem och lägger dem i IndexedDB. Lägg aldrig bilddata i `localStorage` eller i `home`.

@@ -1,0 +1,30 @@
+/* Sparar appens filer i telefonen så att den går att öppna utan täckning.
+   Egna filer hämtas från nätet först (så att uppdateringar kommer fram) och tas ur sparningen om nätet inte svarar. */
+const CACHE='matsedel-app-1';
+const EXTERN=/^https:\/\/(www\.gstatic\.com\/firebasejs\/|fonts\.googleapis\.com\/|fonts\.gstatic\.com\/)/;
+self.addEventListener('install',e=>{e.waitUntil((async()=>{
+  const c=await caches.open(CACHE);
+  const res=await fetch('index.html',{cache:'reload'});
+  const html=await res.clone().text();
+  await c.put('index.html',res);
+  const files=[...html.matchAll(/<(?:script[^>]*\ssrc|link[^>]*\shref)="([^"]+)"/g)].map(m=>m[1].replace(/&amp;/g,'&'));
+  await Promise.all(files.map(f=>c.add(f).catch(()=>{})));
+  self.skipWaiting();
+})());});
+self.addEventListener('activate',e=>{e.waitUntil((async()=>{
+  for(const k of await caches.keys())if(k!==CACHE)await caches.delete(k);
+  await self.clients.claim();
+})());});
+self.addEventListener('fetch',e=>{const req=e.request;if(req.method!=='GET')return;
+  const own=new URL(req.url).origin===self.location.origin;
+  if(!own&&!EXTERN.test(req.url))return;
+  e.respondWith((async()=>{
+    const c=await caches.open(CACHE);
+    const hit=await c.match(req.mode==='navigate'?'index.html':req,{ignoreSearch:own});
+    if(!own&&hit)return hit;
+    const net=fetch(req).then(r=>{if(r.ok||r.type==='opaque')c.put(req.mode==='navigate'?'index.html':req,r.clone());return r;});
+    if(!hit)return net;
+    // dåligt nät: vänta högst tre sekunder
+    return Promise.race([net.catch(()=>hit),new Promise(r=>setTimeout(()=>r(hit),3000))]);
+  })());
+});

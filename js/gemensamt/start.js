@@ -13,7 +13,7 @@ async function initDb(){
     let user=null;
     if(window.claude&&window.claude.use){db=await window.claude.use('db');user=await window.claude.use('user');}
     // utanför Claude (eller utan databas där): spara i webbläsaren
-    if(!db){db=localDb();user=null;}
+    if(!db){db=synkDb();user=null;}
     if(!db){dbState='ingen';render();return;}
     let cw=null;try{cw=user?await user.can('data.write'):null;}catch(e){}
     try{if(user){meOwner=!!(await user.isOwner());meId=await user.id();fbUser=user;}}catch(e){}
@@ -21,7 +21,10 @@ async function initDb(){
     // bilder som ritades innan databasen var redo hämtas nu, annars blir de vita
     document.querySelectorAll('img[data-img]:not([src])').forEach(i=>loadImg(i.dataset.img));
     const timer=setTimeout(()=>{if(dbState==='laddar'){dbState='långsam';}},10000);
-    const soft=()=>{if(!editing&&!inputFocused()&&!document.querySelector('.sheetbg,.rfinline,.ie-card'))keepScroll(render);};
+    // omritning väntar tills inget öppet står i vägen
+    let pending=false;
+    const soft=()=>{pending=!!(editing||inputFocused()||document.querySelector('.sheetbg,.rfinline,.ie-card'));if(!pending)keepScroll(render);};
+    setInterval(()=>{if(pending)soft();},1500);
     db.collection('weeks').onSnapshot(snap=>{
       if(!snap.metadata.fromCache){clearTimeout(timer);dbState='ok';sunKick();fbKick();setTimeout(()=>{try{prepSweep();}catch(e){}},2500);}
       const nm=new Map();
@@ -31,11 +34,12 @@ async function initDb(){
     db.collection('home').onSnapshot(snap=>{let ch=false;
       if(!snap.metadata.fromCache){const d=snap.docs.find(z=>z.id==='dm');if(d){const b=d.data();if(b)dmLoad(b.items);}dmReady=true;}
       for(const doc of snap.docs){const id=doc.id;if(!['inv','soon','fest','shop','rate','rec','extra','hid','hol','hcat','lists','tk','tg','ai','fb','wfb'].includes(id)||homeDirty[id])continue;const b=doc.data();if(!b||!Array.isArray(b.items))continue;if(homeAt[id]&&typeof b.at==='string'&&b.at<homeAt[id])continue;
-        const c=cleanHome({[id]:b.items})[id];if(JSON.stringify(c)!==JSON.stringify(home[id])){home[id]=c;ch=true;if(id==='inv')invIdx=null;if(id==='rate')rateMap=null;}}
+        const c=cleanHome({[id]:b.items})[id];if(JSON.stringify(c)!==JSON.stringify(home[id])){home[id]=syReconcile(home[id],c);ch=true;rkVer++;cache=null;holFC=null;if(id==='inv')invIdx=null;if(id==='rate')rateMap=null;}}
       if(mergeAfterLoad(!snap.metadata.fromCache&&!homeDirty.rec&&!homeDirty.rate&&snap.docs.some(d=>d.id==='extra')))ch=true;
       if(!snap.metadata.fromCache)dmSync();
       if(ch){mirror();soft();}
     },()=>{});
+    synkStart();
   }catch(e){dbState='ingen';render();}
 }
 loadMirror();loadArchive();initDb();

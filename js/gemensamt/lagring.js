@@ -211,3 +211,217 @@ function saveHome(part,now){if(part==='extra')return;rkVer++;if(part==='hol')cac
 function flushHome(){for(const p in homeTimers)if(homeTimers[p])homeWrite(p);}
 addEventListener('pagehide',flushHome);addEventListener('hashchange',flushHome);addEventListener('popstate',flushHome);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushHome();});
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+
+// ===== Familjesynk (Firebase Realtime Database) =====
+// localStorage/IndexedDB är alltid appens egen kopia; synken ligger ovanpå.
+// I databasen: familjer/<hemlig nyckel>/data (matsedel, recept, listor …) och /bilder/<id> (en gren per foto).
+// Den hemliga nyckeln skapas på telefonen och delas som länk (#familj=…). Den ska ALDRIG skrivas in i koden.
+// Allt sparas som ett träd där varje vara, recept, dag osv. har en egen gren, så att två telefoner inte skriver över varandra.
+// Ändringar läggs först i en kö i localStorage, eftersom Firebase på webben glömmer sin egen kö om appen stängs.
+const FB_CONFIG={apiKey:'AIzaSyCu2mLk21TsYdLOFg4LEklDZmzJNZ2jc7g',authDomain:'var-matsedel.firebaseapp.com',databaseURL:'https://var-matsedel-default-rtdb.europe-west1.firebasedatabase.app',projectId:'var-matsedel',appId:'1:686053556763:web:348f80dda3bf8bfc22aebe'};
+const SY_KEY='matsedel-synk',SY_TREE='matsedel-synk-trad',SY_OUT='matsedel-synk-ko',SY_IMG='matsedel-synk-bildko';
+const SY_COLS=['weeks','home'];
+const syGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d;}catch(e){return d;}};
+const syPut=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}};
+
+// ----- träd: gör om data till grenar med egna nycklar och tillbaka -----
+const syObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const sySafe=s=>encodeURIComponent(String(s).replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g,'')).replace(/\./g,'%2E');
+// vad som gör en post unik i en lista
+function syIdOf(x){if(!syObj(x))return null;for(const f of ['id','y','md','at','n','k','t']){if(f==='y'){if(x.y!==undefined&&x.w!==undefined)return ['y',x.y+'-'+x.w];continue;}if(f==='at'){if(x.at&&x.u!==undefined&&x.c!==undefined)return ['at',x.at+'|'+x.u];continue;}
+  if(f==='n'&&!(x.m!==undefined&&x.k!==undefined))continue;if(x[f]!==undefined&&x[f]!=='')return [f,x[f]];}return null;}
+// keep=true: ordningen spelar ingen roll, behåll gamla platser
+function syEnc(v,prev,keep){
+  if(v===null||v===undefined)return undefined;
+  if(typeof v!=='object')return typeof v==='number'&&!isFinite(v)?0:v;
+  if(Array.isArray(v)){
+    const strs=v.every(x=>typeof x==='string')&&new Set(v).size===v.length;
+    const ids=strs?v.map(x=>['s',x]):v.map(syIdOf);
+    const json=()=>({'~':'j',j:JSON.stringify(v)});
+    if(ids.some(i=>!i))return json();
+    const seen={},keys=ids.map(([f,val])=>{let k=sySafe(f+':'+val);seen[k]=(seen[k]||0)+1;return seen[k]>1?k+'*'+seen[k]:k;});
+    if(keys.some(k=>k.length>700))return json();
+    const old=keys.map(k=>syObj(prev)&&syObj(prev[k])&&typeof prev[k].o==='number'?prev[k].o:null);
+    const out={'~':'l'};let last=0;
+    v.forEach((x,i)=>{let o=old[i];
+      if(o===null||(!keep&&o<=last)){const nxt=old.slice(i+1).find(z=>z!==null&&z>last);o=nxt===undefined||keep?last+1000:(last+nxt)/2;}
+      last=Math.max(last,o);out[keys[i]]={o,v:syEnc(x,syObj(prev)&&prev[keys[i]]?prev[keys[i]].v:undefined,keep)};});
+    return out;}
+  const out={'~':'o'};
+  for(const [k,x] of Object.entries(v)){const key='k'+sySafe(k);const e=syEnc(x,syObj(prev)?prev[key]:undefined,keep);if(e!==undefined)out[key]=e;}
+  return out;}
+function syDec(e){
+  if(!syObj(e))return e;
+  if(e['~']==='j'){try{return JSON.parse(e.j);}catch(x){return [];}}
+  if(e['~']==='l'){const out=[];
+    for(const [k,r] of Object.entries(e).filter(([k,r])=>k!=='~'&&syObj(r)&&r.v!==undefined).sort((a,b)=>(a[1].o||0)-(b[1].o||0)||a[0].localeCompare(b[0]))){
+      const f=decodeURIComponent(k.replace(/\*\d+$/,'')).split(':')[0],x=syDec(r.v);
+      // en rest efter en borttagen post (någon bockade av något som redan tagits bort) hoppas över
+      if(f==='s'?typeof x==='string':syObj(x)&&x[f]!==undefined)out.push(x);}
+    return out;}
+  const out={};for(const [k,x] of Object.entries(e))if(k[0]==='k')out[decodeURIComponent(k.slice(1))]=syDec(x);return out;}
+// ett dokument i appen <-> en gren. Veckans middagar delas upp per dag och måltid.
+function syDocEnc(col,id,doc,prev){if(!doc)return undefined;
+  if(col==='home'){if(!Array.isArray(doc.items))return undefined;return syEnc({items:doc.items},prev,['dm','tk','tg','hid'].includes(id));}
+  const m={};for(const x of doc.m||[]){const k=x.d+'-'+x.s;(m[k]=m[k]||[]).push(x);}
+  for(const k in m)m[k]=JSON.stringify(m[k]);
+  return syEnc({y:doc.y,w:doc.w,m,n:doc.n||{},tag:doc.tag||'',f:doc.f||{}},prev,true);}
+function syDocDec(col,tree){const d=syDec(tree);if(!syObj(d))return null;
+  if(col==='home')return Array.isArray(d.items)?{items:d.items}:null;
+  if(typeof d.y!=='number'||typeof d.w!=='number')return null;
+  const m=[];for(const s of Object.values(d.m||{})){try{m.push(...JSON.parse(s));}catch(e){}}
+  m.sort((a,b)=>a.d-b.d||'mlep'.indexOf(a.s)-'mlep'.indexOf(b.s));
+  return {y:d.y,w:d.w,m,n:d.n||{},tag:d.tag||'',f:d.f||{}};}
+function syCanon(v){return JSON.stringify(v,(k,x)=>syObj(x)?Object.fromEntries(Object.keys(x).sort().map(z=>[z,x[z]])):x)??'';}
+// vad skiljer två träd? -> {sökväg: nytt värde eller null}
+function syDiff(a,b,path,out){
+  if(syObj(a)&&syObj(b)){for(const k of new Set([...Object.keys(a),...Object.keys(b)]))syDiff(a[k],b[k],path+'/'+k,out);}
+  else if(a!==b)out[path]=b===undefined?null:b;
+  return out;}
+function syApply(tree,path,val){const p=path.split('/'),last=p.pop();let n=tree;
+  for(const k of p){if(!syObj(n[k])){if(val===null)return;n[k]={};}n=n[k];}
+  if(val===null)delete n[last];else n[last]=JSON.parse(JSON.stringify(val));}
+// lägg en ändring i kön. Firebase tillåter inte både en gren och dess undergren i samma sändning.
+function syQueue(q,path,val){
+  for(const p in q){
+    if(path.startsWith(p+'/')){if(q[p]===null){if(val===null)return;q[p]={};}syApply(q[p],path.slice(p.length+1),val);return;}
+    if(p.startsWith(path+'/'))delete q[p];}
+  q[path]=val;}
+
+// ----- uppkoppling -----
+let syCfg=syGet(SY_KEY,null),syRep=syGet(SY_TREE,{}),syRef=null,syOnline=false,syApplyT=0,syRemote=null,syErr='',syImgBusy=false;
+const syFlight={};const syEmit={};const syWatch=new Set();
+const syOn=()=>!!(syCfg&&syCfg.key);
+const syChanged=()=>syWatch.forEach(f=>{try{f();}catch(e){}});
+const syWaiting=()=>Object.keys(syGet(SY_OUT,{})).length+Object.keys(syGet(SY_IMG,{})).length;
+let syApp=null;
+function syFb(){if(!window.firebase||!firebase.database)return null;
+  if(!syApp){syApp=firebase.initializeApp(FB_CONFIG);firebase.database().ref('.info/connected').on('value',s=>{syOnline=!!s.val();if(syOnline){sySend();syImgPump();}syChanged();});}
+  return firebase.database();}
+function syFail(e){const denied=/permission/i.test(String(e&&(e.code||e.message)));syErr=denied?'Databasen säger nej. Kontrollera reglerna i Firebase.':'Synken fick ett fel.';toast(syErr);syChanged();}
+function syConnect(){const d=syFb();if(!d||!syOn())return;
+  syRef=d.ref('familjer/'+syCfg.key);
+  syRef.child('data').on('value',s=>{const v=s.val();if(!v||v._klar!==true)return;syRemote=v;syErr='';clearTimeout(syApplyT);syApplyT=setTimeout(syReceive,60);},syFail);
+  sySend();syImgPump();}
+// skicka kön. Det som skickats tas bort först när servern kvitterat.
+function sySend(){if(!syRef)return;const q=syGet(SY_OUT,{}),batch={};
+  for(const [p,v] of Object.entries(q)){const s=JSON.stringify(v);if(syFlight[p]!==s){batch[p]=v;syFlight[p]=s;}}
+  if(!Object.keys(batch).length)return;
+  const sent=Object.fromEntries(Object.keys(batch).map(p=>[p,syFlight[p]]));
+  syRef.child('data').update(batch).then(()=>{const now=syGet(SY_OUT,{});for(const p in sent){if(JSON.stringify(now[p])===sent[p])delete now[p];if(syFlight[p]===sent[p])delete syFlight[p];}syPut(SY_OUT,now);syErr='';syChanged();})
+    .catch(e=>{for(const p in sent)delete syFlight[p];syFail(e);});}
+function syLocalDoc(path){return syGet(LS_DB+path,null);}
+// något ändrat hos någon annan: slå ihop med vår kö och uppdatera appen
+function syReceive(){if(!syRemote)return;
+  flushHome(); // det som just ändrats här måste in i kön innan vi läser in det nya
+  const next=JSON.parse(JSON.stringify(syRemote));
+  for(const [p,v] of Object.entries(syGet(SY_OUT,{})))syApply(next,p,v);
+  const touched=[];
+  for(const col of SY_COLS){const A=syRep[col]||{},B=next[col]||{};
+    for(const id of new Set([...Object.keys(A),...Object.keys(B)])){if(syCanon(A[id])===syCanon(B[id]))continue;
+      const path=col+'/'+id,doc=syDocDec(col,B[id]);
+      try{if(doc)localStorage.setItem(LS_DB+path,JSON.stringify({...(syLocalDoc(path)||{}),...doc,at:new Date().toISOString()}));else if(!B[id])localStorage.removeItem(LS_DB+path);}
+      catch(e){toast(errMsg({code:'full'}));return;}
+      if(!touched.includes(col))touched.push(col);}}
+  syRep=next;syPut(SY_TREE,syRep);
+  if(touched.length)setTimeout(()=>touched.forEach(c=>{if(syEmit[c])syEmit[c]();}),0);
+  syChanged();}
+// sparning i appen: skriv lokalt (som förut) och lägg skillnaden i kön
+function syWrite(path,v){const [col,id]=path.split('/');
+  const before=syLocalDoc(path);
+  try{localStorage.setItem(LS_DB+path,JSON.stringify(v));}catch(e){throw {code:'full'};}
+  if(!syOn()||!SY_COLS.includes(col))return;
+  const old=(syRep[col]||{})[id]||syDocEnc(col,id,before);
+  const neu=syDocEnc(col,id,JSON.parse(JSON.stringify(v)),old);
+  if(neu===undefined)return;
+  const diff=syDiff(old,neu,col+'/'+id,{});if(!Object.keys(diff).length)return;
+  const q=syGet(SY_OUT,{});for(const [p,x] of Object.entries(diff)){syQueue(q,p,x);syApply(syRep,p,x);}
+  if(!syPut(SY_OUT,q))throw {code:'full'};syPut(SY_TREE,syRep);
+  sySend();syChanged();}
+
+// ----- bilder: en gren per foto, hämtas först när den visas och sparas sedan i telefonen -----
+function syImgQueue(id,op){const q=syGet(SY_IMG,{});q[id]=op;syPut(SY_IMG,q);syImgPump();syChanged();}
+async function syImgPump(){if(syImgBusy||!syRef)return;syImgBusy=true;
+  try{for(;;){const [next]=Object.entries(syGet(SY_IMG,{}));if(!next)break;const [id,op]=next;
+    const v=op==='del'?null:await syImgLocal(id);
+    if(op==='del'||v)await syRef.child('bilder/'+id).set(v?{data:v.data,k:v.k||'',at:v.at||new Date().toISOString()}:null);
+    const q=syGet(SY_IMG,{});if(q[id]===op)delete q[id];syPut(SY_IMG,q);syChanged();}}
+  catch(e){syFail(e);}finally{syImgBusy=false;}}
+async function syImgLocal(id){const sn=await imgDoc('bilder/'+id).get();return sn.data();}
+function syImgFetch(id){return new Promise(res=>{if(!syRef){res(null);return;}const r=syRef.child('bilder/'+id);
+  const done=v=>{clearTimeout(t);r.off('value',on);res(v);};const on=s=>{const v=s.val();if(v&&v.data)done(v);};const t=setTimeout(()=>done(null),15000);r.on('value',on,()=>done(null));});}
+function syImgDoc(path){const loc=imgDoc(path),id=path.slice(7);
+  return {set:async v=>{await loc.set(v);if(syOn())syImgQueue(id,'set');},
+    get:async()=>{let v=(await loc.get()).data();if(!v&&syOn()){v=await syImgFetch(id);if(v)try{await loc.set(v);}catch(e){}}return {data:()=>v};},
+    delete:async()=>{await loc.delete();if(syOn())syImgQueue(id,'del');}};}
+
+// samma gränssnitt som localDb, med synken ovanpå
+function synkDb(){const L=localDb();if(!L||(window.claude&&window.claude.use))return L;
+  return {local:true,
+    doc:path=>{const d=L.doc(path);if(path.startsWith('bilder/'))return syImgDoc(path);return {get:d.get,delete:d.delete,set:async v=>syWrite(path,v)};},
+    collection:col=>{const c=L.collection(col);return {onSnapshot:(next,fail)=>{c.onSnapshot(snap=>{syEmit[col]=()=>c.onSnapshot(next,fail);next(snap);},fail);}};}};}
+
+// uppdatera befintliga objekt på plats, så att en öppen ruta fortsätter peka på rätt vara
+function syReconcile(a,b){
+  if(Array.isArray(a)&&Array.isArray(b)){const idk=x=>{const i=syIdOf(x);return i?i.join(':'):null;};const old=new Map();for(const x of a){const k=idk(x);if(k&&!old.has(k))old.set(k,x);}
+    const out=b.map(x=>{const k=idk(x),o=k&&old.get(k);if(!o)return x;old.delete(k);return syReconcile(o,x);});a.length=0;for(const x of out)a.push(x);return a;}
+  if(syObj(a)&&syObj(b)){for(const k of Object.keys(a))if(!(k in b))delete a[k];for(const k of Object.keys(b))a[k]=syReconcile(a[k],b[k]);return a;}
+  return b;}
+
+// ----- starta, ansluta och koppla från -----
+function syNewKey(){return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24)))).replace(/\+/g,'-').replace(/\//g,'_');}
+const syKeyFrom=s=>{const m=String(s||'').trim().match(/(?:#familj=|^)([A-Za-z0-9_-]{32,64})$/);return m?m[1]:'';};
+const syLink=()=>location.origin+location.pathname+'#familj='+syCfg.key;
+const syTimeout=(p,ms)=>Promise.race([p,new Promise((r,j)=>setTimeout(()=>j(new Error('timeout')),ms))]);
+const syLocalPaths=()=>{const out=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(LS_DB)&&SY_COLS.includes(k.slice(LS_DB.length).split('/')[0]))out.push(k.slice(LS_DB.length));}return out;};
+// den här telefonen har den riktiga datan och laddar upp den
+async function syCreate(){const d=syFb();if(!d)throw new Error('Firebase kunde inte laddas. Kontrollera att du har täckning och ladda om.');
+  flushHome();const key=syNewKey(),tree={_klar:true,weeks:{},home:{}};
+  for(const path of syLocalPaths()){const [col,id]=path.split('/');const e=syDocEnc(col,id,syLocalDoc(path));if(e)tree[col][id]=e;}
+  try{await syTimeout(d.ref('familjer/'+key+'/data').set(tree),20000);}
+  catch(e){throw new Error(/permission/i.test(String(e.code||e.message))?'Databasen säger nej. Lägg in reglerna i Firebase först.':'Fick inget svar från databasen. Kontrollera täckningen och försök igen.');}
+  syCfg={key};syRep=tree;syPut(SY_OUT,{});if(!syPut(SY_KEY,syCfg)||!syPut(SY_TREE,syRep)){syCfg=null;localStorage.removeItem(SY_KEY);throw new Error('Webbläsarens lagring är full.');}
+  const imgs=await idbRun('readonly',s=>s.getAllKeys()).catch(()=>[]);const iq={};for(const p of imgs)iq[String(p).slice(7)]='set';syPut(SY_IMG,iq);
+  syConnect();syChanged();}
+// en ny enhet: hämta familjens data och ersätt det som finns här
+async function syJoin(key){const d=syFb();if(!d)throw new Error('Firebase kunde inte laddas. Kontrollera att du har täckning och ladda om.');
+  let tree;try{tree=(await syTimeout(d.ref('familjer/'+key+'/data').once('value'),20000)).val();}catch(e){throw new Error('Fick inget svar från databasen. Kontrollera täckningen och försök igen.');}
+  if(!tree||tree._klar!==true)throw new Error('Länken har ingen data. Kontrollera att du kopierade hela länken.');
+  flushHome();histDrop();
+  for(const p of syLocalPaths())localStorage.removeItem(LS_DB+p);
+  for(const col of SY_COLS)for(const [id,t] of Object.entries(tree[col]||{})){const doc=syDocDec(col,t);if(doc)localStorage.setItem(LS_DB+col+'/'+id,JSON.stringify({...doc,at:new Date().toISOString()}));}
+  localStorage.setItem(LS_DB+'init','1');
+  syPut(SY_OUT,{});syPut(SY_IMG,{});syPut(SY_TREE,tree);syPut(SY_KEY,{key});syCfg=null;
+  location.reload();}
+function syLeave(){if(syRef){syRef.child('data').off();syRef=null;}syCfg=null;for(const k of [SY_KEY,SY_TREE,SY_OUT,SY_IMG])localStorage.removeItem(k);syRep={};syChanged();}
+
+function syAskJoin(key){
+  if(syOn()&&syCfg.key===key){toast('Den här enheten synkar redan');return;}
+  const bg=sheetModal(`<h2>👨‍👩‍👧 Anslut till familjen</h2><p>Den här enheten får samma matsedel, recept, listor och högtider som resten av familjen.</p><p class="small muted">Det som redan finns på den här enheten ersätts.</p><div class="tagbtns"><button class="btn" data-close>Avbryt</button><button class="btn primary" id="syJoinGo">Anslut</button></div><div id="syJoinMsg" class="small muted"></div>`,'Anslut');
+  bg.querySelector('#syJoinGo').onclick=async()=>{const b=bg.querySelector('#syJoinGo'),m=bg.querySelector('#syJoinMsg');b.disabled=true;m.textContent='Hämtar…';
+    try{await syJoin(key);}catch(e){m.textContent=e.message;b.disabled=false;}};}
+// rutan under Inställningar → Data och backup
+function syBox(box){if(!box||(window.claude&&window.claude.use))return;
+  const draw=()=>{if(!box.isConnected){if(drawn)syWatch.delete(draw);return;}drawn=true;
+    if(syOn()){const n=syWaiting();
+      box.innerHTML=`<div class="card" style="margin:0 0 10px"><b>👨‍👩‍👧 Familjesynk är på</b><p class="small muted" style="margin:4px 0 8px">${esc(syErr||(!syRef?'Firebase kunde inte laddas. Ändringar sparas och skickas senare.':syOnline?(n?'Skickar '+n+' ändringar…':'Allt är synkat.'):'Ingen kontakt just nu.'+(n?' '+n+' ändringar väntar.':'')))}</p><button type="button" class="btn primary" id="syCopy" style="width:100%">🔗 Kopiera familjelänken</button><input type="text" id="syLinkTx" readonly hidden style="width:100%;margin-top:8px"><button type="button" class="btn" id="syOff" style="width:100%;margin-top:8px">Sluta synka på den här enheten</button></div>`;
+      box.querySelector('#syCopy').onclick=async()=>{try{await navigator.clipboard.writeText(syLink());toast('Länken är kopierad');}catch(e){const i=box.querySelector('#syLinkTx');i.hidden=false;i.value=syLink();i.select();}};
+      box.querySelector('#syOff').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tryck igen för att sluta synka';return;}syLeave();};}
+    else{
+      if(box.firstElementChild&&box.querySelector('#syNew'))return;
+      box.innerHTML=`<div class="card" style="margin:0 0 10px"><b>👨‍👩‍👧 Familjesynk</b><p class="small muted" style="margin:4px 0 8px">Starta bara på telefonen som har er riktiga data. Övriga enheter ansluter med länken.</p><button type="button" class="btn primary" id="syNew" style="width:100%">Starta synk härifrån</button><input type="text" id="syPaste" placeholder="Eller klistra in familjelänken" style="width:100%;margin-top:8px"><button type="button" class="btn" id="syJoinBtn" style="width:100%;margin-top:8px">Anslut med länken</button><div id="syMsg" class="small muted" style="margin-top:6px"></div></div>`;
+      const msg=box.querySelector('#syMsg');
+      box.querySelector('#syNew').onclick=async e=>{const b=e.currentTarget;b.disabled=true;msg.textContent='Laddar upp er data…';try{await syCreate();toast('Synken är igång');}catch(x){msg.textContent=x.message;b.disabled=false;}};
+      box.querySelector('#syJoinBtn').onclick=()=>{const k=syKeyFrom(box.querySelector('#syPaste').value);if(!k){msg.textContent='Det där ser inte ut som en familjelänk.';return;}syAskJoin(k);};}};
+  let drawn=false;syWatch.add(draw);draw();}
+// länken öppnades: ta bort nyckeln ur adressfältet och fråga
+let syPending='';
+function syFromHash(){const k=location.hash.startsWith('#familj=')?syKeyFrom(location.hash):'';if(!k)return false;syPending=k;try{history.replaceState(history.state,'',location.pathname+location.search);}catch(e){}return true;}
+syFromHash();
+addEventListener('hashchange',()=>{if(syFromHash())synkStart();});
+function synkStart(){if(!db||!db.local||(window.claude&&window.claude.use))return;
+  if(syOn()&&!syRef)syConnect();
+  if(syPending){const k=syPending;syPending='';syAskJoin(k);}}
+addEventListener('online',()=>{if(syOn()&&!syRef&&!window.firebase)toast('Täckningen är tillbaka. Ladda om för att synka.');});
+// appen ska gå att öppna utan täckning
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!(window.claude&&window.claude.use))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
