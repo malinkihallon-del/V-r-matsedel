@@ -28,15 +28,16 @@ function renderMonth(v){
     const W=getWeek(y,w);const cur=y===NOW.y&&w===NOW.w;const mon=isoMonday(y,w);
     const has=W&&W.m.some(x=>x[1]==='m');const nx=nextWeeks(2)[1];const isNext=y===nx.y&&w===nx.w;
     
-    const navH=`<div class="wc-top wc-nav"><button class="calarr" data-cnav="-1" aria-label="Föregående vecka">‹</button><button class="caltitle" id="calT" aria-expanded="${calPick?'true':'false'}"><span class="wc-lbl">Vecka ${w}${y!==today.getFullYear()?' · '+y:''}</span><span class="wc-rng">${fmtRange(y,w)}</span><span class="caret">▾</span></button><button class="calarr" data-cnav="1" aria-label="Nästa vecka">›</button></div>${pickH}`;
+    const navH=`<div class="wc-top wc-nav"><button class="calarr" data-cnav="-1" aria-label="Föregående vecka">‹</button><button class="caltitle" id="calT" aria-expanded="${calPick?'true':'false'}"><span class="wc-lbl">Vecka ${w}${y!==today.getFullYear()?' · '+y:''}</span><span class="wc-rng">${fmtRange(y,w)}</span><span class="caret">▾</span></button><button class="calarr" data-cnav="1" aria-label="Nästa vecka">›</button></div>${calMode!=='m'?pickH:''}`;
     const planBtn=canWrite?`<button type="button" class="wc-plan" data-planweek="${y}-${w}" aria-label="Planera vecka ${w}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg></button>`:'';
     const WC=(has||canWrite)?wkCircles(y,w,W,cur,mon,qe,pd):null;
     h+=`<div class="card wcard${cur?' cur':''}">${WC?WC.card+WC.circ:''}<div class="wc-pillw">${navH}</div>`;
     if(W&&W.tag)h+=`<div class="wc-tag">${tagBadge(W.tag)}</div>`;
     if(!has)h+=`<div class="wc-emptynote"><span class="wce-ic cz-e-${seasonOf(y,w)}">${THEMES[seasonOf(y,w)][0]}</span>Ingen matsedel för vecka ${w} än</div>`;
-    if(WC)h+=`<div class="wc-hl wc-hlr"><button type="button" class="wc-hlt" data-wklist aria-expanded="${wkListOpen}"><span>Hela veckan</span><span class="caret">${wkListOpen?'▴':'▾'}</span></button>${planBtn}</div>`;
+    if(!wk)h+=monthCal();
+    else if(WC)h+=`<div class="wc-hl wc-hlr"><button type="button" class="wc-hlt" data-wklist aria-expanded="${wkListOpen}"><span>Hela veckan</span><span class="caret">${wkListOpen?'▴':'▾'}</span></button>${planBtn}</div>`;
     const qd=(y,w,d)=>` data-dsheet="${y}-${w}-${d}"`;
-    if((has||canWrite)&&wkListOpen){
+    if(wk&&(has||canWrite)&&wkListOpen){
       h+=`<div class="wc-days">`;
       for(let d=0;d<7;d++){const ms=W?W.m.filter(x=>x[0]===d&&x[1]==='m'):[];const hasPrep=W&&W.m.some(x=>x[0]===d&&x[1]==='p');const dt=addDays(mon,d);const fest=festFor(y,w,d,W);
         const isT=cur&&d===(today.getDay()+6)%7;const outM=false;
@@ -45,7 +46,7 @@ function renderMonth(v){
         h+=`<div class="wc-row${outM?' outm':''}${festCls(fest)}" data-swap="${d}">${moveMode&&canWrite?'<span class="sw-h" aria-label="Dra för att flytta">⋮⋮</span>':''}<button class="wd"${qd(y,w,d)} aria-label="Öppna ${DAYN[d].toLowerCase()}">${DAYS3[d]} <span>${dt.getUTCDate()}</span></button>${ms.length?dot(ms[0][3]):'<span class="dot none"></span>'}<span class="wt"${qd(y,w,d)}>${festLbl(fest)}${ms.length?ms.map(mealHTML).join(' / '):(fest?'':'<span class="muted">–</span>')}${exSm(W,d)}</span>${wfbDayIc(y,w,d)}${ms.filter(x=>{return recHas(recOf(famOf(x[2]).key));}).slice(0,1).map(x=>`<button class="recbtn" data-go="${slug(famOf(x[2]).key)}" aria-label="Visa recept för ${esc(x[2])}" title="Recept">📖</button>`).join('')}${hasPrep?'<span class="pp" title="Förberedelse">📝</span>':''}</div>`;}
       h+=`</div>`;
     }
-    {const fw=wfbHTML(y,w,has);const pb='';
+    if(wk){const fw=wfbHTML(y,w,has);const pb='';
       if(pb&&(!fw||/wfb-mini/.test(fw)))h+=`<div class="wk-tabs">${pb}${fw}</div>`;else h+=(pb?`<div class="wk-tabs">${pb}</div>`:'')+fw;}
     h+=`</div>`;
     return h;};
@@ -54,12 +55,16 @@ function renderMonth(v){
     for(let d=0;d<7;d++){const ms=W?W.m.filter(x=>x[0]===d&&x[1]==='m'):[];const fest=festFor(y,w,d,W);const isT=cur&&d===(today.getDay()+6)%7;const dt=addDays(isoMonday(y,w),d);
       h+=`<div class="m4r${isT?' today':''}${festCls(fest)}${dt.getUTCMonth()!==M?' outm':''}"><button class="wd"${pd(y,w,d)} aria-label="Planera ${DAYN[d].toLowerCase()}">${DAYS3[d].slice(0,2)}</button>${ms.length?dot(ms[0][3]):'<span class="dot none"></span>'}<span class="wt"${qe(y,w,d)}>${festLbl(fest)}${ms.length?ms.map(mealHTML).join(' / '):(fest?'':'<span class="muted">–</span>')}${exSm(W,d)}</span></div>`;}
     return h+`</div>`;};
-  const grid=()=>{const td=(today.getDay()+6)%7;let g=`<div class="mg"><div></div>${['M','T','O','T','F','L','S'].map(x=>`<div class="mg-h">${x}</div>`).join('')}`;
-    for(const o of ws){const W=getWeek(o.y,o.w);const cur=o.y===NOW.y&&o.w===NOW.w;g+=`<button type="button" class="mg-w${cur?' cur':''}" data-cmw="${o.y}-${o.w}" aria-label="Öppna vecka ${o.w}">${o.w}</button>`;
-      for(let d=0;d<7;d++){const dt=addDays(isoMonday(o.y,o.w),d);const ms=W?W.m.filter(x=>x[0]===d&&x[1]==='m'):[];const isT=cur&&d===td;const fest=festFor(o.y,o.w,d,W);const out=dt.getUTCMonth()!==M;
-        const art=ms.length?dayArtHTML(o.y,o.w,W,d,'dart-m'):'<span class="dart mg-e"></span>';
-        g+=`<button type="button" class="mg-c${isT?' today':''}${out?' out':''}${fest?(fest.hol?' hol':' fest'):''}" data-dsheet="${o.y}-${o.w}-${d}" aria-label="${DAYN[d]} ${dt.getUTCDate()}${ms.length?': '+esc(ms[0][2]):''}"><span class="mg-a">${art}${fest&&fest.ic?`<i class="mg-f">${fest.ic}</i>`:''}</span><b>${dt.getUTCDate()}</b></button>`;}}
-    return g+`</div><p class="hint" style="text-align:center">Tryck på en dag för att se den. Tryck på veckonumret för att öppna veckan.</p>`;};
+  const monthCal=()=>{const td=(today.getDay()+6)%7;const sel=homeWeek.y+'-'+homeWeek.w+'-'+wkSel;
+    let g=`<div class="mcal"><div class="mcal-nav"><button type="button" class="calarr" data-cnav="-1" aria-label="Föregående månad">‹</button><button type="button" class="caltitle" id="calTm" aria-expanded="${calPick?'true':'false'}">${cap(MON[M])} ${Y} <span class="caret">▾</span></button><button type="button" class="calarr" data-cnav="1" aria-label="Nästa månad">›</button><button type="button" class="mcal-now" data-cptoday>Idag</button></div>${pickH}<div class="mcal-g"><span></span>${['M','T','O','T','F','L','S'].map(x=>`<span class="mcal-h">${x}</span>`).join('')}`;
+    // alla veckor som har minst en dag i månaden, så att t.ex. 1–3 januari kommer med
+    const days=new Date(Y,M+1,0).getDate(),weeks=new Map();for(let n=1;n<=days;n++){const iw=isoWeek(new Date(Y,M,n));weeks.set(iw.y+'-'+iw.w,iw);}
+    for(const o of weeks.values()){const W=getWeek(o.y,o.w);const cur=o.y===NOW.y&&o.w===NOW.w;g+=`<button type="button" class="mcal-w${cur?' cur':''}" data-cmw="${o.y}-${o.w}" aria-label="Öppna vecka ${o.w}">${o.w}</button>`;
+      for(let d=0;d<7;d++){const dt=addDays(isoMonday(o.y,o.w),d);const ms=W?W.m.filter(x=>x[0]===d&&x[1]==='m'):[];const fest=festFor(o.y,o.w,d,W);const ic=calIcon(o.y,o.w,d,W,fest);const isT=cur&&d===td;
+        const cls=(isT?' today':'')+(dt.getUTCMonth()!==M?' out':'')+(ic?' holi':'')+(sel===o.y+'-'+o.w+'-'+d?' sel':'');
+        const lbl=`${DAYN[d]} ${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]}${fest?', '+fest.t:''}${ms.length?', '+ms[0][2]:''}`;
+        g+=`<button type="button" class="mcal-c${cls}" data-mday="${o.y}-${o.w}-${d}" aria-label="${esc(lbl)}"><b>${dt.getUTCDate()}</b>${ic?(ic.src?`<img alt="" src="${ic.src}">`:`<span class="mcal-e">${ic.em}</span>`):''}${ms.length?'<i></i>':''}</button>`;}}
+    return g+`</div></div>`;};
   h+=ratePromptHTML();h+=backupPromptHTML();
   const wk=calMode!=='m';
   let pickH='';let navH=`<div class="calnav"><button class="calarr" data-cnav="-1" aria-label="${wk?'Föregående vecka':'Föregående månad'}">‹</button><button class="caltitle" id="calT" aria-expanded="${calPick?'true':'false'}">${wk?`Vecka ${homeWeek.w}${homeWeek.y!==today.getFullYear()?' · '+homeWeek.y:''}`:`${cap(MON[M])} ${Y}`} <span class="caret">▾</span></button><button class="calarr" data-cnav="1" aria-label="${wk?'Nästa vecka':'Nästa månad'}">›</button></div>`;
@@ -67,11 +72,10 @@ function renderMonth(v){
     pickH+=`<div class="calpick"><div class="cp-y"><button data-cpy="-1" aria-label="Föregående år">‹</button><b>${py}</b><button data-cpy="1" aria-label="Nästa år">›</button></div>`;
     if(wk){const ww=monthWeeks(py,pm0);pickH+=`<div class="cp-wk">${ww.map(o=>`<button class="cp-c${o.y===homeWeek.y&&o.w===homeWeek.w?' on':''}${o.y===NOW.y&&o.w===NOW.w?' now':''}" data-cpw="${o.y}-${o.w}">v.${o.w}</button>`).join('')}</div>`;}
     pickH+=`<div class="cp-mo">${MONS.map((n,i)=>{const on=wk?i===pm0:(py===Y&&i===M);const nw=py===today.getFullYear()&&i===today.getMonth();return `<button class="cp-c${on?' on':''}${nw?' now':''}" data-cpm="${i}">${cap(n.replace('.',''))}</button>`;}).join('')}</div><button class="cp-today" data-cptoday>Till idag</button></div>`;}
-  if(!wk)h+=navH+pickH;
-  if(wk){h+=`<div id="wkswipe" class="${slideDir?'in-'+slideDir:''}">${weekCard(homeWeek.y,homeWeek.w)}</div>`;
+  h+=`<div id="wkswipe" class="${slideDir?'in-'+slideDir:''}">${weekCard(homeWeek.y,homeWeek.w)}</div>`;
+  if(wk){
     let hn=0;try{hn=+localStorage.getItem('matsedel-qehint')||0;if(hn<6&&canWrite)localStorage.setItem('matsedel-qehint',String(hn+1));}catch(e){}
     if(canWrite&&hn<6)h+=`<p class="hint qehint">Tryck på en rätt för att skriva direkt. Tryck på dagen för att planera i detalj.</p>`;}
-  else h+=`<div id="mgswipe" class="${slideDir?'in-'+slideDir:''}">${grid()}</div>`;
   h+=`<div class="calrow" style="margin-top:14px"><div class="segtabs calseg"><button class="seg${wk?' on':''}" data-cm="v">Vecka</button><button class="seg${wk?'':' on'}" data-cm="m">Månad</button></div></div>`;
   h+=`<div class="calstl"><button type="button" id="calStat"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Statistik</span><span>›</span></button></div>`;
   slideDir='';
@@ -80,9 +84,18 @@ function renderMonth(v){
   setTimeout(()=>ieRestore(),0);{const sw=$('#wkswipe');if(sw&&canWrite)swapDrag(sw,async(a,b)=>{const y0=homeWeek.y,w0=homeWeek.w;if(await swapDays(y0,w0,a,b)){toastUndo(DAYN[a]+' och '+DAYN[b].toLowerCase()+' bytte plats',async()=>{await swapDays(y0,w0,a,b);rer();});}rer();});}
   const stepW=d=>{const n=d>0?nextWeeks(2,homeWeek)[1]:(homeWeek.w>1?{y:homeWeek.y,w:homeWeek.w-1}:{y:homeWeek.y-1,w:weeksInYear(homeWeek.y-1)});setHomeWeek(n.y,n.w,d>0?'r':'l');};
   const stepM=d=>{let mm=M+d,yy=Y;if(mm<0){mm=11;yy--;}if(mm>11){mm=0;yy++;}route.y=yy;route.m=mm;slideDir=d>0?'r':'l';};
-  const nav=d=>{calPick=null;const box=$(wk?'#wkswipe':'#mgswipe');if(box)box.classList.add(d>0?'out-l':'out-r');setTimeout(()=>{wk?stepW(d):stepM(d);rer();},box?150:0);};
-  v.querySelectorAll('[data-cnav]').forEach(b=>b.onclick=()=>nav(+b.dataset.cnav));
-  {const box=$(wk?'#wkswipe':'#mgswipe');if(box)onSwipe(box,()=>nav(1),()=>nav(-1));}
+  const nav=(d,month)=>{calPick=null;const box=$(month?'.mcal-g':'#wkswipe');if(box)box.classList.add(d>0?'out-l':'out-r');setTimeout(()=>{month?stepM(d):stepW(d);rer();},box?150:0);};
+  const stepDay=d=>{const n=addDays(isoMonday(homeWeek.y,homeWeek.w),wkSel+d);const iw=isoWeek(new Date(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()));
+    if(iw.y!==homeWeek.y||iw.w!==homeWeek.w){if(wk)setHomeWeek(iw.y,iw.w,'');else{homeWeek={y:iw.y,w:iw.w};route.y=n.getUTCFullYear();route.m=n.getUTCMonth();}}
+    wkSel=(n.getUTCDay()+6)%7;wkSelKey=iw.y+'-'+iw.w;rer();};
+  v.querySelectorAll('[data-cnav]').forEach(b=>b.onclick=()=>nav(+b.dataset.cnav,!!b.closest('.mcal')));
+  {const box=$('#wkswipe');if(box)onSwipe(box,()=>nav(1,false),()=>nav(-1,false),'.wcirs,.mcal');}
+  {const c=v.querySelector('.wcirs');if(c)onSwipe(c,()=>stepDay(1),()=>stepDay(-1));}
+  {const g=v.querySelector('.mcal-g');if(g)onSwipe(g,()=>nav(1,true),()=>nav(-1,true));}
+  v.querySelectorAll('[data-mday]').forEach(b=>b.onclick=()=>{const [yy,ww,dd]=b.dataset.mday.split('-').map(Number);
+    if(homeWeek.y===yy&&homeWeek.w===ww&&wkSel===dd){openDaySheet(yy,ww,dd);return;}
+    homeWeek={y:yy,w:ww};wkSel=dd;wkSelKey=yy+'-'+ww;rer();
+    const c=v.querySelector('.wcard');if(c&&c.getBoundingClientRect().top<0)c.scrollIntoView({block:'start',behavior:'smooth'});});
   {const cs=v.querySelector('#calStat');if(cs)cs.onclick=()=>go('arkiv');}
   {const ap=v.querySelector('#aiPlan');if(ap)ap.onclick=()=>openPlanAI();}
   v.querySelectorAll('[data-todayadd]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.todayadd,tn=b.dataset.tn;const nf=fbOf(k).length,np=(home.fb||[]).filter(f=>aliasFrom(k).includes(f.k)&&(f.img||[]).length).length;
@@ -93,11 +106,11 @@ function renderMonth(v){
     if(m==='v'){const th=thuDate(homeWeek.y,homeWeek.w);if(th.getFullYear()!==Y||th.getMonth()!==M){const ws2=monthWeeks(Y,M);const hit=ws2.find(o=>o.y===NOW.y&&o.w===NOW.w);homeWeek=hit?{...NOW}:{...ws2[0]};}}
     else{const th=thuDate(homeWeek.y,homeWeek.w);route.y=th.getFullYear();route.m=th.getMonth();}
     rer();});
-  {const ct=$('#calT');if(ct)ct.onclick=()=>{if(calPick)calPick=null;else{const th=thuDate(homeWeek.y,homeWeek.w);calPick=wk?{y:th.getFullYear(),m:th.getMonth()}:{y:Y,m:M};}rer();};}
+  v.querySelectorAll('#calT,#calTm').forEach(ct=>ct.onclick=()=>{if(calPick)calPick=null;else{const th=thuDate(homeWeek.y,homeWeek.w);calPick=wk?{y:th.getFullYear(),m:th.getMonth()}:{y:Y,m:M};}rer();});
   v.querySelectorAll('[data-cpy]').forEach(b=>b.onclick=()=>{calPick.y+=+b.dataset.cpy;rer();});
   v.querySelectorAll('[data-cpm]').forEach(b=>b.onclick=()=>{const i=+b.dataset.cpm;if(wk){calPick.m=i;rer();}else{route.y=calPick.y;route.m=i;calPick=null;rer();}});
   v.querySelectorAll('[data-cpw]').forEach(b=>b.onclick=()=>{const [yy,ww]=b.dataset.cpw.split('-').map(Number);calPick=null;setHomeWeek(yy,ww,yy*100+ww>homeWeek.y*100+homeWeek.w?'r':'l');rer();});
-  v.querySelectorAll('[data-cptoday]').forEach(b=>b.onclick=()=>{calPick=null;setHomeWeek(NOW.y,NOW.w,'');route.y=today.getFullYear();route.m=today.getMonth();rer();});
+  v.querySelectorAll('[data-cptoday]').forEach(b=>b.onclick=()=>{calPick=null;setHomeWeek(NOW.y,NOW.w,'');wkSel=(today.getDay()+6)%7;wkSelKey=NOW.y+'-'+NOW.w;route.y=today.getFullYear();route.m=today.getMonth();rer();});
   v.querySelectorAll('[data-pday]').forEach(b=>b.onclick=()=>{const [yy,ww,dd]=b.dataset.pday.split('-').map(Number);startEdit(yy,ww,dd);});
   v.querySelectorAll('[data-planweek]').forEach(b=>b.onclick=()=>{const [yy,ww]=b.dataset.planweek.split('-').map(Number);startEdit(yy,ww);});
   bindQE(v);bindInv(v,rer);bindSoon(v,rer);bindRatePrompt(v);bindBackupPrompt(v);
@@ -169,7 +182,7 @@ function inlineWrap(html,anchor){document.querySelectorAll('.ie-card').forEach(x
 function ieScroll(d){setTimeout(()=>{try{d.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}},30);}
 function ieRestore(v){if(!ieOpen||document.querySelector('.ie-card'))return;const o=ieOpen;
   if(o.k==='day'){const hw=homeWeek;const r=document.querySelector(`.wc-days [data-dsheet="${o.y}-${o.w}-${o.d}"]`);const rw=r&&r.closest('.wc-row,.tdaybox');if(rw)openDayEdit(o.y,o.w,o.d,rw,true);else ieOpen=null;}
-  else if(o.k==='hol'){const H=holById(o.hid);const row=document.querySelector(`[data-hed="${o.id}"]`);const it=row&&row.closest('.hl-it');if(H&&it&&holFind(H,o.id)&&v)holItemSheet(H,o.id,()=>keepScroll(()=>renderHogtid(v)),it,true);else ieOpen=null;}}
+  else if(o.k==='hol'){const H=holById(o.hid);const row=document.querySelector(`[data-iid="${o.id}"],[data-hed="${o.id}"]`);const it=row&&row.closest('.hl-it');if(H&&it&&holFind(H,o.id)&&v)holItemSheet(H,o.id,()=>keepScroll(()=>renderHogtid(v)),it,true);else ieOpen=null;}}
 function openDayEdit(y,w,d,anchor,noScroll){const W=getWeek(y,w);const dt=addDays(isoMonday(y,w),d);const all=W?W.m.filter(x=>x[0]===d):[];
   const mk=(s)=>[d,s,'','','','',[],[],[],'','',null];
   const dinSrc=W?W.m.find(z=>z[0]===d&&z[1]==='m'):null;
@@ -180,7 +193,7 @@ function openDayEdit(y,w,d,anchor,noScroll){const W=getWeek(y,w);const dt=addDay
   <input id="dem" class="ie-big" value="${esc(din[2]||'')}" placeholder="Huvudrätt, t.ex. Fläskytterfilé">
   <div class="apk" id="apk"></div>
   <div id="dex"></div>
-  <div class="addbtns"><button type="button" class="wbtn" data-dx="l">+ lunch</button><button type="button" class="wbtn" data-dx="e">+ även</button><button type="button" class="wbtn" id="deidea">Idéer</button></div>
+  <div class="addbtns"><button type="button" class="wbtn" data-dx="l">+ lunch</button><button type="button" class="wbtn" data-dx="e">+ även</button><button type="button" class="wbtn" id="dekb">📖 Kokboken</button><button type="button" class="wbtn" id="deidea">Idéer</button></div>
   <input id="del" value="${esc(din[9]||'')}" placeholder="Länk till receptet">
   <input id="den" value="${esc(din[10]||'')}" placeholder="Anteckning, t.ex. barnen gillar det">
   <select id="dec">${Object.entries(CATS).map(([k,v])=>`<option value="${k}"${(din[3]||'')===k?' selected':''}>${esc(v)}</option>`).join('')}</select>
@@ -194,6 +207,7 @@ function openDayEdit(y,w,d,anchor,noScroll){const W=getWeek(y,w);const dt=addDay
     q('#dex').querySelectorAll('[data-xd]').forEach(b=>b.onclick=()=>{extra.splice(+b.dataset.xd,1);drawX();});};
   drawX();
   bg.querySelectorAll('[data-dx]').forEach(b=>b.onclick=()=>{extra.push(mk(b.dataset.dx));drawX();const ii=q('#dex').querySelectorAll('input');if(ii.length)ii[ii.length-1].focus();});
+  q('#dekb').onclick=()=>kbPickSheet(rc=>{q('#dem').value=kbName(rc);if(rc.rv&&CATS[rc.rv]!==undefined)q('#dec').value=rc.rv;if(rc.link)q('#del').value=rc.link;apk.redraw();});
   q('#deidea').onclick=()=>{bg.remove();startEdit(y,w,d);};
   q('#dfull').onclick=()=>{bg.remove();startEdit(y,w,d);};
   q('#dsave').onclick=async()=>{const t=q('#dem').value.trim();const l=q('#del').value.trim();
@@ -214,6 +228,11 @@ function artPicker(box,getT,getC,cur0){let pk=cur0||null,touched=false;
 function dayArtHTML(y,w,W,d,cls){const ms=W?W.m.filter(x=>x[0]===d&&x[1]==='m'):[];const dt=addDays(isoMonday(y,w),d);
   const rc=ms.length?todayRec(ms[0]):null;const pid=rc&&rc.img&&rc.img[0];const hmD=holMealOn(dt.toISOString().slice(0,10));const hmI=hmD&&occImg(hmD.m.t);
   return hmI?`<span class="dart dart-hm"><img alt="" src="${hmI}"></span>`:ms.length?(pid&&!artOv(ms[0][2])?`<span class="dart dart-ph">${imgTag(pid)}</span>`:dartHTML(ms[0][2],ms[0][3],cls||'dart-m')):'<span class="dart dart-e"></span>';}
+function calIcon(y,w,d,W,fest){const iso=addDays(isoMonday(y,w),d).toISOString().slice(0,10);const hm=holMealOn(iso);
+  if(hm){const src=occImg(hm.m.t)||holImgFor(hm.m.t)||holImgFor(hm.H.t);if(src)return {src};}
+  if(fest&&fest.ic==='🎂'){const n=String(fest.t||'').split(' fyller ')[0];const h=(home.hol||[]).find(x=>x.bd&&x.bd.n===n);const src=bdImgFor(n,h&&h.bd.im);if(src)return {src};}
+  if(fest){const src=occImg(fest.t)||holImgFor(fest.t);return src?{src}:{em:fest.ic||'🎉'};}
+  return hm?{em:hm.H.ic||'🍽️'}:null;}
 function openDaySheet(y,w,d){const W=getWeek(y,w);const dt=addDays(isoMonday(y,w),d);const iso=dt.toISOString().slice(0,10);
   const ms=W?W.m.filter(x=>x[0]===d&&x[1]==='m'):[];const extra=W?W.m.filter(x=>x[0]===d&&x[1]!=='m'):[];const fest=festFor(y,w,d,W);const hm=holMealOn(iso);
   const isT=y===NOW.y&&w===NOW.w&&d===(today.getDay()+6)%7;const note=W&&W.n?W.n[d]:'';

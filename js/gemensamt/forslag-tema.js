@@ -46,8 +46,8 @@ function autoSuggest(onlyDay){
     const D=editing.days[d];D.rows=D.rows.filter(r=>r.s!=='m'||!r.sug);
     const r=fillDay(d,g.t,g.c);r.sug={kind:g.kind,lbl:g.lbl,link:!!g.link};T.add(g.key);cats[g.c]=(cats[g.c]||0)+1;n++;}
   return n;}
-function onSwipe(el,left,right){if(!el)return;let x0=null,y0=0,t0=0;
-  el.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();},{passive:true});
+function onSwipe(el,left,right,skip){if(!el)return;let x0=null,y0=0,t0=0;
+  el.addEventListener('touchstart',e=>{x0=null;if(e.touches.length!==1||(skip&&e.target.closest(skip)))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();},{passive:true});
   el.addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0];const dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
     if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3&&Date.now()-t0<1000){if(dx<0)left();else right();}},{passive:true});}
 

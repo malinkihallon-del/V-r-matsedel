@@ -18,6 +18,8 @@ async function initDb(){
     let cw=null;try{cw=user?await user.can('data.write'):null;}catch(e){}
     try{if(user){meOwner=!!(await user.isOwner());meId=await user.id();fbUser=user;}}catch(e){}
     canWrite=cw!==false;
+    // bilder som ritades innan databasen var redo hämtas nu, annars blir de vita
+    document.querySelectorAll('img[data-img]:not([src])').forEach(i=>loadImg(i.dataset.img));
     const timer=setTimeout(()=>{if(dbState==='laddar'){dbState='långsam';}},10000);
     const soft=()=>{if(!editing&&!inputFocused()&&!document.querySelector('.sheetbg,.rfinline,.ie-card'))keepScroll(render);};
     db.collection('weeks').onSnapshot(snap=>{

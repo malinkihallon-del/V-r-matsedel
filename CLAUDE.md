@@ -1,0 +1,54 @@
+# Vår matsedel – regelbok
+
+Familjeapp för matsedel, recept, hemmalager, listor och högtider. All text i appen är på **svenska** och den används främst i **mobilen**.
+Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom att öppna `index.html` (eller via GitHub Pages).
+
+## Arbetssätt
+
+- **Diskutera alltid planen och ställ motfrågor innan stora ändringar görs.** Vänta på klartecken. Små, tydliga fixar kan göras direkt.
+- **All ny kod läggs i rätt del-fil** enligt strukturen nedan. Lägg inget i `index.html` utöver struktur och script-taggar.
+- En ny fil måste läggas till i `index.html`. Ordningen på script-taggarna spelar roll: `data/` först, sedan `grund.js`, och `start.js` och `effekter.js` sist.
+
+## Mappar och filer
+
+| Fil | Innehåll |
+| --- | --- |
+| `index.html` | Sidhuvud, flikrad och inläsning av alla filer |
+| `css/stil.css` | All stil. Senare regler vinner, så nytt läggs sist med en rubrikkommentar |
+| `data/arkiv.js` | Gamla veckomatsedlar |
+| `data/bilder.js` | Inbyggda bilder (mycket stor fil, öppna inte i onödan) |
+| `data/receptbibliotek.js` | Receptförslag med länkar |
+| **`js/gemensamt/`** | |
+| `grund.js` | Datum, receptregister (`Recipes`), rättnamn och kopplingar, teman och dekorationer |
+| `lagring.js` | Sparning (localStorage och IndexedDB), datakontroll, ark/rutor, helgdagar |
+| `start.js` | Start av appen och databasen |
+| `sakerhetskopia.js` | Backup och återställning |
+| `forslag-tema.js` | Förslag, svepning (`onSwipe`), temaval |
+| `effekter.js` | Små effekter |
+| **`js/matsedel/`** | |
+| `vecka-manad.js` | Veckovy, dag-karusell, månadskalender, dagkort |
+| `veckoredigering.js` | Planera vecka/dag, välj ur Kokboken (`kbPickSheet`) |
+| `snabbredigering.js` | Snabbredigering av en middag |
+| `onskelista-planering.js` | Önskelista och planeringsval |
+| `sondag-omdomen.js`, `forberedelser.js`, `statistik-arkiv.js` | Omdömen, förberedelser, statistik och arkiv |
+| **`js/kokbok/`** | `kokbok.js` (listan), `rattsida.js`, `receptkort.js` (även bilduppladdning), `receptformular.js`, `receptimport.js`, `laga-mat.js`, `ideer.js`, `ai-forslag.js` |
+| **`js/hemma/`** | `hemma.js`, `lager.js` |
+| **`js/listor/`** | `listor.js`, `anteckningar.js` |
+| **`js/hogtider/`** | `hogtider.js` (innehåller även inbyggda ikoner, så vissa rader är enormt långa) |
+
+## Designregler
+
+- Varm, lugn och luftig känsla. Rundade hörn överallt: kort cirka 16–22 px, knappar ofta pillerformade, runda dag- och bockcirklar.
+- Använd färgvariablerna (`--card`, `--ink`, `--muted`, `--line`, `--soft`, `--head`, `--head-ink`, `--accent`), inte egna färger. Appen byter tema efter säsong och högtid (`body[data-theme]`, `body[data-season]`).
+- Typsnitt: Fraunces för rubriker, Nunito för brödtext, Caveat som handskriven accent.
+- Månadskalendern har **inga små matfoton**. Högtidsdagar visar de uppladdade högtidsikonerna som huvudmotiv, vanliga planerade dagar bara en diskret prick.
+- Julen räknar ner till julafton (24 december).
+- Inget får blinka till vid ändringar: behåll öppna kort och scrollläge vid omritning (`keepScroll`).
+- Dekorationer i sidhuvudet får inte krocka med kugghjulet uppe till höger.
+
+## Kodregler
+
+- Skriv i samma stil som filen du ändrar.
+- Text från användaren går alltid genom `esc()` innan den hamnar i HTML.
+- Veckor sparas med `writeWeek()`, övrigt med `saveHome(del)`.
+- Foton sparas alltid med `storeImg()`, som komprimerar dem och lägger dem i IndexedDB. Lägg aldrig bilddata i `localStorage` eller i `home`.

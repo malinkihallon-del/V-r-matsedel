@@ -62,10 +62,12 @@ function oldRateHTML(g){const s=rateVal(g.key,'');if(!s.r&&!s.kid)return '';retu
 function renderRecOnly(v,r){const key=r.k;setHeader(r.t,[r.meal&&r.meal!=='middag'?rfMealName(r.meal):rvsOf(r).map(c=>CATS[c]).join(' och '),r.kok].filter(Boolean).join(' · '));
   let h='';
   h+=recBody(r,canWrite,undefined,{act:1,c:r.rv||'',gk:key});
+  if(canWrite&&!recsOf(key).some(recOwnText))h+=`<div class="rt-none"><span>Finns receptet redan?</span><button type="button" id="rtLink">Koppla till recept</button></div>`;
   h+=compStatsHTML('k:'+key,key);h+=`<details class="card fold"><summary><b>Betyg</b> <span class="muted small">favorit, barnens betyg</span></summary><div class="rbox" style="margin-top:8px">${rateBtns(key,r.t)}${kidBtns(key,r.t)}<button class="btn primary rsend" data-rsend="${esc(key)}" data-rt="${esc(r.t)}">Spara betyg</button></div></details>`;v.innerHTML=h;
   const doEdit=()=>openRecipeForm({src:r,kind:'rec',mount:v,after:()=>{const r2=home.rec.find(x=>x.k===key)||r;if(slug(r2.k)===route.slug)renderRatt(v);else go('recept');}});window.__abarEdit=doEdit;
   abarDraw(v,{name:r.t,c:r.rv||'',cook:!!(r.ing||r.steps),edit:canWrite,done:canWrite});
-  const re=$('#recEdit');if(re)re.onclick=doEdit;}
+  const re=$('#recEdit');if(re)re.onclick=doEdit;
+  const rl=v.querySelector('#rtLink');if(rl)rl.onclick=()=>recLinkSheet(key,r.t);}
 // sista utvägen: recept eller betyg som matchar länken via namnet
 function findDishBySlug(sl){
   const hit=t=>t&&(slug(String(t))===sl||slug(famOf(String(t)).key)===sl);
@@ -95,7 +97,7 @@ function renderRatt(v){
   let h='';
   const rr=recOf(g.key),hasRec=!!(rr&&recHas(rr));const curTab=rtTabFor[g.key]||(hasRec?'r':'h');
   if(hasRec)h+=recCardHTML(g);
-  else if(canWrite)h+=`<div class="rt-none"><span>Inget recept än</span><button type="button" id="rtImp">Klistra in</button><i>·</i><button type="button" id="rtOwn">Skriv eget</button><i>·</i><button type="button" id="rtLink">Koppla till recept</button></div>`;
+  if(canWrite&&!recsOf(g.key).some(recOwnText))h+=`<div class="rt-none"><span>${hasRec?'Inget eget recept än':'Inget recept än'}</span><button type="button" id="rtImp">Klistra in</button><i>·</i><button type="button" id="rtOwn">Skriv eget</button><i>·</i><button type="button" id="rtLink">Koppla till recept</button></div>`;
   const fbV=new Map();for(const f of fbOf(g.key)){const k=fbVk(f,g);if(!fbV.has(k))fbV.set(k,[]);fbV.get(k).push(f);}
   if(fbV.has(''))h+=`<div class="fb-dish">${fbV.get('').slice(0,3).map(fbRowHTML).join('')}</div>`;
   h+=fbPhotosHTML(g.key);

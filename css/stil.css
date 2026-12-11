@@ -1533,3 +1533,39 @@ body,body[data-theme]{--bg:#F5EEE2;--card:#FFFBF5;--ink:#3A2A20;--muted:#8A7765;
 .ie-card .tagbtns{align-items:center;margin-top:6px}.ie-lk{border:0;background:none;color:var(--muted);text-decoration:underline;margin-right:auto;font:inherit;font-size:13px}
 .ie-card .btn{padding:9px 16px}
 .apk{display:flex;gap:8px;align-items:center;margin:2px 0 8px}.apk small{font-size:11px;color:var(--muted);margin-right:2px}.apk-b{border:2px solid transparent;border-radius:50%;padding:2px;background:none;line-height:0}.apk-b.sel{border-color:var(--accent)}.apk-b .dart{width:46px;height:46px}
+/* Månadskalendern under karusellen */
+.wcirs{touch-action:pan-y}
+.mcal{border-top:1px solid var(--line);margin-top:6px;padding:10px 8px 14px}
+.mcal-nav{display:flex;align-items:center;gap:4px;margin-bottom:8px}
+.mcal-nav .caltitle{flex:none}
+.mcal-now{margin-left:auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;font:inherit;font-size:12.5px;font-weight:700;padding:7px 14px}
+.mcal-g{display:grid;grid-template-columns:20px repeat(7,minmax(0,1fr));gap:5px;touch-action:pan-y}
+.mcal-g.out-l,.mcal-g.out-r{opacity:.6}
+.mcal-h{text-align:center;font-size:11px;font-weight:700;color:var(--muted)}
+.mcal-w{border:0;background:none;padding:0;font:inherit;font-size:10px;color:var(--muted);opacity:.7}
+.mcal-w.cur{opacity:1;font-weight:700;color:var(--ink)}
+.mcal-c{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;min-height:60px;padding:5px 1px 10px;border:0;border-radius:16px;background:color-mix(in srgb,var(--soft) 55%,var(--card));color:var(--ink);font:inherit}
+.mcal-c b{font-size:12px;font-weight:500;line-height:1.2}
+.mcal-c img{width:min(100%,34px);aspect-ratio:1;border-radius:50%;object-fit:cover;display:block}
+.mcal-e{font-size:22px;line-height:1.3}
+.mcal-c i{position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--muted);opacity:.55}
+.mcal-c.out{opacity:.38}
+.mcal-c.today{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.mcal-c.today b{font-weight:800}
+.mcal-c.sel{box-shadow:inset 0 0 0 2px var(--ink);background:var(--card)}
+/* Välj ur Kokboken */
+.kb-list{max-height:48vh;overflow:auto;margin-top:8px}
+.kb-list .pk-r .dart{width:44px;height:44px;flex:none}
+/* Illustrationen på rättens sida ska ligga mitt i rutan */
+.rc-artw .rc-artimg{display:grid!important;place-items:center}
+.rc-artimg .dart-i{width:55%;height:70%}
+/* Högtider: kompakt rättkort, runda bockar i adventskarusellen och ljus text i årsväljaren */
+.hl-2col{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hl-2col .fl{min-width:0}
+.ie-card textarea#hin{min-height:40px}
+.hl-ocr .hl-ocd i,.hl-ocr.on .hl-ocd i{box-sizing:border-box;width:20px;height:20px;min-width:20px;aspect-ratio:1;padding:0;line-height:1;border-radius:50%}
+/* Julgranskulorna i sidhuvudet flyttas åt vänster så att de går fria från kugghjulet */
+body[data-season=jul] .deco svg:not(.wide):not(.garland){right:46px}
+/* Inklistringsrutan på Nytt recept: rektangel med rundade hörn, även i det infällda kortet */
+.ie-card textarea.ra-in,textarea.ra-in{border:1px solid var(--line);border-radius:12px}
+.hl-ytb{background:var(--head);color:var(--head-ink,#fff);border:1px solid rgba(255,255,255,.28)}

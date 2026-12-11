@@ -184,11 +184,18 @@ function famOf(t){const r=famOf0(t);const m=aliasMap();if(m){const a=m.get(r.key
   if(typeof t==='string'){const tm=recTitleMap();if(tm&&tm.size){const raw=t.replace(/^[^a-zåäöA-ZÅÄÖ0-9]+/,'');let rc=tm.get(dmNorm(raw));if(!rc){const hd=dmNorm(raw.split(/\s+(?:med|och|with|&)\s+|\s*[,(]\s*/i)[0]);if(hd.length>=4)rc=tm.get(hd);}
     if(rc&&rc.k!==r.key&&recHas(rc))return {key:rc.k,name:(rc.t&&rc.t.trim())||r.name};}}
   return r;}
+// En sparad rätt med bara en webblänk (och ev. anteckning) räknas inte som eget recept:
+// den får kopplas till ett riktigt recept, och länken följer med dit.
+function recOwnText(r){return !!(r&&(r.ing||r.steps||r.book||(r.img||[]).length));}
+function recMergeLinks(keys,to){const t=home.rec.find(r=>r.k===to);if(!t)return;const src=home.rec.filter(r=>keys.has(r.k)&&!recOwnText(r));if(!src.length)return;
+  const addNote=s=>{if(s&&!(t.note||'').includes(s))t.note=(t.note?t.note+'\n':'')+s;};
+  for(const s of src){if(s.link){if(!t.link)t.link=s.link;else if(t.link!==s.link)addNote(s.link);}addNote(s.note);}
+  t.mt=Date.now();home.rec=home.rec.filter(r=>!src.includes(r));saveHome('rec');}
 function recLinkSheet(key,title){const L=home.rec.filter(r=>(r.ing||r.steps||r.link||r.book||r.note||r.own)&&r.k!==key).sort((a,b)=>String(a.t).localeCompare(String(b.t),'sv'));
   const bg=sheet(`<h2>Koppla ${esc(title)} till recept</h2><p class="hint" style="margin-top:0">Välj receptet som är samma rätt. Då samlas omdömen, bilder och receptet på ett ställe.</p><input id="rlQ" class="ra-in" placeholder="Sök recept" style="width:100%"><div id="rlL" class="hl-mlist" style="margin-top:8px;max-height:46vh;overflow:auto"></div>`,'Koppla till recept');
   const draw=()=>{const q=(bg.querySelector('#rlQ').value||'').toLowerCase().trim();const R=L.filter(r=>!q||String(r.t).toLowerCase().includes(q)).slice(0,60);bg.querySelector('#rlL').innerHTML=R.length?R.map(r=>`<button type="button" class="hl-mi" data-rl="${esc(r.k)}"><span>${esc(r.t)}</span></button>`).join(''):'<div class="muted small" style="padding:8px">Inga recept hittades.</div>';};
   bg.querySelector('#rlQ').oninput=draw;draw();
-  bg.addEventListener('click',e=>{const b=e.target.closest('[data-rl]');if(!b)return;const to=b.dataset.rl;{const ks=new Set([key,famOf0(title).key,famRaw(title).key]);ks.delete(to);home.tg=(home.tg||[]).filter(z=>![...ks].some(k=>z.startsWith('al:'+k+'>')));for(const k of ks)home.tg.push('al:'+k+'>'+to);}saveHome('tg',true);mGroups.c=null;rkVer++;bg.remove();toast('Kopplat. Omdömen och bilder finns nu på receptet.');go(slug(to));});}
+  bg.addEventListener('click',e=>{const b=e.target.closest('[data-rl]');if(!b)return;const to=b.dataset.rl;{const ks=new Set([key,famOf0(title).key,famRaw(title).key]);ks.delete(to);home.tg=(home.tg||[]).filter(z=>![...ks].some(k=>z.startsWith('al:'+k+'>')));for(const k of ks)home.tg.push('al:'+k+'>'+to);recMergeLinks(ks,to);}saveHome('tg',true);mGroups.c=null;rkVer++;bg.remove();toast('Kopplat. Omdömen och bilder finns nu på receptet.');go(slug(to));});}
 // Rättsregister: namn -> fast nyckel. Regeln (famRaw) körs bara för namn som inte finns i registret,
 // sedan är nyckeln sparad data (home/dm) och ändras inte av att reglerna ändras.
 let dmMap=new Map(),dmReady=false,dmTimer=0;

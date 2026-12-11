@@ -105,9 +105,24 @@ const LS_BK='matsedel-backup';
 // ----- lagring i webbläsaren (localStorage) -----
 // Används när appen körs utanför Claude: dubbelklick på index.html eller GitHub Pages.
 // Samma gränssnitt som Claudes databas (doc/collection), så att resten av appen sparar som vanligt.
-// En nyckel per dokument: matsedel-db:weeks/2026-50, matsedel-db:home/rec, matsedel-db:bilder/<id>.
+// En nyckel per dokument: matsedel-db:weeks/2026-50, matsedel-db:home/rec.
+// Bilderna (bilder/<id>) ligger i IndexedDB, webbläsarens större databas, eftersom localStorage bara rymmer några MB.
 const LS_DB='matsedel-db:';
 function usesLocal(){return db?!!db.local:!(window.claude&&window.claude.use);}
+let imgIdbP=null;
+function imgIdb(){return imgIdbP||(imgIdbP=new Promise((res,rej)=>{const q=indexedDB.open('matsedel-bilder',1);q.onupgradeneeded=()=>q.result.createObjectStore('bilder');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);}).catch(e=>{imgIdbP=null;throw e;}));}
+// kör en åtgärd och vänta tills den verkligen är sparad (transaktionen klar)
+async function idbRun(mode,fn){const d=await imgIdb();return new Promise((res,rej)=>{const tx=d.transaction('bilder',mode);const r=fn(tx.objectStore('bilder'));tx.oncomplete=()=>res(r.result);tx.onerror=tx.onabort=()=>rej(tx.error);});}
+function imgDoc(path){const k=LS_DB+path;
+  const read=()=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}};
+  return {
+    set:async v=>{try{await idbRun('readwrite',s=>s.put(v,path));localStorage.removeItem(k);}
+      catch(e){try{localStorage.setItem(k,JSON.stringify(v));}catch(x){throw {code:'full'};}}},
+    get:async()=>{let v=null;try{v=await idbRun('readonly',s=>s.get(path));}catch(e){}v=v||read();return {data:()=>v};},
+    delete:async()=>{localStorage.removeItem(k);try{await idbRun('readwrite',s=>s.delete(path));}catch(e){}}};}
+// flytta bilder som sparats i localStorage tidigare; originalet tas bort först när kopian är sparad
+async function imgMigrate(){const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(LS_DB+'bilder/'))keys.push(k);}
+  for(const k of keys){try{const v=JSON.parse(localStorage.getItem(k));if(!v)continue;await idbRun('readwrite',s=>s.put(v,k.slice(LS_DB.length)));localStorage.removeItem(k);}catch(e){}}}
 function localDb(){
   try{localStorage.getItem(LS_DB);}catch(e){return null;}
   const write=(path,v)=>{try{localStorage.setItem(LS_DB+path,JSON.stringify(v));}catch(e){throw {code:'full'};}};
@@ -118,8 +133,11 @@ function localDb(){
     for(const W of overrides.values())if(!read('weeks/'+key(W.y,W.w)))write('weeks/'+key(W.y,W.w),W);
     for(const [part,items] of Object.entries(home))if(Array.isArray(items)&&items.length&&!read('home/'+part))write('home/'+part,{items,at});
     localStorage.setItem(LS_DB+'init','1');localStorage.removeItem(LS_BK);}}catch(e){}
+  // be webbläsaren att inte rensa lagringen när det blir ont om plats
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});}catch(e){}
+  imgMigrate().catch(()=>{});
   return {local:true,
-    doc:path=>({set:async v=>write(path,v),get:async()=>{const v=read(path);return {data:()=>v};},delete:async()=>localStorage.removeItem(LS_DB+path)}),
+    doc:path=>path.startsWith('bilder/')?imgDoc(path):({set:async v=>write(path,v),get:async()=>{const v=read(path);return {data:()=>v};},delete:async()=>localStorage.removeItem(LS_DB+path)}),
     collection:col=>({onSnapshot:(next,fail)=>{const emit=()=>{try{next({docs:docs(col),metadata:{fromCache:false}});}catch(e){console.error(e);if(fail)fail(e);}};
       Promise.resolve().then(emit);
       // ändringar från en annan flik
