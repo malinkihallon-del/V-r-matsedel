@@ -38,7 +38,7 @@ function abarHTML(o){const nm=esc(o.name||''),c=esc(o.c||'');const on=canWrite&&
   if(o.edit)mi.push('<button type="button" data-bedit>Redigera receptet</button>');
   if(canWrite)mi.push(`<button type="button" data-plan-dish="${nm}" data-c="${c}"${o.pw&&o.pw.length?` data-pw="${esc(JSON.stringify(o.pw))}"`:''}>Planera in</button>`);
   if(o.done)mi.push(`<button type="button" data-recdone="${nm}">Lagade idag</button>`);
-  if(o.variants)mi.push('<button type="button" data-rvnew>Ny variant</button>');
+  if(o.merge)mi.push('<button type="button" data-rvmerge>Slå ihop med annat recept</button>');
   if(o.multi)mi.push('<button type="button" data-rvmulti>Laga flera tillsammans</button>');
   if(o.multi&&canWrite)mi.push(`<button type="button" data-rvpin>${o.pin?'Visa inte längre i Kokboken':'Visa den här i Kokboken'}</button>`);
   if(o.xfav)mi.push(`<button type="button" data-xfav>${o.fav?'Ta bort som favorit':'Gör till favorit'}</button>`);
@@ -77,15 +77,19 @@ function dishTitle(k,fb,sub){setHeader(dishHead(k,fb),sub);
     const done=()=>{t.onblur=null;t.onkeydown=null;t.contentEditable='false';const n=t.textContent.replace(/\s+/g,' ').trim().slice(0,60);if(n===old){t.textContent=old;return;}
       const p='rn:'+k+'=';home.tg=(home.tg||[]).filter(z=>!z.startsWith(p));if(n)home.tg.push(p+n);saveHome('tg',true);t.textContent=dishHead(k,fb);toast(n?'Rubriken är ändrad':'Rubriken följer receptets namn igen');};
     t.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();t.blur();}if(e.key==='Escape'){t.textContent=old;t.blur();}};t.onblur=done;};}
-function renderRecOnly(v,r){const key=r.k;dishTitle(key,r.t,[r.meal&&r.meal!=='middag'?rfMealName(r.meal):rvsOf(r).map(c=>CATS[c]).join(' och '),r.kok].filter(Boolean).join(' · '));
+function renderRecOnly(v,r){const key=r.k;const rsAll=recsOf(key);if(rsAll.length>1)r=rsAll[Math.min(rvSel[key]||0,rsAll.length-1)]||r;dishTitle(key,r.t,[r.meal&&r.meal!=='middag'?rfMealName(r.meal):rvsOf(r).map(c=>CATS[c]).join(' och '),r.kok].filter(Boolean).join(' · '));
   let h='';
-  h+=recBody(r,canWrite,undefined,{act:1,c:r.rv||'',gk:key});
+  h+=rsAll.length>1||(canWrite&&rsAll.length)?recCardHTML({key,t:r.t,c:r.rv||'',all:[]}):recBody(r,canWrite,undefined,{act:1,c:r.rv||'',gk:key});
   if(canWrite&&!recsOf(key).some(recOwnText))h+=`<div class="rt-none"><span>Finns receptet redan?</span><button type="button" id="rtLink">Koppla till recept</button></div>`;
+  if(canWrite&&recsOf(key).some(recOwnText))h+=`<div class="rt-none"><span>Finns en annan variant som eget kort?</span><button type="button" id="rtMerge">Slå ihop med annat recept</button></div>`;
   h+=compStatsHTML('k:'+key,key);h+=`<details class="card fold"><summary><b>Betyg</b> <span class="muted small">favorit, barnens betyg</span></summary><div class="rbox om-blk" style="margin-top:8px">${rateBtns(key,r.t)}${kidBtns(key,r.t)}</div></details>`;v.innerHTML=h;
   const doEdit=()=>openRecipeForm({src:r,kind:'rec',mount:v,after:()=>{const r2=home.rec.find(x=>x.k===key)||r;if(slug(r2.k)===route.slug)renderRatt(v);else go('recept');}});window.__abarEdit=doEdit;
-  abarDraw(v,{tr:r,name:r.t,c:r.rv||'',cook:!!(r.ing||r.steps),edit:canWrite,done:canWrite});
+  abarDraw(v,{tr:r,name:r.t,c:r.rv||'',cook:!!(r.ing||r.steps),edit:canWrite,done:canWrite,variants:canWrite&&recOwnText(r),merge:canWrite&&recOwnText(r)});
+  {const mg=v.querySelector('[data-rvmerge]');if(mg)mg.onclick=()=>recMergeSheet(key,r.t);}
+  v.querySelectorAll('[data-rvi]').forEach(b=>b.onclick=()=>{rvSel[key]=+b.dataset.rvi;keepScroll(()=>renderRecOnly(v,r));});
   const re=$('#recEdit');if(re)re.onclick=doEdit;
-  const rl=v.querySelector('#rtLink');if(rl)rl.onclick=()=>recLinkSheet(key,r.t);}
+  const rl=v.querySelector('#rtLink');if(rl)rl.onclick=()=>recLinkSheet(key,r.t);
+  const rm=v.querySelector('#rtMerge');if(rm)rm.onclick=()=>recMergeSheet(key,r.t);}
 // sista utvägen: recept eller betyg som matchar länken via namnet
 function findDishBySlug(sl){
   const hit=t=>t&&(slug(String(t))===sl||slug(famOf(String(t)).key)===sl);
@@ -116,6 +120,7 @@ function renderRatt(v){
   const rr=recOf(g.key),hasRec=!!(rr&&recHas(rr));const curTab=rtTabFor[g.key]||(hasRec?'r':'h');
   if(hasRec)h+=recCardHTML(g);
   if(canWrite&&!recsOf(g.key).some(recOwnText))h+=`<div class="rt-none"><span>${hasRec?'Inget eget recept än':'Inget recept än'}</span><button type="button" id="rtImp">Klistra in</button><i>·</i><button type="button" id="rtOwn">Skriv eget</button><i>·</i><button type="button" id="rtLink">Koppla till recept</button></div>`;
+  if(canWrite&&recsOf(g.key).some(recOwnText))h+=`<div class="rt-none"><span>Finns en annan variant som eget kort?</span><button type="button" id="rtMerge">Slå ihop med annat recept</button></div>`;
   const fbV=new Map();for(const f of fbOf(g.key)){const k=fbVk(f,g);if(!fbV.has(k))fbV.set(k,[]);fbV.get(k).push(f);}
   h+=omCardHTML(g);
   h+=fbPhotosHTML(g.key);
@@ -143,6 +148,7 @@ function renderRatt(v){
   {const ob=v.querySelector('#oldRate');if(ob)ob.onclick=()=>{rateWrite(g.key,g.t,'',{r:'',kid:''});keepScroll(()=>renderRatt(v));};}
   v.querySelectorAll('.rt-tab').forEach(b=>b.onclick=()=>{v.querySelectorAll('.rt-tab').forEach(x=>x.classList.toggle('on',x===b));v.querySelectorAll('.rt-pane').forEach(p=>p.hidden=p.dataset.pane!==b.dataset.rt);rtTabFor[g.key]=b.dataset.rt;});
   {const rl=v.querySelector('#rtLink');if(rl)rl.onclick=()=>recLinkSheet(g.key,g.t);}
+  v.querySelectorAll('#rtMerge,[data-rvmerge]').forEach(b=>b.onclick=()=>recMergeSheet(g.key,g.t));
   v.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>go(b.dataset.ar));
   const ri=v.querySelector('#rtImp'),ro=v.querySelector('#rtOwn');const openF=imp=>{openRecipeForm({src:recOf(g.key)||null,kind:'rec',title:g.t,mount:imp?null:v,after:()=>renderRatt(v)});if(imp)setTimeout(()=>{const x=document.querySelector('[data-rfimp]');if(x)x.click();},120);};
   if(ri)ri.onclick=()=>openRecipeAdd({title:g.t,forceKey:g.key,after:()=>renderRatt(v)});if(ro)ro.onclick=()=>openF(false);
@@ -152,7 +158,7 @@ function renderRatt(v){
   v.querySelectorAll('.morefewer').forEach(b=>b.onclick=()=>{const d=b.closest('details');d.open=false;d.scrollIntoView({block:'center'});});
   const editCur=()=>{const rs=recsOf(g.key);openRecipeForm({src:rs[rvSel[g.key]||0]||null,kind:'rec',title:g.t,mount:v,after:()=>renderRatt(v)});};
   const drawBar=()=>{const rs=recsOf(g.key),cp=compOf(g);if(canWrite&&rs.length){const au=cp.filter(c=>!c.man);if(au.length){rs[0].with=[...new Set([...(rs[0].with||[]),...au.map(c=>c.id)])];saveHome('rec');}}const sel=rvSel[g.key]||0;const own=sel<rs.length||!rs.length;const cur=sel<rs.length?rs[sel]:(cp[sel-rs.length]||{}).rec;window.__abarEdit=editCur;
-    abarDraw(v,{tr:sel<rs.length?rs[sel]:null,name:(rs.length>1&&sel<rs.length)?rvName(rs,sel):((rs[0]&&rs[0].t)||g.t),pw:cp.map(c=>({t:c.t,k:(c.rec&&c.rec.cat==='sas')||/sås|bea\b|dressing|dipp|majonn|remoulad|raita|tzatziki/i.test(c.t)?'sa':'tb'})),with:(sel<rs.length&&cp.length)?`<button type="button" class="ab-with" data-rvwith><span class="rv-wl">Passar med</span><span class="rv-wn">${esc(cp.map(c=>c.t).join(', '))}</span><span>›</span></button>`:'',c:g.c||'',cook:!!(cur&&(cur.ing||cur.steps)),edit:canWrite&&own,done:canWrite,variants:canWrite&&own,multi:rs.length>1&&own,pin:rs.length>1&&sel<rs.length&&pinOf(g.key)===rs[sel].t});};
+    abarDraw(v,{tr:sel<rs.length?rs[sel]:null,name:(rs.length>1&&sel<rs.length)?rvName(rs,sel):((rs[0]&&rs[0].t)||g.t),pw:cp.map(c=>({t:c.t,k:(c.rec&&c.rec.cat==='sas')||/sås|bea\b|dressing|dipp|majonn|remoulad|raita|tzatziki/i.test(c.t)?'sa':'tb'})),with:(sel<rs.length&&cp.length)?`<button type="button" class="ab-with" data-rvwith><span class="rv-wl">Passar med</span><span class="rv-wn">${esc(cp.map(c=>c.t).join(', '))}</span><span>›</span></button>`:'',c:g.c||'',cook:!!(cur&&(cur.ing||cur.steps)),edit:canWrite&&own,done:canWrite,variants:canWrite&&own,merge:canWrite&&recsOf(g.key).some(recOwnText),multi:rs.length>1&&own,pin:rs.length>1&&sel<rs.length&&pinOf(g.key)===rs[sel].t});};
   const setSel=n=>{rvSel[g.key]=n;$('#rtRec').innerHTML=recPaneHTML(g);bindRec();};
   const bindRec=()=>{drawBar();
     v.querySelectorAll('[data-rvwith]').forEach(b=>b.onclick=()=>{const rs=recsOf(g.key),cp=compOf(g);if(cp.length===1){setSel(rs.length);return;}

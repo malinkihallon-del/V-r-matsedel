@@ -196,6 +196,21 @@ function recLinkSheet(key,title){const L=home.rec.filter(r=>(r.ing||r.steps||r.l
   const draw=()=>{const q=(bg.querySelector('#rlQ').value||'').toLowerCase().trim();const R=L.filter(r=>!q||String(r.t).toLowerCase().includes(q)).slice(0,60);bg.querySelector('#rlL').innerHTML=R.length?R.map(r=>`<button type="button" class="hl-mi" data-rl="${esc(r.k)}"><span>${esc(r.t)}</span></button>`).join(''):'<div class="muted small" style="padding:8px">Inga recept hittades.</div>';};
   bg.querySelector('#rlQ').oninput=draw;draw();
   bg.addEventListener('click',e=>{const b=e.target.closest('[data-rl]');if(!b)return;const to=b.dataset.rl;{const ks=new Set([key,famOf0(title).key,famRaw(title).key]);ks.delete(to);home.tg=(home.tg||[]).filter(z=>![...ks].some(k=>z.startsWith('al:'+k+'>')));for(const k of ks)home.tg.push('al:'+k+'>'+to);recMergeLinks(ks,to);}saveHome('tg',true);mGroups.c=null;rkVer++;bg.remove();toast('Kopplat. Omdömen och bilder finns nu på receptet.');go(slug(to));});}
+// Slå ihop: ett annat recept med egen text flyttas in som variant på det här kortet (inget raderas, kan ångras)
+function recMergeSheet(key,title){const by=new Map();for(const r of home.rec)if(r&&r.k&&r.k!==key&&recOwnText(r)){if(!by.has(r.k))by.set(r.k,[]);by.get(r.k).push(r);}
+  const L=[...by.values()].sort((a,b)=>String(a[0].t).localeCompare(String(b[0].t),'sv'));
+  const bg=sheet(`<h2>Slå ihop med ${esc(title)}</h2><p class="hint" style="margin-top:0">Välj receptet som ska bli en variant på det här kortet. Recepten behåller sin text, och omdömen och bilder följer med.</p><input id="rmQ" class="ra-in" placeholder="Sök recept" style="width:100%"><div id="rmL" class="hl-mlist" style="margin-top:8px;max-height:46vh;overflow:auto"></div>`,'Slå ihop recept');
+  const draw=()=>{const q=(bg.querySelector('#rmQ').value||'').toLowerCase().trim();const R=L.filter(g=>!q||g.some(r=>String(r.t).toLowerCase().includes(q))).slice(0,60);bg.querySelector('#rmL').innerHTML=R.length?R.map(g=>`<button type="button" class="hl-mi" data-rm="${esc(g[0].k)}"><span>${esc(g[0].t)}${g.length>1?` <span class="muted small">+${g.length-1} varianter</span>`:''}</span></button>`).join(''):'<div class="muted small" style="padding:8px">Inga recept hittades.</div>';};
+  bg.querySelector('#rmQ').oninput=draw;draw();
+  bg.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const from=b.dataset.rm;const mv=home.rec.filter(r=>r.k===from);if(!mv.length)return;
+    const old=mv.map(r=>({r,k:r.k,vr:r.vr,mt:r.mt})),tg0=(home.tg||[]).slice();
+    const ks=new Set([from,famOf0(mv[0].t).key,famRaw(mv[0].t).key]);ks.delete(key);
+    home.tg=(home.tg||[]).map(z=>{if(typeof z==='string'&&z.startsWith('al:')){const i=z.indexOf('>');if(i>3&&z.slice(i+1)===from)return 'al:'+z.slice(3,i)+'>'+key;}return z;}).filter(z=>![...ks].some(k=>String(z).startsWith('al:'+k+'>')));
+    for(const k of ks)home.tg.push('al:'+k+'>'+key);
+    for(const r of mv){r.k=key;r.vr=true;r.mt=Date.now();}
+    saveHome('rec');saveHome('tg',true);mGroups.c=null;rkVer++;bg.remove();
+    toastUndo('Sammanslaget. '+mv[0].t+' är nu en variant',()=>{for(const o of old){o.r.k=o.k;if(o.vr===undefined)delete o.r.vr;else o.r.vr=o.vr;o.r.mt=Date.now();}home.tg=tg0;saveHome('rec');saveHome('tg',true);mGroups.c=null;rkVer++;go(slug(key));});
+    go(slug(key));});}
 // Rättsregister: namn -> fast nyckel. Regeln (famRaw) körs bara för namn som inte finns i registret,
 // sedan är nyckeln sparad data (home/dm) och ändras inte av att reglerna ändras.
 let dmMap=new Map(),dmReady=false,dmTimer=0;

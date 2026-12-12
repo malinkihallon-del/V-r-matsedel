@@ -171,7 +171,7 @@ function dishAct(name,c,opt){
     ${!hasR?`<button class="btn pa-w pa-q" data-go="${slug(key)}" style="margin-top:6px">Öppna rätten ›</button>`:''}<button class="btn pa-w" data-close style="margin-top:6px">Stäng</button>`;};
   const histHTML=()=>{const by={};for(const x of list)(by[x.y]=by[x.y]||[]).push(x);const l=list[0];
     return `<div class="pophead"><button data-a="back">‹ Tillbaka</button><div class="ptitle" style="font-size:18px">${esc(name)}</div><button data-close aria-label="Stäng">✕</button></div><p class="muted small" style="margin:-4px 2px 10px">${list.length} ${list.length===1?'gång':'gånger'} · senast ${DAYS3[l.d].toLowerCase()} v. ${l.w} ${l.y}</p><div class="popyr">${Object.keys(by).sort((a,b)=>b-a).map(y=>`<div class="pr"><span class="dn" style="width:38px;font-weight:700;color:var(--head)">${y}</span><span style="display:flex;flex-wrap:wrap;gap:5px">${by[y].map(x=>`<button class="wchip${pk(key,x)}" data-go="v-${x.y}-${x.w}" data-hd="${x.d}" data-hk="${slug(key)}">${DAYS3[x.d].toLowerCase()} v. ${x.w}</button>`).join('')}</span></div>`).join('')}</div>`;};
-  const b2=sheet(mainHTML(),name);const box=b2.querySelector('.sheet');
+  const b2=sheet(mainHTML(),name);if(opt&&opt.top)b2.classList.add('top');const box=b2.querySelector('.sheet');
   const wire=()=>{wireRecBox(b2);
     const re=()=>{box.innerHTML=mainHTML();wire();};
     {const ca=box.querySelector('[data-a=cat]');if(ca)ca.onclick=()=>{catOpen=!catOpen;re();};}

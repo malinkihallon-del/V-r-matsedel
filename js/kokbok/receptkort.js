@@ -154,7 +154,7 @@ function compPick(g,done){const r=recsOf(g.key)[0];if(!r)return;let q='';
   bg.querySelector('#cpq').oninput=e=>{q=compNorm(e.target.value);draw();};draw();}
 function recPaneHTML(g){const rs=recsOf(g.key);const cp=compOf(g);const tot=rs.length+cp.length;const sel=Math.min(rvSel[g.key]||0,Math.max(0,tot-1));rvSel[g.key]=sel;
   
-  const vch=rs.length>1?`<div class="rv-chips">${rs.map((x,i)=>`<button type="button" class="chip rschip${i===sel?' on':''}" data-rvi="${i}">${esc(rvLabel(rs,i))}</button>`).join('')}${canWrite?'<button type="button" class="chip rschip vr-add" data-rvnew>+ Variant</button>':''}</div>`:(canWrite&&rs.length&&(rs[0].ing||rs[0].steps)?'<div class="rv-chips"><button type="button" class="chip rschip vr-add" data-rvnew>+ Variant</button></div>':'');
+  const vch=rs.length>1?`<div class="rv-chips">${rs.map((x,i)=>`<button type="button" class="chip rschip${i===sel?' on':''}" data-rvi="${i}">${esc(rvLabel(rs,i))}</button>`).join('')}${canWrite?'<button type="button" class="chip rschip vr-add" data-rvnew>+ Variant</button>':''}</div>`:(canWrite&&rs.length?'<div class="rv-chips"><button type="button" class="chip rschip vr-add" data-rvnew>+ Variant</button></div>':'');
   const wrow=sel>=rs.length?`<button type="button" class="rv-with" data-rvi="0"><span>‹</span><span class="rv-wn">Tillbaka till ${esc((rs[0]&&rs[0].t)||g.t)}</span></button>`:'';
   const chips=vch+wrow;
   if(sel>=rs.length&&cp[sel-rs.length]){const c=cp[sel-rs.length];const cr=c.rec;
