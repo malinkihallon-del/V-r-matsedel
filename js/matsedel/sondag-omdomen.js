@@ -33,7 +33,7 @@ function sunMaybe(){return false;const T=sunTarget();if(!T||dbState!=='ok')retur
 let sunTries=0;function sunKick(){if(window._sunDone)return;const go=()=>{if(window._sunDone)return;if(sunMaybe()){window._sunDone=1;return;}if(++sunTries<20)setTimeout(go,3000);};setTimeout(go,1800);}
 
 // ----- omdömen (frågan efter middagen)
-let meOwner=true,meId='',fbUser=null;const FB_START='2026-11-23';const FB_RL={3:['😋','Jättegott'],2:['🙂','Helt okej'],1:['😕','Inte så']};
+let meOwner=true,meId='',fbUser=null;const FB_START='2026-11-23';const FB_RL={3:['❤️','Favorit'],2:['👍','Bra'],1:['👎','Inte igen']};
 // ----- vem använder den här enheten (valet sparas bara här och synkas inte)
 const VEM_K='matsedel-vem',VEM={malin:'Malin',lee:'Lee'};
 try{const v=localStorage.getItem(VEM_K);if(VEM[v])meId=v;}catch(e){}
@@ -61,30 +61,20 @@ function fbOpen(){const P=fbPending();if(!P.length)return;let i=0;
   const draw=()=>{const it=P[i];if(!it){bg.remove();toast('Tack! 💛');return;}let pick=0;
     const dt=addDays(isoMonday(it.x.y,it.x.w),it.x.d);const today=fbDate(it.x)===isoDay();
     bg.querySelector('.fb-body').innerHTML=`<div class="small muted" style="margin:-4px 2px 4px">${today?'Ikväll':DAYN[it.x.d]+' '+dt.getUTCDate()+' '+MONS[dt.getUTCMonth()]}${P.length>1?' · '+(i+1)+' av '+P.length:''}</div><h2 style="margin:0 0 8px">Vad tyckte du om middagen?</h2><div class="fb-meal">${esc(fbFull(it.x))}<div style="margin-top:4px"><a class="glink-t wq-g" href="${recLink(it.t)}" target="_blank" rel="noopener">🔎 Vad är det?</a></div></div>
-      <div class="fb-opts">${[3,2,1].map(r=>`<button type="button" data-fbr="${r}"><span>${FB_RL[r][0]}</span>${FB_RL[r][1]}</button>`).join('')}</div>
+      <div class="om-blk"><div class="rseg">${[1,2,3].map(r=>`<button type="button" class="rs r-${OM_R[r]}" data-fbr="${r}">${FB_RL[r][0]}<span>${FB_RL[r][1]}</span></button>`).join('')}</div><div class="rbox" style="margin-top:2px">${kidBtns(it.g.key,it.t)}</div></div>
       <textarea id="fbC" rows="2" maxlength="500" placeholder="Kommentar (om du vill) – t.ex. mer chili nästa gång" style="width:100%;box-sizing:border-box;margin-top:12px"></textarea>
       <button type="button" class="fbe-cam" id="fbCam">Ladda upp bild</button><button type="button" class="btn primary" id="fbOk" style="width:100%;margin-top:10px;justify-content:center" disabled>Spara</button><button type="button" class="sun-later" id="fbSkip">Hoppa över</button>`;
     const B=bg.querySelector('.fb-body'),ok=B.querySelector('#fbOk'),ta=B.querySelector('#fbC');const pimg=[];const upd=()=>{ok.disabled=!pick&&!ta.value.trim()&&!pimg.length;};ta.oninput=upd;
     B.querySelector('#fbCam').onclick=()=>fbPhoto(id=>{pimg.length=0;pimg.push(id);B.querySelector('#fbCam').textContent='Bild vald ✓';upd();});
     B.querySelectorAll('[data-fbr]').forEach(b=>b.onclick=()=>{pick=+b.dataset.fbr;B.querySelectorAll('[data-fbr]').forEach(z=>z.classList.toggle('on',z===b));upd();});
-    const save=r=>{(home.fb=home.fb||[]).push({id:uid(),u:meId,y:it.x.y,w:it.x.w,d:it.x.d,t:it.t,k:it.g.key,r,c:r===0?'':ta.value.trim().slice(0,500),...(pimg.length?{img:[...pimg]}:{}),at:new Date().toISOString()});saveHome('fb',true);i++;draw();};
-    ok.onclick=()=>save(pick);B.querySelector('#fbSkip').onclick=()=>{if(pimg.length)save(pick);else save(0);};};
+    const save=(r,sk)=>{const c=sk?'':ta.value.trim().slice(0,500);
+      if(r||c||pimg.length){omSave(it.x.y,it.x.w,it.x.d,it.g.key,it.t,{r,c,...(pimg.length?{img:[...pimg]}:{})});if(r)rateWrite(it.g.key,it.t,vkOf(it.t),{r:OM_R[r]});}
+      else{(home.fb=home.fb||[]).push({id:uid(),u:meId,y:it.x.y,w:it.x.w,d:it.x.d,t:it.t,k:it.g.key,r:0,c:'',at:new Date().toISOString()});saveHome('fb',true);}i++;draw();};
+    ok.onclick=()=>save(pick);B.querySelector('#fbSkip').onclick=()=>{if(pimg.length)save(pick);else save(0,1);};};
   const bg=sheet('<div class="fb-body"></div>','Omdöme');bg.classList.add('fb-sheet');draw();}
 function fbPhoto(cb){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.style.display='none';document.body.appendChild(inp);
   inp.onchange=async()=>{const f=inp.files&&inp.files[0];inp.remove();if(!f)return;try{toast('Sparar bilden…');const id=await storeImg(f,'fb');cb(id);}catch(e){toast('Bilden kunde inte sparas');}};inp.click();}
-function fbEveState(){if(!meId||!canWrite||!db)return null;const nd=new Date();if(nd.getHours()<17)return null;const td=isoDay();
-  for(const x of allMeals()){if(x.s!=='m'||fbDate(x)!==td||!fbReady(x))continue;const g=fbOk(x);if(!g)continue;
-    const f=(home.fb||[]).find(f=>fbMine(f.u)&&f.y===x.y&&f.w===x.w&&f.d===x.d&&f.k===g.key)||null;return {it:{x,g,t:mealName(x)},f};}
-  return null;}
-function fbEveSkip(){try{return localStorage.getItem('matsedel-fbe-x')||'';}catch(e){return '';}}
-function fbEveHTML(){const S=fbEveState();if(!S)return '';const {it,f}=S;if(f&&(f.img||[]).length)return '';if(fbEveSkip()===it.x.y+'-'+it.x.w+'-'+it.x.d)return '';
-  if(!f)return `<div class="card fbe"><div class="fbe-s">Hur var middagen?</div><div class="fbe-n">${esc(fbFull(it.x))}</div><div class="fbe-b">${[3,2,1].map(r=>`<button type="button" data-fber="${r}">${FB_RL[r][0]} ${FB_RL[r][1]}</button>`).join('')}</div><button type="button" class="fbe-x" data-fbex>Inte nu</button></div>`;
-  return `<div class="card fbe"><div class="fbe-n">Tack! Vill du lägga till en bild på ${esc(it.t)}?</div><div class="fbe-b"><button type="button" data-fbecam>Ladda upp bild</button><button type="button" data-fbex>Nej tack</button></div></div>`;}
-function fbEveMount(){if(editing||!(route.tab==='vecka'||route.tab==='hemma')||(route.view&&route.view!=='month'))return;const v=$('#view');if(!v)return;v.querySelectorAll('.fbe').forEach(e=>e.remove());const h=fbEveHTML();if(h)v.insertAdjacentHTML('afterbegin',h);}
 document.addEventListener('click',e=>{
-  const rb=e.target.closest('[data-fber]');if(rb){const S=fbEveState();if(!S||S.f)return;const it=S.it;(home.fb=home.fb||[]).push({id:uid(),u:meId,y:it.x.y,w:it.x.w,d:it.x.d,t:it.t,k:it.g.key,r:+rb.dataset.fber,c:'',at:new Date().toISOString()});saveHome('fb',true);fbEveMount();return;}
-  if(e.target.closest('[data-fbex]')){const S=fbEveState();if(S){try{localStorage.setItem('matsedel-fbe-x',S.it.x.y+'-'+S.it.x.w+'-'+S.it.x.d);}catch(_){}}fbEveMount();return;}
-  if(e.target.closest('[data-fbecam]')){const S=fbEveState();if(!S||!S.f)return;fbPhoto(id=>{S.f.img=[id];saveHome('fb',true);fbEveMount();toast('Bilden är sparad');});return;}
   const pb=e.target.closest('[data-fbp]');if(pb){const f=(home.fb||[]).find(z=>z.id===pb.dataset.fbp);if(!f||!(f.img||[]).length)return;const dt=f.y?addDays(isoMonday(f.y,f.w),f.d):null;
     const own=canWrite&&(f.u===meId||meOwner);
     const bg=sheet(`<img class="fbp-big" data-img="${esc(f.img[0])}" alt="" ${imgCache.get(f.img[0])?'src="'+imgCache.get(f.img[0])+'"':''}><div class="small muted" style="margin:8px 2px 0">${dt?dt.getUTCDate()+' '+MONS[dt.getUTCMonth()]+' '+dt.getUTCFullYear():''}${f.r?' · '+FB_RL[f.r][0]+' '+FB_RL[f.r][1]:''}</div>${f.c?`<p style="margin:6px 2px">${esc(f.c)}</p>`:''}${(home.fb||[]).filter(o=>o!==f&&o.k===f.k&&o.c&&o.y===f.y&&o.w===f.w&&o.d===f.d).slice(0,3).map(o=>`<p style="margin:6px 2px"><b>${fbMine(o.u)?'Du':esc(fbNm(o.u))}:</b> ”${esc(o.c)}”</p>`).join('')}<div class="tagbtns">${own?'<button class="btn" id="fbpDel">Ta bort bilden</button>':''}<button class="btn primary" data-close>Stäng</button></div>`,'Bild');
@@ -93,7 +83,7 @@ document.addEventListener('click',e=>{
 function fbPhDays(k){const KS=aliasFrom(k);const S=new Set();for(const f of (home.fb||[]))if(KS.includes(f.k)&&(f.img||[]).length)S.add(f.y+'-'+f.w+'-'+f.d);return S;}
 function fbPhotosHTML(k){const KS=aliasFrom(k);const L=(home.fb||[]).filter(f=>KS.includes(f.k)&&(f.img||[]).length).sort((a,b)=>b.at.localeCompare(a.at));if(!L.length)return '';
   return `<div class="card fb-ph"><div class="rt-h">Så blev den hos oss</div><div class="fbp-g">${L.slice(0,12).map(f=>{const dt=f.y?addDays(isoMonday(f.y,f.w),f.d):null;return `<button type="button" class="fbp" data-fbp="${esc(f.id)}">${imgTag(f.img[0],'fbp-i')}<span>${dt?dt.getUTCDate()+' '+MONS[dt.getUTCMonth()]:''}${f.r?' · '+FB_RL[f.r][0]:''}</span>${f.c?`<small>${esc(f.c)}</small>`:''}${(home.fb||[]).filter(o=>o!==f&&KS.includes(o.k)&&o.c&&o.y===f.y&&o.w===f.w&&o.d===f.d).slice(0,2).map(o=>`<small>${fbMine(o.u)?'Du':esc(fbNm(o.u))}: ”${esc(o.c)}”</small>`).join('')}</button>`;}).join('')}</div></div>`;}
-const _render0=render0;render0=function(){const r=_render0.apply(this,arguments);try{holAutoSync();fbEveMount();hemBk();vemMount();}catch(e){}try{const rk=!!document.querySelector('.rk2-top');document.body.classList.toggle('hd-slim',!!document.querySelector('.rattact,.abar'));document.body.classList.toggle('hd-hol',!!(route&&route.view==='hogtid'&&route.id&&route.id!=='kbd'&&document.querySelector('.hl-ph')));}catch(e){}return r;};
+const _render0=render0;render0=function(){const r=_render0.apply(this,arguments);try{holAutoSync();hemBk();vemMount();}catch(e){}try{const rk=!!document.querySelector('.rk2-top');document.body.classList.toggle('hd-slim',!!document.querySelector('.rattact,.abar'));document.body.classList.toggle('hd-hol',!!(route&&route.view==='hogtid'&&route.id&&route.id!=='kbd'&&document.querySelector('.hl-ph')));}catch(e){}return r;};
 function hemBk(){if(editing||route.tab!=='hemma'||(route.view&&route.view!=='month'))return;const v=$('#view');if(!v||v.querySelector('.bkrow'))return;const h=backupPromptHTML();if(h){v.insertAdjacentHTML('afterbegin',h);bindBackupPrompt(v);}}
 function yrDishes(yr,pred){const L=allMeals().filter(x=>(x.s==='m'||x.s==='e')&&pred(x)&&fbOk(x));return groupDishes(L);}
 function yearSheet(){const yr=today.getFullYear(),ys=String(yr);const inY=x=>fbDate(x).slice(0,4)===ys&&fbDate(x)<=isoDay();

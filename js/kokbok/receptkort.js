@@ -87,10 +87,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-myrv]');if
 document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closest('.rp-c');if(i&&canWrite)mySave(i,{c:i.value.trim().slice(0,500)});});
 function ratePromptHTML(){
   if(!canWrite)return '';const sk=promptSkips();const out=[];
-  for(const back of [1,2]){const dt=new Date(today.getFullYear(),today.getMonth(),today.getDate()-back);const iw=isoWeek(dt);const W=getWeek(iw.y,iw.w);if(!W)continue;const d=(dt.getDay()+6)%7;
-    for(const x of W.m.filter(x=>x[0]===d&&x[1]==='m')){const k=famOf(x[2]).key;const g={k:x[4],c:x[3],t:x[2]};if(!okSuggest(g)||((meId?myFb(iw.y,iw.w,d,k,x[2]):rateVal(k,vkOf(x[2])).r)&&!rpOpen.has(k))||sk[k]||out.some(o=>o.k===k))continue;out.push({y:iw.y,w:iw.w,d,k,t:x[2],when:back===1?'i går':'i förrgår'});}}
+  const eve=!!meId&&new Date().getHours()>=17;
+  for(const back of [0,1,2]){if(!back&&!eve)continue;const dt=new Date(today.getFullYear(),today.getMonth(),today.getDate()-back);const iw=isoWeek(dt);const W=getWeek(iw.y,iw.w);if(!W)continue;const d=(dt.getDay()+6)%7;
+    for(const x of W.m.filter(x=>x[0]===d&&x[1]==='m')){const k=famOf(x[2]).key;const g={k:x[4],c:x[3],t:x[2]};if(!okSuggest(g)||((meId?myFb(iw.y,iw.w,d,k,x[2]):rateVal(k,vkOf(x[2])).r)&&!rpOpen.has(k))||sk[k]||out.some(o=>o.k===k))continue;out.push({y:iw.y,w:iw.w,d,k,t:x[2],when:back===0?'ikväll':back===1?'i går':'i förrgår'});}}
   if(!out.length)return '';const it=out[0];
-  return `<div class="card rprompt" data-rprompt="${esc(it.k)}"><button class="rx" data-rskip="${esc(it.k)}" aria-label="Inte nu">×</button><div class="rp-q">Hur blev <b>${esc(it.t)}</b> ${it.when}?</div><div class="rbox">${meId?myRateHTML(it):rateBtns(it.k,it.t,0,vkOf(it.t))}${kidBtns(it.k,it.t,0,vkOf(it.t))}</div>${meId?myNoteHTML(it):''}<button type="button" class="btn primary rp-ok" data-rskip="${esc(it.k)}">Klar</button></div>`;}
+  return `<div class="card rprompt" data-rprompt="${esc(it.k)}"><button class="rx" data-rskip="${esc(it.k)}" aria-label="Inte nu">×</button><div class="rp-q">Hur blev <b>${esc(it.t)}</b> ${it.when}?</div><div class="om-blk"><div class="rbox">${meId?myRateHTML(it):rateBtns(it.k,it.t,0,vkOf(it.t))}${kidBtns(it.k,it.t,0,vkOf(it.t))}</div></div>${meId?myNoteHTML(it)+myPhotoHTML(it):''}<button type="button" class="btn primary rp-ok" data-rskip="${esc(it.k)}">Klar</button></div>`;}
 function bindRatePrompt(v){v.querySelectorAll('[data-rskip]').forEach(b=>b.onclick=()=>{skipPrompt(b.dataset.rskip);keepScroll(render);});}
 // ----- receptkort -----
 const imgCache=new Map();const imgWait=new Map();
@@ -192,3 +193,7 @@ function chapterLists(){const {favs,kids,own,G}=favGroups();const by=l=>l.slice(
   const L={familj:['👨‍👩‍👧‍👦','Hela familjen',by(fam)],fav:['❤️','Vuxnas favoriter',by(favs)],barn:['😋','Barnens favoriter',by(kids)],egna:['📖','Med recept',by(own)]};
   for(const c of CAT_ORDER.filter(c=>c&&c!=='ö'))L['c-'+c]=[CAT_ICON[c],CATS[c],by(favs.filter(g=>dishCats(g).includes(c)))];
   return {L,favs,own,G};}
+// bild på middagen från förstasidans fråga
+function myPhotoHTML(it){const f=myFb(it.y,it.w,it.d,it.k,it.t)||omMineAt(it.y,it.w,it.d,it.k,it.t);const has=!!(f&&(f.img||[]).length);return `<button type="button" class="fbe-cam" data-omcam ${myData(it)}>${has?'Bild sparad ✓ (byt bild)':'Lägg till bild'}</button>`;}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-omcam]');if(!b||!canWrite)return;e.preventDefault();const [y,w,d]=b.dataset.my.split('|').map(Number),k=b.dataset.mk,t=b.dataset.mt;
+  fbPhoto(id=>{omSave(y,w,d,k,t,{img:[id]});rpOpen.add(k);b.textContent='Bild sparad ✓ (byt bild)';toast('Bilden är sparad');});});
