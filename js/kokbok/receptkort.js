@@ -79,9 +79,7 @@ function myFb(y,w,d,k,t){return (home.fb||[]).find(f=>!f.n&&fbMine(f.u)&&f.y===y
 const myData=it=>`data-my="${it.y}|${it.w}|${it.d}" data-mk="${esc(it.k)}" data-mt="${esc(it.t)}"`;
 function myRateHTML(it){const f=myFb(it.y,it.w,it.d,it.k,it.t);return `<span class="rseg" role="group" aria-label="Betyg" ${myData(it)}>${['no','ok','fav'].map(r=>{const on=!!f&&f.r===MYR[r];return `<button type="button" class="rs r-${r}${on?' on':''}" data-myrv="${r}" aria-pressed="${on}">${RATE[r][0]}<span>${RATE[r][1]}</span></button>`;}).join('')}</span>`;}
 function myNoteHTML(it){const f=myFb(it.y,it.w,it.d,it.k,it.t);return `<input class="qeinput rp-c" ${myData(it)} maxlength="500" placeholder="Kommentar (om du vill)" aria-label="Din kommentar" value="${esc(f?f.c:'')}">`;}
-function mySave(el,patch){const [y,w,d]=el.dataset.my.split('|').map(Number),k=el.dataset.mk,t=el.dataset.mt;let f=myFb(y,w,d,k,t);
-  if(!f){f={id:uid(),u:meId,y,w,d,t:t.slice(0,100),k,r:0,c:''};(home.fb=home.fb||[]).push(f);}
-  Object.assign(f,patch,{at:new Date().toISOString()});if(!f.r&&!f.c&&!(f.img||[]).length)home.fb=home.fb.filter(z=>z!==f);rpOpen.add(k);saveHome('fb',true);}
+function mySave(el,patch){const [y,w,d]=el.dataset.my.split('|').map(Number),k=el.dataset.mk,t=el.dataset.mt;omSave(y,w,d,k,t,patch);rpOpen.add(k);}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-myrv]');if(!b||!canWrite)return;e.preventDefault();const g=b.closest('[data-my]'),on=!b.classList.contains('on'),r=b.dataset.myrv;
   g.querySelectorAll('.rs').forEach(x=>{const o=on&&x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o);});mySave(g,{r:on?MYR[r]:0});
   // rättens betyg i Kokboken blir det senast satta

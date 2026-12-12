@@ -322,10 +322,7 @@ function openDaySheet(y,w,d){const W=getWeek(y,w);const dt=addDays(isoMonday(y,w
   const nav=dn=>{const n=addDays(dt,dn);const iw=isoWeek(new Date(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()));bg.remove();openDaySheet(iw.y,iw.w,(n.getUTCDay()+6)%7);};
   bg.querySelectorAll('[data-dnav]').forEach(b=>b.onclick=()=>nav(+b.dataset.dnav));
   const q=a=>bg.querySelector(a);
-  const bindC=ta=>{let tm=0,own=mine;const save=()=>{clearTimeout(tm);const c=ta.value.trim().slice(0,500);if(c===(own?own.c||'':''))return;home.fb=home.fb||[];
-      if(!own){own={id:uid(),u:me,y,w,d,t:String(m[2]).slice(0,100),k,r:0,c,at:new Date().toISOString()};home.fb.push(own);}
-      else{own.c=c;own.at=new Date().toISOString();if(!c&&!own.r&&!(own.img||[]).length){home.fb=home.fb.filter(f=>f!==own);own=null;}}
-      saveHome('fb',true);};
+  const bindC=ta=>{let tm=0,own=mine;const save=()=>{clearTimeout(tm);const c=ta.value.trim().slice(0,500);if(c===(own?own.c||'':''))return;own=omSave(y,w,d,k,m[2],{c});};
     ta.oninput=()=>{clearTimeout(tm);tm=setTimeout(save,700);};ta.onchange=()=>{save();toast('Kommentaren är sparad');};};
   if(q('.dsh-c'))bindC(q('.dsh-c'));
   if(q('.dsh-cadd'))q('.dsh-cadd').onclick=e=>{e.stopPropagation();const ta=document.createElement('textarea');ta.className='dsh-c';ta.maxLength=500;ta.rows=2;ta.placeholder='Hur blev det?';ta.setAttribute('aria-label','Din kommentar');e.target.replaceWith(ta);bindC(ta);ta.focus();};
