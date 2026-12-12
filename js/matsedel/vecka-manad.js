@@ -220,11 +220,11 @@ function openDayEdit(y,w,d,anchor,noScroll){const W=getWeek(y,w);const dt=addDay
     const hints={};if(s)for(const [k,l] of [['tb',s.tb],['sa',s.sa],['gr',s.gr]])for(const t of l||[])hints[t.toLowerCase()]=k;
     const p=text?parseDish(text,hints):null;o[2]=p?p.t:text&&cap1(text);o[6]=p?p.tb:[];o[7]=p?p.sa:[];o[8]=p?p.gr:[];return o;};
   const setDish=(r,name)=>{src.delete(r);wish.delete(r);r[2]=name;r[6]=[];r[7]=[];r[8]=[];};
-  const SL={m:'Middag',l:'Lunch',e:'Även'},iso=dt.toISOString().slice(0,10),holSrc=calIcon(y,w,d,W,festFor(y,w,d,W));
+  const SL={m:'Middag',l:'Lunch',e:'Extra'},iso=dt.toISOString().slice(0,10),holSrc=calIcon(y,w,d,W,festFor(y,w,d,W));
   const html=`<div class="hsh-k">${DAYN[d]} ${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]} · vecka ${w}</div>
   <div id="drows"></div>
-  <div class="addbtns"><button type="button" class="wbtn" id="dadd" aria-expanded="false">+ Lägg till rätt</button></div>
-  <div class="addbtns dtyp" id="dtyp" hidden><button type="button" class="wbtn" id="dekb">📖 Kokboken</button><button type="button" class="wbtn" id="deidea">Idéer</button>${Object.entries(SL).map(([k,v])=>`<button type="button" class="wbtn" data-dx="${k}">${v}</button>`).join('')}</div>
+  <div class="addbtns"><button type="button" class="wbtn" id="dadd" aria-expanded="false">+ Lägg till en rad till</button></div>
+  <div class="dtyp" id="dtyp" hidden><div class="addbtns dsub">${Object.entries(SL).map(([k,v])=>`<button type="button" class="wbtn" data-dx="${k}">${v}</button>`).join('')}</div></div>
   <div class="tagbtns"><button class="btn" data-close>Avbryt</button><button class="btn primary" id="dsave">Spara</button></div>`;
   const wrap=anchor?null:sheetModal('<div class="dwrap"></div>','Ändra dagen');
   const bg=inlineWrap(html,anchor||wrap.querySelector('.dwrap'));const done=()=>{bg.remove();if(wrap)wrap.remove();};
@@ -234,10 +234,12 @@ function openDayEdit(y,w,d,anchor,noScroll){const W=getWeek(y,w);const dt=addDay
     q('#drows').innerHTML=rows.map((r,i)=>i!==open?`<button type="button" class="dagr-c" data-dopen="${i}" aria-expanded="false">${r[2]?dishThumb(parsed(r)):'<span class="dart dart-e"></span>'}<span class="dagr-t"><b>${esc(r[2]||'Ny rätt')}</b><small>${SL[r[1]]}</small></span><span class="caret">▾</span></button>`
       :`<div class="dagr${many?' many':''}">${many?`<div class="dagr-h"><button type="button" class="dagr-fold" data-dfold aria-expanded="true">${SL[r[1]]} ▴</button>${i?'<button type="button" data-dtop>Flytta överst</button>':''}<button type="button" data-ddel>Ta bort</button></div>`:''}
       <textarea id="dem" class="ie-big" rows="1" enterkeyhint="done" placeholder="${i?'Rättens namn':'Huvudrätt, t.ex. Fläskytterfilé'}">${esc(r[2]||'')}</textarea>
+      <div class="addbtns dsrc"><button type="button" class="wbtn" id="dekb">📖 Kokboken</button><button type="button" class="wbtn" id="deidea">Idéer</button>${homeOn?'<button type="button" class="wbtn" id="dehem">🏠 Hemma</button>':''}</div>
       <div class="apk shut" id="apk"></div>
+      <details class="dmore2"${r[9]||r[10]?' open':''}><summary>${r[3]&&CATS[r[3]]?esc(CATS[r[3]])+' · ':''}Kategori, länk, anteckning</summary>
+      <select id="dec" class="dec-q" aria-label="Kategori">${Object.entries(CATS).map(([k,v])=>`<option value="${k}"${(r[3]||'')===k?' selected':''}>${esc(v)}</option>`).join('')}</select>
       <input id="del" value="${esc(r[9]||'')}" placeholder="Länk till receptet">
-      <select id="dec">${Object.entries(CATS).map(([k,v])=>`<option value="${k}"${(r[3]||'')===k?' selected':''}>${esc(v)}</option>`).join('')}</select>
-      <input id="den" value="${esc(r[10]||'')}" placeholder="Anteckning, t.ex. barnen gillar det"></div>`).join('');
+      <input id="den" value="${esc(r[10]||'')}" placeholder="Anteckning, t.ex. barnen gillar det"></details></div>`).join('');
     bg.querySelectorAll('[data-dopen]').forEach(b=>b.onclick=e=>{e.stopPropagation();open=+b.dataset.dopen;draw();});
     const r=rows[open];if(!r)return;
     {const box=q('#apk');box.addEventListener('click',e=>{if(!e.target.closest('[data-pk]'))return;if(box.classList.contains('shut')){e.stopPropagation();box.classList.remove('shut');}else box.classList.add('shut');},true);}
@@ -248,14 +250,23 @@ function openDayEdit(y,w,d,anchor,noScroll){const W=getWeek(y,w);const dt=addDay
     q('#del').oninput=e=>{r[9]=e.target.value;};
     q('#den').oninput=e=>{r[10]=e.target.value;};
     q('#dec').onchange=e=>{r[3]=e.target.value;apk.redraw();};
+    bindSrc();
     const fold=q('[data-dfold]');if(fold)fold.onclick=e=>{e.stopPropagation();open=-1;draw();};
     const top=q('[data-dtop]');if(top)top.onclick=e=>{e.stopPropagation();rows.splice(open,1);r[1]='m';rows.unshift(r);open=0;draw();};
     const del=q('[data-ddel]');if(del)del.onclick=e=>{e.stopPropagation();rows.splice(open,1);if(open===0&&rows[0][1]==='e')rows[0][1]='m';open=0;draw();};};
+  const bindSrc=()=>{
+  q('#dekb').onclick=()=>kbPickSheet(rc=>{if(open<0)open=0;const r=rows[open];setDish(r,kbName(rc));if(rc.rv&&CATS[rc.rv]!==undefined)r[3]=rc.rv;if(rc.link)r[9]=rc.link;draw();});
+  {const hb=q('#dehem');if(hb)hb.onclick=()=>hmPickSheet((name,c)=>{if(open<0)open=0;const r=rows[open];setDish(r,name);r[3]=c&&CATS[c]!==undefined?c:catFor(name);draw();});}
+  q('#deidea').onclick=()=>{const week=(W?W.m:[]).filter(x=>x[1]==='m'),cats={};for(const x of week){const k=x[3]||guessCat(x[2]);cats[k]=(cats[k]||0)+1;}
+    const ctx={y,w,d,cats,names:new Set(week.map(x=>x[2].trim().toLowerCase())),keys:new Set(week.map(x=>famOf(x[2]).key))};
+    openSuggest(d,null,{y,w,ctx,modal:true,onPick:(name,c,sid)=>{if(open<0)open=0;const r=rows[open];setDish(r,name);r[3]=c&&CATS[c]!==undefined?c:catFor(name);
+      const s=sid&&home.soon.find(z=>z.id===sid);if(s){wish.set(r,sid);if(s.link)r[9]=s.link;if(s.note&&!r[10])r[10]=s.note;}draw();}});};};
   draw();
   const typ=on=>{q('#dtyp').hidden=!on;q('#dadd').setAttribute('aria-expanded',String(on));};
   q('#dadd').onclick=()=>typ(q('#dtyp').hidden);
   bg.querySelectorAll('[data-dx]').forEach(b=>b.onclick=()=>{typ(false);rows.push(mk(b.dataset.dx));open=rows.length-1;draw();q('#dem').focus();});
   q('#dekb').onclick=()=>kbPickSheet(rc=>{if(open<0)open=0;const r=rows[open];setDish(r,kbName(rc));if(rc.rv&&CATS[rc.rv]!==undefined)r[3]=rc.rv;if(rc.link)r[9]=rc.link;draw();});
+  {const hb=q('#dehem');if(hb)hb.onclick=()=>hmPickSheet((name,c)=>{if(open<0)open=0;const r=rows[open];setDish(r,name);r[3]=c&&CATS[c]!==undefined?c:catFor(name);draw();});}
   q('#deidea').onclick=()=>{const week=(W?W.m:[]).filter(x=>x[1]==='m'),cats={};for(const x of week){const k=x[3]||guessCat(x[2]);cats[k]=(cats[k]||0)+1;}
     const ctx={y,w,d,cats,names:new Set(week.map(x=>x[2].trim().toLowerCase())),keys:new Set(week.map(x=>famOf(x[2]).key))};
     openSuggest(d,null,{y,w,ctx,modal:true,onPick:(name,c,sid)=>{if(open<0)open=0;const r=rows[open];setDish(r,name);r[3]=c&&CATS[c]!==undefined?c:catFor(name);

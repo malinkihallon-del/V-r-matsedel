@@ -24,7 +24,7 @@ function festDayOK(d){if(d===null||d===undefined)return false;if(d===5)return tr
 function festOK(d){const ok=festDayOK(d);return g=>ok||!FESTIVE_RX.test(g.t||'');}
 function okSuggest(g){return !['rest','hos','snabb'].includes(g.k)&&g.c!=='ö'&&!NOSUGGEST.test(g.t)&&rateOf(g.key||famOf(g.t).key)!=='no';}
 const exTxt=(W,d)=>W?W.m.filter(x=>x[0]===d&&x[1]==='e').map(x=>x[2]).join(' · '):'';
-const exSm=(W,d)=>{const t=exTxt(W,d);return t?`<small class="ex-l">Även: ${esc(t)}</small>`:'';};
+const exSm=(W,d)=>{const t=exTxt(W,d);return t?`<small class="ex-l">Extra:${esc(t)}</small>`:'';};
 function sortM(m){return m.sort((a,b)=>a[0]-b[0]||'mlep'.indexOf(a[1])-'mlep'.indexOf(b[1]));}
 function nextWeeks(n,from){const out=[];let {y,w}=from||NOW;for(let i=0;i<n;i++){out.push({y,w});if(w<weeksInYear(y))w++;else{y++;w=1;}}return out;}
 let lastClk=null,lastClkT=0,ieOpen=null;document.addEventListener('click',e=>{lastClk=e.target;lastClkT=Date.now();},true);
