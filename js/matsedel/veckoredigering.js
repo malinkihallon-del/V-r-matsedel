@@ -195,6 +195,7 @@ function edPickSheet(d,tab,v,rr){const mon=isoMonday(editing.y,editing.w),dt=add
     nya:()=>(home.soon||[]).slice(0,24).map(x=>({t:x.t,c:x.c||guessCat(x.t),sub:'Att prova',more:{ml:x.link||'',mn:x.note||'',soon:x.id}}))};
   const TABS=[['fav','♥ Favoriter'],['rec','Nyligen'],...(homeOn?[['frys','🏠 Hemma']]:[]),['nya','💭 Att prova']];
   const bg=sheet(`<h2>${DAYN[d]} ${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]}</h2><label class="pk-q"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m21 21-6-6"/></svg><input id="pkQ" type="text" autocomplete="off" enterkeyhint="done" placeholder="Skriv en rätt eller sök i kokboken …"></label><div class="pk-tabs" id="pkT"></div><div id="pkB"></div>`,'Välj rätt');
+  {const el=v&&v.querySelector(`[data-eday="${d}"]`);if(el&&!bg.classList.contains('sheetbg')){el.after(bg);if(typeof ieScroll==='function')ieScroll(bg);}}
   let cur=[];
   const draw=()=>{const T=bg.querySelector('#pkT'),B=bg.querySelector('#pkB');
     if(q.trim().length>=1){const ql=q.trim().toLowerCase();T.innerHTML='';

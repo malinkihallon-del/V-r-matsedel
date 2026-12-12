@@ -1799,3 +1799,9 @@ button.wfb-ic{border:0;background:none;padding:6px 4px;margin:-6px 0;font:inheri
 /* Kategorin ligger nu inuti den hopvikta raden: samma utseende som fälten under */
 .dmore2 select.dec-q{width:100%;align-self:stretch;background:#F4F1EC;border-radius:999px;font-size:14px;color:var(--ink);padding:10px 14px;margin:6px 0 0}
 .pk-home .ph-more{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--head);cursor:pointer}
+
+/* Lunch i veckovyn med cirklarna */
+.wcir.hasl b::after{content:'';display:block;width:5px;height:5px;border-radius:50%;background:var(--accent);margin:2px auto 0}
+.wbig-lunch{display:flex;align-items:baseline;gap:10px;width:100%;box-sizing:border-box;margin:8px 0 0;padding:10px 16px;border:1px solid var(--line);border-radius:999px;background:var(--soft);color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.wbig-lunch b{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.wbig-lunch span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
