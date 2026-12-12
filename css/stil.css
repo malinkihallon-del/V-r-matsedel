@@ -1890,3 +1890,13 @@ body.hd-slim[data-theme=advent] header.top h1#title{padding-right:124px}
 .rfk:active{background:var(--soft)}
 .rfk-w{margin-left:auto;margin-right:8px;display:inline-flex}
 .cv-i em,.cv-s em,.rc-ing em,.rc-steps em{font-style:italic}
+
+/* Säsongsmat: pill på bilden, remsa för Inte testad än, tipsruta och genomgång */
+.sz-pill{position:absolute;left:8px;top:8px;z-index:2;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;color:#fff;background:var(--head);white-space:nowrap;letter-spacing:.01em;line-height:1.35}
+.sz-pill.sm{position:static;display:inline-block;margin-left:8px;font-size:10.5px;padding:2px 8px;vertical-align:middle}
+.sz-jul{background:#a8323a}.sz-pask{background:#8c6bb8}.sz-midsommar{background:#4f9a5a}.sz-nyar{background:#2f3f6b}.sz-vinter{background:#4a6a93}.sz-var{background:#5d8a4a}.sz-sommar{background:#e7b23a;color:#3b2c05}.sz-host{background:#b5602b}
+.rk-strip{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:6px 10px;background:rgba(255,250,241,.78);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);color:var(--ink);font-size:12.5px;font-weight:700}
+.sz-ban{display:flex;align-items:center;gap:10px;padding:12px 14px;margin-bottom:10px}.sz-ban>div{flex:1;min-width:0}.sz-ban b{font-family:'Fraunces',serif;font-weight:600}
+.sz-x{border:0;background:none;color:var(--muted);font-size:22px;line-height:1;padding:0 4px;cursor:pointer}
+.sz-r{padding:8px 0;border-bottom:1px solid var(--line)}.sz-r:last-child{border:0}.sz-r>b{display:block;font-family:'Fraunces',serif;font-weight:600;font-size:15.5px;margin-bottom:6px}
+.sz-r .chip{min-height:30px;padding:0 11px;font-size:12.5px}
