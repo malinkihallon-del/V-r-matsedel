@@ -4,7 +4,8 @@
 function rfStripNum(l){let p;do{p=l;l=l.replace(/^(?:steg\s*)?\d+\s*[.):]\s*/i,'');}while(l!==p);return l.trim();}
 function rfTitleCase(t){t=t.toLowerCase();return t.charAt(0).toUpperCase()+t.slice(1);}
 const RF_JUNK=/^(?:(?:cups?|metric|us|imperial|us customary|print|pin|save|scale|share|rate|jump to recipe|print recipe|pin recipe|save recipe|1x|2x|3x|ingredients?|instructions?|method|gör så här|directions?|notes?)\s*(?:[|\/·,]\s*)?)+:?$/i;
-function rfSumHTML(S){const t=[[rfMealName(S.meal),'']];if(S.meal==='middag')for(const v of S.rvs)t.push([(RF_RV.find(z=>z[0]===v)||['',''])[1],'rv:'+v]);if(S.kok)t.push([S.kok,'kok']);for(const e of S.egen)t.push([(RF_EGEN.find(z=>z[0]===e)||['',''])[1].replace(/^[^\p{L}]+/u,''),'e:'+e]);return t.map(([x,k])=>`<span class="rf-t">${esc(x)}${k?`<button type="button" data-rfx="${k}" aria-label="Ta bort ${esc(x)}">×</button>`:''}</span>`).join('');}
+function rfSumText(S){const t=[rfMealName(S.meal)];if(S.meal==='middag')for(const v of S.rvs)t.push((RF_RV.find(z=>z[0]===v)||['',''])[1]);if(S.kok)t.push(S.kok);for(const e of S.egen)t.push((RF_EGEN.find(z=>z[0]===e)||['',''])[1].replace(/^[^\p{L}]+/u,''));t.push((S.port||'4')+' port');if(S.time)t.push(S.time);return t.filter(Boolean).join(' · ');}
+function rfStNum(sh){let n=0;sh.querySelectorAll('.rfst .rfs').forEach((r,k)=>{const t=r.querySelector('textarea'),hd=!!t.dataset.h;r.classList.toggle('rfs-hd',hd);if(!hd)n++;r.querySelector('.rfs-n').textContent=hd?'':n;t.placeholder=hd?'Rubrik, t.ex. Smet':k?'Nästa steg':'Fräs löken 5 min.';});}
 function rfAuto(S){const title=S.title||'',ing=S.ing.join(' '),all=(title+' '+ing+' '+S.steps+' '+S.temp+' '+S.note).toLowerCase(),tl=title.toLowerCase().replace(/pannkak\w*/g,'');
   let meal='middag';
   if(/bulle|bullar|bröd|fralla|limpa|focaccia|ciabatta|baguette|scones|croissant|bagel|\bdeg\b|knäcke|kex\b/.test(tl))meal='bak';
@@ -74,7 +75,7 @@ function parseRecipeText(text){const rIngH=/^(ingredienser|ingredients|du behöv
   let min=0;for(const l of body.slice(0,14)){if(l.length<=50&&/(\d+)\s*(min|tim|h\b)/i.test(l)&&!/°|grader/.test(l)){const h=l.match(/(\d+(?:[.,]\d+)?)\s*(?:tim|timmar|timme|h)\b/i),m=l.match(/(\d+)\s*min/i);min=(h?Math.round(parseFloat(h[1].replace(',','.'))*60):0)+(m?+m[1]:0);break;}}
   const ingH=body.findIndex(l=>rIng.test(l)),stH=body.findIndex(l=>rSt.test(l));
   const isMeta=l=>/^(serves|makes|yield|servings|prep|cook|total|portioner|port|tid|tillagningstid|total tid|förberedelse|ger|antal)\b/i.test(l)||(l.length<=40&&/^\D*\d+\s*(portioner|port|personer)\b/i.test(l))||(l.length<=40&&/^\D{0,20}\d+\s*(min|tim)/i.test(l)&&!/°/.test(l));
-  let ing=[],steps=[];
+  let ing=[],steps=[],drop=[];
   const isIng=l=>l.length<=200&&(/^[\d½¼¾⅓⅔⅛]/.test(l)&&!/^\d+\s*[.)]\s+\p{L}{3,}/u.test(l)||RF_MEASURE.test(l));
   const head=l=>!/\d/.test(l)&&l.length<=30&&!/[.!?]$/.test(l);
   if(ingH>=0){let mode='';
@@ -84,10 +85,10 @@ function parseRecipeText(text){const rIngH=/^(ingredienser|ingredients|du behöv
       if(mode==='st'){steps.push(stripN(l));return;}
       if(/^# /.test(l)){ing.push(l);return;}if(BUL.has(l)&&!/:$/.test(l)){ing.push(l);return;}if(isIng(l))ing.push(l.replace(/^[-•*▪]\s*/,''));else if(head(l)&&k<body.length-1&&isIng(body[k+1]||''))ing.push('# '+l.replace(/:$/,''));else if(l.length>40)steps.push(stripN(l));else ing.push(l.replace(/^[-•*▪]\s*/,''));});}
   else{let first=-1;body.forEach((l,k)=>{if(first<0&&isIng(l)&&!isMeta(l))first=k;});
-    body.forEach((l,k)=>{if(isMeta(l)||rSt.test(l)||rIng.test(l))return;if(/^# /.test(l)){if(steps.length===0)ing.push(l);return;}if(isIng(l)&&(first<0||k>=first)&&steps.length===0)ing.push(l.replace(/^[-•*▪]\s*/,''));else if(first>=0&&k>first&&head(l)&&steps.length===0&&k<body.length-1&&isIng(body[k+1]||''))ing.push('# '+l.replace(/:$/,''));else if(l.length>=20)steps.push(stripN(l));});}
+    body.forEach((l,k)=>{if(isMeta(l)||rSt.test(l)||rIng.test(l))return;if(/^# /.test(l)){if(steps.length===0)ing.push(l);return;}if(isIng(l)&&(first<0||k>=first)&&steps.length===0)ing.push(l.replace(/^[-•*▪]\s*/,''));else if(first>=0&&k>first&&head(l)&&steps.length===0&&k<body.length-1&&isIng(body[k+1]||''))ing.push('# '+l.replace(/:$/,''));else if(l.length>=20||(l.length>=8&&/[.!?]$/.test(l)))steps.push(stripN(l));else if(first>=0&&k>first&&!/^\d+\s*[.):]?$/.test(l))drop.push(l);});}
   {const nk=x=>String(x).toLowerCase().replace(/[^\p{L}\d]/gu,'');const ik=new Set(ing.map(nk));steps=steps.filter(l=>l&&!rSt.test(l)&&!ik.has(nk(l)));}
   ing=ing.map(rfClean).filter(Boolean);steps=steps.map(rfClean).filter(Boolean);
-  return {title:title.slice(0,100),port,min,ing,steps:steps.join('\n'),temp:rfTemp(all)};}
+  return {title:title.slice(0,100),port,min,ing,steps:steps.join('\n'),temp:rfTemp(all),drop:drop.map(rfClean).filter(x=>x&&x.length>=3).slice(0,8)};}
 async function rfFetchRecipe(url){const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),9000);
   try{const rs=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(url),{signal:ctl.signal});if(!rs.ok)throw new Error('http');const html=await rs.text();
     const re=/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi;let m;while((m=re.exec(html))){try{const f=rfFindRecipe(JSON.parse(m[1].trim()));if(f)return rfFromLD(f);}catch(e){}}return null;}

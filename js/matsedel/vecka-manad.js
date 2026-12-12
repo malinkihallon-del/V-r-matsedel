@@ -127,7 +127,7 @@ const DAYF=['Måndag','Tisdag','Onsdag','Torsdag','Fredag','Lördag','Söndag'];
 function todayRec(m){try{const k=famOf(m[2]).key;const rs=recsOf(k);return rs.find(r=>r.img&&r.img[0])||rs[0]||null;}catch(e){return null;}}
 function fbLatest(k){let b=null;const KS=aliasFrom(k);for(const f of (home.fb||[])){if(!KS.includes(f.k)||!(f.img||[]).length)continue;if(!b||String(f.at||'')>String(b.at||''))b=f;}return b;}
 function fbWhen(f){if(!f||!f.y)return '';const dt=addDays(isoMonday(f.y,f.w),f.d);return dt.getUTCDate()+' '+MONS[dt.getUTCMonth()];}
-const DISH_CAT={k:'Kyckling',n:'Kött',fl:'Fläsk',f:'Fisk',v:'Sallad'};
+const DISH_CAT={k:'Kyckling',n:'Kött',fl:'Fläsk',f:'Fisk',v:'Rotfrukter'};
 const CAT_LBL={k:'Kyckling',n:'Nöt',fl:'Fläsk',f:'Fisk',v:'Vego'};
 const dishArtRe=DISH_ART.map(a=>a[3].split('|').map(k=>{const any=k[0]==='*';if(any)k=k.slice(1);const end=k.endsWith('$');const w=end?k.slice(0,-1):k;return new RegExp((any?'':'(?:^|[^a-zåäö0-9])')+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+(end?'(?![a-zåäö])':''),'i');}));
 function artKey(t){return String(t||'').toLowerCase().replace(/\s+/g,' ').trim().slice(0,80);}
