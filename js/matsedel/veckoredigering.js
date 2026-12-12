@@ -355,12 +355,12 @@ async function writeWeek(y,w,m,n,tag,f){
 }
 async function saveEdit(after){
   if(saving)return;const {y,w}=editing;
+  const btn=$('#saveEd');saving=true;if(btn){btn.disabled=true;btn.textContent='Sparar…';}
+  try{
   for(const D of editing.days){const n0=D.rows.length;D.rows=D.rows.filter(r=>!(r.s==='m'&&r.sug&&!r.sug.ok));if(D.rows.length!==n0&&!D.rows.some(r=>r.s==='m'))D.rows.unshift({s:'m',t:'',c:'',k:'',tb:[],sa:[],gr:[],auto:true});}
   const back=[];for(const {r} of (editing.iuRows||[])){const still=editing.days.some(D=>D.rows.includes(r))&&r.t.trim()&&famOf(r.t).key===famOf(r.t0).key;if(!still){back.push(r.iu0);r.iu=null;}}
   const takes=[];for(const D of editing.days)for(const r of D.rows)if(r.invUse&&r.t.trim()){const it=home.inv.find(x=>x.id===r.invUse);if(it){takes.push(it.id);r.iu={t:it.t,loc:it.loc,u:it.u||''};}delete r.invUse;}
   const {m,n,f,tag}=editingToWeek();
-  const btn=$('#saveEd');saving=true;if(btn){btn.disabled=true;btn.textContent='Sparar…';}
-  try{
     await writeWeek(y,w,m,n,tag,f);
     updateRecurring();
     const used=new Set(editing.days.flatMap(D=>D.rows.filter(r=>r.fromSoon&&r.t.trim()).map(r=>r.fromSoon)));
@@ -373,7 +373,7 @@ async function saveEdit(after){
     if(typeof after==='function')after();else{toast((wasDay?'Dagen är sparad':'Veckan är sparad')+(took.length?` · tog ${joinSv(took.map(t=>t.toLowerCase()))} ur inventeringen`:'')+(gave.length?` · lade tillbaka ${joinSv(gave.map(t=>t.toLowerCase()))}`:''));render();updateBack();window.scrollTo(0,editScroll);}
 
   }catch(e){
-    if(btn){btn.disabled=false;btn.textContent='Spara';}
-    const el=$('#edErr');if(el)el.textContent=errMsg(e);else toast(errMsg(e));if(e&&e.code==='invalid_argument')canWrite=false;
+    console.error(e);if(btn){btn.disabled=false;btn.textContent='Spara';}
+    const msg=errMsg(e)+(e&&e.message&&!e.code?' ('+e.message+')':'');const el=$('#edErr');if(el)el.textContent=msg;else toast(msg);if(e&&e.code==='invalid_argument')canWrite=false;
   }finally{saving=false;}
 }

@@ -26,7 +26,7 @@ const mtG1=x=>x<50?Math.round(x):x<100?Math.round(x/5)*5:Math.round(x/10)*10;
 const mtGram=a=>{const mx=Math.max(...a);return mx>=1000?a.map(x=>mtNum(x/1000)).join('–')+' kg':a.map(mtG1).join('–')+' g';};
 function mattConv(line,mode){
   if(!mode||mode==='orig')return line;
-  const bul=String(line).match(/^[-•*]\s*/),pre=bul?bul[0]:'',s=String(line).slice(pre.length);
+  const bul=String(line).match(/^(?:[-•]\s*|\*\s+)/),pre=bul?bul[0]:'',s=String(line).slice(pre.length);
   let out=s;const q=rfParseQty(s);
   if(q&&q.vals.every(isFinite)){
     const m=s.slice(q.len).match(/^\s*(fl\.?\s?oz|fluid ounces?|[A-Za-zÅÄÖåäö]+)\.?(?=\s|$|[,;)])\s*([\s\S]*)$/);

@@ -1860,7 +1860,7 @@ body[data-theme=advent] .deco svg:not(.wide):not(.garland){right:10px}
 .rc-tested.on{color:var(--head)}
 
 /* Oprövade recept: dämpad bild och egen cirkel bland kategorierna */
-.rk-th.rk-un{opacity:.85;filter:saturate(.9)}
+.rk-th.rk-un{opacity:.95;filter:none}
 .rk-ibc .rk-ia-t{background:transparent;border:1.5px dashed var(--line);color:var(--muted);box-sizing:border-box}
 .rc-tested.on{color:var(--muted);opacity:.8;font-size:12.5px}
 
@@ -1883,3 +1883,10 @@ body.hd-slim[data-theme=advent] header.top h1#title{padding-right:124px}
 
 /* Matlagningsläget: måttväxlare under rubrikraden */
 .cm-mt{display:flex;gap:6px;padding:8px 14px;background:var(--bg);border-bottom:1px solid var(--line)}.cm-mt .chip{min-height:32px;padding:0 14px;font-size:14px}
+.rk-ibc em{z-index:2}
+
+/* Receptskrivaren: K-knapp för kursiv text på ingrediens- och stegrader */
+.rfk{flex:none;width:30px;height:26px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-family:'Fraunces',serif;font-size:14px;line-height:1;padding:0;cursor:pointer}
+.rfk:active{background:var(--soft)}
+.rfk-w{margin-left:auto;margin-right:8px;display:inline-flex}
+.cv-i em,.cv-s em,.rc-ing em,.rc-steps em{font-style:italic}

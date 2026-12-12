@@ -1,6 +1,6 @@
 /* Kokboken: betyg, varianter och receptkort */
 // ---------- v10: betyg, receptbok, fyll veckan ----------
-const RATE={fav:['❤️','Favorit'],ok:['👍','Bra'],no:['👎','Inte igen']};
+const RATE={fav:['❤️','Jättegott'],ok:['👍','Bra'],no:['👎','Inte igen']};
 const REC_TAGS=[['snabb','⏱️ Snabb'],['barn','👶 Barnfavorit'],['frys','🧊 Går att frysa'],['gaster','🥂 Till gäster'],['matlada','🍱 Bra matlåda']];/* äldre taggar, visas inte längre */
 const KID={yum:['😋','gillar'],ok:['🙂','okej'],no:['😖','vill inte ha']};
 let rateMap=null;
@@ -173,8 +173,8 @@ function recBody(r,editable,label,o){const has=recHas(r);if(r&&(r.ing||r.steps))
   if(img.length)h+=`${imgGal(img)}`;
   const meta=[r.port?`🍽️ ${esc(r.port)} portioner`:'',r.time?`⏱️ ${esc(r.time)}`:''].filter(Boolean);
   if(meta.length)h+=`<div class="rc-meta">${meta.join('<span>·</span>')}</div>`;
-  if(r.ing)h+=`<div class="rc-sec">Ingredienser</div><ul class="rc-ing">${r.ing.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>/^#/.test(l)?`<li class="sub">${esc(l.replace(/^#+\s*/,''))}</li>`:`<li><label><input type="checkbox"><span>${esc(l.replace(/^[-•*]\s*/,''))}</span></label></li>`).join('')}</ul>`;
-  if(r.steps)h+=`<div class="rc-sec">Gör så här</div><ol class="rc-steps">${rfDeg(r.steps).split(/\n+/).map(l=>l.trim().replace(/^\d+[.)]\s*/,'')).filter(Boolean).map(l=>/^#/.test(l)?`<li class="rc-sh">${esc(l.replace(/^#+\s*/,''))}</li>`:`<li>${esc(l)}</li>`).join('')}</ol>`;
+  if(r.ing)h+=`<div class="rc-sec">Ingredienser</div><ul class="rc-ing">${r.ing.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>/^#/.test(l)?`<li class="sub">${esc(l.replace(/^#+\s*/,''))}</li>`:`<li><label><input type="checkbox"><span>${rfIt(esc(l.replace(/^(?:[-•]\s*|\*\s+)/,'')))}</span></label></li>`).join('')}</ul>`;
+  if(r.steps)h+=`<div class="rc-sec">Gör så här</div><ol class="rc-steps">${rfDeg(r.steps).split(/\n+/).map(l=>l.trim().replace(/^\d+[.)]\s*/,'')).filter(Boolean).map(l=>/^#/.test(l)?`<li class="rc-sh">${esc(l.replace(/^#+\s*/,''))}</li>`:`<li>${rfIt(esc(l))}</li>`).join('')}</ol>`;
   if(r.link||r.book)h+=`<div class="rc-sec">Källa</div>`;
   if(r.link)h+=`<a class="rc-link" href="${esc(r.link)}" target="_blank" rel="noopener">🔗 ${esc(r.link.replace(/^https?:\/\/(www\.)?/,'').slice(0,48))}${r.link.length>60?'…':''}</a>`;
   if(r.book)h+=`<div class="rc-book">📚 ${esc(r.book)}</div>`;

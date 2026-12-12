@@ -21,6 +21,7 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 | `data/bilder.js` | Inbyggda bilder (mycket stor fil, öppna inte i onödan) |
 | `data/receptbibliotek.js` | Receptförslag med länkar |
 | `data/hogtidsbilder.js` | Uppladdade högtidsikoner (mycket stor fil, öppna inte i onödan) |
+| `data/kategoribilder.js` | Kategoribilderna i Kokbokens cirklar (`RK_CATIMG`, 240 px)  |
 | `bilder/hogtid/` | Samma högtidsbilder i större format (`nyckel.jpg`) till helbildskortet |
 | **`js/gemensamt/`** | |
 | `ikoner.js` | Linjeikoner som ersätter emojis i gränssnittet (läses in före `grund.js`) |

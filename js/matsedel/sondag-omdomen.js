@@ -33,7 +33,7 @@ function sunMaybe(){return false;const T=sunTarget();if(!T||dbState!=='ok')retur
 let sunTries=0;function sunKick(){if(window._sunDone)return;const go=()=>{if(window._sunDone)return;if(sunMaybe()){window._sunDone=1;return;}if(++sunTries<20)setTimeout(go,3000);};setTimeout(go,1800);}
 
 // ----- omdömen (frågan efter middagen)
-let meOwner=true,meId='',fbUser=null;const FB_START='2026-11-23';const FB_RL={3:['❤️','Favorit'],2:['👍','Bra'],1:['👎','Inte igen']};
+let meOwner=true,meId='',fbUser=null;const FB_START='2026-11-23';const FB_RL={3:['❤️','Jättegott'],2:['👍','Bra'],1:['👎','Inte igen']};
 // ----- vem använder den här enheten (valet sparas bara här och synkas inte)
 const VEM_K='matsedel-vem',VEM={malin:'Malin',lee:'Lee'};
 try{const v=localStorage.getItem(VEM_K);if(VEM[v])meId=v;}catch(e){}
