@@ -1798,3 +1798,4 @@ button.wfb-ic{border:0;background:none;padding:6px 4px;margin:-6px 0;font:inheri
 
 /* Kategorin ligger nu inuti den hopvikta raden: samma utseende som fälten under */
 .dmore2 select.dec-q{width:100%;align-self:stretch;background:#F4F1EC;border-radius:999px;font-size:14px;color:var(--ink);padding:10px 14px;margin:6px 0 0}
+.pk-home .ph-more{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--head);cursor:pointer}
