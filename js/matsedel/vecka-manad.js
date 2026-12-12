@@ -223,8 +223,8 @@ function openDayEdit(y,w,d,anchor,noScroll){const W=getWeek(y,w);const dt=addDay
   const SL={m:'Middag',l:'Lunch',e:'Även'},iso=dt.toISOString().slice(0,10),holSrc=calIcon(y,w,d,W,festFor(y,w,d,W));
   const html=`<div class="hsh-k">${DAYN[d]} ${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]} · vecka ${w}</div>
   <div id="drows"></div>
-  <div class="addbtns"><button type="button" class="wbtn" id="dadd" aria-expanded="false">+ Lägg till rätt</button><button type="button" class="wbtn" id="dekb">📖 Kokboken</button><button type="button" class="wbtn" id="deidea">Idéer</button></div>
-  <div class="addbtns dtyp" id="dtyp" hidden>${Object.entries(SL).map(([k,v])=>`<button type="button" class="wbtn" data-dx="${k}">${v}</button>`).join('')}</div>
+  <div class="addbtns"><button type="button" class="wbtn" id="dadd" aria-expanded="false">+ Lägg till rätt</button></div>
+  <div class="addbtns dtyp" id="dtyp" hidden><button type="button" class="wbtn" id="dekb">📖 Kokboken</button><button type="button" class="wbtn" id="deidea">Idéer</button>${Object.entries(SL).map(([k,v])=>`<button type="button" class="wbtn" data-dx="${k}">${v}</button>`).join('')}</div>
   <div class="tagbtns"><button class="btn" data-close>Avbryt</button><button class="btn primary" id="dsave">Spara</button></div>`;
   const wrap=anchor?null:sheetModal('<div class="dwrap"></div>','Ändra dagen');
   const bg=inlineWrap(html,anchor||wrap.querySelector('.dwrap'));const done=()=>{bg.remove();if(wrap)wrap.remove();};

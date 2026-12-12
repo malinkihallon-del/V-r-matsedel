@@ -1751,3 +1751,9 @@ button.wfb-ic{border:0;background:none;padding:6px 4px;margin:-6px 0;font:inheri
 .ra-dr{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px;color:var(--muted)}
 .ra-dr span{flex:1;min-width:0}
 .ra-dr button{flex:none;width:32px;height:32px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--head);font-size:20px;line-height:1}
+
+/* Månadsvyns navigering i samma stil som veckovyn */
+.mcal-nav{position:relative;justify-content:center;gap:2px;padding:6px 0 4px}
+.mcal-nav .calarr{width:32px;height:40px;border:0;background:none;box-shadow:none;padding:0;font-size:22px;color:var(--muted)}
+.mcal-nav .caltitle{font-size:18px;min-height:40px;padding:0 4px}
+.mcal-nav .mcal-now{position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0;border:0;background:var(--soft);color:var(--head);font-weight:700;padding:8px 14px}
