@@ -110,7 +110,7 @@ function renderRatt(v){
   if(hasRec)h+=recCardHTML(g);
   if(canWrite&&!recsOf(g.key).some(recOwnText))h+=`<div class="rt-none"><span>${hasRec?'Inget eget recept än':'Inget recept än'}</span><button type="button" id="rtImp">Klistra in</button><i>·</i><button type="button" id="rtOwn">Skriv eget</button><i>·</i><button type="button" id="rtLink">Koppla till recept</button></div>`;
   const fbV=new Map();for(const f of fbOf(g.key)){const k=fbVk(f,g);if(!fbV.has(k))fbV.set(k,[]);fbV.get(k).push(f);}
-  if(fbV.has(''))h+=`<div class="fb-dish">${fbV.get('').slice(0,3).map(fbRowHTML).join('')}</div>`;
+  h+=omCardHTML(g);
   h+=fbPhotosHTML(g.key);
   {const yrs=[];for(let y=NOW.y-4;y<=NOW.y;y++)yrs.push(y);const mx5=Math.max(1,...yrs.map(y=>py[y]||0));
   h+=`<div class="card rt-stat"><div class="rt-h">Så ofta lagas den</div><div class="rt-3"><div><b>${g.n}</b><small>gånger totalt</small></div><div><b>${DAYN[topD].toLowerCase()}</b><small>vanligast</small></div><div><b>${l?'v. '+l.w:'–'}</b><small>senast${l&&l.y!==NOW.y?' '+l.y:''}</small></div></div>`;
