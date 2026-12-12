@@ -48,12 +48,12 @@ const INV_PTAB={flask:'Kött',farss:'Kött',kott:'Kött',kyckling:'Kyckling',fis
 const INV_PROT_RX=/kött|korv|kyckl|chicken|fisk|lax|torsk|räk|skinka|bacon|nugget|tender|biff|färs|burgare|schnitzel|panerad|pytt|skav|filé|revben|kalkon|anka|lamm|renstek|älg|sill|tonfisk/i;
 function invGrp(it){const c=it.cat;if(INV_PTAB[c])return ['protein',INV_PTAB[c]];if(c==='fardig')return INV_PROT_RX.test(it.t)?['protein','Färdigt']:['farr',''];if(c==='rest')return ['farr',''];if(c==='gron')return ['gront',''];if(c==='mejeri')return ['mejeri',''];if(c==='brod')return ['brod',''];if(c==='tillb')return ['tillb',''];return ['ovr',''];}
 function hmGroupSheet(g,loc,rer){const T=INV_GRP.find(z=>z[0]===g)[1];let tab='';const bg=sheet(`<h2>${esc(T)}</h2><div class="hm-cs" id="hcB"></div>`,T);const B=bg.querySelector('#hcB');
-  const draw=()=>{const all=home.inv.filter(x=>x.loc===loc&&invGrp(x)[0]===g);if(!all.length){bg.remove();return;}
+  const draw=()=>{const all=home.inv.filter(x=>x.loc===loc&&invGrp(x)[0]===g);if(!all.length){bg._hmGone=true;bg.remove();return;}
     const tabs=g==='protein'?['Kött','Kyckling','Fisk','Färdigt'].filter(t=>all.some(x=>invGrp(x)[1]===t)):[];if(tab&&!tabs.includes(tab))tab='';
     const l=all.filter(x=>!tab||invGrp(x)[1]===tab).sort((a,b)=>invName(a.t).localeCompare(invName(b.t),'sv',{numeric:true}));
     const dn={};for(const it of all){const k=invName(it.t).toLowerCase()+'|'+(it.p||'');(dn[k]=dn[k]||[]).push(it);}const dups=Object.values(dn).filter(x=>x.length>1);
     B.innerHTML=`${tabs.length>1?`<div class="hm-tabs"><button type="button" class="chip${tab?'':' on'}" data-ht="">Alla</button>${tabs.map(t=>`<button type="button" class="chip${tab===t?' on':''}" data-ht="${t}">${t}</button>`).join('')}</div>`:''}${canWrite?dups.map(x=>`<button type="button" class="hm-dup" data-hmdup="${x.map(y=>y.id).join(',')}">${esc(invName(x[0].t))} finns ${x.length} gånger (${x.map(y=>esc(fmtQty(y))).join(' och ')}). <b>Slå ihop ›</b></button>`).join(''):''}<div class="invlist hm-list">${l.map(hmRow).join('')}</div>`;
-    const re2=()=>{rer();draw();};
+    const re2=()=>hmKeepSheet(bg,()=>{rer();draw();});
     B.querySelectorAll('[data-ht]').forEach(b=>b.onclick=()=>{tab=b.dataset.ht;draw();});
     B.querySelectorAll('[data-hmdup]').forEach((b,k)=>b.onclick=()=>hmMergeSheet(dups[k],re2));
     B.querySelectorAll('[data-invitem]').forEach(b=>b.onclick=()=>{const it=home.inv.find(x=>x.id===b.dataset.invitem);if(it)openInvItem(it,re2);});
@@ -191,3 +191,12 @@ function hmPickSheet(onPick){
   const bg=sheet(`<h2>🏠 Hemma</h2>${edHomeOverview()}${L.length?`<div class="pk-grid">${L.map((x,i)=>`<button type="button" class="pk-i" data-pk="${i}">${dartHTML(x.t,x.c,'pk-art')}<span>${esc(x.t)}</span></button>`).join('')}</div>`:''}<div class="tagbtns"><button class="btn" data-close>Stäng</button></div>`,'Hemma');
   bg.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{const x=L[+b.dataset.pk];if(!x)return;bg.remove();onPick(x.t,x.c);});
   bg.querySelectorAll('[data-hmfill]').forEach(b=>b.onclick=()=>{bg.remove();hmDumpSheet(invTab,()=>hmPickSheet(onPick));});}
+
+// Behåll scrollläget när varor justeras i ett öppet ark (inbäddat i vyn eller som fönster)
+function hmKeepSheet(bg,fn){
+  const sy=window.scrollY,par=bg.parentNode,inl=!!par&&!bg.classList.contains('sheetbg');
+  const sc=bg.classList.contains('sheetbg')?bg.firstElementChild:null,st=sc?sc.scrollTop:0;
+  if(inl)par.removeChild(bg);
+  fn();
+  if(inl&&!bg._hmGone)par.appendChild(bg);
+  const back=()=>{window.scrollTo(0,sy);if(sc)sc.scrollTop=st;};back();requestAnimationFrame(back);}
