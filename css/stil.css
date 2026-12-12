@@ -1736,3 +1736,7 @@ button.wfb-ic{border:0;background:none;padding:6px 4px;margin:-6px 0;font:inheri
 .om-more>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--accent);padding:6px 0}
 /* Veckokommentarer: valda knappar i samma stil som betygsknapparna */
 .wfb-dr button.on{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+
+/* Veckokort: "Ingen matsedel" är en stilla text, inte en knapp */
+.wc-emptynote{background:none;border-radius:0;justify-content:center;text-align:center;margin:6px 14px 8px;padding:2px 0;font-size:13px;font-style:italic;color:var(--muted)}
+.wc-now{margin:12px auto 4px}
