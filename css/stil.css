@@ -1818,3 +1818,14 @@ button.wfb-ic{border:0;background:none;padding:6px 4px;margin:-6px 0;font:inheri
 .lk-sortrow{flex-wrap:wrap;justify-content:flex-start;gap:8px}
 .lk-sortrow .lk-dots{margin-left:auto}
 .lk-sortb{padding:8px 12px}
+
+/* Hemma: inspiration överst */
+.hm-ins{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 14px 6px;margin:2px 0 12px}
+.hm-ins .hi-h{display:flex;flex-direction:column;gap:2px;margin:0 4px 8px}
+.hm-ins .hi-h small{font-size:10.5px;letter-spacing:.08em;font-weight:700;color:var(--muted);text-transform:uppercase}
+.hm-ins .hi-h b{font-family:var(--serif,inherit);font-size:20px;line-height:1.15}
+.hm-ins .hi-r{display:flex;align-items:center;gap:12px;width:100%;border:0;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);background:none;font:inherit;color:var(--ink);text-align:left;padding:10px 4px;cursor:pointer}
+.hm-ins .hi-art{width:44px;height:44px;flex:none}
+.hm-ins .hi-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.hm-ins .hi-t b{font-size:15px}.hm-ins .hi-t small{color:var(--muted);font-size:12.5px}
+.hm-ins .hi-r i{font-style:normal;color:var(--muted);font-size:20px}
+.hm-ins .hi-more{display:block;width:100%;border:0;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);background:none;font:inherit;font-weight:700;font-size:13px;color:var(--head);padding:11px 4px;text-align:left;cursor:pointer}
