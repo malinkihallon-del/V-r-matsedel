@@ -203,7 +203,7 @@ function renderArkivWeek(v){
     h+=`<div class="awd${festCls(f)}"><div class="awh"><b>${DAYN[d]}</b><span class="muted small">${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]}${note?' · '+esc(note):''}</span></div>${festLbl(f)}`;
     if(!mains.length)h+=`<div class="muted">–</div>`;
     for(const x of mains)h+=`<div class="awm">${x[3]?dot(x[3]):'<span class="dot none"></span>'}<span class="awt">${canWrite?`<button class="pdish" data-dact="${esc(x[2])}" data-c="${x[3]||''}">${mealHTML(x)}</button>`:mealHTML(x)}</span></div>`;
-    for(const x of ms.filter(x=>x[1]!=='m'))h+=`<div class="small muted awx">${x[1]==='p'?'📝 ':x[1]==='e'?'Även · ':'Lunch · '}${esc(x[2])}</div>`;
+    for(const x of ms.filter(x=>x[1]!=='m'))h+=`<div class="small muted awx">${x[1]==='p'?'📝 ':x[1]==='e'?'Extra · ':'Lunch · '}${esc(x[2])}</div>`;
     h+=`</div>`;}
   h+=`</div>`;
   if(!W||!W.m.length)h+=`<p class="hint">Ingen matsedel sparad för den här veckan.</p>`;

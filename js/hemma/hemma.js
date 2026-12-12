@@ -1,5 +1,5 @@
 /* Hemma: startsidan för lagret */
-function hmRow(it){return `<div class="irow2"><button type="button" class="ir-main" data-invitem="${it.id}"><span class="ir-dot" style="background:${INV_COL[it.cat]?INV_COL[it.cat][1]:'#888'}"></span><span class="ir-t">${esc(invName(it.t))}${it.p?` <i class="ir-p">${esc(it.p)}</i>`:''}${invIsOld(it)?' <em class="soonb">använd snart</em>':''}${it.rs&&it.rs.length?`<small class="ir-rs">🔖 till ${it.rs.map(r=>DAYS3[(new Date(r.d+'T12:00').getDay()+6)%7].toLowerCase()).join(', ')}</small>`:''}${it.loc!==invTab?`<small>${esc(INV_LOC[it.loc][1])}</small>`:''}</span></button>${invStep(it)}</div>`;}
+function hmRow(it){return `<div class="irow2${invStale(it)?' stale':''}"><button type="button" class="ir-main" data-invitem="${it.id}"><span class="ir-dot" style="background:${INV_COL[it.cat]?INV_COL[it.cat][1]:'#888'}"></span><span class="ir-t">${esc(invName(it.t))}${it.p?` <i class="ir-p">${esc(it.p)}</i>`:''}${invIsOld(it)?' <em class="soonb">använd snart</em>':''}${it.rs&&it.rs.length?`<small class="ir-rs">🔖 till ${it.rs.map(r=>DAYS3[(new Date(r.d+'T12:00').getDay()+6)%7].toLowerCase()).join(', ')}</small>`:''}${it.loc!==invTab?`<small>${esc(INV_LOC[it.loc][1])}</small>`:''}</span></button>${invStep(it)}</div>`;}
 function renderHemma(v){{const seen=new Set();let ch=false;for(const it of home.inv){if(!it.id||seen.has(it.id)){it.id=uid();ch=true;}seen.add(it.id);}
   let mg='';try{mg=localStorage.getItem('matsedel-inv-mig')||'';}catch(e){}
   if(canWrite&&mg!=='2'){for(const it of home.inv){if(it.q===1&&!it.u){const p=parseInv(it.t);if(p.t!==it.t&&(p.q!==1||p.u)){it.t=p.t;it.q=p.q;it.u=p.u;ch=true;}}
@@ -79,9 +79,12 @@ function hmRoundSheet(loc,rer){const all=home.inv.filter(x=>x.loc===loc).sort((a
     B.querySelectorAll('[data-hr]').forEach(b=>b.onclick=()=>{const a=b.dataset.hr;if(a==='stop'){fin();return;}if(a!=='skip')hmMark(it.id);if(a==='gone'){const ix=home.inv.indexOf(it);if(ix>=0){home.inv.splice(ix,1);gone.push([it,ix]);}}if(a!=='skip')saveHome('inv');k++;draw();});};
   draw();}
 function hmDumpSheet(loc,rer){const nm=HM_LN[loc];
-  const bg=sheet(`<h2>Lägg till i ${nm}</h2><div class="small muted" style="margin:-4px 2px 8px">En sak eller många. En per rad eller med komma, slarvigt går bra.</div><textarea id="hdRaw" rows="5" placeholder="2 köttfärs&#10;lax, ngn soppa i påse&#10;glass" style="width:100%;box-sizing:border-box"></textarea><button type="button" class="btn primary" id="hdGo" style="width:100%;margin-top:10px">Lägg till</button>${canWrite?'<div class="qesub"><button type="button" class="qelink" id="hdRc">Från kvitto ›</button><span></span></div>':''}`,'Lägg till');
+  const bg=sheet(`<h2>Lägg till i ${nm}</h2><div class="small muted" style="margin:-4px 2px 8px">Tryck på det ni har, eller skriv själva. Slarvigt går bra.</div>${(()=>{const have=new Set(home.inv.filter(x=>x.loc===loc).map(x=>invName(x.t).toLowerCase()));const Q=(HD_QUICK[loc]||[]).filter(n=>!have.has(n.toLowerCase()));return Q.length?`<div class="hd-quick">${Q.map(n=>`<button type="button" data-hq="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:'';})()}<textarea id="hdRaw" rows="5" placeholder="2 köttfärs&#10;lax, ngn soppa i påse&#10;glass" style="width:100%;box-sizing:border-box"></textarea><button type="button" class="btn primary" id="hdGo" style="width:100%;margin-top:10px">Lägg till</button>${canWrite?'<div class="qesub"><button type="button" class="qelink" id="hdRc">Från kvitto ›</button><span></span></div>':''}`,'Lägg till');
   {const rc=bg.querySelector('#hdRc');if(rc)rc.onclick=()=>{bg.remove();openReceipt(rer);};}
-  {const ta=bg.querySelector('#hdRaw');ta.setAttribute('enterkeyhint','enter');}
+  {const ta=bg.querySelector('#hdRaw');ta.setAttribute('enterkeyhint','enter');
+    bg.querySelectorAll('[data-hq]').forEach(b=>b.onclick=()=>{const n=b.dataset.hq;const L=ta.value.split('\n');const i=L.findIndex(x=>x.trim().toLowerCase()===n.toLowerCase());
+      if(i>=0){L.splice(i,1);b.classList.remove('on');}else{if(L.length&&!L[L.length-1].trim())L.pop();L.push(n);b.classList.add('on');}
+      ta.value=L.join('\n');});}
   bg.querySelector('#hdGo').onclick=()=>{const raw=bg.querySelector('#hdRaw').value;const P=raw.split(/\n|,|;/).map(x=>x.trim()).filter(Boolean).map(x=>{const p=parseInv(x);return {...p,cat:guessInvCat(p.t)};}).filter(p=>p.t);if(!P.length){toast('Skriv något först');return;}
     if(P.length===1){const before=home.inv.slice();invPut(P[0],loc);saveHome('inv');bg.remove();rer();toastUndo(P[0].t+' tillagd i '+nm,()=>{home.inv=before;saveHome('inv');rer();});return;}
     bg.remove();hmDumpPreview(loc,P,rer);};}
@@ -146,3 +149,37 @@ function askUseInv(names){if(!ASK_INV)return;const rows=[];const seen=new Set();
   bg.querySelectorAll('[data-useall]').forEach(b=>b.onclick=()=>{const it=home.inv.find(x=>x.id===b.dataset.useall);if(it){home.inv=home.inv.filter(x=>x!==it);saveHome('inv');outOf(it);}after(b);});
 }
 
+// Snabbval vid påfyllning: tryck på det ni ofta har i stället för att skriva
+const HD_QUICK={frys:['Köttfärs','Kyckling','Fiskpinnar','Lax','Korv','Pommes','Grönsaksblandning','Ärtor','Köttbullar','Pizza','Bröd','Bär'],
+  kyl:['Mjölk','Ost','Smör','Ägg','Gräddfil','Yoghurt','Skinka','Bacon','Tomater','Gurka','Paprika','Sallad'],
+  skafferi:['Pasta','Ris','Krossade tomater','Kokosmjölk','Bönor','Linser','Tortillas','Havregryn','Mjöl','Buljong','Potatis','Lök']};
+
+// Mjuk koll: en gång per dag när man planerar, en enda ruta om det man åt senaste veckan
+function hmWeeklyCheck(){
+  if(!homeOn||!canWrite||!home.inv.length)return;
+  const P=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate());
+  const ts=iso(today);let last='';try{last=localStorage.getItem('matsedel-hm-chk')||'';}catch(e){}
+  if(last===ts)return;
+  try{localStorage.setItem('matsedel-hm-chk',ts);}catch(e){}
+  const wk=new Date(today);wk.setDate(wk.getDate()-7);const from=last&&last>iso(wk)?last:iso(wk);
+  const meals=[];
+  for(const k of [-1,0]){const iw=isoWeek(addDays(today,7*k));const W=getWeek(iw.y,iw.w);if(!W)continue;const mon=isoMonday(iw.y,iw.w);
+    for(const x of W.m){if(x[1]!=='m'||!String(x[2]||'').trim())continue;const ds=addDays(mon,x[0]).toISOString().slice(0,10);if(ds>=from&&ds<ts)meals.push(String(x[2]));}}
+  const rows=[],seen=new Set();
+  for(const n of meals)for(const it of invMatchAll(n).filter(z=>z.loc!=='skafferi').slice(0,3)){if(!seen.has(it.id)){seen.add(it.id);rows.push([it,n]);}}
+  if(!rows.length)return;
+  setTimeout(()=>{
+    const bg=sheet(`<h2>🏠 Åt ni upp något?</h2><p class="hint" style="margin-top:0">Det här kan ha gått åt de senaste dagarna. Avmarkera det som finns kvar.</p><div class="hd-quick" id="hwB">${rows.map(([it,n])=>`<button type="button" class="on" data-hw="${it.id}"><b>${esc(invName(it.t))}</b> <small>${esc(fmtQ0(it))} · till ${esc(n)}</small></button>`).join('')}</div><button type="button" class="btn primary" id="hwGo" style="width:100%">Ta bort markerade</button><div style="text-align:center;margin-top:10px"><button class="btn" data-close>Inte nu</button></div>`,'Åt ni upp något');
+    bg.querySelectorAll('[data-hw]').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
+    bg.querySelector('#hwGo').onclick=()=>{const ids=[...bg.querySelectorAll('[data-hw].on')].map(b=>b.dataset.hw);ids.forEach(id=>invAdj(id,-1));bg.remove();invIdx=null;if(ids.length)toast(ids.length+(ids.length===1?' vara uppdaterad':' varor uppdaterade'));};
+  },600);}
+// Varor som legat orörda länge visas dämpade
+function invStale(it){const n=invAgeDays(it);return n!==null&&n>=120&&!invIsOld(it);}
+
+// Välj rätt utifrån vad som finns hemma (används från dagkortet)
+function hmPickSheet(onPick){
+  const nw=invNewIdeas([]).map(n=>({t:n.t,c:n.c||guessCat(n.t),sub:'Nytt · med '+invName(n.it.t).toLowerCase()}));
+  const L=invCookIdeas().map(o=>({t:o.g.t,c:o.g.c||guessCat(o.g.t),sub:'Använder '+invName(o.it.t)})).concat(nw);
+  const bg=sheet(`<h2>🏠 Hemma</h2>${edHomeOverview()}${L.length?`<div class="pk-grid">${L.map((x,i)=>`<button type="button" class="pk-i" data-pk="${i}">${dartHTML(x.t,x.c,'pk-art')}<span>${esc(x.t)}</span></button>`).join('')}</div>`:''}<div class="tagbtns"><button class="btn" data-close>Stäng</button></div>`,'Hemma');
+  bg.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{const x=L[+b.dataset.pk];if(!x)return;bg.remove();onPick(x.t,x.c);});
+  bg.querySelectorAll('[data-hmfill]').forEach(b=>b.onclick=()=>{bg.remove();hmDumpSheet(invTab,()=>hmPickSheet(onPick));});}
