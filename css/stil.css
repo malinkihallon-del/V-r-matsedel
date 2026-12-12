@@ -1860,7 +1860,7 @@ body[data-theme=advent] .deco svg:not(.wide):not(.garland){right:10px}
 .rc-tested.on{color:var(--head)}
 
 /* Oprövade recept: dämpad bild och egen cirkel bland kategorierna */
-.rk-th.rk-un{opacity:.55;filter:saturate(.7)}
+.rk-th.rk-un{opacity:.85;filter:saturate(.9)}
 .rk-ibc .rk-ia-t{background:transparent;border:1.5px dashed var(--line);color:var(--muted);box-sizing:border-box}
 .rc-tested.on{color:var(--muted);opacity:.8;font-size:12.5px}
 
@@ -1877,3 +1877,6 @@ header.top .ab-tst.ok{opacity:.8}
 body.hd-slim[data-theme=advent] header.top .deco{display:block;opacity:.9}
 body.hd-slim[data-theme=advent] header.top .deco svg:not(.wide):not(.garland){height:100px;top:4px;right:12px}
 body.hd-slim[data-theme=advent] header.top h1#title{padding-right:124px}
+
+/* Kokboken: måttväxlare (original, dl, g, cup) */
+.cv-mt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 10px}.cv-mt .chip{min-height:30px;padding:0 12px;font-size:13px}.cv-msave{margin-left:auto;border:0;background:none;color:var(--accent);font:inherit;font-size:13px;font-weight:700;text-decoration:underline;padding:4px 2px}.cv-msave[hidden]{display:none}
