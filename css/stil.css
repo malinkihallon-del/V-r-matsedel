@@ -1707,3 +1707,7 @@ button.wfb-ic{border:0;background:none;padding:6px 4px;margin:-6px 0;font:inheri
 .hd-sugg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
 .hd-sugg button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;font:inherit;font-size:12.5px;font-weight:700;padding:7px 12px;cursor:pointer}
 .ed-chips.hd-quiet button{background:none;color:var(--muted)}
+
+/* Veckoraden: väljaren centrerad, pennan ligger till höger utan att knuffa */
+.wc-wkr{position:relative;justify-content:center}
+.wc-wkr .wc-plan{position:absolute!important;right:8px;top:50%;transform:translateY(-50%)}
