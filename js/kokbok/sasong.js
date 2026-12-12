@@ -2,6 +2,7 @@
    Appen gissar försiktigt utifrån namn och ingredienser. Egna val sparas som taggar i home.tg:
    'sz+:säsong:nyckel' = lägg till, 'sz-:säsong:nyckel' = ta bort (vinner över gissningen). */
 const SZ={jul:'Julmat',pask:'Påskmat',midsommar:'Midsommarmat',nyar:'Nyårsmat',vinter:'Vintermat',var:'Vårmat',sommar:'Sommarmat',host:'Höstmat'};
+const SZ_SHORT={jul:'Jul',pask:'Påsk',midsommar:'Midsommar',nyar:'Nyår',vinter:'Vinter',var:'Vår',sommar:'Sommar',host:'Höst'};
 const SZ_ORDER=['jul','pask','midsommar','nyar','vinter','var','sommar','host'];/* högtider först: de går före årstiden */
 const SZ_T={jul:/\bjul|knäck|pepparkak|lussekatt|glögg|risgrynsgröt|janssons|prinskorv|lutfisk|marsipan|sillsallad|dopp i grytan/,
   pask:/påsk|lamm|äggost|gravlax|gravad lax/,

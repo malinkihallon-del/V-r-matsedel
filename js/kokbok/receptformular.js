@@ -59,13 +59,15 @@ function rfDraftBind(sh,S,collect,idf,paint){let tm=0;const has=x=>x&&(String(x.
 function openRecipeForm(o){o=o||{};const src=o.src||null;const kind=o.kind||'rec';
   const S={kort:'',untested:false,open:{},tagOpen:false,title:(src&&src.t)||o.title||'',meal:'middag',rvs:[],kok:'',egen:[],port:'4',time:'',ing:[''],steps:'',temp:'',note:'',link:'',book:'',ico:'',img:[],tip:'',stepsFull:''};const touch={};
   const removed=[];let cur=src;
-  const load=(r,k)=>{cur=r;S.meal=r.meal||'middag';S.rvs=r.rv?[...rvsOf(r)]:[catFor(r.t)].filter(Boolean);S.kok=r.kok||'';S.egen=[...(r.egen||[])];S.port=r.port||'4';S.time=r.time||'';S.ing=(r.ing||'').split('\n').map(x=>x.trim()).filter(Boolean);if(!S.ing.length)S.ing=[''];S.steps=(r.steps||'').split('\n').filter(Boolean).join('\n');S.temp=r.temp||'';S.kort=r.kort||'';S.note=r.note||'';S.link=r.link||'';S.book=r.book||'';S.ico=r.ico||'';S.untested=!!r.untested;S.img=[...(r.img||[])];touch.meal=touch.rv=touch.kok=touch.egen=true;};
+  const load=(r,k)=>{cur=r;S.meal=r.meal||'middag';S.rvs=r.rv?[...rvsOf(r)]:[catFor(r.t)].filter(Boolean);S.kok=r.kok||'';S.sz=szOf(r.k||famOf(r.t).key,r.t,r,new Set(home.tg||[]));S.egen=[...(r.egen||[])].filter(x=>x!=='jul');S.port=r.port||'4';S.time=r.time||'';S.ing=(r.ing||'').split('\n').map(x=>x.trim()).filter(Boolean);if(!S.ing.length)S.ing=[''];S.steps=(r.steps||'').split('\n').filter(Boolean).join('\n');S.temp=r.temp||'';S.kort=r.kort||'';S.note=r.note||'';S.link=r.link||'';S.book=r.book||'';S.ico=r.ico||'';S.untested=!!r.untested;S.img=[...(r.img||[])];touch.meal=touch.rv=touch.kok=touch.egen=true;};
   if(src)load(src,kind);else if(S.title){S.rvs=[catFor(S.title)].filter(Boolean);S.kok=KOK_MAP[guessKok(S.title)]||'';}
   if(!o.mount&&(o.kind||'rec')==='rec'&&!document.querySelector('.sheetbg,.ie-card')&&$('#view'))o.mount=$('#view');
   const inl=!!o.mount;let bg,sh;
   if(inl){setHeader(src?'Redigera recept':'Nytt recept',src&&src.t?src.t:'');bg=document.createElement('div');bg.className='rfinline';sh=document.createElement('div');sh.className='rfsheet rfin';bg.appendChild(sh);o.mount.innerHTML='';o.mount.appendChild(bg);try{window.scrollTo(0,0);}catch(e){}}
   else{bg=sheet('','Recept');sh=bg.querySelector('.sheet');sh.classList.add('tall','rfsheet');}
   const q=s=>sh.querySelector(s);
+  const szShow=()=>S.sz||szGuess(S.title,{ing:S.ing.join('\n')});
+  const szChip=z=>`<button type="button" class="chip${szShow().includes(z)?' on':''}" data-rfsz="${z}">${SZ_SHORT[z]}</button>`;
   const collect=()=>{if(!q('#rfT'))return;S.title=q('#rfT').value;S.ing=[...sh.querySelectorAll('.rfing .rfv')].map(i=>i.value);if(!S.ing.length)S.ing=[''];S.steps=q('#rfSteps').value;S.kort=q('#rfKort')?q('#rfKort').value:S.kort;[['#rfTemp','temp'],['#rfNote','note'],['#rfTime','time'],['#rfLink','link'],['#rfBook','book']].forEach(([i,k])=>{const e=q(i);if(e)S[k]=e.value;});};
   const chips=(arr,sel,attr,multi)=>arr.map(([id,lab])=>`<button type="button" class="chip${(multi?sel.includes(id):sel===id)?' on':''}" data-${attr}="${esc(id)}">${lab}</button>`).join('');
   const ingRow=(x,first)=>`<div class="rfi${/^#/.test(x)?' rfi-h':''}"><button type="button" class="rfh" aria-label="Flytta raden">⋮⋮</button><textarea class="rfv" rows="1" placeholder="${first?'500 g köttfärs':'Lägg till ingrediens'}" enterkeyhint="next">${esc(x)}</textarea><button type="button" data-rfdel aria-label="Ta bort raden">×</button></div>`;
@@ -83,7 +85,8 @@ function openRecipeForm(o){o=o||{};const src=o.src||null;const kind=o.kind||'rec
     <div class="fl">Typ av måltid</div><div class="wrapchips">${chips(RF_MEAL.map(z=>[z[0],z[2]]),S.meal,'rfm')}</div>
     <div id="rfRvBox"${S.meal==='middag'?'':' hidden'}><div class="fl">Huvudråvara <span class="flh">en eller flera</span></div><div class="wrapchips">${chips(RF_RV,S.rvs,'rfrv',true)}</div></div>
     <div class="fl">Kök / stil <span class="flh">valfritt</span></div><div class="wrapchips">${chips(RF_KOK.map(k=>[k,k]),S.kok,'rfk')}</div>
-    <div class="fl">Egenskaper</div><div class="wrapchips">${chips(RF_EGEN.map(z=>[z[0],z[1].replace(/^[^\p{L}]+/u,'')]),S.egen,'rfe',true)}</div>
+    <div class="fl">Säsong <span class="flh">visas som pill på kortet när det är dags</span></div><div class="wrapchips">${['vinter','var','sommar','host'].map(szChip).join('')}</div><div class="wrapchips" style="margin-top:6px">${['jul','pask','midsommar','nyar'].map(szChip).join('')}</div>
+    <div class="fl">Egenskaper</div><div class="wrapchips">${chips(RF_EGEN.filter(z=>z[0]!=='jul').map(z=>[z[0],z[1].replace(/^[^\p{L}]+/u,'')]),S.egen,'rfe',true)}</div>
     <div class="rf-row3"><div><div class="fl" style="margin-top:0">Portioner</div><div class="cv-stp"><button type="button" data-rfp="-1" aria-label="Färre">−</button><span><b>${esc(S.port||'4')}</b> port</span><button type="button" data-rfp="1" aria-label="Fler">+</button></div></div>
     <label class="fl" style="margin:0;flex:1;min-width:0">Tid<select id="rfTime"><option value="">Välj…</option>${timeOpts.map(t=>`<option${S.time===t?' selected':''}>${esc(t)}</option>`).join('')}</select></label></div></details>
     <details class="rf-d" data-rfd="note"${op('note',false)}><summary>Fusklapp${S.note.trim()?'<span class="rf-s2">'+esc(S.note.trim().slice(0,60))+'</span>':''}</summary><textarea id="rfNote" rows="3" placeholder="Dubbla såsen, uteslut spiskummin">${esc(S.note)}</textarea></details>
@@ -97,7 +100,7 @@ function openRecipeForm(o){o=o||{};const src=o.src||null;const kind=o.kind||'rec
     if(inl){try{window.scrollTo(0,top);}catch(e){}}else sh.scrollTop=top;stepN();info();rfStFit(sh);};
   const stepN=()=>{const n=(q('#rfSteps')?q('#rfSteps').value:'').split(/\n+/).filter(l=>l.trim()).length;const e=q('#rfStepN');if(e)e.textContent=n?`${n} ${n===1?'steg':'steg'} – numreras automatiskt`:'';};
   const info=()=>{const e=q('#rfLinkInfo');if(!e||S.meal!=='middag')return;const t=(q('#rfT').value||'').trim().toLowerCase();const hit=t&&dishNames().find(x=>x.t.toLowerCase()===t);e.textContent=!t?'':hit?`🔗 Kopplad till rätten i arkivet · lagad ${hit.n} ${hit.n===1?'gång':'gånger'}`:'✨ Ny rätt som inte lagats än';};
-  const sync=()=>{sh.querySelectorAll('[data-rfm]').forEach(b=>b.classList.toggle('on',b.dataset.rfm===S.meal));sh.querySelectorAll('[data-rfrv]').forEach(b=>b.classList.toggle('on',S.rvs.includes(b.dataset.rfrv)));sh.querySelectorAll('[data-rfk]').forEach(b=>b.classList.toggle('on',b.dataset.rfk===S.kok));sh.querySelectorAll('[data-rfe]').forEach(b=>b.classList.toggle('on',S.egen.includes(b.dataset.rfe)));const bx=q('#rfRvBox');if(bx)bx.hidden=S.meal!=='middag';const sm=q('#rfSum');if(sm)sm.textContent=rfSumText(S);};
+  const sync=()=>{sh.querySelectorAll('[data-rfm]').forEach(b=>b.classList.toggle('on',b.dataset.rfm===S.meal));sh.querySelectorAll('[data-rfrv]').forEach(b=>b.classList.toggle('on',S.rvs.includes(b.dataset.rfrv)));sh.querySelectorAll('[data-rfk]').forEach(b=>b.classList.toggle('on',b.dataset.rfk===S.kok));sh.querySelectorAll('[data-rfe]').forEach(b=>b.classList.toggle('on',S.egen.includes(b.dataset.rfe)));sh.querySelectorAll('[data-rfsz]').forEach(b=>b.classList.toggle('on',szShow().includes(b.dataset.rfsz)));const bx=q('#rfRvBox');if(bx)bx.hidden=S.meal!=='middag';const sm=q('#rfSum');if(sm)sm.textContent=rfSumText(S);};
   const autoFill=nc=>{if(nc!==true)collect();const a=rfAuto(S);if(!touch.meal)S.meal=a.meal;if(S.meal!=='middag')S.rvs=[];else if(!touch.rv)S.rvs=[a.rv].filter(Boolean);if(!touch.kok)S.kok=a.kok;if(!touch.egen)S.egen=a.egen;sync();};
   if(!src&&S.title)autoFill();
   const base=JSON.stringify(rfSnap(S));
@@ -164,7 +167,7 @@ function openRecipeForm(o){o=o||{};const src=o.src||null;const kind=o.kind||'rec
     let link=S.link.trim();if(link&&!/^https?:\/\//i.test(link))link='https://'+link;
     const base={port:String(S.port||'').slice(0,10),time:S.time.slice(0,30),ing:S.ing.map(x=>x.trim()).filter(Boolean).join('\n').slice(0,3000),steps:rfDeg(S.steps.split(/\n+/).map(l=>rfStripNum(l.trim())).filter(Boolean).join('\n')).slice(0,5000),note:rfDeg(S.note.trim()).slice(0,1500),link:okLink(link),book:S.book.trim().slice(0,120),img:S.img,kok:S.kok,egen:S.egen,temp:rfDeg(S.temp.trim()).slice(0,40),ico:S.ico,kort:rfDeg(S.kort.trim()).slice(0,3000)};
     {const prev=home.rec.includes(cur)?cur:null;const k=(prev&&prev.k)||o.forceKey||famOf(t).key;const n={...(prev||{}),...base,k,t,meal:S.meal,rv:S.meal==='middag'?S.rvs[0]||'':'',rvs:S.meal==='middag'&&S.rvs.length>1?[...S.rvs]:undefined,tags:(prev&&prev.tags)||[],own:true};if(k!==famOf(t).key)n.vr=true;else delete n.vr;if(S.untested)n.untested=true;else delete n.untested;
-      if(!n.at)n.at=(prev&&prev.at)||Date.now();Recipes.put(n,{to:'rec',prev,cur,dup:x=>x.k===k&&String(x.t).toLowerCase()===t.toLowerCase()});}
+      if(!n.at)n.at=(prev&&prev.at)||Date.now();Recipes.put(n,{to:'rec',prev,cur,dup:x=>x.k===k&&String(x.t).toLowerCase()===t.toLowerCase()});if(S.sz)for(const z of SZ_ORDER)szSet(k,t,n,z,S.sz.includes(z));}
     for(const id of removed)db&&db.doc('bilder/'+id).delete().catch(()=>{});
     S.dead=true;rfDraftClear();bg.remove();toast('Receptet är sparat');if(o.after)o.after();else keepScroll(render);};
   rfDraftBind(sh,S,collect,()=>cur&&home.rec.includes(cur)?'id:'+(cur.k||cur.t):'new:'+String(o.title||o.forceKey||'').trim().toLowerCase(),()=>paint());
@@ -196,6 +199,7 @@ function openRecipeForm(o){o=o||{};const src=o.src||null;const kind=o.kind||'rec
     if('rfm' in d){touch.meal=true;S.meal=d.rfm;if(S.meal!=='middag')S.rvs=[];}
     else if('rfrv' in d){touch.rv=true;S.rvs=S.rvs.includes(d.rfrv)?S.rvs.filter(x=>x!==d.rfrv):[...S.rvs,d.rfrv];}
     else if('rfk' in d){touch.kok=true;S.kok=S.kok===d.rfk?'':d.rfk;}
+    else if('rfsz' in d){const c0=szShow();S.sz=c0.includes(d.rfsz)?c0.filter(x=>x!==d.rfsz):[...c0,d.rfsz];}
     else if('rfe' in d){touch.egen=true;const i=S.egen.indexOf(d.rfe);if(i>=0)S.egen.splice(i,1);else S.egen.push(d.rfe);}
     else if('rfcase' in d)S.title=rfTitleName(S.title);
     else if('rftest' in d)S.untested=!S.untested;
