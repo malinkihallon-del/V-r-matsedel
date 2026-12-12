@@ -271,11 +271,11 @@ function openDayEdit(y,w,d,anchor,noScroll){const W=getWeek(y,w);const dt=addDay
     const ctx={y,w,d,cats,names:new Set(week.map(x=>x[2].trim().toLowerCase())),keys:new Set(week.map(x=>famOf(x[2]).key))};
     openSuggest(d,null,{y,w,ctx,modal:true,onPick:(name,c,sid)=>{if(open<0)open=0;const r=rows[open];setDish(r,name);r[3]=c&&CATS[c]!==undefined?c:catFor(name);
       const s=sid&&home.soon.find(z=>z.id===sid);if(s){wish.set(r,sid);if(s.link)r[9]=s.link;if(s.note&&!r[10])r[10]=s.note;}draw();}});};
-  q('#dsave').onclick=async()=>{ieOpen=null;
+  q('#dsave').onclick=async()=>{ieOpen=null;try{
     const kept=rows.filter(r=>(r[2]||'').trim());const nr=kept.map(r=>{const o=parsed(r),l=String(r[9]||'').trim();if(!o[3]&&o[2]!==orig.get(r))o[3]=catFor(o[2]);o[9]=l?(/^https?:\/\//i.test(l)?l.slice(0,400):'https://'+l.slice(0,390)):'';if(orig.get(r)&&famOf(o[2]).key!==famOf(orig.get(r)).key)o[11]=null;o[10]=String(r[10]||'').trim().slice(0,300);return o;});
     const m=(W?W.m:[]).filter(x=>x[0]!==d).concat(nr,other);
-    try{await writeWeek(y,w,m,W?W.n:{},W?W.tag:'',W?W.f:{});done();for(const [r,p] of picks)if(rows.includes(r)&&p!=='__hol'&&(r[2]||'').trim())artPickSet(parsed(r)[2],p);
-      const used=new Set(kept.map(r=>wish.get(r)).filter(Boolean));if(used.size){home.soon.filter(s=>used.has(s.id)).forEach(s=>wishToRec(s.t,s.link,s.note));home.soon=home.soon.filter(s=>!used.has(s.id));saveHome('soon');}toast('Sparat');render0();}catch(e){toast(errMsg(e));}};}
+    await writeWeek(y,w,m,W?W.n:{},W?W.tag:'',W?W.f:{});done();for(const [r,p] of picks)if(rows.includes(r)&&p!=='__hol'&&(r[2]||'').trim())artPickSet(parsed(r)[2],p);
+      const used=new Set(kept.map(r=>wish.get(r)).filter(Boolean));if(used.size){home.soon.filter(s=>used.has(s.id)).forEach(s=>wishToRec(s.t,s.link,s.note));home.soon=home.soon.filter(s=>!used.has(s.id));saveHome('soon');}toast('Sparat');render0();}catch(e){console.error(e);ieOpen={k:'day',y,w,d,el:bg};toast(errMsg(e));}};}
 // På högtidsdagar visas högtidsbilden, om man inte själv har valt en matbild för just den dagen
 const holFood=iso=>artMap().get(artKey('@'+iso))==='mat';
 const dishesOf=(W,d,ms)=>[...ms,...(W?W.m.filter(x=>x[0]===d&&x[1]==='e'):[])];

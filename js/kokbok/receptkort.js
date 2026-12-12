@@ -132,7 +132,7 @@ function compCands(){const ck=home.rec.length+'|'+rkVer;if(compC&&compCk===ck)re
   compC=out;compCk=ck;compFC=new Map();return out;}
 function recFind(seg,C){const n=compNorm(seg);if(n.length<3)return null;C=C||compCands();if(compFC.has(n))return compFC.get(n);
   let r=C.find(c=>c.n===n)||null;
-  if(!r){const sw=n.split(' ').filter(w=>w.length>=3);if(sw.length){const m=C.filter(c=>c.side&&sw.every(w=>c.words.some(cw=>cw.startsWith(w))));if(m.length)r=m.sort((a,b)=>a.n.length-b.n.length)[0];}}
+  if(!r){const sw=n.split(' ').filter(w=>w.length>=3);if(sw.length){const m=C.filter(c=>c.side&&c.words.length<=sw.length*2&&sw.every(w=>c.words.some(cw=>cw.startsWith(w))));if(m.length)r=m.sort((a,b)=>a.n.length-b.n.length)[0];}}
   compFC.set(n,r);return r;}
 function compSegs(x){const parts=mealName(x).split(/\s+(?:med|och|&|with|and|till)\s+|\s*[,+\/]\s*/i);const out=parts.slice(1);for(const a of [...(x.tb||[]),...(x.sa||[]),...(x.gr||[])])out.push(a);return out.map(z=>String(z).trim()).filter(z=>z.length>=3);}
 function compOf(g){const C=compCands();const out=[],seen=new Set();const rs=recsOf(g.key);

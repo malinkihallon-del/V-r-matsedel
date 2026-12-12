@@ -1877,3 +1877,6 @@ header.top .ab-tst.ok{opacity:.8}
 body.hd-slim[data-theme=advent] header.top .deco{display:block;opacity:.9}
 body.hd-slim[data-theme=advent] header.top .deco svg:not(.wide):not(.garland){height:100px;top:4px;right:12px}
 body.hd-slim[data-theme=advent] header.top h1#title{padding-right:124px}
+
+/* Kokboken: Oprövade-cirkeln lite utzoomad */
+.rk-ibc .rk-iz{background-size:82%;background-position:center;background-repeat:no-repeat;box-shadow:0 1px 4px rgba(80,45,20,.18)}
