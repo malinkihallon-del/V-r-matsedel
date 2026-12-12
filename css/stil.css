@@ -1829,3 +1829,8 @@ button.wfb-ic{border:0;background:none;padding:6px 4px;margin:-6px 0;font:inheri
 .hm-ins .hi-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.hm-ins .hi-t b{font-size:15px}.hm-ins .hi-t small{color:var(--muted);font-size:12.5px}
 .hm-ins .hi-r i{font-style:normal;color:var(--muted);font-size:20px}
 .hm-ins .hi-more{display:block;width:100%;border:0;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);background:none;font:inherit;font-weight:700;font-size:13px;color:var(--head);padding:11px 4px;text-align:left;cursor:pointer}
+
+/* Varuarket: tydlig mängd och förpackningsstorlek */
+.ii-sum{text-align:center;margin:-4px 0 6px;font-size:14px;color:var(--muted)}
+.ii-fix{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:13.5px;margin:4px 0 6px}
+.ii-fix button{display:block;margin-top:6px;border:0;border-radius:999px;background:var(--head);color:var(--head-ink);font:inherit;font-weight:700;font-size:13px;padding:7px 14px;cursor:pointer}

@@ -110,13 +110,21 @@ function invShort(it){const n=invAgeDays(it);if(n===null)return '';if(n<=0)retur
 function openInvItem(it,rer){const where=k=>INV_LOC[k][1].toLowerCase()+(k==='skafferi'?'et':'en');
   const bg=sheet(`<input class="iname" id="iiT" value="${esc(it.t)}" aria-label="Namn"><p class="hint" style="margin:2px 0 14px">${esc(invAgeTxt(it)||'')}${invIsOld(it)?' · <b class="oldtxt">använd snart</b>':''}</p>
    <div class="istep"><button class="qb big" id="iiM" aria-label="Minska">−</button><span id="iiQ">${fmtQ0(it)}</span><button class="qb big" id="iiP" aria-label="Öka">+</button></div>
-   <div class="fl" style="margin-top:12px">Enhet</div><div class="wrapchips" id="iiU">${['st','påse','förp','burk','kg','g','l'].map(u=>`<button type="button" class="chip${invUnitKey(it)===u?' on':''}" data-iu="${u}">${u}</button>`).join('')}</div>
-   <label class="fl" style="margin-top:12px">Storlek per förpackning <span class="flh">t.ex. 300 g</span><input id="iiPk" value="${esc(it.p||'')}" placeholder="t.ex. 300 g eller 1 kg" maxlength="14"></label>
-   <div class="fl" style="margin-top:14px">Grupp</div><div class="icats">${Object.keys(INV_CAT).map(c=>`<button class="chip${it.cat===c?' on':''}" data-icat="${c}">${INV_CAT_IC[c]} ${c==='rest'?'Rester':INV_CAT[c]}</button>`).join('')}</div>
+   <p class="ii-sum" id="iiS">${esc(fmtQty(it))}</p>
+   ${/^(g|kg|hg|ml|dl|cl|l|liter)$/i.test(it.u||'')&&!it.p?`<div class="ii-fix" id="iiFix">Står som ${esc(fmtQ0(it))} totalt. Är det en förpackning? <button type="button" id="iiPkgs">Ja, 1 förp à ${esc(fmtQ0(it))}</button></div>`:''}
+   <label class="fl" style="margin-top:10px">Storlek per förpackning<input id="iiPk" value="${esc(it.p||'')}" placeholder="t.ex. 300 g eller 1 kg" maxlength="14"></label>
+   <div class="wrapchips ii-pk">${['200 g','250 g','300 g','400 g','500 g','1 kg'].map(s=>`<button type="button" class="chip${(it.p||'')===s?' on':''}" data-ipk="${s}">${s}</button>`).join('')}</div>
    <div class="fl" style="margin-top:14px">Flytta till</div><div class="imove">${Object.keys(INV_LOC).filter(k=>k!==it.loc).map(k=>`<button class="btn" data-imv="${k}">${INV_SVG[k]} ${INV_LOC[k][1]}</button>`).join('')}</div>
-   <div class="tagbtns" style="margin-top:16px"><button class="btn" data-tolist>＋ Lägg på lista</button><button class="btn danger" id="iiDel">Slut – ta bort</button></div>
+   <details class="dmore2" style="margin-top:12px"><summary>Enhet, grupp, lista</summary>
+   <div class="fl" style="margin-top:8px">Enhet</div><div class="wrapchips" id="iiU">${['st','påse','förp','burk','kg','g','l'].map(u=>`<button type="button" class="chip${invUnitKey(it)===u?' on':''}" data-iu="${u}">${u}</button>`).join('')}</div>
+   <div class="fl" style="margin-top:12px">Grupp</div><div class="icats">${Object.keys(INV_CAT).map(c=>`<button class="chip${it.cat===c?' on':''}" data-icat="${c}">${INV_CAT_IC[c]} ${c==='rest'?'Rester':INV_CAT[c]}</button>`).join('')}</div>
+   <div style="margin-top:12px"><button class="btn" data-tolist>＋ Lägg på lista</button></div></details>
+   <div class="tagbtns" style="margin-top:16px"><button class="btn danger" id="iiDel">Slut – ta bort</button></div>
    <button class="btn primary" data-close style="width:100%;justify-content:center;margin-top:10px">Klar</button>`,'Vara');
-  const q=bg.querySelector('#iiQ');const upd=()=>{q.textContent=fmtQ0(it);};
+  const q=bg.querySelector('#iiQ');const upd=()=>{q.textContent=fmtQ0(it);const s=bg.querySelector('#iiS');if(s)s.textContent=fmtQty(it);};
+  {const pkIn=bg.querySelector('#iiPk');const setPk=v=>{it.p=String(v).replace(/^\s*à\s*/i,'').trim().slice(0,14);pkIn.value=it.p;saveHome('inv');bg.querySelectorAll('[data-ipk]').forEach(z=>z.classList.toggle('on',z.dataset.ipk===it.p));const fx=bg.querySelector('#iiFix');if(fx&&it.p)fx.remove();upd();};
+    bg.querySelectorAll('[data-ipk]').forEach(b=>b.onclick=()=>setPk(it.p===b.dataset.ipk?'':b.dataset.ipk));
+    const pg=bg.querySelector('#iiPkgs');if(pg)pg.onclick=()=>{const p=String(it.q).replace('.',',')+' '+it.u.toLowerCase();it.q=1;it.u='';setPk(p);bg.querySelectorAll('[data-iu]').forEach(z=>z.classList.toggle('on',z.dataset.iu==='st'));};}
   bg.querySelectorAll('[data-iu]').forEach(b=>b.onclick=()=>{const u=b.dataset.iu;it.u=u==='st'?'':u;saveHome('inv');bg.querySelectorAll('[data-iu]').forEach(z=>z.classList.toggle('on',z===b));upd();});
   const tl=bg.querySelector('[data-tolist]');if(tl)tl.onclick=()=>{bg.remove();lkToList(it.t);};
   bg.querySelector('#iiM').onclick=()=>{const isR=it.cat==='rest',nm0=it.t,c0='';if(it.q-stepOf(it)<=0){bg.querySelector('#iiDel').click();if(isR)setTimeout(()=>offerPlanRest(nm0,c0),50);return;}it.q=Math.round((it.q-stepOf(it))*100)/100;saveHome('inv');upd();if(isR)offerPlanRest(nm0,c0);};
