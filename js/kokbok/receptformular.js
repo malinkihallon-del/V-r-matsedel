@@ -167,7 +167,7 @@ function openRecipeForm(o){o=o||{};const src=o.src||null;const kind=o.kind||'rec
     let link=S.link.trim();if(link&&!/^https?:\/\//i.test(link))link='https://'+link;
     const base={port:String(S.port||'').slice(0,10),time:S.time.slice(0,30),ing:S.ing.map(x=>x.trim()).filter(Boolean).join('\n').slice(0,3000),steps:rfDeg(S.steps.split(/\n+/).map(l=>rfStripNum(l.trim())).filter(Boolean).join('\n')).slice(0,5000),note:rfDeg(S.note.trim()).slice(0,1500),link:okLink(link),book:S.book.trim().slice(0,120),img:S.img,kok:S.kok,egen:S.egen,temp:rfDeg(S.temp.trim()).slice(0,40),ico:S.ico,kort:rfDeg(S.kort.trim()).slice(0,3000)};
     {const prev=home.rec.includes(cur)?cur:null;const k=(prev&&prev.k)||o.forceKey||famOf(t).key;const n={...(prev||{}),...base,k,t,meal:S.meal,rv:S.meal==='middag'?S.rvs[0]||'':'',rvs:S.meal==='middag'&&S.rvs.length>1?[...S.rvs]:undefined,tags:(prev&&prev.tags)||[],own:true};if(k!==famOf(t).key)n.vr=true;else delete n.vr;if(S.untested)n.untested=true;else delete n.untested;
-      if(!n.at)n.at=(prev&&prev.at)||Date.now();Recipes.put(n,{to:'rec',prev,cur,dup:x=>x.k===k&&String(x.t).toLowerCase()===t.toLowerCase()});if(S.sz)for(const z of SZ_ORDER)szSet(k,t,n,z,S.sz.includes(z));}
+      if(!n.at&&!prev)n.at=Date.now();Recipes.put(n,{to:'rec',prev,cur,dup:x=>x.k===k&&String(x.t).toLowerCase()===t.toLowerCase()});if(S.sz)for(const z of SZ_ORDER)szSet(k,t,n,z,S.sz.includes(z));}
     for(const id of removed)db&&db.doc('bilder/'+id).delete().catch(()=>{});
     S.dead=true;rfDraftClear();bg.remove();toast('Receptet är sparat');if(o.after)o.after();else keepScroll(render);};
   rfDraftBind(sh,S,collect,()=>cur&&home.rec.includes(cur)?'id:'+(cur.k||cur.t):'new:'+String(o.title||o.forceKey||'').trim().toLowerCase(),()=>paint());

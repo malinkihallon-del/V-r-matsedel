@@ -40,6 +40,7 @@ function abarHTML(o){const nm=esc(o.name||''),c=esc(o.c||'');const on=canWrite&&
   if(o.done)mi.push(`<button type="button" data-recdone="${nm}">Lagade idag</button>`);
   if(o.variants)mi.push('<button type="button" data-rvnew>Ny variant</button>');
   if(o.multi)mi.push('<button type="button" data-rvmulti>Laga flera tillsammans</button>');
+  if(o.multi&&canWrite)mi.push(`<button type="button" data-rvpin>${o.pin?'Visa inte längre i Kokboken':'Visa den här i Kokboken'}</button>`);
   if(o.xfav)mi.push(`<button type="button" data-xfav>${o.fav?'Ta bort som favorit':'Gör till favorit'}</button>`);
   if(o.xcat)mi.push('<button type="button" data-xcat>Byt sort</button>');
   if(!canWrite&&!o.cook)return '';
@@ -63,10 +64,14 @@ function vMark(g,vk,L){const s=rateVal(g.key,vk);return [s.r?RATE[s.r][0]:'',s.k
 function oldRateHTML(g){const s=rateVal(g.key,'');if(!s.r&&!s.kid)return '';return `<div class="sumline"><span class="muted small">Tidigare betyg för hela rätten</span> ${[s.r?RATE[s.r][0]+' '+RATE[s.r][1]:'',s.kid==='yum'?'😋 Barnen gillar':''].filter(Boolean).join(' · ')}${canWrite?' <button type="button" class="gf-lnk" id="oldRate">Ta bort</button>':''}</div>`;}
 // Rubriken på receptsidan: eget namn om ni valt ett, annars det gemensamma namnet för varianterna
 function dishRn(k){const p='rn:'+k+'=';const z=(home.tg||[]).find(x=>x.startsWith(p));return z?z.slice(p.length):'';}
+// Variant som ni fäst för att visas på kortet i Kokboken (varianten pekas ut med sitt namn)
+function pinOf(k){const p='pin:'+k+'=';const z=(home.tg||[]).find(x=>x.startsWith(p));return z?z.slice(p.length):'';}
 function dishHead(k,fb){const own=dishRn(k);if(own)return own;const rs=recsOf(k);if(!rs.length)return fb;
   if(rs.length>1&&rvParts(rs).p>0){const s=rvStem(rs).replace(/[\s(,–-]+$/,'').replace(/\s+(med|och|på|i|&)$/i,'');if(s)return s;}
   return String(rs[0].t||'').trim()||fb;}
-function dishTitle(k,fb,sub){setHeader(dishHead(k,fb),sub);if(!canWrite||!recsOf(k).length)return;
+function dishTitle(k,fb,sub){setHeader(dishHead(k,fb),sub);
+  try{const T=new Set(home.tg||[]),rs0=recsOf(k);const ph=szPill([...new Set((rs0.length?rs0:[null]).flatMap(r=>szOf(k,r?r.t:fb,r,T)))],true);if(ph)$('#subtitle').insertAdjacentHTML('beforeend',ph);}catch(e){}
+  if(!canWrite||!recsOf(k).length)return;
   const h=$('#title'),t=document.createElement('span');t.className='ttl-ed';t.textContent=h.textContent;h.textContent='';h.appendChild(t);
   t.onclick=()=>{if(t.isContentEditable)return;const old=t.textContent;t.contentEditable='plaintext-only';if(!t.isContentEditable)t.contentEditable='true';t.focus();try{const r=document.createRange();r.selectNodeContents(t);const q=getSelection();q.removeAllRanges();q.addRange(r);}catch(e){}
     const done=()=>{t.onblur=null;t.onkeydown=null;t.contentEditable='false';const n=t.textContent.replace(/\s+/g,' ').trim().slice(0,60);if(n===old){t.textContent=old;return;}
@@ -147,7 +152,7 @@ function renderRatt(v){
   v.querySelectorAll('.morefewer').forEach(b=>b.onclick=()=>{const d=b.closest('details');d.open=false;d.scrollIntoView({block:'center'});});
   const editCur=()=>{const rs=recsOf(g.key);openRecipeForm({src:rs[rvSel[g.key]||0]||null,kind:'rec',title:g.t,mount:v,after:()=>renderRatt(v)});};
   const drawBar=()=>{const rs=recsOf(g.key),cp=compOf(g);if(canWrite&&rs.length){const au=cp.filter(c=>!c.man);if(au.length){rs[0].with=[...new Set([...(rs[0].with||[]),...au.map(c=>c.id)])];saveHome('rec');}}const sel=rvSel[g.key]||0;const own=sel<rs.length||!rs.length;const cur=sel<rs.length?rs[sel]:(cp[sel-rs.length]||{}).rec;window.__abarEdit=editCur;
-    abarDraw(v,{tr:sel<rs.length?rs[sel]:null,name:(rs.length>1&&sel<rs.length)?rvName(rs,sel):((rs[0]&&rs[0].t)||g.t),pw:cp.map(c=>({t:c.t,k:(c.rec&&c.rec.cat==='sas')||/sås|bea\b|dressing|dipp|majonn|remoulad|raita|tzatziki/i.test(c.t)?'sa':'tb'})),with:(sel<rs.length&&cp.length)?`<button type="button" class="ab-with" data-rvwith><span class="rv-wl">Passar med</span><span class="rv-wn">${esc(cp.map(c=>c.t).join(', '))}</span><span>›</span></button>`:'',c:g.c||'',cook:!!(cur&&(cur.ing||cur.steps)),edit:canWrite&&own,done:canWrite,variants:canWrite&&own,multi:rs.length>1&&own});};
+    abarDraw(v,{tr:sel<rs.length?rs[sel]:null,name:(rs.length>1&&sel<rs.length)?rvName(rs,sel):((rs[0]&&rs[0].t)||g.t),pw:cp.map(c=>({t:c.t,k:(c.rec&&c.rec.cat==='sas')||/sås|bea\b|dressing|dipp|majonn|remoulad|raita|tzatziki/i.test(c.t)?'sa':'tb'})),with:(sel<rs.length&&cp.length)?`<button type="button" class="ab-with" data-rvwith><span class="rv-wl">Passar med</span><span class="rv-wn">${esc(cp.map(c=>c.t).join(', '))}</span><span>›</span></button>`:'',c:g.c||'',cook:!!(cur&&(cur.ing||cur.steps)),edit:canWrite&&own,done:canWrite,variants:canWrite&&own,multi:rs.length>1&&own,pin:rs.length>1&&sel<rs.length&&pinOf(g.key)===rs[sel].t});};
   const setSel=n=>{rvSel[g.key]=n;$('#rtRec').innerHTML=recPaneHTML(g);bindRec();};
   const bindRec=()=>{drawBar();
     v.querySelectorAll('[data-rvwith]').forEach(b=>b.onclick=()=>{const rs=recsOf(g.key),cp=compOf(g);if(cp.length===1){setSel(rs.length);return;}
@@ -157,6 +162,7 @@ function renderRatt(v){
     v.querySelectorAll('[data-compgo]').forEach(b=>b.onclick=()=>go(b.dataset.compgo));
     v.querySelectorAll('[data-compx]').forEach(b=>b.onclick=()=>{const id=b.dataset.compx;{const rs0=recsOf(g.key);for(const r of rs0)r.with=(r.with||[]).filter(z=>z!==id);if(rs0[0])rs0[0].wo=[...new Set([...(rs0[0].wo||[]),id])];}saveHome('rec');rvSel[g.key]=0;$('#rtRec').innerHTML=recPaneHTML(g);bindRec();toast('Kopplingen är borttagen');});
     {const ca=v.querySelector('#compAdd');if(ca)ca.onclick=()=>compPick(g,()=>{$('#rtRec').innerHTML=recPaneHTML(g);bindRec();});}
+    const pn=v.querySelector('[data-rvpin]');if(pn)pn.onclick=()=>{const rs=recsOf(g.key),r=rs[rvSel[g.key]||0];if(!r)return;const on=pinOf(g.key)===r.t;home.tg=(home.tg||[]).filter(x=>!x.startsWith('pin:'+g.key+'='));if(!on)home.tg.push('pin:'+g.key+'='+r.t);saveHome('tg');rkVer++;toast(on?'Kokboken väljer variant själv igen':'”'+r.t+'” visas i Kokboken');drawBar();};
     const mu=v.querySelector('[data-rvmulti]');if(mu)mu.onclick=()=>{const rs=recsOf(g.key);const bg=sheet(`<h2>Laga flera tillsammans</h2><p class="hint" style="margin-top:0">Välj vilka recept som ska med. De visas i samma matlagningsläge.</p>${rs.map((x,i)=>`<label class="rk-chk" style="display:flex;margin:6px 0"><input type="checkbox" data-mk="${i}" checked><span>${esc(x.t)}</span></label>`).join('')}<div class="tagbtns"><button class="btn" data-close>Avbryt</button><button class="btn primary" id="mkGo">🍳 Starta</button></div>`,'Laga flera');
       bg.querySelector('#mkGo').onclick=()=>{const pick=[...bg.querySelectorAll('[data-mk]')].filter(c=>c.checked).map(c=>rs[+c.dataset.mk]);if(!pick.length)return;bg.remove();openCookMode({t:pick.map(x=>x.t).join(' + '),port:pick[0].port,ing:pick.map(x=>'# '+x.t+'\n'+(x.ing||'')).join('\n'),steps:pick.map(x=>'# '+x.t+'\n'+(x.steps||'')).join('\n'),temp:pick.map(x=>x.temp?x.t+': '+x.temp:'').filter(Boolean).join(' · '),note:pick.map(x=>x.note?x.t+': '+x.note:'').filter(Boolean).join('\n')});};};
     const nv=v.querySelector('[data-rvnew]:not(.vr-add)');if(nv)nv.onclick=()=>openRecipeForm({src:null,kind:'rec',title:g.t+' – ',forceKey:g.key,mount:v,after:()=>{rvSel[g.key]=recsOf(g.key).length-1;renderRatt(v);}});};
