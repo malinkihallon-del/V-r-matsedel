@@ -1734,3 +1734,5 @@ button.wfb-ic{border:0;background:none;padding:6px 4px;margin:-6px 0;font:inheri
 .om-hist{margin-top:6px}.om-v{color:var(--muted);font-size:12px}
 .om-ed{border:0;background:none;color:var(--muted);font-size:15px;padding:0 4px;cursor:pointer}
 .om-more>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--accent);padding:6px 0}
+/* Veckokommentarer: valda knappar i samma stil som betygsknapparna */
+.wfb-dr button.on{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}

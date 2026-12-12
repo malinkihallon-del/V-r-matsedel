@@ -56,7 +56,8 @@ const vOpen=new Set(),vFold=new Set();
 // vilken variant en kommentar hör till: sparad variant, annars måltiden den dagen, annars namnet
 function fbVk(f,g){if(f.v)return f.v;const x=f.y&&g.all.find(z=>z.y===f.y&&z.w===f.w&&z.d===f.d);if(x)return vkOf(x.t);const n=vkOf(f.t);return g.all.some(z=>vkOf(z.t)===n)?n:'';}
 function fbRowHTML(f){const dt=f.y?addDays(isoMonday(f.y,f.w),f.d):f.at?new Date(f.at):null;return `<div><b>${fbMine(f.u)?(f.n?'Till nästa gång':'Du'):esc(fbNm(f.u))}:</b> ${fbLine(f)}${dt?` <small>${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]}</small>`:''}</div>`;}
-function vFbHTML(g,e,vk,L){return `${L.length?`<div class="fb-dish">${L.map(fbRowHTML).join('')}</div>`:''}${canWrite?`<div class="rbox" style="margin-top:8px">${rateBtns(g.key,e.t,0,vk)}${kidBtns(g.key,e.t,0,vk)}</div><form data-vcf="${esc(vk)}" data-vt="${esc(e.t)}" style="display:flex;gap:6px;margin-top:8px"><input class="qeinput" maxlength="500" placeholder="Kommentar om den här varianten" aria-label="Kommentar om ${esc(e.t)}" style="flex:1;min-width:0"><button type="submit" class="btn small">Spara</button></form>`:''}`;}
+// variantens kommentarer visas i historiken under Omdömen, här finns bara betyget och fältet för en ny kommentar
+function vFbHTML(g,e,vk,L){return `${canWrite?`<div class="rbox om-blk" style="margin-top:8px">${rateBtns(g.key,e.t,0,vk)}${kidBtns(g.key,e.t,0,vk)}</div><form data-vcf="${esc(vk)}" data-vt="${esc(e.t)}" style="display:flex;gap:6px;margin-top:8px"><input class="qeinput" maxlength="500" placeholder="Kommentar om den här varianten" aria-label="Kommentar om ${esc(e.t)}" style="flex:1;min-width:0"><button type="submit" class="btn small">Spara</button></form>`:''}`;}
 function vMark(g,vk,L){const s=rateVal(g.key,vk);return [s.r?RATE[s.r][0]:'',s.kid==='yum'?'😋':'',L.some(f=>f.c)?'💬':''].filter(Boolean).join(' ');}
 function oldRateHTML(g){const s=rateVal(g.key,'');if(!s.r&&!s.kid)return '';return `<div class="sumline"><span class="muted small">Tidigare betyg för hela rätten</span> ${[s.r?RATE[s.r][0]+' '+RATE[s.r][1]:'',s.kid==='yum'?'😋 Barnen gillar':''].filter(Boolean).join(' · ')}${canWrite?' <button type="button" class="gf-lnk" id="oldRate">Ta bort</button>':''}</div>`;}
 // Rubriken på receptsidan: eget namn om ni valt ett, annars det gemensamma namnet för varianterna
@@ -74,7 +75,7 @@ function renderRecOnly(v,r){const key=r.k;dishTitle(key,r.t,[r.meal&&r.meal!=='m
   let h='';
   h+=recBody(r,canWrite,undefined,{act:1,c:r.rv||'',gk:key});
   if(canWrite&&!recsOf(key).some(recOwnText))h+=`<div class="rt-none"><span>Finns receptet redan?</span><button type="button" id="rtLink">Koppla till recept</button></div>`;
-  h+=compStatsHTML('k:'+key,key);h+=`<details class="card fold"><summary><b>Betyg</b> <span class="muted small">favorit, barnens betyg</span></summary><div class="rbox" style="margin-top:8px">${rateBtns(key,r.t)}${kidBtns(key,r.t)}</div></details>`;v.innerHTML=h;
+  h+=compStatsHTML('k:'+key,key);h+=`<details class="card fold"><summary><b>Betyg</b> <span class="muted small">favorit, barnens betyg</span></summary><div class="rbox om-blk" style="margin-top:8px">${rateBtns(key,r.t)}${kidBtns(key,r.t)}</div></details>`;v.innerHTML=h;
   const doEdit=()=>openRecipeForm({src:r,kind:'rec',mount:v,after:()=>{const r2=home.rec.find(x=>x.k===key)||r;if(slug(r2.k)===route.slug)renderRatt(v);else go('recept');}});window.__abarEdit=doEdit;
   abarDraw(v,{name:r.t,c:r.rv||'',cook:!!(r.ing||r.steps),edit:canWrite,done:canWrite});
   const re=$('#recEdit');if(re)re.onclick=doEdit;

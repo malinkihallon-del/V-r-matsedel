@@ -68,7 +68,7 @@ function fbOpen(){const P=fbPending();if(!P.length)return;let i=0;
     B.querySelector('#fbCam').onclick=()=>fbPhoto(id=>{pimg.length=0;pimg.push(id);B.querySelector('#fbCam').textContent='Bild vald ✓';upd();});
     B.querySelectorAll('[data-fbr]').forEach(b=>b.onclick=()=>{pick=+b.dataset.fbr;B.querySelectorAll('[data-fbr]').forEach(z=>z.classList.toggle('on',z===b));upd();});
     const save=(r,sk)=>{const c=sk?'':ta.value.trim().slice(0,500);
-      if(r||c||pimg.length){omSave(it.x.y,it.x.w,it.x.d,it.g.key,it.t,{r,c,...(pimg.length?{img:[...pimg]}:{})});if(r)rateWrite(it.g.key,it.t,vkOf(it.t),{r:OM_R[r]});}
+      if(r||c||pimg.length){omSave(it.x.y,it.x.w,it.x.d,it.g.key,it.t,{r,c,...(pimg.length?{img:[...pimg]}:{})});}
       else{(home.fb=home.fb||[]).push({id:uid(),u:meId,y:it.x.y,w:it.x.w,d:it.x.d,t:it.t,k:it.g.key,r:0,c:'',at:new Date().toISOString()});saveHome('fb',true);}i++;draw();};
     ok.onclick=()=>save(pick);B.querySelector('#fbSkip').onclick=()=>{if(pimg.length)save(pick);else save(0,1);};};
   const bg=sheet('<div class="fb-body"></div>','Omdöme');bg.classList.add('fb-sheet');draw();}

@@ -8,7 +8,8 @@ const omRName=r=>OM_R[r]||(OM_N[r]?r:'');
 const omMine=u=>meId?fbMine(u):u==='me';
 // ett omdöme på en rad som visas: {id, u, who, y, w, d, t, k, r, c, img, at, mine}
 function omRow(f){return {id:f.id,n:!!f.n,v:f.v||'',u:f.u,who:fbWho(f.u),y:f.y,w:f.w,d:f.d,t:f.t,k:f.k,r:OM_R[f.r]||'',c:f.c||'',img:f.img||[],at:f.at||'',mine:omMine(f.u)};}
-const omTs=o=>o.y?String(o.y*1000+o.w*10+o.d).padStart(8,'0')+o.at:'0'+o.at;
+// sorteringsnyckel: datumet för middagen, eller när omdömet sparades om det saknar datum
+const omTs=o=>(o.y?addDays(isoMonday(o.y,o.w),o.d).toISOString().slice(0,10):o.at.slice(0,10))+o.at;
 // alla omdömen om rätten, nyast först (med "till nästa gång"-anteckningar, märkta n)
 function omOf(k){const KS=aliasFrom(k);return (home.fb||[]).filter(f=>KS.includes(f.k)&&(f.r||f.c||(f.img||[]).length)).map(omRow).sort((a,b)=>omTs(b).localeCompare(omTs(a)));}
 // sammanfattning för rätten: senaste betyget per person ({malin:'fav', lee:'ok'}), äldre betyg för hela rätten och barnens
@@ -21,7 +22,14 @@ function omSave(y,w,d,k,t,patch){let f=omMineAt(y,w,d,k,t);
   if(!f){f={id:uid(),u:meId||'me',y,w,d,t:String(t).slice(0,100),k,r:0,c:''};(home.fb=home.fb||[]).push(f);}
   Object.assign(f,patch,{at:new Date().toISOString()});
   if(!f.r&&!f.c&&!(f.img||[]).length){home.fb=home.fb.filter(z=>z!==f);f=null;}
+  if('r' in patch)omRollup(k,t,y);
   saveHome('fb',true);return f;}
+// rättens (eller varianten) betyg räknas fram ur personernas senaste betyg: en favorit eller ett bra räcker,
+// "inte igen" gäller först när alla som betygsatt sagt det. Betyg utan datum hör till hela rätten, annars till varianten (middagens namn).
+function omCombine(by){const R=Object.values(by);if(!R.length)return '';return R.includes('fav')?'fav':R.includes('ok')?'ok':R.every(r=>r==='no')?'no':'';}
+function omRollup(k,t,y){const vk=y?vkOf(t):'',by={};
+  for(const o of omOf(k)){if(!o.r||o.n||o.v||(o.y?vkOf(o.t):'')!==vk||by[o.who])continue;by[o.who]=o.r;}
+  const r=omCombine(by);if(r!==rateVal(k,vk).r)rateWrite(k,t,vk,{r});}
 // ----- omdömesblocket (visas i dagrutan, och snart fler ställen) -----
 const omName=o=>o.n?'Till nästa gång':o.mine?'Du':fbNm(o.u);
 function omRowHTML(o,edit){const dt=o.y?addDays(isoMonday(o.y,o.w),o.d):o.at?new Date(o.at):null;
@@ -50,11 +58,11 @@ function omEdit(id,after){const f=(home.fb||[]).find(z=>z.id===id);if(!f||!canWr
   bg.querySelectorAll('[data-oer]').forEach(b=>b.onclick=()=>{r=r===b.dataset.oer?'':b.dataset.oer;bg.querySelectorAll('[data-oer]').forEach(z=>z.classList.toggle('on',z.dataset.oer===r));});
   const done=()=>{saveHome('fb',true);bg.remove();after();};
   bg.querySelector('#omEok').onclick=()=>{f.r=OM_N[r]||0;f.c=bg.querySelector('#omEc').value.trim().slice(0,500);f.at=new Date().toISOString();
-    if(!f.r&&!f.c&&!(f.img||[]).length)home.fb=home.fb.filter(z=>z!==f);else if(r)rateWrite(f.k,f.t,f.y||f.v?vkOf(f.t):'',{r});done();};
-  bg.querySelector('#omEdel').onclick=()=>{home.fb=home.fb.filter(z=>z!==f);done();};}
+    if(!f.r&&!f.c&&!(f.img||[]).length)home.fb=home.fb.filter(z=>z!==f);omRollup(f.k,f.t,f.y);done();};
+  bg.querySelector('#omEdel').onclick=()=>{home.fb=home.fb.filter(z=>z!==f);omRollup(f.k,f.t,f.y);done();};}
 document.addEventListener('click',e=>{
   const rb=e.target.closest('[data-omdr]');if(rb&&canWrite){e.preventDefault();const g=rb.closest('[data-omd]'),k=g.dataset.omd,t=g.dataset.omt,on=!rb.classList.contains('on'),r=on?rb.dataset.omdr:'';
-    omSave(0,0,0,k,t,{r:OM_N[r]||0});rateWrite(k,t,'',{r});rerenderNow();return;}
+    omSave(0,0,0,k,t,{r:OM_N[r]||0});rerenderNow();return;}
   const fb=e.target.closest('[data-omf]');if(fb){omFilt[fb.closest('[data-omk]').dataset.omk]=fb.dataset.omf;rerenderNow();return;}
   const ed=e.target.closest('[data-omed]');if(ed){e.preventDefault();omEdit(ed.dataset.omed,rerenderNow);}});
 document.addEventListener('change',e=>{const ta=e.target.closest&&e.target.closest('[data-omdc]');if(!ta||!canWrite)return;const g=ta.closest('[data-omd]');omSave(0,0,0,g.dataset.omd,g.dataset.omt,{c:ta.value.trim().slice(0,500)});toast('Kommentaren är sparad');rerenderNow();});
