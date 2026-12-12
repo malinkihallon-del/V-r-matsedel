@@ -1880,3 +1880,6 @@ body.hd-slim[data-theme=advent] header.top h1#title{padding-right:124px}
 
 /* Kokboken: måttväxlare (original, dl, g, cup) */
 .cv-mt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 10px}.cv-mt .chip{min-height:30px;padding:0 12px;font-size:13px}.cv-msave{margin-left:auto;border:0;background:none;color:var(--accent);font:inherit;font-size:13px;font-weight:700;text-decoration:underline;padding:4px 2px}.cv-msave[hidden]{display:none}
+
+/* Matlagningsläget: måttväxlare under rubrikraden */
+.cm-mt{display:flex;gap:6px;padding:8px 14px;background:var(--bg);border-bottom:1px solid var(--line)}.cm-mt .chip{min-height:32px;padding:0 14px;font-size:14px}

@@ -57,12 +57,12 @@ function cmPlan(ingL,stepL){const nm=l=>l.replace(/^#+\s*/,'').trim().toLowerCas
     return hit!==undefined?hit:(cg&&cand.length?cand[0]:-1);});}
 function openCookMode(r,pInit){const ing0=(r.ing||'').split('\n').map(l=>l.trim()).filter(Boolean).filter(l=>!/^#/.test(l)),stepsAll=rfDeg(r.steps||'').split(/\n+/).map(l=>l.trim().replace(/^\d+[.)]\s*/,'')).filter(Boolean);
   const stepsOnly=stepsAll.filter(l=>!/^#/.test(l));
-  const p0=Math.max(1,parseInt(r.port)||4);let p=pInit||p0;
+  const p0=Math.max(1,parseInt(r.port)||4);let p=pInit||p0;let mt='orig';try{const s=localStorage.getItem('matsedel-matt');if(MT_MODES.some(z=>z[0]===s))mt=s;}catch(e){}
   const auto=cmPlan((r.ing||'').split('\n').map(l=>l.trim()).filter(Boolean),stepsAll);const sm=r.sm||{};
   const where=ing0.map((l,i)=>{const o=sm[l];return Number.isInteger(o)?(o<stepsOnly.length?o:-1):auto[i];});
   const bg=document.createElement('div');bg.className='cmode';document.body.appendChild(bg);document.body.classList.add('noscroll');let wl=null;try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(x=>wl=x).catch(()=>{});}catch(e){}
   const close=()=>{bg.remove();document.body.classList.remove('noscroll');try{wl&&wl.release();}catch(e){}};
-  const scale=()=>{const f=p/p0;bg.querySelectorAll('.cv-i').forEach(li=>{li.firstChild.textContent=rfScale(li.dataset.o,f);});const n=bg.querySelector('.cm-pn');if(n)n.textContent=p;};
+  const scale=()=>{const f=p/p0;bg.querySelectorAll('.cv-i').forEach(li=>{li.firstChild.textContent=mattConv(rfScale(li.dataset.o,f),mt);});const n=bg.querySelector('.cm-pn');if(n)n.textContent=p;};
   const cur=()=>{const all=[...bg.querySelectorAll('.cv-s')];all.forEach(x=>x.classList.remove('cur'));const nx=all.find(x=>!x.classList.contains('done'));if(nx)nx.classList.add('cur');else{const left=ing0.filter((l,i)=>!bg.querySelector('.cm-dr [data-ci="'+i+'"]').classList.contains('done'));if(left.length)toast(left.length+(left.length===1?' ingrediens kvar: ':' ingredienser kvar: ')+left.slice(0,3).map(cmShort).join(', ')+(left.length>3?'…':''));}};
   const cnt=()=>{const n=bg.querySelectorAll('.cm-dr .cv-i.done').length;const c=bg.querySelector('.cm-cnt');if(c)c.textContent=n+' av '+ing0.length;};
   const chip=i=>`<span class="cv-i cv-chip" data-ci="${i}" data-o="${esc(cmShort(ing0[i]))}"><span>${esc(cmShort(ing0[i]))}</span></span>`;
@@ -71,6 +71,7 @@ function openCookMode(r,pInit){const ing0=(r.ing||'').split('\n').map(l=>l.trim(
     else{k++;if(!open){body+='<ol class="cv-steps">';open=true;}const mine=ing0.map((x,i)=>i).filter(i=>where[i]===k);body+=`<li class="cv-s${first?' cur':''}"><div class="cv-sb"><span>${esc(l)}</span>${mine.length?`<div class="cv-sing">${mine.map(chip).join('')}</div>`:''}</div></li>`;first=false;}}
   if(open)body+='</ol>';
   bg.innerHTML=`<div class="cm-top"><button type="button" class="cm-x" data-cmx aria-label="Stäng">✕</button><b>${esc(r.t||'')}</b><span class="cv-stp"><button type="button" data-cmp="-1" aria-label="Färre">−</button><span><b class="cm-pn">${p}</b> port</span><button type="button" data-cmp="1" aria-label="Fler">+</button></span></div>
+    <div class="cm-mt" role="group" aria-label="Mått">${MT_MODES.map(([k,l])=>`<button type="button" class="chip${k===mt?' on':''}" data-cmm="${k}">${l}</button>`).join('')}</div>
     <div class="cm-body" style="--x:0">${r.temp||r.note?`<div class="cv-cheat">${r.note?'<b>💭 Bra att veta</b>':''}${r.temp?`<span class="cv-temp">🌡️ ${esc(rfDeg(r.temp))}</span> `:''}${r.note?`<span>${esc(r.note).replace(/\n/g,'<br>')}</span>`:''}</div>`:''}<div class="cm-col">${body}</div></div>
     ${ing0.length?`<div class="cm-dr" hidden><div class="cm-drh">Ingredienser <small>Håll in för att välja steg</small></div>${ing0.map((l,i)=>`<div class="cm-dri"><i class="cm-ck"></i><span class="cv-i" data-ci="${i}" data-o="${esc(l.replace(/^[-•*]\s*/,''))}"><span>${esc(l.replace(/^[-•*]\s*/,''))}</span></span></div>`).join('')}</div><button type="button" class="cm-bar" data-cmall><span>Alla ingredienser</span><span><b class="cm-cnt"></b> ⌃</span></button>`:''}`;
   scale();cnt();
@@ -81,7 +82,7 @@ function openCookMode(r,pInit){const ing0=(r.ing||'').split('\n').map(l=>l.trim(
     sh.querySelectorAll('[data-ms]').forEach(b=>b.onclick=()=>{sh.remove();setMap(i,+b.dataset.ms);});});});
     el.addEventListener('click',e=>{if(fired){e.stopPropagation();e.preventDefault();fired=false;}},true);};
   bg.querySelectorAll('.cm-dri').forEach(row=>lp(row,+row.querySelector('[data-ci]').dataset.ci));
-  bg.addEventListener('click',e=>{const t=e.target;if(t.closest('[data-cmx]')){close();return;}const pb=t.closest('[data-cmp]');if(pb){p=Math.max(1,Math.min(99,p+(+pb.dataset.cmp)));scale();return;}
+  bg.addEventListener('click',e=>{const t=e.target;if(t.closest('[data-cmx]')){close();return;}const mb=t.closest('[data-cmm]');if(mb){mt=mb.dataset.cmm;try{localStorage.setItem('matsedel-matt',mt);}catch(x){}bg.querySelectorAll('[data-cmm]').forEach(b=>b.classList.toggle('on',b===mb));scale();return;}const pb=t.closest('[data-cmp]');if(pb){p=Math.max(1,Math.min(99,p+(+pb.dataset.cmp)));scale();return;}
     const ba=t.closest('[data-cmall]');if(ba){const d=bg.querySelector('.cm-dr');d.hidden=!d.hidden;ba.classList.toggle('on',!d.hidden);return;}
     const ci=t.closest('[data-ci]');if(ci){const on=!ci.classList.contains('done');bg.querySelectorAll('[data-ci="'+ci.dataset.ci+'"]').forEach(x=>{x.classList.toggle('done',on);const ic=x.parentElement.querySelector&&x.parentElement.classList.contains('cm-dri')?x.parentElement.querySelector('i'):null;if(ic)ic.className='cm-ck'+(on?' on':'');});cnt();bg.querySelectorAll('.cv-s').forEach(sx=>{const cs=sx.querySelectorAll('.cv-chip');if(cs.length)sx.classList.toggle('done',[...cs].every(c=>c.classList.contains('done')));});cur();return;}
     if(t.closest('.cv-sing'))return;

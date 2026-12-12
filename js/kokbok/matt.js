@@ -4,7 +4,7 @@ const MT_U=[[/^(?:cups?|koppar?|kopp)$/,'v',240],[/^(?:tablespoons?|tbsp?s?|tbs)
   [/^dl$/,'v',100],[/^cl$/,'v',10],[/^ml$/,'v',1],[/^(?:l|liters?|litres?)$/,'v',1000],[/^msk$/,'v',15],[/^tsk$/,'v',5],[/^krm$/,'v',1],
   [/^(?:oz|ounces?)$/,'w',28.35],[/^(?:lbs?|pounds?)$/,'w',454],[/^sticks?$/,'w',113],[/^(?:g|gram)$/,'w',1],[/^kg$/,'w',1000],[/^hg$/,'w',100]];
 // gram per dl för vanliga ingredienser (mest bakning). Okända ingredienser räknas inte om till gram.
-const MT_D=[[/florsocker|powdered sugar|icing sugar|confectioner/,55],[/farinsocker|brown sugar|muscovado/,90],[/socker|sugar/,85],
+const MT_D=[[/florsocker|powdered sugar|icing sugar|confectioner/,55],[/farinsocker|\bfarin\b|brunt socker|brown sugar|muscovado|demerara/,90],[/socker|sugar/,85],
   [/mandelmjöl|almond flour|almond meal/,45],[/kokosmjöl|coconut flour/,55],[/majsstärkelse|maizena|cornstarch|corn starch|potatismjöl/,60],[/majsmjöl|cornmeal|polenta/,70],
   [/mannagryn|semolina/,75],[/vetemjöl|flour|mjöl(?!k)/,60],[/havregryn|rolled oats|oats/,35],[/panko/,30],[/ströbröd|breadcrumbs|bread crumbs/,45],[/kakao|cocoa/,45],
   [/chokladchips|chocolate chips|chokladbitar|chocolate chunks|hackad choklad|chopped chocolate/,65],
