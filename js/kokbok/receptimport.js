@@ -3,6 +3,14 @@
 
 function rfStripNum(l){let p;do{p=l;l=l.replace(/^(?:steg\s*)?\d+\s*[.):]\s*/i,'');}while(l!==p);return l.trim();}
 function rfTitleCase(t){t=t.toLowerCase();return t.charAt(0).toUpperCase()+t.slice(1);}
+/* Rubrik vid automatisk inläsning: stor bokstav på första och viktiga ord, småord och mellanord förblir små, förkortningar (BBQ) lämnas orörda */
+const RF_SMALL=new Set(['med','och','i','på','av','till','för','eller','utan','från','över','under','mot','om','vid','efter','som','en','ett','and','with','of','in','on','to','for','the','a','an','or','at','from','by','&']);
+function rfTitleName(t){t=String(t||'').replace(/\s+/g,' ').trim();if(!t)return t;
+  const shout=t===t.toUpperCase()&&/\p{L}\S*\s+\S*\p{L}/u.test(t);if(shout)t=t.toLowerCase();
+  const up=w=>w.replace(/^([^\p{L}]*)(\p{L})/u,(m,a,b)=>a+b.toUpperCase());
+  return t.split(' ').map((w,i)=>{const core=w.replace(/[^\p{L}&]/gu,'');if(/^\p{Lu}{2,}$/u.test(core)&&core.length<=5)return w;if(/\p{Ll}\p{Lu}/u.test(w))return w;
+    if(w.includes('-'))return w.split('-').map((p,j)=>(i+j>0&&RF_SMALL.has(p.toLowerCase()))?p.toLowerCase():up(p)).join('-');
+    if(i>0&&RF_SMALL.has(core.toLowerCase()))return w.toLowerCase();return up(w);}).join(' ');}
 const RF_JUNK=/^(?:(?:cups?|metric|us|imperial|us customary|print|pin|save|scale|share|rate|jump to recipe|print recipe|pin recipe|save recipe|1x|2x|3x|ingredients?|instructions?|method|gör så här|directions?|notes?)\s*(?:[|\/·,]\s*)?)+:?$/i;
 function rfSumText(S){const t=[rfMealName(S.meal)];if(S.meal==='middag')for(const v of S.rvs)t.push((RF_RV.find(z=>z[0]===v)||['',''])[1]);if(S.kok)t.push(S.kok);for(const e of S.egen)t.push((RF_EGEN.find(z=>z[0]===e)||['',''])[1].replace(/^[^\p{L}]+/u,''));t.push((S.port||'4')+' port');if(S.time)t.push(S.time);return t.filter(Boolean).join(' · ');}
 function rfStNum(sh){let n=0;sh.querySelectorAll('.rfst .rfs').forEach((r,k)=>{const t=r.querySelector('textarea'),hd=!!t.dataset.h;r.classList.toggle('rfs-hd',hd);if(!hd)n++;r.querySelector('.rfs-n').textContent=hd?'':n;t.placeholder=hd?'Rubrik, t.ex. Smet':k?'Nästa steg':'Fräs löken 5 min.';});}
