@@ -1711,3 +1711,15 @@ button.wfb-ic{border:0;background:none;padding:6px 4px;margin:-6px 0;font:inheri
 /* Veckoraden: väljaren centrerad, pennan ligger till höger utan att knuffa */
 .wc-wkr{position:relative;justify-content:center}
 .wc-wkr .wc-plan{position:absolute!important;right:8px;top:50%;transform:translateY(-50%)}
+/* Omdömesblocket (dagrutan): piller med person, betyg som runda knappar i samma stil som resten */
+.om-blk .rseg{gap:8px}
+.om-blk .rs{border-radius:999px;padding:10px 4px}
+.om-blk .rs.on.r-ok{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.om-blk .rs.on.r-no{background:var(--muted);border-color:var(--muted);color:var(--card)}
+.om-list{margin-top:6px}
+.om-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:6px 0;border-top:1px solid var(--line)}
+.om-row:first-child{border-top:0}
+.om-pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;background:var(--soft);padding:2px 10px 2px 8px;font-size:12.5px;font-weight:700;color:var(--ink)}
+.om-pill .ikon{width:14px;height:14px}
+.om-pill.r-fav{color:var(--head)}.om-pill.r-ok{color:var(--accent)}.om-pill.r-no{color:var(--muted)}
+.om-q{font-size:14.5px}.om-row small{margin-left:auto;font-size:12px;color:var(--muted)}

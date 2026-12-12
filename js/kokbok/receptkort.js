@@ -75,7 +75,7 @@ function backupPromptHTML(){if(!canWrite)return '';let at='',sn='';try{at=localS
 function bindBackupPrompt(v){const a=v.querySelector('#bkNow');if(!a)return;a.onclick=exportBackup;v.querySelector('#bkLater').onclick=()=>{try{localStorage.setItem('matsedel-bk-snooze',isoDay())}catch(e){}keepScroll(render);};}
 // mitt eget svar på en viss middag
 const MYR={no:1,ok:2,fav:3};
-function myFb(y,w,d,k,t){return (home.fb||[]).find(f=>!f.n&&fbMine(f.u)&&f.y===y&&f.w===w&&f.d===d&&(f.k===k||f.t===t)&&(f.r||f.c))||null;}
+function myFb(y,w,d,k,t){return (home.fb||[]).find(f=>!f.n&&omMine(f.u)&&f.y===y&&f.w===w&&f.d===d&&(f.k===k||f.t===t)&&(f.r||f.c))||null;}
 const myData=it=>`data-my="${it.y}|${it.w}|${it.d}" data-mk="${esc(it.k)}" data-mt="${esc(it.t)}"`;
 function myRateHTML(it){const f=myFb(it.y,it.w,it.d,it.k,it.t);return `<span class="rseg" role="group" aria-label="Betyg" ${myData(it)}>${['no','ok','fav'].map(r=>{const on=!!f&&f.r===MYR[r];return `<button type="button" class="rs r-${r}${on?' on':''}" data-myrv="${r}" aria-pressed="${on}">${RATE[r][0]}<span>${RATE[r][1]}</span></button>`;}).join('')}</span>`;}
 function myNoteHTML(it){const f=myFb(it.y,it.w,it.d,it.k,it.t);return `<input class="qeinput rp-c" ${myData(it)} maxlength="500" placeholder="Kommentar (om du vill)" aria-label="Din kommentar" value="${esc(f?f.c:'')}">`;}
