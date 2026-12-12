@@ -1799,3 +1799,22 @@ button.wfb-ic{border:0;background:none;padding:6px 4px;margin:-6px 0;font:inheri
 /* Kategorin ligger nu inuti den hopvikta raden: samma utseende som fälten under */
 .dmore2 select.dec-q{width:100%;align-self:stretch;background:#F4F1EC;border-radius:999px;font-size:14px;color:var(--ink);padding:10px 14px;margin:6px 0 0}
 .pk-home .ph-more{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--head);cursor:pointer}
+
+/* Att göra: eget inmatningsfält längst ned i kortet */
+.lk-todo .lk-addtd{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+.lk-todo .lk-addtd input{width:100%;box-sizing:border-box;border:0;background:none;font:inherit;font-size:15.5px;color:var(--ink);padding:9px 0;outline:none}
+.lk-todo .lk-addtd input::placeholder{color:var(--muted)}
+
+/* Klistra in och sortera: liten rad under Att göra */
+.lk-sortrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
+.lk-sortb{display:inline-flex;align-items:center;gap:8px;border:1px dashed color-mix(in srgb,var(--ink) 28%,var(--card));background:none;border-radius:999px;color:var(--head);font:inherit;font-size:13.5px;font-weight:700;padding:8px 14px;cursor:pointer}
+
+/* Att göra: rubrik inuti kortet, linje bara när det finns punkter */
+.lk-todo .lk-tdh{font-family:Fraunces,serif;font-size:17px;font-weight:700;color:var(--ink);padding:8px 0 2px}
+.lk-todo .lk-addtd{border-top:0;margin-top:0;padding-top:0}
+.lk-todo .lk-addtd.has{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+
+/* Raden under Att göra: två knappar och menyn, bryts till ny rad på smala skärmar */
+.lk-sortrow{flex-wrap:wrap;justify-content:flex-start;gap:8px}
+.lk-sortrow .lk-dots{margin-left:auto}
+.lk-sortb{padding:8px 12px}
