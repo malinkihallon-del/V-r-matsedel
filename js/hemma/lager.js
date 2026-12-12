@@ -182,5 +182,7 @@ function invRowHTML(it,c,loc){const old=invIsOld(it);const sub=old?'<span class=
 function invAdjUI(id,dir,rer){const it=home.inv.find(x=>x.id===id);if(!it)return;const idx=home.inv.indexOf(it),copy={...it};invAdj(id,dir);
   if(!home.inv.includes(it)){toastUndo(copy.t+' är slut',()=>{home.inv.splice(Math.min(idx,home.inv.length),0,it);it.q=copy.q;saveHome('inv');rer();});if(copy.cat==='rest')setTimeout(()=>offerPlanRest(copy.t,''),1200);}
   else if(dir<0&&it.cat==='rest')offerPlanRest(it.t,'');
+  // finns varan kvar ändras bara siffran på plats, så ingenting ritas om och inget hoppar
+  if(home.inv.includes(it)){const lbl=fmtQ0(it);let done=false;document.querySelectorAll('[data-iadj="'+id+'"]').forEach(b=>{const q=b.closest('.ir-st')&&b.closest('.ir-st').querySelector('.ir-q');if(q){q.textContent=lbl;done=true;}});if(done)return;}
   rer();}
 
