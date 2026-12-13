@@ -1965,3 +1965,119 @@ body.enkel .rk-fab,body.enkel .wc-plan,body.enkel .qehint,body.enkel .abar-tr{di
 .wq-gh{font-size:12.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:10px 2px 6px}
 .sugrow .sg-t small{display:block;color:var(--muted);font-size:12px;font-weight:600}
 body.enkel .hl-foot,body.enkel .hl-add,body.enkel .hl-cpw,body.enkel .hl-phint{display:none!important}
+
+/* ===== Receptsidan: bilden som sidhuvud, titelkort, flikar och flytande Laga-knapp (body.rp) ===== */
+body.rp header.top{position:absolute;left:0;right:0;top:0;height:0;min-height:0;margin:0;padding:0;background:none;overflow:visible;z-index:25}
+body.rp header.top .deco,body.rp header.top .wave,body.rp header.top h1#title,body.rp header.top .sub{display:none!important}
+body.rp:not(.enkel) header.top #bkBtn{display:none!important}
+body.rp header.top .wrap{position:absolute;left:0;right:0;top:calc(14px + env(safe-area-inset-top))}
+body.rp header.top .toprow{min-height:0}
+body.rp header.top #backBtn{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.88);color:#2a2320;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+body.rp main{padding-top:0}
+.rp-hero{position:relative;margin:0 -14px;height:240px;background:linear-gradient(160deg,var(--soft),color-mix(in srgb,var(--head) 18%,var(--soft)))}
+.rp-hero.art,.rp-hero.none{height:150px}
+#rpMedia{height:100%;overflow:hidden}
+.rp-hero .rc-imgs,.rp-hero .rc-galw{margin:0;height:100%}
+.rp-hero .rc-gal{height:100%;gap:0;border-radius:0}
+.rp-hero .rc-hero{width:100%;height:100%;aspect-ratio:auto;border-radius:0;object-fit:cover}
+.rp-hero .rc-artw{margin:0;height:100%;display:flex;align-items:center;justify-content:center}
+.rp-hero .rc-artw .rc-artimg{width:auto;height:110px;aspect-ratio:auto;border-radius:0}
+.rp-hero .rc-artb{position:absolute;left:14px;right:14px;bottom:34px;margin:0}
+.rp-hero .rc-addimg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:auto;white-space:nowrap}
+.rp-hero .rc-cnt{bottom:36px}
+.rp-card{position:relative;margin:-26px -14px 0;padding:18px 18px 4px;background:var(--bg);border-radius:26px 26px 0 0}
+.rp-trow{display:flex;align-items:center;gap:8px}
+h1.rp-t{flex:1;min-width:0;margin:0;font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:28px;line-height:1.1;color:var(--ink);overflow-wrap:anywhere}
+h1.rp-t.ttl-ed[contenteditable=true],h1.rp-t.ttl-ed[contenteditable=plaintext-only]{border-bottom-color:var(--head)}
+.rp-ic{display:flex;align-items:center;gap:6px;flex:none}
+.rp-ic .abar{margin:0}
+.rp-ic .ab-ic,.rp-ic .ab-tst{position:relative;width:44px;height:44px;margin:0;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--head);display:grid;place-items:center}
+.rp-ic .ab-ic svg{width:22px;height:22px}
+.rp-ic .ab-ic.on{background:var(--head);color:var(--head-ink,#fff)}.rp-ic .ab-ic.on svg{fill:rgba(255,255,255,.35)}
+.rp-ic .ab-tst.un{background:color-mix(in srgb,#e8a838 22%,var(--card));color:#8a5a10;border-style:dashed}
+.rp-ic .rp-with b{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:var(--head);color:var(--head-ink,#fff);font-size:11px;display:grid;place-items:center}
+.rp-meta{margin-top:6px;font-size:14px;font-weight:600;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rp-sticky{position:sticky;top:0;z-index:6;margin:4px -14px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+#rpVar{padding:8px 14px 2px}#rpVar .rv-chips{margin:0}
+.rp-tabs{display:flex;padding:0 14px}
+.rp-tab{flex:1;height:48px;border:0;background:none;font:inherit;font-size:15px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent}
+.rp-tab.on{color:var(--head);border-bottom-color:var(--head)}
+.rp-pane{padding-top:14px}
+.rp-hero .abar.abar-tr{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;height:auto;margin:0;z-index:6}
+.rp-hero .abar.abar-tr .ab-more{top:0;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.88);color:#2a2320;padding:0 0 4px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.rp-hero .abar-m{position:absolute;right:14px;top:calc(62px + env(safe-area-inset-top));height:0;z-index:30}
+.ab-fl{display:none}
+body.rp .abar .ab-fab{left:50%;right:auto;transform:translateX(-50%);width:auto;height:54px;padding:0 26px;border-radius:999px;gap:10px;font:inherit;font-size:17px;font-weight:700}
+body.rp .abar .ab-fab .ab-fl{display:inline}
+.rpw-l{border-radius:18px;background:var(--card);border:1px solid var(--line);padding:2px 12px;margin:6px 0 12px}
+.rpw-r{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}.rpw-r:last-child{border-bottom:0}
+.rpw-go{flex:1;display:flex;align-items:center;justify-content:space-between;min-height:52px;border:0;background:none;font:inherit;font-size:16px;color:var(--ink);text-align:left}
+.rpw-x{width:40px;height:40px;border:0;background:none;font-size:22px;color:var(--muted)}
+.rpw-add{width:100%;justify-content:center}
+body.rp #abarf{display:block;height:0;margin:0}
+body.rp .cv-tags{display:none}
+.rp-hero.art{height:200px}
+.rp-hero .rc-artw{flex-direction:column;justify-content:flex-start;padding-top:34px;box-sizing:border-box}
+.rp-hero .rc-artw .rc-artimg{width:84px;height:84px;aspect-ratio:auto;border-radius:50%}
+.rp-hero .rc-artb{bottom:36px}
+.rp-hero .rc-artb button{padding:7px 10px;font-size:13px}
+
+/* Receptsidan: knapparna uppe ligger kvar vid scroll, tydligare Testad och Önska, måttomvandlare bakom en knapp */
+body.rp header.top .wrap{position:fixed;z-index:26}
+body.rp.enkel header.top #bkBtn{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.88);color:#2a2320;box-shadow:0 2px 10px rgba(0,0,0,.18);z-index:26}
+.rp-hero .abar.abar-tr{position:fixed;z-index:26}
+.rp-hero .abar-m{position:fixed}
+body.rp::before{content:'';position:fixed;left:0;right:0;top:0;height:calc(70px + env(safe-area-inset-top));background:var(--bg);border-bottom:1px solid var(--line);z-index:24;opacity:0;pointer-events:none;transition:opacity .18s}
+body.rp.rp-scr::before{opacity:1}
+body.rp .rp-sticky{top:calc(70px + env(safe-area-inset-top))}
+.rp-ic .ab-ic,.rp-ic .ab-tst{transition:background .18s,color .18s,transform .12s}
+.rp-ic .ab-ic:active,.rp-ic .ab-tst:active{transform:scale(.92)}
+.rp-ic .ab-ic.on{background:color-mix(in srgb,var(--head) 15%,var(--card));border-color:transparent;color:var(--head)}.rp-ic .ab-ic.on svg{fill:currentColor}
+.rp-ic .ab-tst.ok{background:color-mix(in srgb,#5b9a63 18%,var(--card));border-color:transparent;color:#3f7a49;opacity:1}
+.rp-ic .ab-tst.un{background:color-mix(in srgb,#e8a838 20%,var(--card));border:1px solid color-mix(in srgb,#e8a838 45%,transparent);color:#8a5a10}
+.cv-mtb{margin-left:auto;margin-right:6px;width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--muted);display:grid;place-items:center}.cv-mtb.on{background:var(--soft);color:var(--ink)}
+.cv-mw[hidden]{display:none}
+body.rp header.top~main{z-index:auto}
+.rp-ic .ab-ic.on{background:color-mix(in srgb,var(--head) 20%,var(--card))}
+
+/* Receptsidan: Passar med, Testad och Önska ser likadana ut, med mjuk färg när de är på. ⋯ finns även i Enkelt läge. */
+body.rp #bkBtn{display:none!important}
+body.enkel.rp .rp-hero .abar.abar-tr{display:flex!important}
+.rp-ic .ab-ic,.rp-ic .ab-tst,.rp-ic .ab-tst.un{background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.rp-ic .ab-ic svg{fill:none}
+.rp-ic .ab-ic.on,.rp-ic .ab-tst.ok{background:color-mix(in srgb,var(--head) 15%,var(--card));border-color:transparent;color:var(--head)}
+.rp-ic .ab-ic.on svg,.rp-ic .ab-tst.ok svg{fill:color-mix(in srgb,currentColor 28%,transparent)}
+
+/* Receptsidan: varianter och flikar följer inte med vid scroll, bocken är grön när receptet är testat */
+body.rp .rp-sticky{position:static}
+body.rp::before{display:none}
+.rp-ic .ab-tst.ok{background:color-mix(in srgb,#5b9a63 20%,var(--card));border-color:transparent;color:#3f7a49}
+.rp-ic .ab-tst.ok svg{fill:color-mix(in srgb,currentColor 28%,transparent)}
+
+/* Redigera recept direkt på receptsidan (R2): bild överst och kort under, samma som receptvyn */
+body.rp-edit header.top{padding-top:0}
+body.rp-edit #backBtn{display:none!important}
+.rp-ehero{height:200px}.rp-ehero.none{height:110px}
+.rp-ecard .rf-nmw{margin-bottom:4px}
+.rp-ecard #rfT{font-family:'Fraunces',serif;font-size:24px;font-weight:600;border:0;border-bottom:1px dashed var(--line);border-radius:0;background:transparent;padding:6px 0}
+.rp-ecard .rfsheet,.rp-ecard .cv-card{border-radius:18px}
+body.rp-edit .rfinline .rfbar .rfb-l{background:rgba(255,255,255,.88);color:#2a2320;border-radius:18px;padding:8px 14px;box-shadow:0 2px 10px rgba(0,0,0,.14)}
+body.rp-edit .rfinline .rfbar.top button.rfb-l{color:#2a2320}
+
+/* R2: bildknappar på bilden, kompakt faktarad och röd Ta bort-knapp */
+.rpe-hb{position:absolute;left:14px;bottom:36px;display:flex;gap:8px;z-index:3}
+.rpe-hb button{border:0;border-radius:18px;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;background:rgba(255,255,255,.9);color:#2a2320;box-shadow:0 2px 10px rgba(0,0,0,.16)}
+.rp-ehero.none .rpe-hb{left:50%;bottom:auto;top:50%;transform:translate(-50%,-50%)}
+.rpe-facts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 4px}
+.rpe-facts select{flex:1;min-width:92px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:9px 12px;font:inherit;font-size:14px}
+.rp-ecard .rf-del{display:block;margin:18px auto 8px;border:0;background:none;color:#b3402f;font:inherit;font-weight:700;padding:10px 16px}
+
+/* Bildbank: blad med förslag och alla bilder, valet visas på receptsidans bild */
+.bk-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:6px 0 12px}
+.bk-b{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid transparent;border-radius:16px;background:none;padding:6px 2px;font:inherit;font-size:11px;color:var(--muted)}
+.bk-b .dart{width:56px;height:56px}
+.bk-b.sel{border-color:var(--accent);color:var(--ink)}
+
+/* Standardbild på receptsidan när bild och ikon saknas + förslag i Passar med */
+.rp-hero.none{background:center 65%/cover url("../bilder/standard.jpg")}
+.rpw-s .rpw-keep{border:0;border-radius:16px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;background:color-mix(in srgb,var(--head) 14%,var(--card));color:var(--head)}

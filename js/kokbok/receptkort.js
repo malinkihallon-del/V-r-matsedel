@@ -135,11 +135,12 @@ function recFind(seg,C){const n=compNorm(seg);if(n.length<3)return null;C=C||com
   if(!r){const sw=n.split(' ').filter(w=>w.length>=3);if(sw.length){const m=C.filter(c=>c.side&&c.words.length<=sw.length*2&&sw.every(w=>c.words.some(cw=>cw.startsWith(w))));if(m.length)r=m.sort((a,b)=>a.n.length-b.n.length)[0];}}
   compFC.set(n,r);return r;}
 function compSegs(x){const parts=mealName(x).split(/\s+(?:med|och|&|with|and|till)\s+|\s*[,+\/]\s*/i);const out=parts.slice(1);for(const a of [...(x.tb||[]),...(x.sa||[]),...(x.gr||[])])out.push(a);return out.map(z=>String(z).trim()).filter(z=>z.length>=3);}
-function compOf(g){const C=compCands();const out=[],seen=new Set();const rs=recsOf(g.key);
+function compSug(g){return compOf(g,true).filter(c=>!c.man);}
+function compOf(g,all){const C=compCands();const out=[],seen=new Set();const rs=recsOf(g.key);
   const wo=new Set(rs.flatMap(r=>r.wo||[]));const push=(c,man)=>{if(!c||!recHas(c.rec)||c.id==='k:'+g.key||seen.has(c.id)||wo.has(c.id))return;seen.add(c.id);out.push({...c,man});};
   for(const r of rs)for(const id of r.with||[])push(C.find(c=>c.id===id),true);
   const rec=[...g.all].sort((a,b)=>(b.y*1000+b.w*10+b.d)-(a.y*1000+a.w*10+a.d)).slice(0,6);
-  for(const x of rec)for(const z of compSegs(x))push(recFind(z,C),false);
+  if(all)for(const x of rec)for(const z of compSegs(x))push(recFind(z,C),false);
   return out;}
 function compUsage(out,gm){const C=compCands();if(!C.length)return;const idx=new Map();for(const it of out)idx.set('k:'+it.key,it);
   const td=(today.getDay()+6)%7;const past=x=>!(x.y*100+x.w>NOW.y*100+NOW.w||(x.y===NOW.y&&x.w===NOW.w&&x.d>td));
@@ -154,13 +155,13 @@ function compPick(g,done){const r=recsOf(g.key)[0];if(!r)return;let q='';
   bg.querySelector('#cpq').oninput=e=>{q=compNorm(e.target.value);draw();};draw();}
 function recPaneHTML(g){const rs=recsOf(g.key);const cp=compOf(g);const tot=rs.length+cp.length;const sel=Math.min(rvSel[g.key]||0,Math.max(0,tot-1));rvSel[g.key]=sel;
   
-  const vch=rs.length>1?`<div class="rv-chips">${rs.map((x,i)=>`<button type="button" class="chip rschip${i===sel?' on':''}" data-rvi="${i}">${esc(rvLabel(rs,i))}</button>`).join('')}${canWrite?'<button type="button" class="chip rschip vr-add" data-rvnew>+ Variant</button>':''}</div>`:(canWrite&&rs.length?'<div class="rv-chips"><button type="button" class="chip rschip vr-add" data-rvnew>+ Variant</button></div>':'');
+  const vch='';
   const wrow=sel>=rs.length?`<button type="button" class="rv-with" data-rvi="0"><span>‹</span><span class="rv-wn">Tillbaka till ${esc((rs[0]&&rs[0].t)||g.t)}</span></button>`:'';
   const chips=vch+wrow;
   if(sel>=rs.length&&cp[sel-rs.length]){const c=cp[sel-rs.length];const cr=c.rec;
     return recBody(cr,false,undefined,{act:1,gk:g.key,chips})+`<div class="comp-foot"><button type="button" class="qelink" data-compgo="${slug(cr.k)}">Öppna ${esc(c.t)} ›</button>${canWrite?`<button type="button" class="qelink" data-compx="${esc(c.id)}">Ta bort koppling</button>`:''}</div>`;}
   const r0=rs[sel]||null;
-  return (r0&&(r0.ing||r0.steps)?'':chips)+recBody(r0,canWrite,undefined,{act:1,c:g.c||'',chips,gk:g.key,variants:canWrite,multi:rs.length>1})+(canWrite&&rs.length&&r0?`<div class="comp-foot"><button type="button" class="qelink" id="compAdd">+ Lägg till tillbehör med recept</button></div>`:'');}
+  return (r0&&(r0.ing||r0.steps)?'':chips)+recBody(r0,canWrite,undefined,{act:1,c:g.c||'',chips,gk:g.key,variants:canWrite,multi:rs.length>1});}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-recdone]');if(!b||!canWrite)return;const nm=b.dataset.recdone;const nd=new Date();const iw=isoWeek(nd);const d=(nd.getDay()+6)%7;const W=getWeek(iw.y,iw.w)||{m:[],n:{}};const key=famOf(nm).key;
   if(W.m.some(x=>x[0]===d&&x[1]!=='p'&&famOf(x[2]).key===key)){toast('Det är redan loggat idag');return;}
   const m=W.m.map(a=>[...a]);m.push([d,'e',nm,'','','',[],[],[]]);sortM(m);
