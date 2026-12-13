@@ -2081,3 +2081,16 @@ body.rp-edit .rfinline .rfbar.top button.rfb-l{color:#2a2320}
 /* Standardbild på receptsidan när bild och ikon saknas + förslag i Passar med */
 .rp-hero.none{background:center 65%/cover url("../bilder/standard.jpg")}
 .rpw-s .rpw-keep{border:0;border-radius:16px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;background:color-mix(in srgb,var(--head) 14%,var(--card));color:var(--head)}
+
+/* Delar av en måltid: rad i omdömet och delarna på rättens sida */
+.omp{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.omp summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--muted);padding:4px 0}
+.omp-r{display:flex;align-items:center;gap:10px;width:100%;margin-top:6px;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:6px 10px 6px 6px;font:inherit;color:var(--ink);text-align:left}
+.omp-r b{flex:1;font-size:14px}.omp-r small{color:var(--muted);font-size:12px;font-weight:700}
+.omp-i{width:44px;height:44px;border-radius:12px;object-fit:cover;background:var(--soft);display:block;flex:none}
+.omp-add{display:block;width:100%;margin-top:6px;border:1.5px dashed var(--line);background:none;border-radius:16px;padding:9px;font:inherit;font-size:13px;font-weight:700;color:var(--muted)}
+.omp-big{width:100%;max-height:260px;object-fit:cover;border-radius:16px;display:block;margin-bottom:10px}
+.omp-hist{margin-top:14px;border-top:1px solid var(--line);padding-top:8px}
+.omp-day{margin-top:8px}.omp-day>small{color:var(--muted);font-weight:700}
+.omp-hr{display:flex;gap:10px;align-items:center;margin-top:6px}.omp-hr b{font-size:14px}
+.omp-th{border:0;background:none;padding:0;flex:none}

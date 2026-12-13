@@ -316,7 +316,7 @@ function openDaySheet(y,w,d){const W=getWeek(y,w);const dt=addDays(isoMonday(y,w
   if(note)h+=`<div class="dsh-ex"><small>DAGENS NOT</small><span>${esc(note)}</span></div>`;
   // egen kommentar för den här dagen redigeras direkt i fältet, övriga visas ovanför
   const mine=m&&canWrite?omMineAt(y,w,d,k,m[2]):null;
-  if(m)h+=`<div class="dsh-r"><small>BETYG OCH KOMMENTARER</small>${omBlockHTML(y,w,d,k,m[2],mine)}</div>`;
+  if(m)h+=`<div class="dsh-r"><small>BETYG OCH KOMMENTARER</small>${omBlockHTML(y,w,d,k,m[2],mine,{t:m[2],nt:m[5]||'',tb:m[6]||[],sa:m[7]||[],gr:m[8]||[]})}</div>`;
   h+=`<div class="dsh-b">`;
   if(m&&todayCook(m))h+=`<button type="button" class="wbtn p" data-dcook>Matlagningsläge</button>`;
   if(hm)h+=`<button type="button" class="wbtn${m?'':' p'}" data-dhol>Öppna menyn</button>`;
