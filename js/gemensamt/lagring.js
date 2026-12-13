@@ -28,7 +28,7 @@ const exSm=(W,d)=>{const t=exTxt(W,d);return t?`<small class="ex-l">Extra: ${esc
 function sortM(m){return m.sort((a,b)=>a[0]-b[0]||'mlep'.indexOf(a[1])-'mlep'.indexOf(b[1]));}
 function nextWeeks(n,from){const out=[];let {y,w}=from||NOW;for(let i=0;i<n;i++){out.push({y,w});if(w<weeksInYear(y))w++;else{y++;w=1;}}return out;}
 let lastClk=null,lastClkT=0,ieOpen=null;document.addEventListener('click',e=>{lastClk=e.target;lastClkT=Date.now();},true);
-const IE_ANCH='.hl-pc .hl-addw,.hl-pc .hl-mhd,.hl-pc .hl-it,.hl-pc .hl-cbot,.hl-pc .hl-first,.hl-card .hl-gh,.hl-card .hl-it,.hl-card .hl-addw,.wc-row,.tdaybox';
+const IE_ANCH='.hl-pc .hl-addw,.hl-pc .hl-mhd,.hl-pc .hl-it,.hl-pc .hl-cbot,.hl-pc .hl-first,.hl-card .hl-gh,.hl-card .hl-it,.hl-card .hl-addw,.wc-row,.tdaybox,.hm-gcirc,.hm-gcs';
 function sheet(html,label){try{
   if(lastClk&&lastClk.isConnected&&Date.now()-lastClkT<20000&&!lastClk.closest('.sheetbg')&&(Date.now()-lastClkT<1500||lastClk.closest('.ie-card')||!document.querySelector('.ie-card'))){
     const view=document.getElementById('view');

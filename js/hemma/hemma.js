@@ -47,17 +47,26 @@ const INV_GDOT={protein:'kott',gront:'gron',mejeri:'mejeri',brod:'brod',tillb:'t
 const INV_PTAB={flask:'Kött',farss:'Kött',kott:'Kött',kyckling:'Kyckling',fisk:'Fisk'};
 const INV_PROT_RX=/kött|korv|kyckl|chicken|fisk|lax|torsk|räk|skinka|bacon|nugget|tender|biff|färs|burgare|schnitzel|panerad|pytt|skav|filé|revben|kalkon|anka|lamm|renstek|älg|sill|tonfisk/i;
 function invGrp(it){const c=it.cat;if(INV_PTAB[c])return ['protein',INV_PTAB[c]];if(c==='fardig')return INV_PROT_RX.test(it.t)?['protein','Färdigt']:['farr',''];if(c==='rest')return ['farr',''];if(c==='gron')return ['gront',''];if(c==='mejeri')return ['mejeri',''];if(c==='brod')return ['brod',''];if(c==='tillb')return ['tillb',''];return ['ovr',''];}
-function hmGroupSheet(g,loc,rer){const T=INV_GRP.find(z=>z[0]===g)[1];let tab='';const bg=sheet(`<h2>${esc(T)}</h2><div class="hm-cs" id="hcB"></div>`,T);const B=bg.querySelector('#hcB');
+// Grupplistan: en låda per sort med rutor (ikon, namn, mängd). Tryck på en ruta öppnar ett blad med stepper
+const HM_TI={kyckling:'<path d="M14 4c3-1 6 2 5 5-1 2-3 3-5 3l-6 6a2.5 2.5 0 1 1-3-3l-1-1a2.5 2.5 0 1 1 3-3l6-6z"/>',fisk:'<path d="M3 12c3-5 9-6 13-2l5-3v10l-5-3c-4 4-10 3-13-2z"/><circle cx="8" cy="11" r=".6"/>',kott:'<path d="M5 9c1-4 6-5 10-3 4 2 5 6 3 9-2 4-8 4-11 2-3-1-3-5-2-8z"/><circle cx="12" cy="12" r="2"/>',flask:'<path d="M4 15 15 4l5 5L9 20z"/><path d="M8 11l5 5"/>',gron:'<path d="M12 21c-5 0-8-4-8-9 4 0 8 1 8 9zM12 21c5 0 8-4 8-9-4 0-8 1-8 9z"/><path d="M12 21V9"/>',mejeri:'<path d="M3 17 21 8v9H3zM3 17l8-4 10-5"/>',brod:'<path d="M5 11a7 5 0 0 1 14 0v8H5z"/><path d="M9 11v3M13 11v3"/>',gen:'<path d="M5 8h14l-1 12H6zM8 8a4 4 0 0 1 8 0"/>'};
+function hmTI(it){const k=HM_TI[it.cat]?it.cat:it.cat==='farss'?'kott':it.cat==='tillb'||it.cat==='fardig'||it.cat==='rest'?'gen':'gen';const c=INV_COL[it.cat]||INV_COL.ovr;return `<span class="hm-ti" style="background:${c[0]};color:${c[1]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HM_TI[k]}</svg></span>`;}
+function hmTile(it){const c=INV_COL[it.cat]||INV_COL.ovr;const sub=[it.p?esc(it.p):'',invIsOld(it)?'<em class="soonb">använd snart</em>':invStale(it)?'kanske slut?':'',it.rs&&it.rs.length?'till '+it.rs.map(r=>DAYS3[(new Date(r.d+'T12:00').getDay()+6)%7].toLowerCase()).join(', '):''].filter(Boolean).join(' · ');
+  return `<button type="button" class="hm-t${invStale(it)?' stale':''}" data-hmt="${it.id}">${hmTI(it)}<span class="hm-tn">${esc(invName(it.t))}</span><span class="hm-tq" style="background:${c[1]}">${esc(fmtQ0(it))}</span>${sub?`<small>${sub}</small>`:''}</button>`;}
+function hmItemSheet(it,rer){const c=INV_COL[it.cat]||INV_COL.ovr;
+  const bg=sheetModal(`<div class="hm-ih">${hmTI(it)}<div><b>${esc(invName(it.t))}</b><small>${esc(INV_CAT[it.cat]||'')} · ${esc(HM_LN[it.loc]||'')}</small></div></div><div class="hm-big">${canWrite?`<span class="ir-st"><button type="button" class="ir-sb" data-iadj="${it.id}" data-dir="-1" aria-label="Minska">−</button><span class="ir-q">${esc(fmtQ0(it))}</span><button type="button" class="ir-sb" data-iadj="${it.id}" data-dir="1" aria-label="Öka">+</button></span>`:`<span class="ir-q">${esc(fmtQ0(it))}</span>`}</div><div class="tagbtns">${canWrite?'<button type="button" class="btn" id="hiGone">Slut</button>':''}<button type="button" class="btn primary" id="hiMore">Mer</button></div>`,'Vara');
+  bg.querySelectorAll('[data-iadj]').forEach(b=>b.onclick=e=>{e.stopPropagation();invAdjUI(it.id,+b.dataset.dir,rer);if(!home.inv.includes(it)){bg.remove();return;}const t=document.querySelector('[data-hmt="'+it.id+'"] .hm-tq');if(t)t.textContent=fmtQ0(it);});
+  const g=bg.querySelector('#hiGone');if(g)g.onclick=()=>{const ix=home.inv.indexOf(it),q0=it.q;home.inv=home.inv.filter(x=>x!==it);saveHome('inv');bg.remove();rer();toastUndo(it.t+' är slut',()=>{it.q=q0;home.inv.splice(Math.min(ix,home.inv.length),0,it);saveHome('inv');rer();});};
+  bg.querySelector('#hiMore').onclick=()=>{bg.remove();openInvItem(it,rer);};}
+function hmGroupSheet(g,loc,rer){const T=INV_GRP.find(z=>z[0]===g)[1];let tab='',opn='';const bg=sheet(`<h2>${esc(T)}</h2><div class="hm-cs" id="hcB"></div>`,T);const B=bg.querySelector('#hcB');
   const draw=()=>{const all=home.inv.filter(x=>x.loc===loc&&invGrp(x)[0]===g);if(!all.length){bg._hmGone=true;bg.remove();return;}
     const tabs=g==='protein'?['Kött','Kyckling','Fisk','Färdigt'].filter(t=>all.some(x=>invGrp(x)[1]===t)):[];if(tab&&!tabs.includes(tab))tab='';
     const l=all.filter(x=>!tab||invGrp(x)[1]===tab).sort((a,b)=>invName(a.t).localeCompare(invName(b.t),'sv',{numeric:true}));
     const dn={};for(const it of all){const k=invName(it.t).toLowerCase()+'|'+(it.p||'');(dn[k]=dn[k]||[]).push(it);}const dups=Object.values(dn).filter(x=>x.length>1);
-    B.innerHTML=`${tabs.length>1?`<div class="hm-tabs"><button type="button" class="chip${tab?'':' on'}" data-ht="">Alla</button>${tabs.map(t=>`<button type="button" class="chip${tab===t?' on':''}" data-ht="${t}">${t}</button>`).join('')}</div>`:''}${canWrite?dups.map(x=>`<button type="button" class="hm-dup" data-hmdup="${x.map(y=>y.id).join(',')}">${esc(invName(x[0].t))} finns ${x.length} gånger (${x.map(y=>esc(fmtQty(y))).join(' och ')}). <b>Slå ihop ›</b></button>`).join(''):''}<div class="invlist hm-list">${l.map(hmRow).join('')}</div>`;
+    B.innerHTML=`${tabs.length>1?`<div class="hm-tabs"><button type="button" class="chip${tab?'':' on'}" data-ht="">Alla</button>${tabs.map(t=>`<button type="button" class="chip${tab===t?' on':''}" data-ht="${t}">${t}</button>`).join('')}</div>`:''}${canWrite?dups.map(x=>`<button type="button" class="hm-dup" data-hmdup="${x.map(y=>y.id).join(',')}">${esc(invName(x[0].t))} finns ${x.length} gånger (${x.map(y=>esc(fmtQty(y))).join(' och ')}). <b>Slå ihop ›</b></button>`).join(''):''}${(g==='protein'&&!tab?['Kött','Kyckling','Fisk','Färdigt'].map(t=>[t,l.filter(x=>invGrp(x)[1]===t)]).filter(z=>z[1].length):[['',l]]).map(([t,L])=>`<div class="hm-box${t?' hm-b'+({Kött:'k',Kyckling:'c',Fisk:'f'}[t]||'x'):''}">${t?`<div class="hm-bh">${t}<span>${L.length} ${L.length===1?'sort':'sorter'}</span></div>`:''}<div class="hm-g">${L.map(hmTile).join('')}</div></div>`).join('')}`;
     const re2=()=>hmKeepSheet(bg,()=>{rer();draw();});
     B.querySelectorAll('[data-ht]').forEach(b=>b.onclick=()=>{tab=b.dataset.ht;draw();});
     B.querySelectorAll('[data-hmdup]').forEach((b,k)=>b.onclick=()=>hmMergeSheet(dups[k],re2));
-    B.querySelectorAll('[data-invitem]').forEach(b=>b.onclick=()=>{const it=home.inv.find(x=>x.id===b.dataset.invitem);if(it)openInvItem(it,re2);});
-    B.querySelectorAll('[data-iadj]').forEach(b=>b.onclick=e=>{e.stopPropagation();invAdjUI(b.dataset.iadj,+b.dataset.dir,re2);});};
+    B.querySelectorAll('[data-hmt]').forEach(b=>b.onclick=()=>{const it=home.inv.find(x=>x.id===b.dataset.hmt);if(it)hmItemSheet(it,re2);});};
   draw();}
 function hmDupGroups(loc){const dn={};for(const it of home.inv.filter(x=>x.loc===loc)){const k=invName(it.t).toLowerCase()+'|'+(it.p||'');(dn[k]=dn[k]||[]).push(it);}return Object.values(dn).filter(g=>g.length>1);}
 function hmDupChain(loc,rer){if(!canWrite)return;const G=hmDupGroups(loc);if(!G.length)return;hmMergeSheet(G[0],()=>{rer();setTimeout(()=>hmDupChain(loc,rer),250);});}
@@ -196,7 +205,8 @@ function hmPickSheet(onPick){
 function hmKeepSheet(bg,fn){
   const sy=window.scrollY,par=bg.parentNode,inl=!!par&&!bg.classList.contains('sheetbg');
   const sc=bg.classList.contains('sheetbg')?bg.firstElementChild:null,st=sc?sc.scrollTop:0;
+  const pv=bg.previousElementSibling,ca=inl&&pv&&pv.matches('.hm-gcirc,.hm-gcs');
   if(inl)par.removeChild(bg);
   fn();
-  if(inl&&!bg._hmGone)par.appendChild(bg);
+  if(inl&&!bg._hmGone){const an=ca&&document.querySelector('.hm-gcirc,.hm-gcs');if(an)an.after(bg);else par.appendChild(bg);}
   const back=()=>{window.scrollTo(0,sy);if(sc)sc.scrollTop=st;};back();requestAnimationFrame(back);}
