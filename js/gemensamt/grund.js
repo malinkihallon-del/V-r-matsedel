@@ -359,14 +359,14 @@ let searchQ='',ideaCat=[],ideaKok=[],ideaIng=[],ideaSort='count',ideaText='',ark
 function setHeader(t,s){if(htBd)s='🎈 Grattis '+htBd+'!'+(s?' · '+s:'');t=String(t==null?'':t).replace(/^(?:[\p{Extended_Pictographic}\uFE0F\u200D]\s*)+/u,'');const te=$('#title');te.onclick=null;te.classList.remove('t-ed');te.textContent=t;$('#subtitle').textContent=s||'';}
 let navStack=[],pendingScroll=null,internalNav=false;
 function curHash(){return location.hash.slice(1)||'vecka';}
-function go(h){histDrop();if(curHash()===h&&!editing){render();return;}navStack.push({h:curHash(),y:window.scrollY});internalNav=true;if(location.hash==='#'+h){editing=null;internalNav=false;render();}else location.hash=h;updateBack();}
+function go(h){const dang=layers>0||pendingBack;histDrop();if(curHash()===h&&!editing){render();return;}navStack.push({h:curHash(),y:window.scrollY});internalNav=true;if(location.hash==='#'+h){editing=null;internalNav=false;render();}else if(dang)location.replace('#'+h);else location.hash=h;updateBack();}
 function back(){if(editing&&editing.only===null&&editing.fromDay!=null){editing.only=editing.fromDay;editing.fromDay=null;renderEdit($('#view'));window.scrollTo(0,0);return;}if(editing){endEdit();render();updateBack();window.scrollTo(0,editScroll);return;}
   if(/^lista-/.test(curHash())&&!navStack.length){goReplace('listor');return;}
-  if(route&&route.view==='hogtid'&&route.id&&route.sub!=='i'){const h0=typeof holById==='function'?holById(route.id):null;if(h0&&!h0.bd){const C0=holCatList().find(c=>c.L.includes(h0));const L0=C0?C0.L:[h0];const cur0=L0.find(x=>x.y===holTarget(L0));if(cur0&&h0.y<cur0.y){while(navStack.length&&/^hogtid/.test(navStack[navStack.length-1].h))navStack.pop();goReplace('hogtid-'+cur0.id);return;}}while(navStack.length&&/^hogtid/.test(navStack[navStack.length-1].h))navStack.pop();goReplace('hogtid');return;}const p=navStack.pop();if(!p)return;pendingScroll=p.y;internalNav=true;if(curHash()===p.h){internalNav=false;render();window.scrollTo(0,pendingScroll||0);pendingScroll=null;}else location.hash=p.h;updateBack();}
+  if(route&&route.view==='hogtid'&&route.id&&route.sub!=='i'){const h0=typeof holById==='function'?holById(route.id):null;if(h0&&!h0.bd){const C0=holCatList().find(c=>c.L.includes(h0));const L0=C0?C0.L:[h0];const cur0=L0.find(x=>x.y===holTarget(L0));if(cur0&&h0.y<cur0.y){while(navStack.length&&/^hogtid/.test(navStack[navStack.length-1].h))navStack.pop();goReplace('hogtid-'+cur0.id);return;}}while(navStack.length&&/^hogtid/.test(navStack[navStack.length-1].h))navStack.pop();goReplace('hogtid');return;}const p=navStack.pop();if(!p)return;arkBack=true;pendingScroll=p.y;internalNav=true;if(curHash()===p.h){internalNav=false;render();window.scrollTo(0,pendingScroll||0);pendingScroll=null;}else location.hash=p.h;updateBack();}
 function goReplace(h){histDrop();internalNav=true;editing=null;if(location.hash==='#'+h){internalNav=false;render();}else location.replace('#'+h);window.scrollTo(0,0);updateBack();}
 function updateBack(){const b=$('#backBtn');if(b)b.hidden=!(navStack.length||editing||/^(lista|hogtid)-/.test(curHash()))||(!editing&&/^(ideer|recept|vecka|hemma|listor|hogtid(er)?)?$/.test(curHash()));}
 function parseHash(){
-  if(!internalNav&&navStack.length&&navStack[navStack.length-1].h===curHash()){pendingScroll=navStack.pop().y;}
+  if(!internalNav&&navStack.length&&navStack[navStack.length-1].h===curHash()){pendingScroll=navStack.pop().y;arkBack=true;}
   internalNav=false;
   const h=location.hash.slice(1);let m;
   if((m=h.match(/^v-(\d{4})-(\d{1,2})$/)))route={tab:'vecka',y:+m[1],w:+m[2]};
@@ -387,9 +387,9 @@ function parseHash(){
   if(route.tab!=='ideer'&&route.view!=='ratt')planTarget=null;
   editing=null;render();window.scrollTo(0,pendingScroll||0);pendingScroll=null;updateBack();
 }
-function render(){try{applyTheme();}catch(e){}document.querySelectorAll('.tapfx,.sheetbg-g').forEach(x=>x.remove());const sy=window.scrollY;const r=render0();if(window.scrollY!==sy)window.scrollTo(0,sy);return r;}
+function render(){try{applyTheme();}catch(e){}try{if(typeof simpleApply==='function')simpleApply();}catch(e){}document.querySelectorAll('.tapfx,.sheetbg-g').forEach(x=>x.remove());const sy=window.scrollY;const r=render0();if(window.scrollY!==sy)window.scrollTo(0,sy);return r;}
 function render0(){
-  document.querySelectorAll('.tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===(route.tab==='ideer'?'recept':route.tab)));{const th=$('#tabHemma');if(th)th.hidden=!homeOn;}{const tl=$('#tabListor');if(tl){const T=typeof lkToday==='function'?lkToday():[];let seen='';try{seen=localStorage.getItem('matsedel-lk-seen')||''}catch(e){}const sig=lkTd()+'|'+T.map(x=>x.id).join(',');const n=route.tab==='listor'||seen===sig?0:T.length;const b=tl.querySelector('.tb-n');b.hidden=!n;b.textContent=n;}}
+  document.querySelectorAll('.tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===(route.tab==='ideer'?'recept':route.tab)));{const th=$('#tabHemma');if(th)th.hidden=!homeOn;}{const tl=$('#tabListor');if(tl){const T=typeof lkTodayShown==='function'?lkTodayShown():[];let seen='';try{seen=localStorage.getItem('matsedel-lk-seen')||''}catch(e){}const sig=lkTd()+'|'+T.map(x=>x.id).join(',');const n=route.tab==='listor'||seen===sig?0:T.length;const b=tl.querySelector('.tb-n');b.hidden=!n;b.textContent=n;}}
   if(!window._arcOk&&dbState!=='fel-arkiv'){return;}
   const v=$('#view');
   if(editing)return renderEdit(v);

@@ -29,7 +29,7 @@ function sortM(m){return m.sort((a,b)=>a[0]-b[0]||'mlep'.indexOf(a[1])-'mlep'.in
 function nextWeeks(n,from){const out=[];let {y,w}=from||NOW;for(let i=0;i<n;i++){out.push({y,w});if(w<weeksInYear(y))w++;else{y++;w=1;}}return out;}
 let lastClk=null,lastClkT=0,ieOpen=null;document.addEventListener('click',e=>{lastClk=e.target;lastClkT=Date.now();},true);
 const IE_ANCH='.hl-pc .hl-addw,.hl-pc .hl-mhd,.hl-pc .hl-it,.hl-pc .hl-cbot,.hl-pc .hl-first,.hl-card .hl-gh,.hl-card .hl-it,.hl-card .hl-addw,.wc-row,.tdaybox,.hm-gcirc,.hm-gcs';
-function sheet(html,label){try{
+function sheet(html,label,float){if(float)return sheetModal(html,label,true);try{
   if(lastClk&&lastClk.isConnected&&Date.now()-lastClkT<20000&&!lastClk.closest('.sheetbg')&&(Date.now()-lastClkT<1500||lastClk.closest('.ie-card')||!document.querySelector('.ie-card'))){
     const view=document.getElementById('view');
     const card=lastClk.closest('.ie-card');
@@ -40,7 +40,7 @@ function sheet(html,label){try{
       if(!a&&view&&view.firstElementChild){a=view.firstElementChild;before=true;}}
     if(a){const d=inlineWrap(html,a);if(before)a.before(d);ieScroll(d);return d;}}}catch(e){}
   return sheetModal(html,label);}
-function sheetModal(html,label){const bg=document.createElement('div');bg.className='sheetbg';bg.remove=sheetRemove;bg.innerHTML=`<div class="sheet" role="dialog" aria-label="${esc(label||'')}">${html}</div>`;{const s=bg.firstElementChild;const f=s.firstElementChild;if(!f||f.tagName==='H2'){const x=document.createElement('button');x.type='button';x.className='sh-x';x.setAttribute('aria-label','Stäng');x.setAttribute('data-close','');x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';s.prepend(x);s.classList.add('has-x');}}document.body.appendChild(bg);bg._layer=true;layerOpen();bg.addEventListener('click',e=>{if(e.target===bg&&bg._nc>Date.now())return;if(e.target===bg||e.target.closest('[data-close]'))bg.remove();});const TXT='input:not([type=date]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]),textarea';
+function sheetModal(html,label,top){const bg=document.createElement('div');bg.className='sheetbg'+(top?' top':'');bg.remove=sheetRemove;bg.innerHTML=`<div class="sheet" role="dialog" aria-label="${esc(label||'')}">${html}</div>`;{const s=bg.firstElementChild;const f=s.firstElementChild;if(!f||f.tagName==='H2'){const x=document.createElement('button');x.type='button';x.className='sh-x';x.setAttribute('aria-label','Stäng');x.setAttribute('data-close','');x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';s.prepend(x);s.classList.add('has-x');}}document.body.appendChild(bg);bg._layer=true;layerOpen();bg.addEventListener('click',e=>{if(e.target===bg&&bg._nc>Date.now())return;if(e.target===bg||e.target.closest('[data-close]'))bg.remove();});const TXT='input:not([type=date]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]),textarea';
   const chk=()=>{if(bg.isConnected&&bg.querySelector(TXT))bg.classList.add('top');};chk();setTimeout(chk,0);
   bg.addEventListener('focusin',e=>{if(!(e.target.matches&&e.target.matches(TXT)))return;if(!bg.classList.contains('top')){bg.classList.add('top');}
     const sh=bg.firstElementChild;requestAnimationFrame(()=>{const r=e.target.getBoundingClientRect(),sr=sh.getBoundingClientRect();const lim=window.innerHeight*0.42;
@@ -162,7 +162,7 @@ function rvsOf(r){if(!r||!r.rv)return [];return Array.isArray(r.rvs)&&r.rvs[0]==
 const RF_MEAL=[['middag','🍽️','Middag'],['bak','🥐','Bröd & bak'],['sott','🍰','Sötsaker & Dessert'],['plock','🧀','Plock & Tilltugg'],['frukost','🥞','Frukost & Mellis'],['sas','🥣','Sås & Tillbehör'],['dryck','🍹','Drycker'],['ovr','📌','Övrigt']];
 const RF_RV=[['k','Kyckling'],['n','Nöt'],['fl','Fläsk'],['f','Fisk & Skaldjur'],['v','Vego'],['ö','Övrigt']];
 const RF_KOK=['Husmanskost','Asiatiskt','Indiskt','Italienskt','Brittiskt','Tex-Mex','Övrigt'];
-const RF_EGEN=[['snabb','⚡ Snabblagat'],['lang','🍲 Långkok / Helg'],['air','Airfryer'],['sous','Sous vide / Tryckkokare'],['frys','🧊 Frysvänligt'],['jul','🎄 Julmat'],['fest','🎉 Festligt']];
+const RF_EGEN=[['snabb','⚡ Snabblagat'],['lang','🍲 Långkok / Helg'],['air','Airfryer'],['sous','Sous vide / Tryckkokare'],['frys','🧊 Frysvänligt'],['jul','🎄 Julmat'],['fest','🎉 Festligt'],['lee','För Lee']];
 const RF_TIME=['Under 30 min','30–60 min','Över 1 timme'];
 
 const KOK_MAP={sve:'Husmanskost',japkor:'Asiatiskt',kina:'Asiatiskt',indiskt:'Indiskt',ita:'Italienskt',eng:'Brittiskt',mex:'Tex-Mex'};

@@ -73,6 +73,7 @@ function statListPop(kind,v,years){
   listPop(title,sub,body,all?null:Y,bg=>bg.querySelectorAll('[data-sy]').forEach(b=>b.onclick=()=>{statAll=false;arkivYear=+b.dataset.sy;bg.remove();keepScroll(()=>renderArkiv(v));}));
 }
 function renderArkiv(v){
+  if(arkReopen){const rf=arkReopen;arkReopen=null;if(arkBack)setTimeout(rf,80);}arkBack=false;
   const ws=allWeeks();const years=[...new Set(ws.map(x=>x.y))].sort((a,b)=>b-a);
   if(!arkivYear||!years.includes(arkivYear))arkivYear=years[0];
   if(searchQ.trim())arkMode='minn';
@@ -121,7 +122,7 @@ function yearVs(A,B){
   <div class="vsbars"><div class="muted small">${A}</div>${bar(a)}<div class="muted small" style="margin-top:6px">${B}</div>${bar(b)}</div>
   ${chips(`🌱 Nya i ${A}`,newA,g=>cnt(g,A)+'×')}${chips(`👋 Fanns ${B}, saknas ${A}`,gone,g=>cnt(g,B)+'×')}
   ${up&&up.a>up.b?`<div class="vsblk"><div class="muted small">📈 Största uppgången</div><button class="chip" data-dact="${esc(up.g.t)}" data-c="${up.g.c||''}">${esc(up.g.t)}<span class="n">${up.b}× → ${up.a}×</span></button></div>`:''}${down&&down.b>down.a?`<div class="vsblk"><div class="muted small">📉 Största tappet</div><button class="chip" data-dact="${esc(down.g.t)}" data-c="${down.g.c||''}">${esc(down.g.t)}<span class="n">${down.b}× → ${down.a}×</span></button></div>`:''}`;}
-let forceRec=false;let arkRestore=null,sokWas=false;
+let forceRec=false;let arkRestore=null,sokWas=false,arkReopen=null,arkBack=false;
 function drawRecent(){const h=$('#recent');if(!h)return;const rec=recentSearches();if(searchQ.trim()||!rec.length){h.hidden=true;h.innerHTML='';return;}
   h.hidden=false;h.innerHTML=`<span class="rl">Senaste</span>${rec.map(x=>`<span class="chip rchip"><button data-rq="${esc(x)}">${esc(x)}</button><button class="rdel" data-rdel="${esc(x)}" aria-label="Ta bort ${esc(x)}">×</button></span>`).join('')}<button class="rclear" id="rclear">Rensa</button>`;
   h.querySelectorAll('[data-rq]').forEach(b=>b.onclick=()=>{const q=$('#q');q.value=b.dataset.rq;q.dispatchEvent(new Event('input'));});
@@ -147,10 +148,10 @@ function recCardBox(name){const k=famOf(name).key;return `<details class="card a
 function wireRecBox(bg){bg.querySelectorAll('[data-toratt]').forEach(b=>b.onclick=()=>{arkRestore=window.scrollY;document.querySelectorAll('.sheetbg').forEach(x=>x.remove());forceRec=true;go(slug(b.dataset.toratt));setTimeout(()=>{forceRec=false;},500);});}
 const chipMarks=()=>{try{return JSON.parse(localStorage.getItem('matsedel-chipmark')||'{}')||{};}catch(e){return {};}};
 const pk=(k,x)=>chipMarks()[slug(k)]===x.y+'-'+x.w+'-'+x.d?' picked':'';
-function dishAct(name,c,opt){
+function dishAct(name,c,opt){const ED=canWrite&&!simpleOn;
   const key=famOf(name).key;const full=allMeals().filter(x=>x.s==='m'&&famOf(mealName(x)).key===key).sort((a,b)=>(b.y*1000+b.w*10+b.d)-(a.y*1000+a.w*10+a.d));
   const oY=opt&&opt.y?opt.y:null;const list=oY?full.filter(x=>x.y===oY):full;
-  let catOpen=false;
+  let catOpen=false,varOpen=false;
   const mainHTML=()=>{const rr=recOf(key);const hasR=!!(rr&&(rr.ing||rr.steps||rr.link));const l0=list[0];const ri=rateItem(key)||{};
     const g0=groupDishes(full.length?full:[]).find(z=>z.key===key);const cc=ri.c||(g0&&g0.c)||c||'';
     const vc={};for(const x of full){const nm=mealName(x).trim();if(famOf(nm).key===key)vc[nm]=(vc[nm]||0)+1;}
@@ -162,21 +163,19 @@ function dishAct(name,c,opt){
     for(let changed=true;changed;){changed=false;for(const a of G){const sup=G.filter(b=>b!==a&&sub(a.t,b.t));if(sup.length){const b=sup.sort((x,y)=>y.n-x.n)[0];b.n+=a.n;Object.assign(b.names,a.names);G=G.filter(z=>z!==a);changed=true;break;}}}
     const vs=G.map(g=>[Object.entries(g.names).sort((a,b)=>b[1]-a[1])[0][0],g.n]).sort((a,b)=>b[1]-a[1]);
     return `<h2 style="margin-bottom:6px">${esc(name)}</h2>
-    <div class="da-meta">${canWrite?`<button type="button" class="da-cat" data-a="cat"><span class="dot c-${cc}"></span>${esc(CATS[cc]||'Ingen kategori')} <i>▾</i></button>`:`<span class="da-cat"><span class="dot c-${cc}"></span>${esc(CATS[cc]||'')}</span>`}<span>${list.length?`Lagad ${list.length} ${list.length===1?'gång':'gånger'} · senast ${agoTxt(weekAge(l0))}`:'Inte lagad än'}</span></div>
+    <div class="da-meta">${ED?`<button type="button" class="da-cat" data-a="cat"><span class="dot c-${cc}"></span>${esc(CATS[cc]||'Ingen kategori')} <i>▾</i></button>`:`<span class="da-cat"><span class="dot c-${cc}"></span>${esc(CATS[cc]||'')}</span>`}<span>${list.length?`Lagad ${list.length} ${list.length===1?'gång':'gånger'} · senast ${agoTxt(weekAge(l0))}`:'Inte lagad än'}</span></div>
     ${catOpen?`<div class="lk-chips da-cats">${CAT_ORDER.filter(k=>k&&k!=='ö').map(k=>`<button type="button" data-setc="${k}" class="${k===cc?'on':''}"><span class="dot c-${k}"></span> ${CATS[k]}</button>`).join('')}</div>`:''}
-    ${vs.length>1?`<div class="da-vl">Varianter</div><div class="lk-chips da-vars">${vs.slice(0,4).map(([nm,n])=>`<button type="button" data-var="${esc(nm)}">${esc(nm)} <small>${n}×</small></button>`).join('')}</div>`:''}
-    ${canWrite?'<button class="btn primary da-plan" data-a="plan">📅 Lägg på en dag</button>':''}
-    <div class="da-row">${hasR?`<button class="btn" data-go="${slug(key)}">📖 Recept</button>`:canWrite?'<button class="btn" data-a="addrec2">📖 + Recept</button>':''}${canWrite?`<button class="btn${ri.r==='fav'?' on':''}" data-a="fav">❤️</button><button class="btn${ri.kid==='yum'?' on':''}" data-a="kid">😋</button>`:''}<button class="btn" data-a="soon" aria-label="Önskelistan">💭</button></div>
-    <div style="text-align:center;margin:2px 0 8px">${canWrite?`<button type="button" class="glink-t wq-g" data-nxadd="${esc(key)}" data-nxt="${esc(name)}" style="border:0;background:none;cursor:pointer">📝 Till nästa gång</button> · `:''}<a class="glink-t wq-g" href="${recLink(famOf(name).name||name)}" target="_blank" rel="noopener">🔎 Vad är det?</a></div>${fbPhotosHTML(key)}${fbDishHTML(key)}${list.length?`<details class="da-hist"><summary>När ni ätit den ›</summary><div class="popyr" style="margin:8px 0 12px">${(()=>{const by={};for(const x of list)(by[x.y]=by[x.y]||[]).push(x);return Object.keys(by).sort((a,b)=>b-a).map(y=>`<div class="pr"><span class="dn" style="width:38px;font-weight:700;color:var(--head)">${y}</span><span style="display:flex;flex-wrap:wrap;gap:5px">${by[y].map(x=>`<button class="wchip${pk(key,x)}" data-go="v-${x.y}-${x.w}" data-hd="${x.d}" data-hk="${slug(key)}">${DAYS3[x.d].toLowerCase()} v. ${x.w}</button>`).join('')}</span></div>`).join('');})()}</div></details>`:''}
-    ${!hasR?`<button class="btn pa-w pa-q" data-go="${slug(key)}" style="margin-top:6px">Öppna rätten ›</button>`:''}<button class="btn pa-w" data-close style="margin-top:6px">Stäng</button>`;};
+    <div class="da-row da-main">${ED?'<button class="btn primary da-plan" data-a="plan">📅 Lägg på dag</button>':''}${hasR?`<button class="btn" data-go="${slug(key)}">📖 Recept</button>`:ED?'<button class="btn" data-a="addrec2">📖 + Recept</button>':''}${wishBtn(name,cc)}</div>
+    ${fbPhotosHTML(key)}${fbDishHTML(key)}${list.length?`<details class="da-hist"><summary>När ni ätit den ›</summary><div class="popyr" style="margin:8px 0 12px">${(()=>{const by={};for(const x of list)(by[x.y]=by[x.y]||[]).push(x);return Object.keys(by).sort((a,b)=>b-a).map(y=>`<div class="pr"><span class="dn" style="width:38px;font-weight:700;color:var(--head)">${y}</span><span style="display:flex;flex-wrap:wrap;gap:5px">${by[y].map(x=>`<button class="wchip${pk(key,x)}" data-go="v-${x.y}-${x.w}" data-hd="${x.d}" data-hk="${slug(key)}">${DAYS3[x.d].toLowerCase()} v. ${x.w}</button>`).join('')}</span></div>`).join('');})()}</div></details>`:`<div style="text-align:center;margin:2px 0 8px"><a class="glink-t wq-g" href="${recLink(famOf(name).name||name)}" target="_blank" rel="noopener">🔎 Vad är det?</a></div>`}
+    ${vs.length>1?`<details class="da-vd"${varOpen?' open':''}><summary>Varianter · ${vs.length}</summary><div class="lk-chips da-vars">${vs.slice(0,4).map(([nm,n])=>`<span class="da-vr"><button type="button" data-var="${esc(nm)}">${esc(nm)} <small>${n}×</small></button><span class="wb-mini ab-ic${wishOn(nm)?' on':''}" data-soon-dish="${esc(nm)}" data-c="${esc(cc)}" role="button" aria-label="Önska ${esc(nm)}">💭</span></span>`).join('')}</div></details>`:''}
+    ${!hasR?`<button class="btn pa-w pa-open" data-go="${slug(key)}" data-reopen style="margin-top:6px">Öppna rättens sida ↗</button><p class="hint pa-oh">Öppnas på en egen sida. Bakåt tar dig hit igen.</p>`:''}<button class="btn pa-w" data-close style="margin-top:6px">Stäng</button>`;};
   const histHTML=()=>{const by={};for(const x of list)(by[x.y]=by[x.y]||[]).push(x);const l=list[0];
     return `<div class="pophead"><button data-a="back">‹ Tillbaka</button><div class="ptitle" style="font-size:18px">${esc(name)}</div><button data-close aria-label="Stäng">✕</button></div><p class="muted small" style="margin:-4px 2px 10px">${list.length} ${list.length===1?'gång':'gånger'} · senast ${DAYS3[l.d].toLowerCase()} v. ${l.w} ${l.y}</p><div class="popyr">${Object.keys(by).sort((a,b)=>b-a).map(y=>`<div class="pr"><span class="dn" style="width:38px;font-weight:700;color:var(--head)">${y}</span><span style="display:flex;flex-wrap:wrap;gap:5px">${by[y].map(x=>`<button class="wchip${pk(key,x)}" data-go="v-${x.y}-${x.w}" data-hd="${x.d}" data-hk="${slug(key)}">${DAYS3[x.d].toLowerCase()} v. ${x.w}</button>`).join('')}</span></div>`).join('')}</div>`;};
-  const b2=sheet(mainHTML(),name);if(opt&&opt.top)b2.classList.add('top');const box=b2.querySelector('.sheet');
-  const wire=()=>{wireRecBox(b2);
+  const b2=sheet(mainHTML(),name,true);if(opt&&opt.top)b2.classList.add('top');const box=b2.querySelector('.sheet');
+  const wire=()=>{wireRecBox(b2);{const dv=box.querySelector('.da-vd');if(dv)dv.ontoggle=()=>{varOpen=dv.open;};}
     const re=()=>{box.innerHTML=mainHTML();wire();};
     {const ca=box.querySelector('[data-a=cat]');if(ca)ca.onclick=()=>{catOpen=!catOpen;re();};}
     box.querySelectorAll('[data-setc]').forEach(b=>b.onclick=()=>{setDishCat(key,name,b.dataset.setc);c=b.dataset.setc;catOpen=false;re();toast(name+' är nu '+CATS[c].toLowerCase());});
-    {const f=box.querySelector('[data-a=fav]');if(f)f.onclick=()=>{setRate(key,name,'fav');re();};const k2=box.querySelector('[data-a=kid]');if(k2)k2.onclick=()=>{setKid(key,name,'yum');re();};}
     {const a2=box.querySelector('[data-a=addrec2]');if(a2)a2.onclick=()=>{b2.remove();openRecipeAdd({title:name,forceKey:key});};}
     box.querySelectorAll('[data-var]').forEach(b=>b.onclick=()=>{const vn=b.dataset.var;if(planTarget){b2.remove();planDish(vn,c);}else planDish(vn,c,{back:true,parent:b2,noSoon:true});});
     const so=box.querySelector('[data-a=soon]');if(so)so.onclick=()=>{b2.remove();soonAddU(name,c);};
@@ -184,7 +183,7 @@ function dishAct(name,c,opt){
     const ar=box.querySelector('[data-a=addrec]');if(ar)ar.onclick=()=>{b2.remove();openRecipeForm({src:null,kind:'rec',title:name});};
     const hs=box.querySelector('[data-a=hist]');if(hs)hs.onclick=()=>{box.innerHTML=histHTML();box.scrollTop=0;wire();};
     const bk=box.querySelector('[data-a=back]');if(bk)bk.onclick=()=>{box.innerHTML=mainHTML();wire();};
-    box.querySelectorAll('[data-go]').forEach(x=>x.addEventListener('click',()=>{arkRestore=window.scrollY;document.querySelectorAll('.sheetbg').forEach(z=>z.remove());},true));
+    box.querySelectorAll('[data-go]').forEach(x=>x.addEventListener('click',()=>{arkRestore=window.scrollY;if(curHash()==='arkiv')arkReopen=()=>dishAct(name,c,opt);document.querySelectorAll('.sheetbg').forEach(z=>z.remove());},true));
     const pl=box.querySelector('[data-a=plan]');if(pl)pl.onclick=()=>{if(planTarget){b2.remove();planDish(name,c);}else planDish(name,c,{back:true,parent:b2,noSoon:true});};};
   wire();}
 function popWire(bg){bg.querySelectorAll('[data-pdish]').forEach(b=>b.onclick=()=>dishAct(b.dataset.pdish,b.dataset.c||''));bg.querySelector('.sheet').classList.add('wide');bg.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{arkRestore=window.scrollY;bg.remove();},true));bg.querySelector('.sheet').scrollTop=0;}

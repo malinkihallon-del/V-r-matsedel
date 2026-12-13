@@ -318,7 +318,7 @@ function renderHogtid(v){
   const h=holById(route.id);if(!h){setHeader('Högtid','');v.innerHTML='<div class="card">Den här högtiden finns inte längre.</div>';return;}
   if(!holUndo.length)holLast=JSON.stringify(home.hol);
   holMigAll();
-  const C=holCatList().find(c=>c.L.includes(h));const L=C?C.L:[h];const base=holCatName(h,L);const tyM=holTarget(L);const mem=!h.bd&&h.y<tyM;const hpast=holPast(h)&&!(mem&&holMemEdit);const ro=hpast||!canWrite;
+  const C=holCatList().find(c=>c.L.includes(h));const L=C?C.L:[h];const base=holCatName(h,L);const tyM=holTarget(L);const mem=!h.bd&&h.y<tyM;const hpast=holPast(h)&&!(mem&&holMemEdit);const ro=hpast||!canWrite||simpleOn;
   if(holOccC!==h.ic){holOccName='';holOccC=h.ic;}
   if(holOccH!==h.id){holDet=true;holSub='todo';holMoveMode=false;holOcc='';holOccH=h.id;holMemEdit=false;holFold.clear();if(h.ic==='🎂'){holTab=holTabs(h).g?'gifts':'food';holFold.add('t');holFold.add('c');}else holTab='food';['g','t','c'].forEach(k=>holFold.add(k));(h.gifts||[]).forEach(p=>holFold.add('p:'+p.id));}
   const sub=route.sub==='i'?'i':'';
@@ -349,7 +349,7 @@ function renderHogtid(v){
     else if(!ms.length)out+='<div class="card muted small">Inga tillfällen än.</div>';
     else if(ovOn)out+=holOvHTML(h,ms,hpast,tb);
     else{const sel=holSel(h,ms);selM=sel;
-      if(!hpast){const td=holToday(h);if(td.length)out+=`<div class="nx"><b>Idag att göra</b> · ${td.filter(x=>x.i.done).length} av ${td.length} klara<div class="hl-list" style="margin-top:6px">${td.map(({i})=>holRow(i)).join('')}</div></div>`;}
+      if(!hpast&&!simpleOn){const td=holToday(h);if(td.length)out+=`<div class="nx"><b>Idag att göra</b> · ${td.filter(x=>x.i.done).length} av ${td.length} klara<div class="hl-list" style="margin-top:6px">${td.map(({i})=>holRow(i)).join('')}</div></div>`;}
       const dishes=sel.groups.some(g=>g.k!=='g'&&g.items.length);const src=!dishes&&!ro?holLastSrc(h,L,sel):null;
       if(src&&holPick&&holPick.mid===sel.id)out+=holPickHTML(sel,src);
       else if(src)out+=holStartHTML(sel,src);
@@ -363,7 +363,7 @@ function renderHogtid(v){
           out+=btnH+hintH+holOptHTML(sel,ro)+(tb.g?holGiftCard(h):'');
         }else{out+=btnH+hintH+holOptHTML(sel,ro);}}
     }
-    out+=(()=>{const p=window.__phT||'';window.__phT='';return p;})()+`<div class="hl-foot">${canWrite&&!tb.g&&!bookV?'<button type="button" class="btn small" data-htab="g">🎁 Slå på klappar och planering</button>':''}${canWrite&&holTab==='gifts'&&tb.f&&!bookV?'<button type="button" class="btn small" data-htab="-g">Dölj fliken</button>':''}${canWrite&&!hpast&&selM?`<button type="button" class="btn small" data-hmed="${selM.id}">✎ Ändra tillfälle</button>`:''}${mem&&canWrite?`<button type="button" class="btn small" data-hmemedit>${holMemEdit?'Klar med redigering':'✎ Redigera minne'}</button>`:''}${canWrite&&!hpast&&!mem?'<button type="button" class="btn small" data-himp>📋 Klistra in anteckning</button>':''}${canWrite&&(!mem||holMemEdit)?'<button type="button" class="btn small" data-hedit>✎ Ändra högtid</button>':''}</div>`;
+    out+=(()=>{const p=window.__phT||'';window.__phT='';return p;})()+`<div class="hl-foot">${canWrite&&!simpleOn&&!tb.g&&!bookV?'<button type="button" class="btn small" data-htab="g">🎁 Slå på klappar och planering</button>':''}${canWrite&&holTab==='gifts'&&tb.f&&!bookV?'<button type="button" class="btn small" data-htab="-g">Dölj fliken</button>':''}${canWrite&&!hpast&&selM?`<button type="button" class="btn small" data-hmed="${selM.id}">✎ Ändra tillfälle</button>`:''}${mem&&canWrite?`<button type="button" class="btn small" data-hmemedit>${holMemEdit?'Klar med redigering':'✎ Redigera minne'}</button>`:''}${canWrite&&!hpast&&!mem?'<button type="button" class="btn small" data-himp>📋 Klistra in anteckning</button>':''}${canWrite&&(!mem||holMemEdit)?'<button type="button" class="btn small" data-hedit>✎ Ändra högtid</button>':''}</div>`;
   }
   if(sub!=='i'&&(!hpast||h.shop.length)){const nS=h.shop.filter(x=>!x.done).length;out+=`<div style="height:70px"></div><button type="button" class="hl-fab sm" data-hshopo="1" aria-label="Inköpslista${nS?', '+nS+' kvar':''}">🛒${nS?`<b>${nS}</b>`:''}</button>`;}
   // ett öppet rättkort flyttas med till den nya sidan direkt, så att det inte blinkar till eller tappar det man skrivit

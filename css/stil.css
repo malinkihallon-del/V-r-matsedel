@@ -1932,3 +1932,36 @@ body.hd-slim[data-theme=advent] header.top h1#title{padding-right:124px}
 .hm-t small{font-size:10.5px;color:var(--muted);line-height:1.2}.hm-t.stale{opacity:.65}
 .hm-ih{display:flex;align-items:center;gap:12px}.hm-ih b{font-family:'Fraunces',serif;font-size:19px;display:block}.hm-ih small{color:var(--muted);font-size:12.5px}.hm-ih .hm-ti{width:46px;height:46px}
 .hm-big{display:flex;justify-content:center;margin:16px 0}.hm-big .ir-st{gap:14px}.hm-big .ir-sb{width:46px;height:46px;font-size:24px}.hm-big .ir-q{min-width:100px;font-family:'Fraunces',serif;font-size:26px}
+
+/* ===== Önskeknapp och "Mer" i rättkortet ===== */
+.btn.ab-ic.on{background:var(--soft);border-color:var(--head)}
+.vc-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.wb-mini{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--muted);flex:none;font-size:16px;cursor:pointer}
+.wb-mini.on{color:var(--head);background:var(--soft);border-color:var(--head)}
+
+/* ===== Rättkortet i Statistik: knappar i en rad, små favoritknappar, Varianter hopfällda ===== */
+.da-main{gap:6px}
+.da-main .btn{padding:11px 4px;font-size:14px}
+.da-main .da-plan{width:auto;flex:1.4;margin:0}
+.da-main .btn:first-child{flex:1.4}
+.da-vd{margin:0 0 10px}
+.da-vd>summary{list-style:none;cursor:pointer;color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:4px 2px}
+.da-vd>summary::-webkit-details-marker{display:none}
+.da-vd>summary::after{content:' ›';display:inline-block;transition:transform .2s}
+.da-vd[open]>summary::after{transform:rotate(90deg)}
+.da-vd .da-vars{margin-top:6px}
+.pa-open{background:var(--card);border:1.5px solid var(--head);color:var(--head);font-weight:700}
+.pa-oh{text-align:center;margin:-2px 0 8px;font-size:12.5px}
+.da-vr{display:flex;align-items:center;gap:6px;max-width:100%}
+.da-vr>button{flex:1;min-width:0;text-align:left}
+.da-vars{flex-direction:column;align-items:stretch}
+
+/* ===== Enkelt läge (body.enkel): planering och redigering döljs ===== */
+.ek-fab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;border:0;background:var(--head);color:var(--head-ink,#fff);font-size:24px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(80,45,20,.28);z-index:15;padding:0}
+.ek-fab[hidden]{display:none}
+.ek-fab svg{width:26px;height:26px}
+body.enkel .rk-fab,body.enkel .wc-plan,body.enkel .qehint,body.enkel .abar-tr{display:none!important}
+.wq-tabs{margin:0 0 10px}
+.wq-gh{font-size:12.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:10px 2px 6px}
+.sugrow .sg-t small{display:block;color:var(--muted);font-size:12px;font-weight:600}
+body.enkel .hl-foot,body.enkel .hl-add,body.enkel .hl-cpw,body.enkel .hl-phint{display:none!important}
