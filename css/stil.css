@@ -2094,3 +2094,9 @@ body.rp-edit .rfinline .rfbar.top button.rfb-l{color:#2a2320}
 .omp-day{margin-top:8px}.omp-day>small{color:var(--muted);font-weight:700}
 .omp-hr{display:flex;gap:10px;align-items:center;margin-top:6px}.omp-hr b{font-size:14px}
 .omp-th{border:0;background:none;padding:0;flex:none}
+
+/* Bild i efterhand i dagrutan, och kommentaren synlig på delraden */
+.om-img{display:flex;align-items:center;gap:10px;margin-top:8px}
+.om-imgb{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:700;padding:6px 4px}
+.omp-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.omp-c{font-style:normal;font-size:12.5px;color:var(--muted);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.om-imgadd{display:block;margin-top:4px;border:0;background:transparent;padding:6px 0;font:inherit;font-size:14px;font-weight:700;color:var(--accent);cursor:pointer}

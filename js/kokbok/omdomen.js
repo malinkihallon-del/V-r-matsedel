@@ -38,7 +38,7 @@ function omRowHTML(o,edit){const dt=o.y?addDays(isoMonday(o.y,o.w),o.d):o.at?new
 function omBlockHTML(y,w,d,k,t,mine,x){
   const here=o=>o.y===y&&o.w===w&&o.d===d;const all=omOf(k).filter(o=>!(mine&&o.id===mine.id));
   const L=[...all.filter(here),...all.filter(o=>!here(o))].slice(0,4);
-  return `<div class="om-blk">${L.length?`<div class="om-list">${L.map(o=>omRowHTML(o)).join('')}</div>`:(canWrite?'':'<p class="dsh-no">Inga kommentarer än</p>')}${canWrite?`<div class="rbox">${myRateHTML({y,w,d,k,t})}${kidBtns(k,t)}</div>${mine&&mine.c?`<textarea class="dsh-c" maxlength="500" rows="2" aria-label="Din kommentar">${esc(mine.c)}</textarea>`:'<button type="button" class="dsh-cadd">+ Lägg till kommentar</button>'}${x?ompHTML(y,w,d,k,famOf(t).name||t,x):''}`:''}</div>`;}
+  return `<div class="om-blk">${L.length?`<div class="om-list">${L.map(o=>omRowHTML(o)).join('')}</div>`:(canWrite?'':'<p class="dsh-no">Inga kommentarer än</p>')}${canWrite?`<div class="rbox">${myRateHTML({y,w,d,k,t})}${kidBtns(k,t)}</div>${mine&&mine.c?`<textarea class="dsh-c" maxlength="500" rows="2" aria-label="Din kommentar">${esc(mine.c)}</textarea>`:'<button type="button" class="dsh-cadd">+ Lägg till kommentar</button>'}${omImgHTML(y,w,d,k,t,mine)}${x?ompHTML(y,w,d,k,famOf(t).name||t,x):''}`:''}</div>`;}
 // ----- rättssidan: sammanfattning, mitt omdöme om rätten och historik med alla personers omdömen -----
 const omFilt={};
 const omWhoName=w=>(typeof VEM!=='undefined'&&VEM[w])||w;
@@ -90,7 +90,7 @@ function omPartSave(c,P,patch){let f=omPartMine(c.y,c.w,c.d,P.k,c.pk);
   saveHome('fb',true);}
 function ompBox(N){const c=OMP[N],P=omPartsAll(c);c.P=P;let n=0;
   const rows=P.map((p,i)=>{const f=omPartMine(c.y,c.w,c.d,p.k,c.pk),im=f&&(f.img||[])[0],has=f&&(f.c||im);if(has)n++;
-    return `<button type="button" class="omp-r" data-ompi="${i}">${im?imgTag(im,'omp-i'):'<span class="omp-i omp-0"></span>'}<b>${esc(p.t)}</b><small>${has?'✓ '+[im?'bild':'',f.c?'kommentar':''].filter(Boolean).join(' och '):'Lägg till'}</small></button>`;}).join('');
+    return `<button type="button" class="omp-r" data-ompi="${i}">${im?imgTag(im,'omp-i'):'<span class="omp-i omp-0"></span>'}<span class="omp-t"><b>${esc(p.t)}</b>${f&&f.c?`<em class="omp-c">”${esc(f.c)}”</em>`:''}</span><small>${has?'✓ '+[im?'bild':'',f.c?'kommentar':''].filter(Boolean).join(' och '):'Lägg till'}</small></button>`;}).join('');
   return `<details class="omp" data-omp="${N}"${n?' open':''}><summary>Delar i rätten${P.length?' · '+P.length:''}</summary>${rows}<button type="button" class="omp-add" data-ompadd>+ Lägg till del</button></details>`;}
 function ompHTML(y,w,d,pk,pn,x){OMP[++ompN]={y,w,d,pk,pn,x};return ompBox(ompN);}
 function ompRefresh(N){const old=document.querySelector(`[data-omp="${N}"]`);if(!old)return;const t=document.createElement('div');t.innerHTML=ompBox(N);const nw=t.firstElementChild;if(old.open)nw.open=true;old.replaceWith(nw);}
@@ -116,3 +116,12 @@ function omPartsHTML(g){const KS=aliasFrom(g.key);const L=(home.fb||[]).filter(f
 document.addEventListener('click',e=>{
   const r=e.target.closest('[data-ompi]');if(r){e.preventDefault();const N=r.closest('[data-omp]').dataset.omp,c=OMP[N],P=c&&c.P[+r.dataset.ompi];if(P)ompSheet(N,P);return;}
   const a=e.target.closest('[data-ompadd]');if(a){e.preventDefault();ompAdd(a.closest('[data-omp]').dataset.omp);}});
+// bild på dagens middag i efterhand (från dagrutan): visas som liten bild som går att byta eller ta bort
+function omImgHTML(y,w,d,k,t,mine){const im=mine&&(mine.img||[])[0],a=`data-dimg data-y="${y}" data-w="${w}" data-d="${d}" data-k="${esc(k)}" data-t="${esc(t)}"`;
+  return im?`<div class="om-img"><button type="button" class="omp-th" data-fbp="${esc(mine.id)}" aria-label="Visa bilden">${imgTag(im,'omp-i')}</button><button type="button" class="om-imgb" ${a}>Byt bild</button><button type="button" class="om-imgb" data-dimgx ${a.replace('data-dimg ','')}>Ta bort bilden</button></div>`:`<button type="button" class="om-imgadd" ${a}>+ Lägg till bild</button>`;}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dimg],[data-dimgx]');if(!b||!canWrite)return;e.preventDefault();e.stopPropagation();
+  const y=+b.dataset.y,w=+b.dataset.w,d=+b.dataset.d,k=b.dataset.k,t=b.dataset.t,f0=omMineAt(y,w,d,k,t),old=(f0&&f0.img||[])[0];
+  const refresh=()=>{const sh=b.closest('.dsh-r');if(!sh)return;const t0=document.createElement('div');t0.innerHTML=omImgHTML(y,w,d,k,t,omMineAt(y,w,d,k,t));const old0=b.closest('.om-img')||b;old0.replaceWith(t0.firstElementChild);};
+  const drop=id=>{if(id&&db)db.doc('bilder/'+id).delete().catch(()=>{});};
+  if(b.hasAttribute('data-dimgx')){omSave(y,w,d,k,t,{img:[]});drop(old);refresh();toast('Bilden är borttagen');return;}
+  fbPhoto(id=>{omSave(y,w,d,k,t,{img:[id]});if(old)drop(old);refresh();toast('Bilden är sparad');});},true);
