@@ -49,8 +49,7 @@ function invAll(text){if(!homeOn||!home.inv.length||!text)return [];if(!invIdx)i
 // Varorna som en rätt kan använda: efter namnet och receptets ingredienser. Använd snart först.
 function invUses(name,first){const rc=recOf(famOf(name).key);const L=invAll(name+' '+((rc&&rc.ing)||''));if(first&&!L.includes(first))L.unshift(first);return L.sort((a,b)=>(invIsOld(b)?1:0)-(invIsOld(a)?1:0)).slice(0,4);}
 const invCatOpen=new Set();
-let invTab='frys',invPill='alla',invOpen=true,viewMode='1',homeOn=false;
-homeOn=true;try{homeOn=localStorage.getItem('matsedel-hemma')!=='0';}catch(e){}
+let invTab='frys',invPill='alla',invOpen=true,viewMode='1',homeOn=true;
 try{invOpen=localStorage.getItem('matsedel-inv-open')!=='0';invTab=localStorage.getItem('matsedel-inv-tab')||'frys';if(!INV_LOC[invTab])invTab='frys';viewMode=localStorage.getItem('matsedel-vy')||'1';}catch(e){}
 function isoDay(dt){dt=dt||new Date();return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');}
 function invPut(p,loc){const ex=home.inv.find(x=>x.loc===loc&&x.t.toLowerCase()===p.t.toLowerCase()&&(x.u||'')===(p.u||'')&&(x.p||'')===(p.p||''));

@@ -386,7 +386,7 @@ function parseHash(){
   if(route.tab!=='ideer'&&route.view!=='ratt')planTarget=null;
   editing=null;render();window.scrollTo(0,pendingScroll||0);pendingScroll=null;updateBack();
 }
-function render(){try{applyTheme();}catch(e){}try{if(typeof simpleApply==='function')simpleApply();}catch(e){}document.querySelectorAll('.tapfx,.sheetbg-g').forEach(x=>x.remove());const sy=window.scrollY;const r=render0();if(window.scrollY!==sy)window.scrollTo(0,sy);return r;}
+function render(){try{applyTheme();}catch(e){}document.querySelectorAll('.tapfx,.sheetbg-g').forEach(x=>x.remove());const sy=window.scrollY;const r=render0();if(window.scrollY!==sy)window.scrollTo(0,sy);return r;}
 function render0(){
   if(typeof hdrMenuClear==='function')hdrMenuClear();
   document.body.classList.toggle('lv',route.view==='lista'&&!editing);

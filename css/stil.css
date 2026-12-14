@@ -1956,20 +1956,15 @@ body.hd-slim[data-theme=advent] header.top h1#title{padding-right:124px}
 .da-vr>button{flex:1;min-width:0;text-align:left}
 .da-vars{flex-direction:column;align-items:stretch}
 
-/* ===== Enkelt läge (body.enkel): planering och redigering döljs ===== */
-.ek-fab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;border:0;background:var(--head);color:var(--head-ink,#fff);font-size:24px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(80,45,20,.28);z-index:15;padding:0}
-.ek-fab[hidden]{display:none}
-.ek-fab svg{width:26px;height:26px}
-body.enkel .rk-fab,body.enkel .wc-plan,body.enkel .qehint,body.enkel .abar-tr{display:none!important}
+/* ===== Önskelista: flikar och grupprubriker ===== */
 .wq-tabs{margin:0 0 10px}
 .wq-gh{font-size:12.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:10px 2px 6px}
 .sugrow .sg-t small{display:block;color:var(--muted);font-size:12px;font-weight:600}
-body.enkel .hl-foot,body.enkel .hl-add,body.enkel .hl-cpw,body.enkel .hl-phint{display:none!important}
 
 /* ===== Receptsidan: bilden som sidhuvud, titelkort, flikar och flytande Laga-knapp (body.rp) ===== */
 body.rp header.top{position:absolute;left:0;right:0;top:0;height:0;min-height:0;margin:0;padding:0;background:none;overflow:visible;z-index:25}
 body.rp header.top .deco,body.rp header.top .wave,body.rp header.top h1#title,body.rp header.top .sub{display:none!important}
-body.rp:not(.enkel) header.top #bkBtn{display:none!important}
+body.rp header.top #bkBtn{display:none!important}
 body.rp header.top .wrap{position:absolute;left:0;right:0;top:calc(14px + env(safe-area-inset-top))}
 body.rp header.top .toprow{min-height:0}
 body.rp header.top #backBtn{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.88);color:#2a2320;box-shadow:0 2px 10px rgba(0,0,0,.18)}
@@ -2024,7 +2019,6 @@ body.rp .cv-tags{display:none}
 
 /* Receptsidan: knapparna uppe ligger kvar vid scroll, tydligare Testad och Önska, måttomvandlare bakom en knapp */
 body.rp header.top .wrap{position:fixed;z-index:26}
-body.rp.enkel header.top #bkBtn{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.88);color:#2a2320;box-shadow:0 2px 10px rgba(0,0,0,.18);z-index:26}
 .rp-hero .abar.abar-tr{position:fixed;z-index:26}
 .rp-hero .abar-m{position:fixed}
 body.rp::before{content:'';position:fixed;left:0;right:0;top:0;height:calc(70px + env(safe-area-inset-top));background:var(--bg);border-bottom:1px solid var(--line);z-index:24;opacity:0;pointer-events:none;transition:opacity .18s}
@@ -2040,9 +2034,8 @@ body.rp .rp-sticky{top:calc(70px + env(safe-area-inset-top))}
 body.rp header.top~main{z-index:auto}
 .rp-ic .ab-ic.on{background:color-mix(in srgb,var(--head) 20%,var(--card))}
 
-/* Receptsidan: Passar med, Testad och Önska ser likadana ut, med mjuk färg när de är på. ⋯ finns även i Enkelt läge. */
+/* Receptsidan: Passar med, Testad och Önska ser likadana ut, med mjuk färg när de är på. */
 body.rp #bkBtn{display:none!important}
-body.enkel.rp .rp-hero .abar.abar-tr{display:flex!important}
 .rp-ic .ab-ic,.rp-ic .ab-tst,.rp-ic .ab-tst.un{background:var(--card);border:1px solid var(--line);color:var(--muted)}
 .rp-ic .ab-ic svg{fill:none}
 .rp-ic .ab-ic.on,.rp-ic .ab-tst.ok{background:color-mix(in srgb,var(--head) 15%,var(--card));border-color:transparent;color:var(--head)}
@@ -2219,3 +2212,29 @@ body.hm #hdrMore svg{width:20px;height:20px}
 /* Listor: markering av raden man just öppnat från Idag */
 .lk-flash{animation:lkflash 1.8s ease-out;border-radius:18px}
 @keyframes lkflash{0%{background:var(--soft);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}100%{box-shadow:0 0 0 3px transparent}}
+
+/* ===== Inställningar: kort lista med undersidor (Tema, Vem är du?, Säkerhetskopia) ===== */
+.st-g{margin:16px 4px 7px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.st-list{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.st-row{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.st-row:first-child{border-top:0}
+.st-ic{width:34px;height:34px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.st-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.st-t b{font-size:15px}.st-t small{color:var(--muted);font-size:12.5px;font-weight:600;margin-top:1px}
+.st-ch{color:var(--muted);font-size:20px}
+.st-hint{font-size:12.5px;color:var(--muted);margin:10px 6px;line-height:1.4}
+.st-h2{display:flex;align-items:center;gap:10px}
+.st-back{width:40px;height:40px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);font-size:22px;line-height:1;padding:0 0 3px;flex:none;cursor:pointer}
+.st-tog{width:46px;height:27px;border-radius:99px;border:0;background:#d8cdc0;position:relative;flex:none;padding:0;cursor:pointer;transition:background .2s}
+.st-tog::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s}
+.st-tog.on{background:var(--accent)}.st-tog.on::after{left:22px}
+.st-chips{display:flex;gap:7px;overflow-x:auto;padding:12px 14px 4px;scrollbar-width:none}
+.st-chips button{flex:none;border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer}
+.st-chips button.on{background:var(--head);color:var(--head-ink);border-color:var(--head)}
+.st-vars{display:flex;gap:14px;flex-wrap:wrap;padding:12px 16px 16px}
+.st-v{display:flex;flex-direction:column;align-items:center;gap:5px;width:76px;border:0;background:none;font:inherit;font-size:12px;font-weight:700;color:var(--ink);text-align:center;cursor:pointer}
+.st-v i{width:52px;height:52px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1.5px var(--line);font-style:normal;font-size:22px;line-height:46px}
+.st-v.on i{box-shadow:0 0 0 3px var(--head)}
+.st-prev{margin:14px 0 0;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.st-ph{height:62px;display:flex;align-items:flex-end;padding:10px 14px;background:var(--head);color:var(--head-ink);font:600 18px 'Fraunces',Georgia,serif}
+.st-pc{background:var(--card);padding:10px 14px;font-size:13px;color:var(--muted)}

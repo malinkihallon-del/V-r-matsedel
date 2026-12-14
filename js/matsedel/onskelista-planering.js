@@ -24,7 +24,7 @@ function wishToRec(name,link,note){link=(link||'').trim();note=(note||'').trim()
 function wishSeenTs(){try{return localStorage.getItem('matsedel-wish-seen')||'';}catch(e){return '';}}
 function openWishPopup(){if(meOwner){const m=(home.soon||[]).map(x=>x.at||'').sort().pop();if(m)try{localStorage.setItem('matsedel-wish-seen',m);}catch(e){}}const bg=sheet(`<h2>💭 Önskelistan</h2><div id="soonBox"></div><div class="tagbtns"><button class="btn" data-close>Stäng</button></div>`,'Önskelistan');bg.querySelector('.sheet').classList.add('tall');const box=bg.querySelector('#soonBox');
   const redraw=()=>{box.innerHTML=soonHTML();bindSoon(box,redraw);document.querySelectorAll('[data-wishpop] b').forEach(t=>t.textContent=home.soon.length);};redraw();}
-document.addEventListener('click',e=>{if(e.target.closest('[data-wishpop]')){e.preventDefault();if((canWrite||simpleOn)&&meId&&!meOwner||simpleOn)wishSimple();else{soonOpen.insp=false;soonOpen.wish=false;go('prova');}}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-wishpop]')){e.preventDefault();if(canWrite&&meId&&!meOwner)wishSimple();else{soonOpen.insp=false;soonOpen.wish=false;go('prova');}}});
 function renderProva(v){setHeader('Att prova',home.soon.length+(home.soon.length===1?' rätt':' rätter'));
   const draw=()=>{const y0=window.scrollY;v.innerHTML=soonHTML();
     bindSoon(v,draw);
@@ -290,4 +290,4 @@ function kronPop(Y0,from){
   }
 }
 
-const BK_KEYS=['matsedel-aimodes','matsedel-tema','matsedel-varianter','matsedel-hemma','matsedel-vy','matsedel-inv-open','matsedel-inv-tab'];
+const BK_KEYS=['matsedel-aimodes','matsedel-tema','matsedel-varianter','matsedel-vy','matsedel-inv-open','matsedel-inv-tab'];

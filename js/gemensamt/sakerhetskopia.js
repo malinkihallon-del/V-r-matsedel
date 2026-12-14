@@ -15,19 +15,16 @@ async function exportBackup(){
   catch(e){if(e&&e.code==='declined'){toast('Ingen backup sparades');return false;}if(e&&e.code==='rate_limited'){toast('Vänta lite och försök igen');return false;}}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();done();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);return true;}catch(e){toast('Det gick inte att spara filen här');return false;}
 }
-const STABS=c=>`<div class="gf-sw" style="margin:4px 0 12px"><button type="button" class="${c==='t'?'on':''}" data-stab="t">🎨 Utseende</button><button type="button" class="${c==='b'?'on':''}" data-stab="b">💾 Data och backup</button></div>`;
-const stabBind=(bg,c)=>bg.addEventListener('click',e=>{const t=e.target.closest('[data-stab]');if(!t||t.dataset.stab===c)return;bg.remove();(t.dataset.stab==='t'?openTheme:openBackup)();});
 function openBackup(){
-  const draw=()=>{const S=bkSummary();return `<h2>Inställningar</h2>${STABS('b')}<p class="hint" style="margin:0 2px 6px">Allt ni lagt in sparas i en enda JSON-fil som går att flytta mellan enheter eller återställa när som helst.</p>
-  <div id="vemBox"></div>
+  const draw=()=>{const S=bkSummary();return `${stBack('Säkerhetskopia')}<p class="hint" style="margin:0 2px 6px">Allt ni lagt in sparas i en enda JSON-fil som går att flytta mellan enheter eller återställa när som helst.</p>
   <div id="syBox"></div>
   <p class="small" id="bkLast" style="margin:4px 2px 8px"><b>Senaste backup:</b> ${esc(bkWhen(bkTs()))}</p>
   <button class="btn primary" id="bkExp2" style="width:100%">⬇️ Spara backup nu</button>
   <div class="card" style="margin-top:10px"><div class="small muted">Det här ingår</div><div class="bk-sum"><div><b>${S.weeks}</b>veckomatsedlar</div><div><b>${S.rec}</b>egna recept</div><div><b>${S.rate}</b>betygsatta rätter</div><div><b>${S.hol}</b>högtider · ${S.occ} tillfällen</div></div><div class="small muted">Dessutom önskelista (${S.soon}), hemmalager (${S.inv}), inköpslistor, receptbilder, färgtema och inställningar.</div></div>
 
   <button class="btn" id="bkImp2" style="width:100%;margin-top:8px"${canWrite?'':' disabled'}>⬆️ Återställ från JSON-fil</button><input type="file" id="bkFile2" accept="application/json,.json" hidden>
-  <div id="bkMsg2" class="small" style="margin:8px 2px;min-height:18px"></div><div class="tagbtns"><button class="btn" data-close>Stäng</button></div>`;};
-  const bg=sheet(draw(),'Säkerhetskopia');stabBind(bg,'b');syBox(bg.querySelector('#syBox'));vemBox(bg.querySelector('#vemBox'));
+  <div id="bkMsg2" class="small" style="margin:8px 2px;min-height:18px"></div><div class="tagbtns"></div>`;};
+  const bg=sheet(draw(),'Säkerhetskopia');stBind(bg);syBox(bg.querySelector('#syBox'));
   const bind=()=>{const msg=bg.querySelector('#bkMsg2');
     bg.querySelector('#bkExp2').onclick=async()=>{const b=bg.querySelector('#bkExp2');b.disabled=true;msg.textContent='Samlar ihop allt…';await exportBackup();b.disabled=false;msg.textContent='';};
     const fi=bg.querySelector('#bkFile2');bg.querySelector('#bkImp2').onclick=()=>fi.click();
@@ -50,7 +47,7 @@ function importBackup(data){
       if(hm){mergeExtras(hm);home=hm;invIdx=null;for(const p of ['inv','soon','fest','shop','rate','rec','extra','hid','hol','hcat','lists','tk','tg','ai','fb','wfb'])saveHome(p,true);rateMap=null;}
       let lost=0;
       if(data.bilder&&db)for(const [id,d] of Object.entries(data.bilder))if(/^[\w-]{4,40}$/.test(id)&&typeof d==='string'&&d.startsWith('data:image/')){try{await db.doc('bilder/'+id).set({data:d,at:new Date().toISOString()});imgCache.set(id,d);}catch(e){lost++;}}
-      if(data.settings&&typeof data.settings==='object'){for(const k of BK_KEYS){const v=data.settings[k];if(typeof v==='string'){try{localStorage.setItem(k,v);}catch(e){}}}try{themePref=localStorage.getItem('matsedel-tema')||'auto';variantPref=JSON.parse(localStorage.getItem('matsedel-varianter')||'{}')||{};homeOn=localStorage.getItem('matsedel-hemma')!=='0';viewMode=localStorage.getItem('matsedel-vy')||viewMode;}catch(e){}applyTheme();}
+      if(data.settings&&typeof data.settings==='object'){for(const k of BK_KEYS){const v=data.settings[k];if(typeof v==='string'){try{localStorage.setItem(k,v);}catch(e){}}}try{themePref=localStorage.getItem('matsedel-tema')||'auto';variantPref=JSON.parse(localStorage.getItem('matsedel-varianter')||'{}')||{};viewMode=localStorage.getItem('matsedel-vy')||viewMode;}catch(e){}applyTheme();}
       try{localStorage.setItem('matsedel-bk-ts',new Date().toISOString());}catch(e){}updateBkDot();
       bg.remove();toast(lost?`Backupen är importerad, men ${lost} bilder fick inte plats`:'Backupen är importerad');render();}
     catch(e){msg.textContent=errMsg(e)+` (${i} av ${diff.length} sparade)`;b.disabled=false;}};

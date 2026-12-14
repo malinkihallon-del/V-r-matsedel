@@ -11,7 +11,6 @@ function renderHemma(v){{const seen=new Set();let ch=false;for(const it of home.
         const lead=/^\d/.test(it.t);const num=lead?m[1]:m[2],un=lead?m[2]:m[3],nm=lead?m[3]:m[1];it.p=num.replace('.',',')+' '+un.toLowerCase();it.t=nm.trim().charAt(0).toUpperCase()+nm.trim().slice(1);ch=true;}
       try{localStorage.setItem('matsedel-inv-mig4','1');}catch(e){}}}
   if(ch)saveHome('inv');}
-  if(!homeOn){homeOn=true;try{localStorage.setItem('matsedel-hemma','1')}catch(e){}}
   const L=home.inv.filter(x=>x.loc===invTab);setHeader('🏠 Hemma',home.inv.length?`${L.length} ${L.length===1?'sak':'saker'} i ${HM_LN[invTab]}`:'Frys, kyl och skafferi');
   const cnt={};for(const it of home.inv)cnt[it.loc]=(cnt[it.loc]||0)+1;
   const ago=hmAgo(invTab);

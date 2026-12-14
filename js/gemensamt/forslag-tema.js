@@ -54,22 +54,35 @@ function onSwipe(el,left,right,skip){if(!el)return;let x0=null,y0=0,t0=0;
 function setHomeWeek(y,w,dir){homeWeek={y,w};const th=thuDate(y,w);route.y=th.getFullYear();route.m=th.getMonth();slideDir=dir||'';}
 let slideDir='',chipsLeft=null,calPick=null,calMode='v';try{calMode=localStorage.getItem('matsedel-cal')==='m'?'m':'v';}catch(e){}
 
+// Inställningar: en kort lista med undersidor (Tema, Vem är du?, Säkerhetskopia)
+const stRow=(ic,t,s,a)=>`<button type="button" class="st-row" ${a}><span class="st-ic">${ic}</span><span class="st-t"><b>${t}</b><small>${s}</small></span><span class="st-ch">›</span></button>`;
+const stBack=t=>`<h2 class="st-h2"><button type="button" class="st-back" data-stback aria-label="Tillbaka till Inställningar">‹</button>${t}</h2>`;
+function stBind(bg){bg.addEventListener('click',e=>{if(e.target.closest('[data-stback]')){bg.remove();openTheme();}});}
+function themeLabel(){if(themePref==='auto')return 'Följer årstiden';const x=Object.values(VARIANTS).flat().find(v=>v[0]===document.body.dataset.theme);return x?x[1].replace(/ \(.*\)$/,'')+' · valt av dig':'Valt av dig';}
+function bkSub(){const w=bkWhen(bkTs());return w==='Ingen backup än'?w:'Senast '+w;}
 function openTheme(){
-  const cur=themePref;
-  const vlabel=k=>{const p=variantPref[k];if(!p||p==='rotate')return '↻ växlar varje vecka';const x=(VARIANTS[k]||[]).find(v=>v[0]===p);return x?x[1]:'';};
-  const bg=sheet(`<h2>Inställningar</h2>${STABS('t')}
-  <button class="opt${cur==='auto'?' on':''}" data-t="auto"><span class="e">🗓️</span><span><b>Följ årstiden</b><br><span class="small muted">Temat byts automatiskt efter årstid och växlar mellan varianterna varje vecka. Högtidsdagar går alltid före.</span></span></button>
-  <div class="small muted" style="margin:10px 2px 2px">Eller välj ett tema själv:</div>
-  ${Object.entries(THEMES).map(([k,[e,n]])=>`<div class="thsh">${e} ${n.replace(/tema$/,'')}</div><div class="thg2">${(VARIANTS[k]||[]).map(([vid,vn,col])=>`<button type="button" class="thv${cur===k&&variantPref[k]===vid?' on':''}" data-pickv="${vid}" data-season="${k}" style="--c:${col}"><span class="pv">${VEMO[vid]||e}</span><b>${vn.replace(/ \(.*\)$/,'')}</b></button>`).join('')}</div>`).join('')}
-  <div class="small muted" style="margin-top:8px">Temavalet sparas bara på den här enheten.</div>
-  <div class="small muted st-h">Funktioner</div>
-  <details class="thacc"><summary><span class="e">🌱</span><span class="thn"><b>Enkelt läge</b><span class="small muted">${simpleOn?'På':'Av'} på den här enheten</span></span></summary><div class="thin"><p class="small muted" style="margin-top:0">För dig som bara vill se matsedeln, önska rätter, läsa recept och kolla listor. Planering och redigering döljs. Inget tas bort och du kan stänga av det när du vill.</p><label class="chk"><input type="checkbox" id="simpleTog"${simpleOn?' checked':''}> Använd enkelt läge</label></div></details>
-  <details class="thacc"><summary><span class="e">🏠</span><span class="thn"><b>Hemma-inventering</b><span class="small muted">${homeOn?'På':'Av'} på den här enheten</span></span></summary><div class="thin"><p class="small muted" style="margin-top:0">Håll koll på frys, kyl, skafferi och inköpslista. Appen märker då rätter med det ni har hemma och frågar om saker ska tas bort när ni planerar. Det ni redan skrivit in sparas även när den är avstängd.</p><label class="chk"><input type="checkbox" id="homeTog"${homeOn?' checked':''}> Visa Hemma-fliken i menyn längst ner</label></div></details>
-  `,'Inställningar');stabBind(bg,'t');
-  bg.querySelectorAll('[data-pickv]').forEach(b=>b.onclick=()=>{const k=b.dataset.season;variantPref[k]=b.dataset.pickv;themePref=k;try{localStorage.setItem('matsedel-varianter',JSON.stringify(variantPref));localStorage.setItem('matsedel-tema',themePref)}catch(e){}applyTheme();bg.remove();render();});
-  bg.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{themePref=b.dataset.t;try{localStorage.setItem('matsedel-tema',themePref)}catch(e){}applyTheme();bg.remove();render();});
-  bg.querySelector('#simpleTog').onchange=e=>{bg.remove();simpleSet(e.target.checked);};
-  bg.querySelector('#homeTog').onchange=e=>{homeOn=e.target.checked;try{localStorage.setItem('matsedel-hemma',homeOn?'1':'0')}catch(x){}invIdx=null;seasonPicks=null;render();toast(homeOn?'Hemma är påslaget':'Hemma är avstängt');};
+  const bg=sheet(`<h2>Inställningar</h2>
+  <div class="st-g">Utseende</div><div class="st-list">${stRow('🎨','Tema',esc(themeLabel()),'data-st="tema"')}</div>
+  <div class="st-g">Familj och data</div><div class="st-list">${fbUser?'':stRow('👤','Vem är du?','Den här enheten: '+esc(VEM[meId]||'inte vald'),'data-st="vem"')}${stRow('💾','Säkerhetskopia',esc(bkSub()),'data-st="bk"')}</div>
+  <div class="st-hint">Temat sparas bara på den här enheten.</div>`,'Inställningar');
+  bg.addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;bg.remove();({tema:openThemePage,vem:openVemPage,bk:openBackup})[b.dataset.st]();});
+}
+function openThemePage(){
+  let sea=themePref==='auto'?(document.body.dataset.season||'jul'):themePref;if(!VARIANTS[sea])sea='jul';
+  const bg=sheet(`${stBack('Tema')}<div id="thBody"></div>`,'Tema');stBind(bg);
+  const save=()=>{try{localStorage.setItem('matsedel-varianter',JSON.stringify(variantPref));localStorage.setItem('matsedel-tema',themePref)}catch(e){}applyTheme();render();draw();};
+  const draw=()=>{const auto=themePref==='auto';const body=bg.querySelector('#thBody');
+    body.innerHTML=`<div class="st-list"><div class="st-row st-sw"><span class="st-ic">🗓️</span><span class="st-t"><b>Följ årstiden</b><small>Byts automatiskt. Högtider går alltid före.</small></span><button type="button" class="st-tog${auto?' on':''}" role="switch" aria-checked="${auto}" aria-label="Följ årstiden" id="thAuto"></button></div></div>
+    ${auto?'':`<div class="st-g">Välj själv</div><div class="st-list"><div class="st-chips">${Object.entries(THEMES).map(([k,[e,n]])=>`<button type="button" class="${k===sea?'on':''}" data-se="${k}">${e} ${n.replace(/tema$/,'')}</button>`).join('')}</div><div class="st-vars">${(VARIANTS[sea]||[]).map(([vid,vn,col])=>`<button type="button" class="st-v${themePref===sea&&(variantPref[sea]||(VARIANTS[sea][0]||[])[0])===vid?' on':''}" data-pickv="${vid}"><i style="background:${col}">${VEMO[vid]||''}</i>${esc(vn.replace(/ \(.*\)$/,''))}</button>`).join('')}</div></div>`}
+    <div class="st-prev"><div class="st-ph">${esc(((Object.values(VARIANTS).flat().find(v=>v[0]===document.body.dataset.theme)||[])[1]||'Tema').replace(/ \(.*\)$/,''))}</div><div class="st-pc">Så här ser rubriken ut med temat.</div></div>
+    ${auto?'<div class="st-hint">Med Följ årstiden på växlar appen mellan varianterna varje vecka. Stäng av om du vill välja själv.</div>':''}`;
+    body.querySelector('#thAuto').onclick=()=>{if(themePref==='auto'){themePref=sea;variantPref[sea]=variantPref[sea]||VARIANTS[sea][0][0];}else themePref='auto';save();};
+    body.querySelectorAll('[data-se]').forEach(b=>b.onclick=()=>{sea=b.dataset.se;draw();});
+    body.querySelectorAll('[data-pickv]').forEach(b=>b.onclick=()=>{variantPref[sea]=b.dataset.pickv;themePref=sea;save();});};
+  draw();
+}
+function openVemPage(){
+  const bg=sheet(`${stBack('Vem är du?')}<div id="vemBox"></div>`,'Vem är du?');stBind(bg);vemBox(bg.querySelector('#vemBox'));
 }
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();if(g.hasAttribute('data-rep'))goReplace(g.dataset.go);else go(g.dataset.go);}});
 document.querySelectorAll('.tabbar button').forEach(b=>b.onclick=()=>{histDrop();editing=null;document.querySelectorAll('.sheetbg').forEach(x=>{x._popped=true;x.remove();});if(b.dataset.tab==='vecka'){try{calMode='v';homeWeek={...NOW};wkSel=(today.getDay()+6)%7;wkSelKey=NOW.y+'-'+NOW.w;calPick=null;}catch(e){}}go(b.dataset.tab);});

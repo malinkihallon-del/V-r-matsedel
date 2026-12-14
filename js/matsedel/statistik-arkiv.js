@@ -147,7 +147,7 @@ function recCardBox(name){const k=famOf(name).key;return `<details class="card a
 function wireRecBox(bg){bg.querySelectorAll('[data-toratt]').forEach(b=>b.onclick=()=>{arkRestore=window.scrollY;document.querySelectorAll('.sheetbg').forEach(x=>x.remove());forceRec=true;go(slug(b.dataset.toratt));setTimeout(()=>{forceRec=false;},500);});}
 const chipMarks=()=>{try{return JSON.parse(localStorage.getItem('matsedel-chipmark')||'{}')||{};}catch(e){return {};}};
 const pk=(k,x)=>chipMarks()[slug(k)]===x.y+'-'+x.w+'-'+x.d?' picked':'';
-function dishAct(name,c,opt){const ED=canWrite&&!simpleOn;
+function dishAct(name,c,opt){const ED=canWrite;
   const key=famOf(name).key;const full=allMeals().filter(x=>x.s==='m'&&famOf(mealName(x)).key===key).sort((a,b)=>(b.y*1000+b.w*10+b.d)-(a.y*1000+a.w*10+a.d));
   const oY=opt&&opt.y?opt.y:null;const list=oY?full.filter(x=>x.y===oY):full;
   let catOpen=false,varOpen=false;
