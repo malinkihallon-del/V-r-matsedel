@@ -204,8 +204,7 @@ function openRecipeForm(o){o=o||{};const src=o.src||null;const kind=o.kind||'rec
     if('rfpar' in d){collect();let n=0;S.ing=S.ing.map(x=>{const y=rfParen(x);if(y!==x)n++;return y;});toast(n?n+' rader förenklade':'Inget att ta bort');paint();return;}
     if('rfshort' in d){collect();const f=S.steps;const sh=rfShorten(f);if(sh!==f){S.stepsFull=f;S.steps=sh;}paint();return;}
     if('rforig' in d){collect();S.steps=S.stepsFull||S.steps;S.stepsFull='';paint();return;}
-    if('rfdelrec' in d){const b2=sheet(`<h2>Ta bort ${esc(cur.t)}?</h2><p class="hint">Receptet och bilderna försvinner.</p><div class="tagbtns"><button class="btn" data-close>Avbryt</button><button class="btn primary" id="rfDelOk">Ta bort</button></div>`,'Ta bort');
-      b2.querySelector('#rfDelOk').onclick=()=>{for(const id of cur.img||[])db&&db.doc('bilder/'+id).delete().catch(()=>{});Recipes.remove(cur);b2.remove();bg.remove();toast('Receptet är borttaget');keepScroll(render);};return;}
+    if('rfdelrec' in d){rfDelSheet(cur,()=>{bg.remove();keepScroll(render);});return;}
     if('rfpick' in d){const name=d.rfpick;const ex=recOf(famOf(name).key);collect();if(ex&&recHas(ex)){load(ex,'rec');}else{S.title=name;if(!touch.rv&&catFor(name))S.rvs=[catFor(name)];}autoFill(true);paint();return;}
     if('rfbank' in d){collect();const L=DISH_ART.filter(a=>a[0]!=='Ingen bild');const sg=S.title.trim()?dishPicks(S.title,S.rvs[0]||'').filter(a=>a[0]!=='Ingen bild'):[];const cell=a=>`<button type="button" class="bk-b${artNow()&&artNow()[0]===a[0]?' sel':''}" data-bk="${esc(a[0])}">${artThumb(a)}<span>${esc(a[0])}</span></button>`;
       const b2=sheet(`<h2>Bildbank</h2>${sg.length?`<div class="fl">Förslag för ${esc(S.title.trim())}</div><div class="bk-g">${sg.map(cell).join('')}</div>`:''}<div class="fl">Alla bilder</div><div class="bk-g">${L.map(cell).join('')}</div><div class="tagbtns"><button class="btn" data-bk="__none">Ingen ikon</button><button class="btn" data-close>Stäng</button></div>`,'Bildbank');
@@ -230,3 +229,6 @@ function openRecipeForm(o){o=o||{};const src=o.src||null;const kind=o.kind||'rec
   if(o.prefill){apply(o.prefill,'✨ Receptet är inläst. Kolla att alla steg och ingredienser stämmer.');S.open.ing=false;S.open.steps=false;paint();}
 }
 function openRecPick(after){openRecipeForm({after});}
+// Ta bort ett recept (används av formuläret och av ⋯ på receptsidan)
+function rfDelSheet(cur,done){if(!cur)return;const b2=sheetModal(`<h2>Ta bort ${esc(cur.t)}?</h2><p class="hint">Receptet och bilderna försvinner.</p><div class="tagbtns"><button class="btn" data-close>Avbryt</button><button class="btn primary" id="rfDelOk">Ta bort</button></div>`,'Ta bort');
+  b2.querySelector('#rfDelOk').onclick=()=>{for(const id of cur.img||[])db&&db.doc('bilder/'+id).delete().catch(()=>{});Recipes.remove(cur);b2.remove();toast('Receptet är borttaget');if(done)done();};return b2;}
