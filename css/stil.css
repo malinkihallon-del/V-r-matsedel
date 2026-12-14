@@ -1567,7 +1567,7 @@ body,body[data-theme]{--bg:#F5EEE2;--card:#FFFBF5;--ink:#3A2A20;--muted:#8A7765;
 .ie-card textarea#hin{min-height:40px}
 .hl-ocr .hl-ocd i,.hl-ocr.on .hl-ocd i{box-sizing:border-box;width:20px;height:20px;min-width:20px;aspect-ratio:1;padding:0;line-height:1;border-radius:50%}
 /* Julgranskulorna i sidhuvudet flyttas åt vänster så att de går fria från kugghjulet */
-body[data-season=jul] .deco svg:not(.wide):not(.garland){right:46px}
+body[data-season=jul] .deco svg:not(.wide):not(.garland){right:46px;overflow:visible}
 /* Inklistringsrutan på Nytt recept: rektangel med rundade hörn, även i det infällda kortet */
 .ie-card textarea.ra-in,textarea.ra-in{border:1px solid var(--line);border-radius:12px}
 .hl-ytb{background:var(--head);color:var(--head-ink,#fff);border:1px solid rgba(255,255,255,.28)}
