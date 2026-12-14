@@ -1,8 +1,10 @@
-/* Önska middag: önskelista, favoriter att bläddra bland (med kökfilter) och arkiv */
+/* Önska middag: önskelista med planeringsläge, favoriter att bläddra bland (med kökfilter) och arkiv */
 let onTab='onsk',onKok='',onQ='',onMore=20;const onKeep=new Map(),onOrder=[];// urbockade önskningar står kvar på sin plats tills man lämnar sidan
+let onPM={on:false,sel:null,c:'',from:null,ask:null,reloc:false,viaChip:false,wy:0,ww:0};// planeringsläget
 const ON_KOK={sve:'Husmanskost',ita:'Italienskt',mex:'Tex-Mex',thai:'Thai',indiskt:'Indiskt',japkor:'Asiatiskt',kina:'Asiatiskt',eng:'Brittiskt',usa:'Amerikanskt',fra:'Franskt',medel:'Medelhavet'};
 const onKokOf=g=>ON_KOK[g.k]||'Övrigt';
-function onReset(){onTab='onsk';onKok='';onQ='';onMore=20;onKeep.clear();onOrder.length=0;}
+function onPMReset(){onPM={on:false,sel:null,c:'',from:null,ask:null,reloc:false,viaChip:false,wy:NOW.y,ww:NOW.w};}
+function onReset(){onTab='onsk';onKok='';onQ='';onMore=20;onKeep.clear();onOrder.length=0;onPMReset();}
 function onOrderSync(){for(const x of (home.soon||[]).filter(soonIsWish)){const k=x.t.toLowerCase();if(!onOrder.includes(k))onOrder.push(k);}}
 const onSub=x=>[x.by&&!fbMine(x.by)?fbNm(x.by)+' önskar':'',x.src==='ai'?'Förslag från planeraren':x.sn||'',x.note||''].filter(Boolean).join(' · ');
 function onskaCardHTML(){return `<button type="button" class="on-card" data-onska><span class="on-ic">💡</span><span class="on-t"><b>Önska middag</b><small>Bläddra bland rätter vi lagat och önska</small></span><span class="on-ch">›</span></button>`;}
@@ -12,21 +14,26 @@ function onDishes(){
 }
 // närmaste kommande dag då rätten står i matsedeln
 function onPlannedMap(){const m=new Map();const nk=NOW.y*100+NOW.w,td=isoDay();
-  for(const x of allMeals()){if(x.s!=='m'||x.y*100+x.w<nk)continue;const iso=isoDay(addDays(isoMonday(x.y,x.w),x.d));if(iso<td)continue;const k=famOf(mealName(x)).key;const o=m.get(k);if(!o||iso<o.iso)m.set(k,{iso,y:x.y,w:x.w,d:x.d});}
+  for(const W of allWeeks()){if(W.y*100+W.w<nk)continue;for(const x of W.m){if(x[1]!=='m'||!x[2]||!x[2].trim())continue;const iso=isoDay(addDays(isoMonday(W.y,W.w),x[0]));if(iso<td)continue;const k=famOf(x[2]).key;const o=m.get(k);if(!o||iso<o.iso)m.set(k,{iso,y:W.y,w:W.w,d:x[0]});}}
   return m;}
 const onDayLbl=p=>{const d=addDays(isoMonday(p.y,p.w),p.d);return DAYN[p.d].slice(0,3)+' '+d.getDate()+' '+MONS[d.getMonth()].toLowerCase().slice(0,3);};
 function onRow(t,c,sub,id,pm){const x=id?home.soon.find(z=>z.id===id):null;const on=id?!!(x&&soonIsWish(x)):wishOn(t);
   const p=on&&canWrite&&pm?pm.get(famOf(t).key):null;
-  const pill=p?`<button type="button" class="on-pl" data-onweek="${p.y}-${p.w}">📅 ${esc(onDayLbl(p))}</button>`:'';
-  const cal=on&&canWrite&&!p&&pm?`<button type="button" class="on-cal" data-onplan="${esc(t)}" data-c="${esc(c||'')}" aria-label="Planera in ${esc(t)}">📅</button>`:'';
-  return `<div class="on-row${p?' pl':''}">${dartHTML(t,c||'','wr-art')}<div class="on-dt"><b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:''}${pill}</div><button type="button" class="on-w${on?' d':''}" data-onw="${esc(t)}" data-c="${esc(c||'')}"${id?` data-id="${id}"`:''}>${on?'✓ Önskad':'Önska'}</button>${cal}</div>`;}
+  const pick=onPM.on&&on&&canWrite&&!p;const isSel=onPM.sel&&onPM.sel.toLowerCase()===t.toLowerCase();
+  const right=p?`<button type="button" class="on-pd" data-onchg="${esc(t)}" data-c="${esc(c||'')}" data-p="${p.y}-${p.w}-${p.d}" aria-label="Ändra dag för ${esc(t)}">📅 ${esc(onDayLbl(p))}</button>`
+    :`<button type="button" class="on-st${on?' on':''}" data-onw="${esc(t)}" data-c="${esc(c||'')}"${id?` data-id="${id}"`:''} aria-label="${on?'På önskelistan, tryck för att ta bort':'Lägg på önskelistan'}" aria-pressed="${on}">${ABAR_LAMP}</button>`;
+  return `<div class="on-row${p?' pl':''}${pick?' pick':''}${isSel?' sel':''}"${pick?` data-onpick="${esc(t)}" data-c="${esc(c||'')}"`:''}>${pick?'<span class="on-radio"></span>':''}${dartHTML(t,c||'','wr-art')}<div class="on-dt"><b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>${pick?'':right}</div>`;}
 function onKokChips(all){const cnt=new Map();for(const g of all)cnt.set(onKokOf(g),(cnt.get(onKokOf(g))||0)+1);
   const ks=[...cnt.entries()].sort((a,b)=>(a[0]==='Övrigt')-(b[0]==='Övrigt')||b[1]-a[1]).map(e=>e[0]);
   return `<div class="on-chips on-kok"><button type="button" class="chip${onKok?'':' on'}" data-onkok="">Alla</button>${ks.map(k=>`<button type="button" class="chip${onKok===k?' on':''}" data-onkok="${esc(k)}">${esc(k)}</button>`).join('')}</div>`;}
+function onWishRows(){onOrderSync();const m=new Map();for(const x of (home.soon||[]).filter(soonIsWish))m.set(x.t.toLowerCase(),{t:x.t,c:x.c,sub:onSub(x),id:x.id});for(const [k,o] of onKeep)if(!m.has(k))m.set(k,o);
+  return onOrder.filter(k=>m.has(k)).map(k=>m.get(k));}
 function onListHTML(){
-  if(onTab==='onsk'){onOrderSync();const m=new Map();for(const x of (home.soon||[]).filter(soonIsWish))m.set(x.t.toLowerCase(),{t:x.t,c:x.c,sub:onSub(x),id:x.id});for(const [k,o] of onKeep)if(!m.has(k))m.set(k,o);
-    const rows=onOrder.filter(k=>m.has(k)).map(k=>m.get(k));const pm=canWrite?onPlannedMap():null;
-    return rows.length?rows.map(o=>onRow(o.t,o.c,o.sub,o.id,pm)).join(''):`<p class="hint">Önskelistan är tom. Tryck Önska på en rätt så hamnar den här.</p>`;}
+  if(onTab==='onsk'){const rows=onWishRows();const pm=canWrite?onPlannedMap():null;
+    if(!rows.length)return `<p class="hint">Önskelistan är tom. Tryck på stjärnan vid en rätt så hamnar den här.</p>`;
+    const isP=o=>{const x=o.id?home.soon.find(z=>z.id===o.id):null;return !!pm&&!!x&&soonIsWish(x)&&pm.has(famOf(o.t).key);};
+    const free=rows.filter(o=>!isP(o)),done=rows.filter(isP);const R=a=>a.map(o=>onRow(o.t,o.c,o.sub,o.id,pm)).join('');
+    return done.length?(free.length?`<div class="on-sec">Önskade</div>${R(free)}`:'')+`<div class="on-sec">Inplanerade</div>${R(done)}`:R(free);}
   const q=onQ.trim().toLowerCase();
   const all=onDishes().filter(g=>(!onKok||onKokOf(g)===onKok)&&(!q||g.t.toLowerCase().includes(q)));
   if(!all.length)return `<p class="hint">${q?'Inga rätter matchar sökningen.':'Inga rätter här än. Betygsätt middagar så dyker de upp.'}</p>`;
@@ -35,25 +42,88 @@ function onListHTML(){
 }
 function onUnwish(x){onKeep.set(x.t.toLowerCase(),{t:x.t,c:x.c,sub:onSub(x),id:(x.wf||x.src||x.link)?x.id:''});
   if(x.wf||x.src||x.link){delete x.w;delete x.wf;delete x.by;delete x.at;}else home.soon=home.soon.filter(z=>z!==x);saveHome('soon',true);}
+
+// ----- planeringsläget
+const onWk=(y,w)=>{const W=getWeek(y,w);return W?{m:W.m.map(a=>[...a]),n:{...(W.n||{})},tag:W.tag,f:W.f}:{m:[],n:{},tag:'',f:{}};};
+const onSame=(a,b)=>a.length===b.length&&a.every((r,i)=>JSON.stringify(r)===JSON.stringify(b[i]));
+// lägger rätten på en dag. from = rad som flyttas från en annan dag. mode: add | replace
+async function onPlace(name,c,ty,tw,td,mode,from){
+  const snaps=[[ty,tw,onWk(ty,tw)]];if(from&&!(from.y===ty&&from.w===tw))snaps.push([from.y,from.w,onWk(from.y,from.w)]);
+  if(from){const W0=onWk(from.y,from.w);const m0=W0.m.filter(x=>!(x[0]===from.row[0]&&x[1]===from.row[1]&&x[2]===from.row[2]));await writeWeek(from.y,from.w,m0,W0.n,W0.tag,W0.f);}
+  const W1=onWk(ty,tw);let m=W1.m;if(mode==='replace')m=m.filter(x=>!(x[0]===td&&x[1]==='m'));
+  const row=from?[...from.row]:[td,'m',name,c||guessCat(name),'','',[],[],[],'',''];row[0]=td;row[1]='m';m.push(row);sortM(m);
+  await writeWeek(ty,tw,m,W1.n,W1.tag,W1.f);
+  return async()=>{for(const [y,w,W] of snaps)await writeWeek(y,w,W.m,W.n,W.tag,W.f);};}
+function onDockHTML(){
+  if(!onPM.on)return '';
+  if(onPM.ask){const a=onPM.ask;const nm=onPM.sel;
+    return `<div class="on-dock"><h4>${esc(DAYN[a.d])} ${a.dn} har redan en middag</h4><div class="on-ex">${esc(a.names.join(' / '))}</div>
+    <button type="button" class="on-q p" data-ask="replace">Ersätt med ${esc(nm)}<small>${esc(a.names[0])} tas bort ur veckan</small></button>
+    <button type="button" class="on-q" data-ask="add">Lägg till som extra måltid<small>Båda står kvar på dagen</small></button>
+    <button type="button" class="on-q" data-ask="reloc">Flytta ${esc(a.names[0])} till en annan dag<small>Du väljer dag direkt efter</small></button>
+    <button type="button" class="on-lnk" data-ask="">Avbryt</button></div>`;}
+  if(!onPM.sel)return `<div class="on-dock"><h4>Planera in</h4><div class="on-ex">Välj en rätt i listan ovan</div><div class="on-foot"><button type="button" class="on-fb p" data-onclar>Klar</button></div></div>`;
+  const {wy,ww}=onPM;const W=getWeek(wy,ww);const mon=isoMonday(wy,ww);const td=isoDay();const f=onPM.from;const pd=onPM.pend;
+  const pdDay=pd&&pd.t==='day'?pd:null;
+  const hint=pd?(pd.t==='rm'?`${esc(onPM.sel)} tas bort ur matsedeln. Önskan finns kvar i listan.`:`${esc(onPM.sel)} ${f?'flyttas':'läggs'} på ${DAYN[pd.d].toLowerCase()} ${addDays(isoMonday(pd.y,pd.w),pd.d).getDate()} ${MONS[addDays(isoMonday(pd.y,pd.w),pd.d).getMonth()].toLowerCase().slice(0,3)}.`):'';
+  const foot=`<div class="on-foot"><button type="button" class="on-fb" data-onavb>Avbryt</button><button type="button" class="on-fb p" data-onok${pd?'':' disabled'}>Bekräfta</button></div>`;
+  return `<div class="on-dock"><h4>${f?'Flytta':'Planera in'} <b>${esc(onPM.sel)}</b></h4>
+  <div class="mv-nav"><button type="button" class="calarr" data-onwk="-1" aria-label="Föregående vecka"${wy*100+ww>NOW.y*100+NOW.w?'':' disabled'}>‹</button><b>Vecka ${ww}</b><button type="button" class="calarr" data-onwk="1" aria-label="Nästa vecka">›</button></div>
+  <div class="on-days">${[0,1,2,3,4,5,6].map(d=>{const dt=addDays(mon,d);const here=f&&f.y===wy&&f.w===ww&&f.d===d;const ms=W?W.m.filter(x=>x[0]===d&&x[1]==='m').map(x=>x[2]):[];
+    return `<button type="button" class="on-d${ms.length?' occ':''}${here?' here':''}${pdDay&&pdDay.d===d&&pdDay.y===wy&&pdDay.w===ww?' pend':''}" data-onday="${d}"${isoDay(dt)<td&&!here?' disabled':''}><span>${DAYN[d].slice(0,3)}</span><b>${dt.getDate()}</b><small>${esc(ms.length?ms[0]:'ledig')}</small></button>`;}).join('')}</div>
+  <div class="on-mid"><div class="on-dh">${hint}</div>
+  ${f?`<button type="button" class="on-lnk${pd&&pd.t==='rm'?' pend':''}" data-onrm>Ta bort från matsedeln</button>`:''}</div>${foot}</div>`;}
 function renderOnska(v){
   setHeader('Önska middag','Bläddra och önska');
+  if(!onPM.wy)onPMReset();
   const draw=()=>{const y0=window.scrollY;
+    const pm=canWrite&&onTab==='onsk'?onPlannedMap():null;
+    const hasFree=!!pm&&onWishRows().some(o=>{const x=o.id?home.soon.find(z=>z.id===o.id):null;return x&&soonIsWish(x)&&!pm.has(famOf(o.t).key);});
+    const showPlan=canWrite&&onTab==='onsk'&&(hasFree||onPM.on);
     v.innerHTML=`<div class="segtabs"><button type="button" class="seg${onTab==='onsk'?' on':''}" data-ontab="onsk">Önskelistan</button><button type="button" class="seg${onTab==='lagat'?' on':''}" data-ontab="lagat">Våra favoriter</button><button type="button" class="seg${onTab==='ark'?' on':''}" data-ontab="ark">Arkiv</button></div>
     ${onTab==='lagat'?`${onKokChips(onDishes())}
     <input class="on-s" id="onQ" type="search" placeholder="Sök, t.ex. lax eller gryta" value="${esc(onQ)}" autocomplete="off" enterkeyhint="search">`:''}
-    ${onTab==='onsk'?'<button type="button" class="on-own" data-onown>＋ Egen önskan</button>':''}
+    ${onTab==='onsk'?`<div class="on-bar"><button type="button" class="on-own" data-onown>＋ Egen önskan</button>${showPlan?`<button type="button" class="on-planb${onPM.on?' on':''}" data-onplanmode>📅 Planera</button>`:''}</div>`:''}
+
     ${onTab==='ark'?'<div id="onArk" class="on-ark"></div>':`<div id="onList">${onListHTML()}</div>`}
-    `;
+    ${onPM.on?'<div class="on-spacer"></div>':''}
+    <div id="onDock">${onDockHTML()}</div>`;
     if(onTab==='ark'){renderArkiv(v.querySelector('#onArk'));setHeader('Önska middag','Bläddra och önska');}
     window.scrollTo(0,y0);};
-  const redrawList=()=>{v.querySelector('#onList').innerHTML=onListHTML();};
+  const redrawList=()=>{if(v.querySelector('#onList'))draw();};
+  const finish=(undo,msg)=>{onPM.sel=null;onPM.from=null;onPM.ask=null;onPM.pend=null;onPM.reloc=false;if(onPM.viaChip){onPM.on=false;onPM.viaChip=false;}
+    if(undo)toastUndo(msg,async()=>{try{await undo();}catch(e){toast(errMsg(e));}keepScroll(render);});
+    keepScroll(render);};
+  const place=async(mode,relocFrom)=>{const {sel,c,from}=onPM;const {wy,ww}=onPM;const d=onPM.ask?onPM.ask.d:onPM.pendDay;
+    try{const undo=await onPlace(sel,c,wy,ww,d,mode,from);const lbl=`${sel} lagd på ${DAYN[d].toLowerCase()} v. ${ww}`;
+      if(relocFrom){onPM.sel=relocFrom[2];onPM.c=relocFrom[3]||'';onPM.from=null;onPM.ask=null;onPM.reloc=true;onPM.viaChip=false;
+        toastUndo(lbl,async()=>{try{await undo();}catch(e){toast(errMsg(e));}onPM.sel=null;onPM.reloc=false;keepScroll(render);});keepScroll(render);}
+      else finish(undo,lbl);}
+    catch(e){toast(errMsg(e));}};
   v.onclick=e=>{const t=e.target;let b;
-    if(b=t.closest('[data-ontab]')){onTab=b.dataset.ontab;onMore=20;draw();return;}
+    if(b=t.closest('[data-ontab]')){onTab=b.dataset.ontab;onMore=20;onPMReset();draw();return;}
     if(b=t.closest('[data-onkok]')){onKok=b.dataset.onkok;onMore=20;draw();return;}
-    if(t.closest('[data-onmore]')){onMore+=20;redrawList();return;}
-    if(b=t.closest('[data-onweek]')){go('v-'+b.dataset.onweek);return;}
-    if(b=t.closest('[data-onplan]')){openPlanPicker(b.dataset.onplan,b.dataset.c||'',{noSoon:true});return;}
-    if(t.closest('[data-onown]')){wishSimple();const bg=[...document.querySelectorAll('.sheetbg')].pop();if(bg){const r=bg.remove;bg.remove=function(){r.call(this);if(v.querySelector('#onList'))redrawList();};}return;}
+    if(t.closest('[data-onmore]')){onMore+=20;draw();return;}
+    if(t.closest('[data-onplanmode]')){if(onPM.on)onPMReset();else{onPMReset();onPM.on=true;}draw();return;}
+    if(t.closest('[data-onclar]')){onPMReset();draw();return;}
+    if(t.closest('[data-onavb]')){if(onPM.viaChip){onPMReset();}else{onPM.sel=null;onPM.from=null;onPM.ask=null;onPM.pend=null;onPM.reloc=false;}draw();return;}
+    if(b=t.closest('[data-onpick]')){onPM.sel=b.dataset.onpick;onPM.c=b.dataset.c||'';onPM.from=null;onPM.ask=null;onPM.pend=null;onPM.reloc=false;draw();return;}
+    if(t.closest('[data-onok]')){const pd=onPM.pend;if(!pd)return;
+      if(pd.t==='rm'){const f=onPM.from;if(!f)return;(async()=>{try{const snap=onWk(f.y,f.w);const m0=snap.m.filter(x=>!(x[0]===f.row[0]&&x[1]===f.row[1]&&x[2]===f.row[2]));await writeWeek(f.y,f.w,m0,snap.n,snap.tag,snap.f);
+        const nm=onPM.sel;finish(async()=>{await writeWeek(f.y,f.w,snap.m,snap.n,snap.tag,snap.f);},nm+' borttagen ur matsedeln');}catch(er){toast(errMsg(er));}})();return;}
+      onPM.wy=pd.y;onPM.ww=pd.w;onPM.pendDay=pd.d;const W=getWeek(pd.y,pd.w);const ex=W?W.m.filter(x=>x[0]===pd.d&&x[1]==='m'):[];
+      if(!ex.length){place('add');return;}
+      onPM.ask={d:pd.d,dn:addDays(isoMonday(pd.y,pd.w),pd.d).getDate(),names:ex.map(x=>x[2]),first:ex[0]};draw();return;}
+    if(b=t.closest('[data-onchg]')){const [py,pw,pd]=b.dataset.p.split('-').map(Number);const key=famOf(b.dataset.onchg).key;const W=getWeek(py,pw);
+      const row=W&&W.m.find(x=>x[0]===pd&&x[1]==='m'&&famOf(x[2]).key===key);if(!row){toast('Hittade inte rätten i veckan');return;}
+      onPM={on:true,sel:b.dataset.onchg,c:b.dataset.c||'',from:{y:py,w:pw,d:pd,row},ask:null,pend:null,reloc:false,viaChip:!onPM.on,wy:py,ww:pw};draw();return;}
+    if(b=t.closest('[data-onwk]')){const n=nextWeeks(2,{y:onPM.wy,w:onPM.ww});if(+b.dataset.onwk>0){onPM.wy=n[1].y;onPM.ww=n[1].w;}else if(onPM.wy*100+onPM.ww>NOW.y*100+NOW.w){if(onPM.ww>1)onPM.ww--;else{onPM.wy--;onPM.ww=weeksInYear(onPM.wy);}}draw();return;}
+    if(b=t.closest('[data-onday]')){const d=+b.dataset.onday;const f=onPM.from;if(f&&f.y===onPM.wy&&f.w===onPM.ww&&f.d===d)return;
+      onPM.pend={t:'day',d,y:onPM.wy,w:onPM.ww};draw();return;}
+    if(b=t.closest('[data-ask]')){const a=b.dataset.ask;if(!a){onPM.ask=null;draw();return;}
+      const first=onPM.ask&&onPM.ask.first;if(a==='reloc'){place('replace',first);return;}place(a);return;}
+    if(t.closest('[data-onrm]')){if(!onPM.from)return;onPM.pend={t:'rm'};draw();return;}
+    if(t.closest('[data-onown]')){wishSimple();const bg=[...document.querySelectorAll('.sheetbg')].pop();if(bg){const r=bg.remove;bg.remove=function(){r.call(this);if(v.querySelector('#onList'))draw();};}return;}
     if(b=t.closest('[data-onw]')){const n=b.dataset.onw,id=b.dataset.id;
       const x=id?home.soon.find(z=>z.id===id):home.soon.find(z=>z.t.toLowerCase()===n.toLowerCase());
       onOrderSync();

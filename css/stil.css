@@ -2270,3 +2270,60 @@ body.hm #hdrMore svg{width:20px;height:20px}
 .on-row.pl{opacity:.62;border:1.5px dashed #cdb89f;background:transparent}
 /* Vecka/Månad-reglaget sitter nederst inuti rutan */
 .calrow.in{margin:12px 12px 12px}.calrow.in .calseg{width:100%}
+.on-pb{display:flex;flex-direction:column;align-items:center;gap:0;line-height:1.15;background:color-mix(in srgb,var(--head) 14%,var(--card));color:var(--head)}
+.on-pb small{font-size:11.5px;font-weight:700;opacity:.9}
+.mv-nav{display:flex;align-items:center;justify-content:center;gap:16px;margin:0 0 6px}.mv-nav b{font-family:'Fraunces',Georgia,serif;font-size:17px}
+.mv-nav .calarr:disabled{opacity:.3}
+.mv-r{display:flex;align-items:center;gap:12px;width:100%;margin-top:6px;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:11px 14px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.mv-r:disabled{opacity:.4;cursor:default}
+.mv-r.cur{border-color:var(--head);background:color-mix(in srgb,var(--head) 10%,var(--card))}
+.mv-d{flex:none;width:52px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.mv-m{flex:1;min-width:0;font-weight:700;font-size:15px}.mv-m i{font-weight:600;color:var(--muted)}
+.mv-h{flex:none;font-size:11.5px;font-weight:800;color:var(--head)}
+.mv-panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 12px 14px;margin:6px 0 0}
+.mv-act{display:flex;gap:8px;margin-top:10px}.mv-act .btn{flex:1;justify-content:center}
+/* Önska middag: planeringsläge */
+.on-bar{display:flex;align-items:center;justify-content:space-between;margin:10px 0 2px}.on-bar .on-own{margin:0}
+.on-planb{border:1.5px solid var(--head);background:none;color:var(--head);border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.on-planb.on{background:var(--head);color:var(--head-ink,#fff)}
+.on-mode{display:flex;align-items:center;gap:10px;margin:10px 0 0;border-radius:18px;padding:10px 14px;font-weight:700;font-size:14px;background:color-mix(in srgb,var(--head) 10%,var(--card));border:1px solid color-mix(in srgb,var(--head) 28%,var(--line));color:var(--head)}
+.on-mode button{margin-left:auto;border:0;border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:800;background:var(--head);color:var(--head-ink,#fff);cursor:pointer}
+.on-row.pick{cursor:pointer;border-width:1.5px}
+.on-row.sel{border-color:var(--head);box-shadow:0 0 0 3px color-mix(in srgb,var(--head) 18%,transparent)}
+.on-radio{width:22px;height:22px;border-radius:50%;border:2px solid #cdb89f;flex:none}.on-row.sel .on-radio{border-color:var(--head);background:var(--head);box-shadow:inset 0 0 0 4px var(--card)}
+.on-pd{flex:none;border:0;border-radius:999px;padding:9px 14px;font:inherit;font-size:13.5px;font-weight:800;background:color-mix(in srgb,var(--head) 14%,var(--card));color:var(--head);cursor:pointer;white-space:nowrap}
+.on-row.pl{opacity:1;border:1.5px dashed #cdb89f;background:transparent}
+.on-row.pl .dart,.on-row.pl .on-dt{opacity:.62}
+.on-spacer{height:300px}
+.on-dock{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));z-index:16;background:var(--card);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:12px 12px 14px;box-shadow:0 -6px 20px rgba(40,25,20,.14)}
+.on-dock h4{margin:0 0 6px 4px;font-size:13px;font-weight:800;color:var(--muted)}.on-dock h4 b{color:var(--ink)}
+.on-ex{font:600 17px 'Fraunces',Georgia,serif;margin:0 4px 10px}
+.on-days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.on-d{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:7px 0 6px;text-align:center;font:inherit;color:var(--ink);cursor:pointer;min-width:0}
+.on-d span{display:block;font-size:10.5px;font-weight:800;color:var(--muted);text-transform:uppercase}.on-d b{display:block;font-size:16px}
+.on-d small{display:block;font-size:9.5px;font-weight:700;color:var(--muted);height:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 2px}
+.on-d.occ{background:var(--soft)}.on-d.here{border-color:var(--head);background:color-mix(in srgb,var(--head) 14%,var(--card))}.on-d:disabled{opacity:.4;cursor:default}
+.on-dh{font-size:12.5px;color:var(--muted);margin:8px 4px 0;font-weight:600}
+.on-lnk{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px 4px;margin-top:2px}
+.on-q{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:11px 14px;margin-bottom:7px;font:inherit;font-size:14.5px;font-weight:800;color:var(--ink);cursor:pointer}
+.on-q.p{background:var(--head);border-color:var(--head);color:var(--head-ink,#fff)}
+.on-q small{display:block;font-weight:600;font-size:12px;opacity:.8;margin-top:1px}
+.on-sec{margin:16px 4px 2px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.on-st{flex:none;position:relative;width:44px;height:44px;margin:0;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:background .18s,color .18s,transform .12s}
+.on-st svg{width:22px;height:22px;fill:none}.on-st:active{transform:scale(.92)}
+.on-st.on{background:color-mix(in srgb,var(--head) 15%,var(--card));border-color:transparent;color:var(--head)}.on-st.on svg{fill:currentColor}
+.on-spacer{height:430px}
+.on-dock{padding:16px 14px 16px}
+.on-dock h4{font-size:14px}
+.on-d{padding:12px 0 10px}.on-d b{font-size:18px}.on-d small{font-size:10px;height:13px}
+.mv-nav{margin:6px 0 10px}.mv-nav b{font-size:19px}
+.on-foot{display:flex;gap:10px;margin-top:14px}
+.on-fb{flex:1;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:14px 10px;font:inherit;font-size:16px;font-weight:800;color:var(--ink);cursor:pointer}
+.on-fb.p{background:var(--head);border-color:var(--head);color:var(--head-ink,#fff)}
+
+/* Önska middag: bekräfta innan något ändras */
+.on-d.pend{border-color:var(--accent,var(--head));background:color-mix(in srgb,var(--accent,var(--head)) 18%,var(--card));box-shadow:0 0 0 2px color-mix(in srgb,var(--accent,var(--head)) 35%,transparent)}
+.on-lnk.pend{color:var(--ink);font-weight:800}
+.on-fb:disabled{opacity:.45;cursor:default}
+.on-mid{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px}
+.on-mid .on-dh{flex:1;margin:0}.on-mid .on-lnk{margin:0;margin-left:auto;white-space:nowrap}
