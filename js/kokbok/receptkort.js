@@ -13,7 +13,7 @@ function dishVks(k){const g=groupDishes(allMeals().filter(x=>x.s!=='l')).find(z=
 // namnet räknas som variant om rätten faktiskt lagats under det
 function rateVk(k,t){const v=vkOf(t);return dishVks(k).includes(v)?v:'';}
 function rateVal(k,vk){const it=rateItem(k);if(!it)return {r:'',kid:''};const o=vk?(it.vars&&it.vars[vk])||{}:it.vars?{r:it.r0,kid:it.kid0}:it;return {r:o.r||'',kid:o.kid||''};}
-function rateKeep(it){return !!(it.r||it.kid||it.c||it.vars);}
+function rateKeep(it){return !!(it.r||it.kid||it.c||it.vars||it.nf);}
 // sammanväg: en bra variant räcker, "inte igen" för hela rätten först när alla varianter fått det
 function rateRoll(it){if(!it.vars)return;const V=Object.values(it.vars);if(!V.length){it.r=it.r0||'';it.kid=it.kid0||'';delete it.vars;delete it.r0;delete it.kid0;return;}
   const has=r=>V.some(v=>v.r===r);const allNo=()=>{const L=dishVks(it.k);return L.length>0&&L.every(x=>it.vars[x]&&it.vars[x].r==='no');};

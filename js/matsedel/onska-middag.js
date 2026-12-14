@@ -11,7 +11,7 @@ const onSub=x=>[x.by&&!fbMine(x.by)?fbNm(x.by)+' önskar':'',x.src==='ai'?'Förs
 function onskaCardHTML(){return `<button type="button" class="on-card" data-onska><span class="on-ic">💡</span><span class="on-t"><b>Önska middag</b><small>Bläddra bland rätter vi lagat och önska</small></span><span class="on-ch">›</span></button>`;}
 function onDishes(){
   const rk={fav:0,ok:1};
-  return mainGroups().filter(g=>okSuggest(g)&&(rateOf(g.key)==='fav'||rateOf(g.key)==='ok')).sort((a,b)=>rk[rateOf(a.key)]-rk[rateOf(b.key)]||b.n-a.n||a.t.localeCompare(b.t,'sv'));
+  return mainGroups().filter(g=>okSuggest(g)&&!(rateItem(g.key)||{}).nf&&(rateOf(g.key)==='fav'||rateOf(g.key)==='ok')).sort((a,b)=>rk[rateOf(a.key)]-rk[rateOf(b.key)]||b.n-a.n||a.t.localeCompare(b.t,'sv'));
 }
 // närmaste kommande dag då rätten står i matsedeln
 function onPlannedMap(){const m=new Map();const nk=NOW.y*100+NOW.w,td=isoDay();
@@ -30,11 +30,22 @@ function onKokChips(all){const cnt=new Map();for(const g of all)cnt.set(onKokOf(
 function onWishRows(){onOrderSync();const m=new Map();for(const x of (home.soon||[]).filter(soonIsWish))m.set(x.t.toLowerCase(),{t:x.t,c:x.c,sub:onSub(x),id:x.id});for(const [k,o] of onKeep)if(!m.has(k))m.set(k,o);
   return onOrder.filter(k=>m.has(k)).map(k=>m.get(k));}
 function onRevDishes(){const rk={fav:0,ok:1,no:2};const base=mainGroups().filter(g=>!['rest','hos','snabb'].includes(g.k)&&g.c!=='ö'&&!NOSUGGEST.test(g.t));
-  if(!onRevOrder.length)onRevOrder.push(...base.filter(g=>rk[rateOf(g.key)]!==undefined).sort((a,b)=>rk[rateOf(a.key)]-rk[rateOf(b.key)]||b.n-a.n||a.t.localeCompare(b.t,'sv')).map(g=>g.key));
-  const m=new Map(base.map(g=>[g.key,g]));return onRevOrder.map(k=>m.get(k)).filter(Boolean);}
+  if(!onRevOrder.length){onRevOrder.push(...base.filter(g=>rk[rateOf(g.key)]!==undefined).sort((a,b)=>rk[rateOf(a.key)]-rk[rateOf(b.key)]||b.n-a.n||a.t.localeCompare(b.t,'sv')).map(g=>g.key));onRevOrder.hid=new Set(onRevOrder.filter(k=>(rateItem(k)||{}).nf));}
+  if(!onRevOrder.hid)onRevOrder.hid=new Set();
+  const m=new Map(base.map(g=>[g.key,g]));return onRevOrder.filter(k=>!onRevOrder.hid.has(k)).map(k=>m.get(k)).filter(Boolean);}
+let onHidOpen=false;
+function onRevHidden(){onRevDishes();const m=new Map(mainGroups().map(g=>[g.key,g]));return [...onRevOrder.hid].filter(k=>(rateItem(k)||{}).nf).map(k=>m.get(k)).filter(Boolean);}
+function onToggleHide(k){const it=home.rate.find(x=>x.k===k);if(!it)return;if(it.nf)delete it.nf;else it.nf=1;rateMap=null;saveHome('rate');}
+function onHidBox(){const L=onRevHidden();if(!L.length)return '';
+  return `<div class="on-hid"><button type="button" class="on-hidh" data-onhidtog aria-expanded="${onHidOpen}"><span>Dolda från favoriter (${L.length})</span><span>${onHidOpen?'⌃':'⌄'}</span></button>${onHidOpen?L.map(g=>`<div class="on-hidi"><span>${esc(g.t)}</span><button type="button" data-onunhide="${esc(g.key)}">Visa igen</button></div>`).join('')+'<p class="hint">Dolda rätter ligger kvar i statistik och på receptsidan, och behåller sitt betyg.</p>':''}</div>`;}
+// betyg för hela rätten: ersätter betyg på enskilda varianter (annars väger "bra" varianter över "inte igen")
+function onGroupRate(k,t,r){let it=home.rate.find(x=>x.k===k);if(!it){it={k,t,r:'',kid:''};home.rate.push(it);}
+  const next=it.r===r?'':r;const kid=it.kid||'';delete it.vars;delete it.r0;delete it.kid0;it.r=next;it.kid=kid;
+  if(!rateKeep(it))home.rate=home.rate.filter(x=>x!==it);rateMap=null;saveHome('rate');}
 function onRevRow(g){const r=rateOf(g.key);const kk=ON_KOK[g.k]?onKokOf(g):'';
-  return `<div class="on-row rev">${dartHTML(g.t,g.c||'','wr-art')}<div class="on-dt"><b>${esc(g.t)}</b><small>${esc([kk,`lagad ${g.n} ${g.n===1?'gång':'gånger'}`].filter(Boolean).join(' · '))}</small>
-    <span class="on-rs">${['fav','ok','no'].map(x=>`<button type="button" class="${r===x?'on':''}" data-onrate="${x}" data-k="${esc(g.key)}" data-t="${esc(g.t)}" aria-pressed="${r===x}">${RATE[x][0]} ${RATE[x][1]}</button>`).join('')}</span></div></div>`;}
+  const nf=!!(rateItem(g.key)||{}).nf;
+  return `<div class="on-row rev${nf?' gone':''}">${dartHTML(g.t,g.c||'','wr-art')}<div class="on-dt"><b>${esc(g.t)}</b><small>${esc([kk,`lagad ${g.n} ${g.n===1?'gång':'gånger'}`].filter(Boolean).join(' · '))}</small>
+    <span class="on-rs">${['fav','ok','no'].map(x=>`<button type="button" class="${r===x?'on':''}" data-onrate="${x}" data-k="${esc(g.key)}" data-t="${esc(g.t)}" aria-pressed="${r===x}">${RATE[x][0]} ${RATE[x][1]}</button>`).join('')}</span><span class="on-hrow"><button type="button" class="on-hide" data-onhide="${esc(g.key)}">${nf?'Dold. Visa här igen':'Dölj här'}</button></span></div></div>`;}
 function onListHTML(){
   if(onTab==='onsk'){const rows=onWishRows();const pm=canWrite?onPlannedMap():null;
     if(!rows.length)return `<p class="hint">Önskelistan är tom. Tryck på stjärnan vid en rätt så hamnar den här.</p>`;
@@ -43,9 +54,10 @@ function onListHTML(){
     return done.length?(free.length?`<div class="on-sec">Önskade</div>${R(free)}`:'')+`<div class="on-sec">Inplanerade</div>${R(done)}`:R(free);}
   const q=onQ.trim().toLowerCase();
   const all=(onRev?onRevDishes():onDishes()).filter(g=>(!onKok||onKokOf(g)===onKok)&&(!q||g.t.toLowerCase().includes(q)));
-  if(!all.length)return `<p class="hint">${q?'Inga rätter matchar sökningen.':'Inga rätter här än. Betygsätt middagar så dyker de upp.'}</p>`;
+  const hb=onRev?onHidBox():'';
+  if(!all.length)return `<p class="hint">${q?'Inga rätter matchar sökningen.':'Inga rätter här än. Betygsätt middagar så dyker de upp.'}</p>`+hb;
   const sh=all.slice(0,onMore);
-  return sh.map(g=>onRev?onRevRow(g):onRow(g.t,g.c,`Lagad ${g.n} ${g.n===1?'gång':'gånger'} · ${rateOf(g.key)==='fav'?'❤️ Jättegott':'👍 Bra'}`)).join('')+(all.length>sh.length?`<button type="button" class="btn on-more" data-onmore>Visa fler (${all.length-sh.length})</button>`:'');
+  return sh.map(g=>onRev?onRevRow(g):onRow(g.t,g.c,`Lagad ${g.n} ${g.n===1?'gång':'gånger'} · ${rateOf(g.key)==='fav'?'❤️ Jättegott':'👍 Bra'}`)).join('')+(all.length>sh.length?`<button type="button" class="btn on-more" data-onmore>Visa fler (${all.length-sh.length})</button>`:'')+hb;
 }
 function onUnwish(x){onKeep.set(x.t.toLowerCase(),{t:x.t,c:x.c,sub:onSub(x),id:(x.wf||x.src||x.link)?x.id:''});
   if(x.wf||x.src||x.link){delete x.w;delete x.wf;delete x.by;delete x.at;}else home.soon=home.soon.filter(z=>z!==x);saveHome('soon',true);}
@@ -113,9 +125,12 @@ function renderOnska(v){
       else finish(undo,lbl);}
     catch(e){toast(errMsg(e));}};
   v.onclick=e=>{const t=e.target;let b;
+    if(t.closest('[data-onhidtog]')){onHidOpen=!onHidOpen;draw();return;}
+    if(b=t.closest('[data-onhide]')){if(canWrite){onToggleHide(b.dataset.onhide);draw();}return;}
+    if(b=t.closest('[data-onunhide]')){if(canWrite){onToggleHide(b.dataset.onunhide);onRevOrder.hid.delete(b.dataset.onunhide);draw();}return;}
     if(t.closest('[data-onlist]')){go('onskelista');return;}
     if(t.closest('[data-onrevdone]')){onRev=false;onRevOrder.length=0;draw();return;}
-    if(b=t.closest('[data-onrate]')){if(canWrite){setRate(b.dataset.k,b.dataset.t,b.dataset.onrate);draw();}return;}
+    if(b=t.closest('[data-onrate]')){if(canWrite){onGroupRate(b.dataset.k,b.dataset.t,b.dataset.onrate);draw();}return;}
     if(b=t.closest('[data-ontab]')){onRev=false;onRevOrder.length=0;onTab=b.dataset.ontab;onMore=20;onPMReset();draw();return;}
     if(b=t.closest('[data-onkok]')){onKok=b.dataset.onkok;onMore=20;draw();return;}
     if(t.closest('[data-onmore]')){onMore+=20;draw();return;}

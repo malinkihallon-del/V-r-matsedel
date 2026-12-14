@@ -2353,3 +2353,12 @@ body.hm #hdrMore svg{width:20px;height:20px}
 .gk-empty{margin:0;padding:6px 16px 14px;color:var(--muted);font-size:13.5px}
 .gk-add{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--soft) 35%,var(--card))}.gk-add input{flex:1;min-width:0;border:1px solid var(--line);border-radius:99px;padding:10px 14px;font:600 14px 'Nunito',sans-serif;background:var(--card);color:var(--ink)}.gk-add button{width:42px;height:42px;border-radius:50%;border:0;background:var(--head);color:var(--head-ink,#fff);font-size:22px;cursor:pointer;flex:none}
 .gk-lab{font-size:12px;font-weight:800;color:var(--muted);margin:12px 0 4px}.gk-seg{display:flex;background:var(--soft);border-radius:99px;padding:4px;gap:2px}.gk-seg.wrap{flex-wrap:wrap;border-radius:18px}.gk-seg button{flex:1;border:0;background:none;border-radius:99px;padding:9px 10px;font:800 13.5px 'Nunito',sans-serif;color:var(--muted);cursor:pointer;white-space:nowrap}.gk-seg button.on{background:var(--head);color:var(--head-ink,#fff)}
+
+/* Önska middag: dölj rätter från Våra favoriter */
+.on-row.rev.gone{opacity:.5}
+.on-hrow{display:flex;justify-content:flex-end;margin-top:2px}
+.on-hide{border:0;background:none;color:var(--muted);font:700 12.5px Nunito,sans-serif;text-decoration:underline;cursor:pointer;padding:4px 6px}
+.on-hid{margin:14px 14px 0;background:var(--soft);border-radius:20px;padding:12px 14px}
+.on-hidh{display:flex;justify-content:space-between;width:100%;border:0;background:none;font:800 14px Nunito,sans-serif;color:var(--ink);cursor:pointer;padding:0}
+.on-hidi{display:flex;align-items:center;justify-content:space-between;padding-top:10px;font-size:14.5px;gap:8px}
+.on-hidi button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font:800 12.5px Nunito,sans-serif;color:var(--ink);cursor:pointer}
