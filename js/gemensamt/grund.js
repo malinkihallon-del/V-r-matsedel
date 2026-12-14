@@ -375,7 +375,7 @@ function parseHash(){
   else if(h==='listor')route={tab:'listor',view:'listor'};
   else if((m=h.match(/^lista-([A-Za-z0-9]+)$/)))route={tab:'listor',view:'lista',id:m[1]};
   else if(h==='prova')route={tab:'recept',view:'prova'};
-  else if(h==='onska')route={tab:'vecka',view:'onska'};
+  else if(h==='onska')route={tab:'vecka',view:'onska'};else if(h==='onskelista')route={tab:'vecka',view:'onska',sub:'lista'};
   else if(h==='recept'||h==='betyg'){route={tab:'recept',view:h};if(h==='betyg')betygList=null;}
   else if((m=h.match(/^recept-(.+)$/)))route={tab:'recept',view:'rlist',list:m[1]};
   else if((m=h.match(/^hogtid(?:er)?(?:-([A-Za-z0-9]+)(?:-(m|f|i|y))?)?$/)))route={tab:'hogtid',view:'hogtid',id:m[1]||'',sub:m[2]||''};

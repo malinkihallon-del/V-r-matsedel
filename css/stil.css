@@ -2327,3 +2327,15 @@ body.hm #hdrMore svg{width:20px;height:20px}
 .on-fb:disabled{opacity:.45;cursor:default}
 .on-mid{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px}
 .on-mid .on-dh{flex:1;margin:0}.on-mid .on-lnk{margin:0;margin-left:auto;white-space:nowrap}
+
+/* Önska middag: Justera betyg */
+.on-row.rev{align-items:flex-start}
+.on-rs{display:flex;gap:6px;margin-top:8px}
+.on-rs button{flex:1;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 2px;font:700 12.5px Nunito,sans-serif;color:var(--ink);cursor:pointer;white-space:nowrap}
+.on-rs button.on{background:var(--head);border-color:var(--head);color:var(--head-ink,#fff)}
+.on-spacer.rv{height:110px}
+
+/* Önska middag: stjärnpiller till Önskelistan */
+.on-starrow{height:0;position:relative}
+.on-star{position:absolute;right:16px;top:-58px;display:flex;align-items:center;gap:6px;border:0;background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.14);border-radius:999px;padding:9px 14px;font:800 17px Nunito,sans-serif;color:var(--head);cursor:pointer;z-index:2}
+.on-star .bd{min-width:19px;height:19px;border-radius:10px;background:var(--head);color:var(--head-ink,#fff);font:800 11px Nunito,sans-serif;display:flex;align-items:center;justify-content:center;padding:0 5px}

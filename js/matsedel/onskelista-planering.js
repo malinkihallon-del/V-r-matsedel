@@ -64,7 +64,7 @@ function openWishEdit(x,after,presetKind,float){const isNew=!x;x=x||{t:'',kind:'
   if(isNew)setTimeout(()=>bg.querySelector('#wT').focus(),60);}
 function bindSoon(v,rer){
   v.querySelectorAll('[data-wqf]').forEach(b=>b.onclick=()=>{soonFilt=b.dataset.wqf;rer&&rer();});
-  v.querySelectorAll('[data-towish]').forEach(b=>b.onclick=()=>{if(typeof onReset==='function')onReset();go('onska');});
+  v.querySelectorAll('[data-towish]').forEach(b=>b.onclick=()=>{if(typeof onReset==='function')onReset();go('onskelista');});
   v.querySelectorAll('[data-wqtab]').forEach(b=>b.onclick=()=>{soonOpen.tab=b.dataset.wqtab;rer&&rer();});
   v.querySelectorAll('[data-wq]').forEach(f=>{const mo=f.querySelector('.wq-more');if(mo){const op=()=>{mo.hidden=false;};const i0=f.querySelector('input');i0.addEventListener('pointerdown',op);i0.addEventListener('input',op);}});
   v.querySelectorAll('[data-wq]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const i=f.querySelector('input');const lk=(f.querySelector('.wq-l')||{value:''}).value.trim(),nt=(f.querySelector('.wq-n')||{value:''}).value.trim();let lkOk='';if(lk){lkOk=okLink(/^[a-z]+:/i.test(lk)?lk:'https://'+lk)||'';if(!lkOk){toast('Länken ser inte rätt ut');return;}}const t=cap1(i.value.trim()).slice(0,100);if(!t){i.focus();return;}
