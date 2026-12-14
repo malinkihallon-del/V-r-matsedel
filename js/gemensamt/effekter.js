@@ -22,3 +22,4 @@ document.addEventListener('click',e=>{const el=e.target&&e.target.closest&&e.tar
   const syncGo=f=>{const i=f.querySelector('input:not([type=time]),textarea');const b=f.querySelector('button[type=submit],.btn');if(i&&b)b.classList.toggle('go',!!i.value.trim());};
   document.addEventListener('input',e=>{const f=e.target.closest&&e.target.closest('form.hl-sform');if(f)syncGo(f);});
   document.addEventListener('submit',e=>{const f=e.target.closest&&e.target.closest('form.hl-sform');if(f)setTimeout(()=>{const g=document.contains(f)?f:null;if(g)syncGo(g);document.querySelectorAll('form.hl-sform').forEach(syncGo);},0);},true);})();
+

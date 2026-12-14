@@ -169,13 +169,14 @@ function holMig(h){let ch=false;{const dead=new Set([...(h.del||[]),'mwvvkulfrji
     for(const d of h.prep){let m=h.meals[0];if(d.d&&dated.length)m=dated.find(x=>x.d>=d.d)||dated[dated.length-1];const g=holKGroup(m,'g');for(const i of d.items)g.items.push({...i,due:d.d||''});}
     h.prep=[];ch=true;}
   return ch;}
-function holMigAll(){let any=false;for(const h of home.hol)if(holMig(h))any=true;if(any&&canWrite){const w=holUndo.length;holSave(true);holUndo.length=w;}}
+function holNyarUt(){let ch=false;for(const h of home.hol.slice()){if(h.ic!=="🎄"||h.bd)continue;const i=h.meals.findIndex(m=>m.t==="Nyår");if(i<0)continue;const m=h.meals.splice(i,1)[0];m.t="Nyårsafton";let N=home.hol.find(x=>x.ic==="🎆"&&x.y===h.y);if(!N){N=holCreate("Nyår "+h.y,"🎆",h.y);if(h.tabs)N.tabs={...h.tabs};}N.meals.push(m);N.meals.sort((a,b)=>(a.d||"").localeCompare(b.d||""));ch=true;}return ch;}
+function holMigAll(){let any=canWrite&&holNyarUt();for(const h of home.hol)if(holMig(h))any=true;if(any&&canWrite){const w=holUndo.length;holSave(true);holUndo.length=w;}}
 const pad2=n=>String(n).padStart(2,'0');
 const isoD=dt=>dt.getUTCFullYear()+'-'+pad2(dt.getUTCMonth()+1)+'-'+pad2(dt.getUTCDate());
 const isoAdd=(iso,n)=>{const [y,m,d]=iso.split('-').map(Number);return isoD(new Date(Date.UTC(y,m-1,d+n)));};
 function easterIso(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return y+'-'+pad2(mo)+'-'+pad2(da);}
 function holTemplate(ic,name,y,all){
-  if(ic==='🎄'){const a4=isoAdd(y+'-12-24',-new Date(Date.UTC(y,11,24)).getUTCDay());return [['1:a advent',isoAdd(a4,-21)],['2:a advent',isoAdd(a4,-14)],['3:e advent',isoAdd(a4,-7)],['4:e advent',a4],['Uppesittarkväll',y+'-12-23'],['Julafton',y+'-12-24'],['Juldagen',y+'-12-25'],['Nyår',y+'-12-31']].sort((a,b)=>a[1].localeCompare(b[1]));}
+  if(ic==='🎄'){const a4=isoAdd(y+'-12-24',-new Date(Date.UTC(y,11,24)).getUTCDay());return [['1:a advent',isoAdd(a4,-21)],['2:a advent',isoAdd(a4,-14)],['3:e advent',isoAdd(a4,-7)],['4:e advent',a4],['Uppesittarkväll',y+'-12-23'],['Julafton',y+'-12-24'],['Juldagen',y+'-12-25']].sort((a,b)=>a[1].localeCompare(b[1]));}
   if(ic==='🐣'){const E=easterIso(y);return [['Skärtorsdag',-3],['Långfredag',-2],['Påskafton',-1],['Påskdagen',0],['Annandag påsk',1]].filter(([t])=>all||t==='Påskafton').map(([t,n])=>[t,isoAdd(E,n)]);}
   if(/midsommar/i.test(name)){const dow=new Date(Date.UTC(y,5,19)).getUTCDay();const f=y+'-06-'+pad2(19+((5-dow+7)%7));return [['Midsommarafton',f],['Midsommardagen',isoAdd(f,1)]];}
   if(ic==='🎆')return [['Nyårsafton',y+'-12-31'],['Nyårsdagen',(y+1)+'-01-01']];
@@ -284,7 +285,7 @@ function holBdSheet(c,after){const f=c?c.L[0]:null;const bg=sheet(`<h2>${f?'Änd
     const gen=/[sxz]$/i.test(n)?n:n+'s';
     if(f){for(const h of c.L){const old=h.dt;h.bd={n:n.slice(0,40),b:dt,...(typeof bim==='string'&&bim?{im:bim}:{})};h.t=gen+' födelsedag '+h.y;h.dt=holBdOn(dt,h.y);for(const m of h.meals)if(m.d&&m.d===old)m.d=h.dt;}holSave();bg.remove();after();return;}
     const nb=holNextBd(dt);const yy=+nb.slice(0,4);const h=holCreate(gen+' födelsedag '+yy,'🎂',yy);h.bd={n:n.slice(0,40),b:dt,...(typeof bim==='string'&&bim?{im:bim}:{})};h.who=uid();h.dt=nb;h.meals=[{id:uid(),t:'Kalaset',d:nb,groups:holMkGroups('Kalaset','🎂')}];h.tabs={f:true,g:true};holSave();bg.remove();go('hogtid-'+h.id);};}
-function renderBirthdays(v){setHeader('🎂 Födelsedagar','Presenter och kalas');const cs=holCatList().filter(c=>c.L[0].bd);
+function renderBirthdays(v){if(typeof hdrMenu==='function')hdrMenu([]);setHeader('🎂 Födelsedagar','Presenter och kalas');const cs=holCatList().filter(c=>c.L[0].bd);
   v.innerHTML=(cs.map(c=>{const f=c.L[0];const age=holBdAge(f.bd.b,c.nd);const lt=holLt(c.nd).split(' · ');return `<div class="big" data-hopencat="${holCatId(f)}"><span class="ic">🎂</span><div><b>${esc(f.bd.n)}</b><small>Fyller ${age} år · ${esc(fmtDay(c.nd))}</small></div><div class="pg">${esc(lt[0]||'')}</div>${canWrite?`<button type="button" class="gf-pe" data-hbde="${holCatId(f)}" aria-label="Ändra person">✎</button>`:'<span class="muted">›</span>'}</div>`;}).join('')||'<div class="card muted small">Inga födelsedagar än.</div>')+(canWrite?'<div class="addrow" style="margin-top:14px"><button type="button" class="btn" id="bdAdd">+ Lägg till person</button></div>':'');
   v.onclick=e=>{const ed=e.target.closest('[data-hbde]');if(ed){const c=cs.find(x=>holCatId(x.L[0])===ed.dataset.hbde);if(c)holBdSheet(c,()=>renderBirthdays(v));return;}const o=e.target.closest('[data-hopencat]');if(o){const c=cs.find(x=>holCatId(x.L[0])===o.dataset.hopencat);if(c)holOpenCat(c.L);return;}if(e.target.closest('#bdAdd'))holBdSheet(null,()=>renderBirthdays(v));};}
 function holPhotosHTML(h,pol){const ph=h.ph||[];if(!ph.length)return canWrite?'<div class="hl-ph"><button type="button" class="hl-phs" data-hphadd>＋ Lägg till bilder</button></div>':'';
@@ -952,7 +953,7 @@ function renderHogtiderList(v){holOccH='';holDet=true;holSub='todo';setHeader('H
       window._holSb=sb;}else window._holSb=[];}
   if(canWrite&&!h.includes('id="hNew"'))h+=`<div class="rk-foot" style="margin-top:14px"><button type="button" class="qelink" id="hNew">+ Ny högtid</button></div>`;
   window._holSb=[];v.innerHTML=h+(shp?'<div style="margin-top:14px">'+shp+'</div>':'')+'<div style="height:70px"></div>'+fab;holListClick(v);v.querySelectorAll('.hol-circs').forEach(el=>{const u=()=>el.classList.toggle('more',el.scrollWidth-el.clientWidth-el.scrollLeft>6);u();el.addEventListener('scroll',u,{passive:true});setTimeout(u,60);});if(typeof evFab==='function')setTimeout(evFab,0);}
-function renderHogtidCat(v){const c=holCatList().find(x=>holCatId(x.L[0])===route.id);if(!c){setHeader('Högtider','');v.innerHTML='<div class="card">Den här högtiden finns inte längre.</div>';return;}
+function renderHogtidCat(v){if(typeof hdrMenu==='function')hdrMenu([]);const c=holCatList().find(x=>holCatId(x.L[0])===route.id);if(!c){setHeader('Högtider','');v.innerHTML='<div class="card">Den här högtiden finns inte längre.</div>';return;}
   const f=c.L[0];const nm=holCatName(f,c.L);setHeader((f.ic||'🍽️')+' '+nm,c.L.length+' år');
   v.innerHTML=(c.nd?`<div class="hl-hero"><div class="k">Nästa gång</div><b>${esc(holLt(c.nd))}</b></div>`:'')+c.L.map(holRowBig).join('');holListClick(v);}
 function holCreate(name,ic,y){const h={id:uid(),t:name.slice(0,60),ic:ic||'🎄',y:y||new Date().getFullYear(),meals:[],prep:[],shop:[],mine:true};home.hol.push(h);return h;}

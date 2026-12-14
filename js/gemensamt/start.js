@@ -1,4 +1,6 @@
 /* Start av appen (läses in sist av app-filerna) */
+/* ⋯ på alla vyer: de som inte själva anropat hdrMenu() får en meny med bara Inställningar (receptvyn har egen i rattsida.js). Ligger sist så den körs efter övriga render0-omslag. */
+{const _r0=render0;render0=function(){const r=_r0.apply(this,arguments);try{if(hdrItems===null&&!document.body.classList.contains("rp")&&typeof hdrMenu==="function")hdrMenu([]);}catch(e){}return r;};}
 async function loadArchive(){
   try{const data=window.ARKIV;
     for(const W of data){W.m=W.m.map(x=>[x[0],x[1],normT(x[2]),x[3],x[4]||'',x[5]||'']);archive.set(key(W.y,W.w),W);}
