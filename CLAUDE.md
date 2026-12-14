@@ -6,6 +6,8 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 ## Arbetssätt
 
 - **Diskutera alltid planen och ställ motfrågor innan stora ändringar görs.** Vänta på klartecken. Små, tydliga fixar kan göras direkt.
+- **Gör alltid en klickbar skiss först när en vy ändras** (privat artifact i mobilbredd, med appens färger och typsnitt) och låt användaren godkänna den innan du bygger. En flik eller vy i taget.
+- **Testa med headless Edge** (inget node eller python finns). **Committa och pusha bara när användaren ber om det.**
 - **All ny kod läggs i rätt del-fil** enligt strukturen nedan. Lägg inget i `index.html` utöver struktur och script-taggar.
 - En ny fil måste läggas till i `index.html`. Ordningen på script-taggarna spelar roll: `data/` först, sedan `ikoner.js` och `grund.js`, och `start.js` och `effekter.js` sist.
 
@@ -28,6 +30,7 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 | `grund.js` | Datum, receptregister (`Recipes`), rättnamn och kopplingar, teman och dekorationer |
 | `lagring.js` | Sparning (localStorage och IndexedDB), datakontroll, ark/rutor, helgdagar, familjesynk mot Firebase |
 | `start.js` | Start av appen och databasen |
+| `hdrmeny.js` | ⋯-menyn i sidhuvudet (`hdrMenu(items)`), se Rubrikmeny nedan |
 | `sakerhetskopia.js` | Backup och återställning |
 | `forslag-tema.js` | Förslag, svepning (`onSwipe`), temaval |
 | `effekter.js` | Små effekter |
@@ -51,7 +54,20 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 - Månadskalendern har **inga små matfoton**. Inga emojis i kalendern. Vanliga dagar visar bara en kort, centrerad rubrik på middagen (`mcalShort`). Högtidsdagar visar de uppladdade högtidsbilderna; nya bilder läggs i `data/hogtidsbilder.js` och kopplas i `occImg()`.
 - Julen räknar ner till julafton (24 december).
 - Inget får blinka till vid ändringar: behåll öppna kort och scrollläge vid omritning (`keepScroll`).
-- Dekorationer i sidhuvudet får inte krocka med kugghjulet uppe till höger.
+- Dekorationer i sidhuvudet får inte krocka med ⋯-knappen uppe till höger. Julgranskulorna flyttas åt vänster och får inte klippas av (`overflow:visible`).
+
+## Rubrikmeny (⋯)
+
+- **⋯-menyn finns på alla vyer**, även förstasidan. Den ersätter kugghjulet (`#bkBtn`, som nu är dolt med `body.hm`). Inställningar ligger alltid sist i menyn och öppnar samma blad som kugghjulet gjorde. Menyn (`#hdrMore`) sätts med `hdrMenu(items)` i vyns render-funktion, `[{t:'Text',fn:()=>{},danger:1}]`. Falska värden hoppas över, så villkorliga val skrivs `cond?{…}:null`.
+- **Ofta på sidan, sällan i ⋯.** Max 4–5 val. Inställningar ligger alltid sist och läggs till automatiskt av `hdrMenu`. Destruktiva val (Ta bort, Rensa) har `danger:1` och ska fråga "Är du säker?" innan om de tar bort något som inte går att ångra direkt.
+- Inne i en vy (lista, högtid, recept) försvinner den stora headern och bara bakåtpil och ⋯ ligger kvar som runda knappar (`body.lv`, `body.hh`, `body.rp`). Översikter (Hemma, Kokboken, Matsedel, Arkiv) behåller sin header.
+- Vyer utan eget `hdrMenu()`-anrop får automatiskt en meny med bara Inställningar (`start.js`).
+- Receptsidan har en egen meny (`abarHTML` i `rattsida.js`): Planera in är en rund ikon vid titeln, och menyn har Redigera, Lagade idag, Ny variant, Tillbehör med recept och Ta bort receptet (`rfDelSheet`).
+
+## Kokbokens avgränsning
+
+- **Kokboken ser framåt** och handlar om det användaren lagt in själv. Historik hör hemma i Matsedel → Arkiv: inga lagningsräknare (”9×”, ”senast v. …”) på raderna i Kokbokens lista, och inga ”Tidigare rätter” eller ”Hantera rätter”. Receptsidan får behålla sin egen historik (fliken Historik).
+- Betygsätt gamla rätter nås bara från ⋯ i Arkiv.
 
 ## Kodregler
 
