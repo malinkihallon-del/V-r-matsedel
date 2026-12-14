@@ -389,6 +389,9 @@ function parseHash(){
 }
 function render(){try{applyTheme();}catch(e){}try{if(typeof simpleApply==='function')simpleApply();}catch(e){}document.querySelectorAll('.tapfx,.sheetbg-g').forEach(x=>x.remove());const sy=window.scrollY;const r=render0();if(window.scrollY!==sy)window.scrollTo(0,sy);return r;}
 function render0(){
+  if(typeof hdrMenuClear==='function')hdrMenuClear();
+  document.body.classList.toggle('lv',route.view==='lista'&&!editing);
+  if(typeof lkSigAll==='function'&&(route.view==='listor'||route.view==='lista'))lkSigAll();
   document.querySelectorAll('.tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===(route.tab==='ideer'?'recept':route.tab)));{const th=$('#tabHemma');if(th)th.hidden=!homeOn;}{const tl=$('#tabListor');if(tl){const T=typeof lkTodayShown==='function'?lkTodayShown():[];let seen='';try{seen=localStorage.getItem('matsedel-lk-seen')||''}catch(e){}const sig=lkTd()+'|'+T.map(x=>x.id).join(',');const n=route.tab==='listor'||seen===sig?0:T.length;const b=tl.querySelector('.tb-n');b.hidden=!n;b.textContent=n;}}
   if(!window._arcOk&&dbState!=='fel-arkiv'){return;}
   const v=$('#view');

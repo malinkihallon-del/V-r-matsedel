@@ -206,7 +206,7 @@ function holClean(x){const S=(v,n)=>typeof v==='string'?v.slice(0,n):'';const D=
 const homeGen={};
 async function homeWrite(part){clearTimeout(homeTimers[part]);homeTimers[part]=0;const g=homeGen[part];
   try{const at=new Date().toISOString();homeAt[part]=at;await db.doc('home/'+part).set({items:home[part],at});}catch(e){toast(errMsg(e));if(e&&e.code==='invalid_argument')canWrite=false;}finally{if(homeGen[part]===g&&!homeTimers[part])homeDirty[part]=false;}}
-function saveHome(part,now){if(part==='extra')return;rkVer++;if(part==='hol')cache=null;if(part==='inv')invIdx=null;mirror();if(!db||!canWrite)return;homeDirty[part]=true;homeGen[part]=(homeGen[part]||0)+1;clearTimeout(homeTimers[part]);
+function saveHome(part,now){if(part==='extra')return;if(part==='lists'&&typeof lkStamp==='function')lkStamp();rkVer++;if(part==='hol')cache=null;if(part==='inv')invIdx=null;mirror();if(!db||!canWrite)return;homeDirty[part]=true;homeGen[part]=(homeGen[part]||0)+1;clearTimeout(homeTimers[part]);
   if(now){homeWrite(part);return;}homeTimers[part]=setTimeout(()=>homeWrite(part),450);}
 function flushHome(){for(const p in homeTimers)if(homeTimers[p])homeWrite(p);}
 addEventListener('pagehide',flushHome);addEventListener('hashchange',flushHome);addEventListener('popstate',flushHome);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushHome();});
