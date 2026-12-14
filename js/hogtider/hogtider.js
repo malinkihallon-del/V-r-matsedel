@@ -324,10 +324,12 @@ function renderHogtid(v){
   const sub=route.sub==='i'?'i':'';
   {const dn=holDishN(h),cd=holPast(h)?'':holCd(holEvDate(h));setHeader((h.ic||'🎄')+' '+(sub==='i'?'Inköp':(h.bd&&h.bd.b?h.bd.n+' · '+holBdAge(h.bd.b,holBdOn(h.bd.b,h.y))+' år':h.t)),sub==='i'?h.t:(h.bd&&h.bd.b?holLongDate(holBdOn(h.bd.b,h.y)):[cd,!holPast(h)&&dn?dn+(dn===1?' rätt planerad':' rätter planerade'):''].filter(Boolean).join(' · ')));}
   const st=holStats(h);let out='';
+  {const trig=a=>{const b=document.createElement('button');b.setAttribute(a,'');b.hidden=true;v.appendChild(b);b.click();b.remove();};const nDone=h.shop.filter(x=>x.done).length;
+   if(typeof hdrMenu==='function')hdrMenu(sub==='i'?[canWrite&&nDone?{t:'Rensa köpta ('+nDone+')',fn:()=>trig('data-hclear')}:null]:[canWrite&&(!mem||holMemEdit)?{t:'Ändra högtid',fn:()=>trig('data-hedit')}:null,h.bd&&canWrite&&!hpast?{t:'Byt bild',fn:()=>trig('data-hbimg')}:null]);}
   if(sub==='i'){
     out+=canWrite?`<form class="hl-add hl-topadd" data-hadd="s:"><input placeholder="+ Lägg till varor, t.ex. 3 grädde, dill" autocomplete="off" enterkeyhint="done"></form>`:'';
     out+=HOL_LOC.map(([loc,ic,lab])=>{const LL=h.shop.filter(x=>holCatOf(x)===loc);return `<div class="hl-card"><div class="hl-mh"><div><b>${lab}</b><span> · ${LL.filter(x=>!x.done).length}</span></div></div><div class="hl-dz" data-dz="s:${loc}">${LL.map(i=>holRow(i,hpast?{ro:1}:null)).join('')}</div></div>`;}).join('');
-    out+=`<div class="hl-foot">${canWrite?'<button type="button" class="btn small" data-hfetch>＋ Hämta från recepten</button> <button type="button" class="btn small" data-hclear>Rensa köpta</button>':''}</div>`;
+    out+=`<div class="hl-foot">${canWrite?'<button type="button" class="btn small" data-hfetch>＋ Hämta från recepten</button>':''}</div>`;
   }else{
     const D=holDates(h);const ty=holTarget(L);const cur=L.find(x=>x.y===ty);
     const ms=[...h.meals].sort((a,b)=>(a.d||'9').localeCompare(b.d||'9'));let selM=null;
@@ -339,11 +341,11 @@ function renderHogtid(v){
     const backB=holReal(cur)?`<button type="button" class="hl-backb" data-hmemback>‹ Tillbaka till ${esc(cur.t)}</button>`:(canWrite?`<button type="button" class="btn small hl-plannext" data-hplannext>＋ Börja planera ${esc(base)} ${tyM}</button>`:'<span></span>');
     const prevRow=(others.length||addYr)?(mem?`<div class="hl-ytop">${backB}<div class="hl-yw"><button type="button" class="hl-ytb" data-hyo aria-haspopup="true">${h.y} ▾</button>${popH}</div></div>`:`<div class="hl-ytop"><span></span><div class="hl-yw"><button type="button" class="hl-ytb" data-hyo aria-haspopup="true">Tidigare år ▾</button>${popH}</div></div>`):(mem?`<div class="hl-ytop">${backB}<span></span></div>`:'');
     const memBar=mem?`<div class="hl-mem"><span>📖 Minne från ${esc(h.t)}</span></div>`:'';
-    out+=prevRow+memBar;
+    out+=holHeroHTML(h,ms)+prevRow+memBar;
     const tb=holTabs(h);if(holTab==='gifts'&&!tb.g)holTab='food';if(holTab==='food'&&!tb.f&&tb.g)holTab='gifts';
     const bookV=mem&&!holMemEdit;const gN=(h.gifts||[]).reduce((n,g)=>n+g.items.length,0);if(bookV&&!(tb.g&&gN))holTab='food';
     const ovEl=!mem&&!h.bd&&ms.filter(m=>!/klapp|present|paket/i.test(m.t)).length>=2&&holTab==='food';const ovOn=false;if(mem)out+=holPhotosHTML(h,true);else window.__phT=holPhotosHTML(h,true);
-    out+=bookV?(holTab==='gifts'?'<div class="hl-gl"><button type="button" class="hl-gl-b" data-hview="food">‹ Tillbaka till menyerna</button></div>':''):(ovOn?'':(holTab==='gifts'?holGiftTop(h,ms,tb):holBarHTML(h,ms,tb,hpast,ovEl))+(h.bd&&canWrite&&!hpast?'<div class="hl-bimgr"><button type="button" class="hl-bimgb" data-hbimg>Byt bild</button></div>':''));
+    out+=bookV?(holTab==='gifts'?'<div class="hl-gl"><button type="button" class="hl-gl-b" data-hview="food">‹ Tillbaka till menyerna</button></div>':''):(ovOn?'':(holTab==='gifts'?holGiftTop(h,ms,tb):holBarHTML(h,ms,tb,hpast,ovEl)));
     if(holTab==='gifts')out+=holGiftsHTML(h,ro);
     else if(mem&&!holMemEdit)out+=holBookHTML(h,ms,tyM)+(tb.g&&gN?`<div class="hl-gl"><button type="button" class="hl-gl-b" data-hview="gifts">🎁 Presenter från ${h.y} (${gN})</button></div>`:'');
     else if(!ms.length)out+='<div class="card muted small">Inga tillfällen än.</div>';
@@ -363,7 +365,7 @@ function renderHogtid(v){
           out+=btnH+hintH+holOptHTML(sel,ro)+(tb.g?holGiftCard(h):'');
         }else{out+=btnH+hintH+holOptHTML(sel,ro);}}
     }
-    out+=(()=>{const p=window.__phT||'';window.__phT='';return p;})()+`<div class="hl-foot">${canWrite&&!simpleOn&&!tb.g&&!bookV?'<button type="button" class="btn small" data-htab="g">🎁 Slå på klappar och planering</button>':''}${canWrite&&holTab==='gifts'&&tb.f&&!bookV?'<button type="button" class="btn small" data-htab="-g">Dölj fliken</button>':''}${canWrite&&!hpast&&selM?`<button type="button" class="btn small" data-hmed="${selM.id}">✎ Ändra tillfälle</button>`:''}${mem&&canWrite?`<button type="button" class="btn small" data-hmemedit>${holMemEdit?'Klar med redigering':'✎ Redigera minne'}</button>`:''}${canWrite&&!hpast&&!mem?'<button type="button" class="btn small" data-himp>📋 Klistra in anteckning</button>':''}${canWrite&&(!mem||holMemEdit)?'<button type="button" class="btn small" data-hedit>✎ Ändra högtid</button>':''}</div>`;
+    out+=(()=>{const p=window.__phT||'';window.__phT='';return p;})()+`<div class="hl-foot">${canWrite&&!simpleOn&&!tb.g&&!bookV?'<button type="button" class="btn small" data-htab="g">🎁 Slå på klappar och planering</button>':''}${canWrite&&holTab==='gifts'&&tb.f&&!bookV?'<button type="button" class="btn small" data-htab="-g">Dölj fliken</button>':''}${canWrite&&!hpast&&selM?`<button type="button" class="btn small" data-hmed="${selM.id}">✎ Ändra tillfälle</button>`:''}${mem&&canWrite?`<button type="button" class="btn small" data-hmemedit>${holMemEdit?'Klar med redigering':'✎ Redigera minne'}</button>`:''}${canWrite&&!hpast&&!mem?'<button type="button" class="btn small" data-himp>📋 Klistra in anteckning</button>':''}</div>`;
   }
   if(sub!=='i'&&(!hpast||h.shop.length)){const nS=h.shop.filter(x=>!x.done).length;out+=`<div style="height:70px"></div><button type="button" class="hl-fab sm" data-hshopo="1" aria-label="Inköpslista${nS?', '+nS+' kvar':''}">🛒${nS?`<b>${nS}</b>`:''}</button>`;}
   // ett öppet rättkort flyttas med till den nya sidan direkt, så att det inte blinkar till eller tappar det man skrivit
@@ -443,12 +445,16 @@ function holGiftTop(h,ms,tb){holG(h);const all=h.gifts.flatMap(p=>p.items);const
 function holGiftCard(h){holG(h);const all=h.gifts.flatMap(p=>p.items);const dn=all.filter(i=>i.st===2).length;const pct=all.length?Math.round(dn/all.length*100):0;const nm=h.ic==='🎄'?'klappar':'presenter';
   return `<button type="button" class="hl-gcard" data-hview="gifts"><span class="hl-gci"><img alt="" src="${h.bd?HOL_IMG.bdg:OCC_IMG.gift}"></span><span class="hl-gct"><b>${nm}</b><small>${all.length?dn+' av '+all.length+' klara':'Planera presenterna'}</small>${all.length?`<span class="hl-gbar"><i style="width:${pct}%"></i></span>`:''}</span><span class="hl-gch">›</span></button>`;}
 function holBarHTML(h,ms,tb,hpast,noG){const tdy=isoNow();const sel=ms.length?holSel(h,ms):null;const food=holTab!=='gifts';
-  const si=ms.length?Math.max(0,ms.findIndex(m=>sel&&m.id===sel.id)):0;const chips=tb.f&&ms.length?ms.map((m,ix)=>(()=>{const isPast=m.d&&m.d<tdy&&!hpast,isOn=food&&m.id===sel.id;const f=m.groups.filter(g=>g.k!=='g'&&g.k!=='a').flatMap(g=>g.items).find(i=>dishArt(i.t,''));return `<button type="button" class="hl-oc hl-ocr${isOn?' on':''}${isPast&&!isOn?' past':''}" data-hocc="${m.id}"><span class="hl-ocd">${h.bd?`<img class="hl-ocimg hl-ocimg2" decoding="sync" alt="" src="${bdImgFor(h.bd.n,h.bd.im)}">`:occImg(m.t)?`<img class="hl-ocimg hl-ocimg2" decoding="sync" alt="" src="${occImg(m.t)}">`:f?dartHTML(f.t,'','hl-ocimg'):`<span class="hl-ocem">${h.ic||'🍽️'}</span>`}${isPast?'<i>✓</i>':''}</span><b>${esc(m.t)}</b>${m.d?`<small>${fmtDay(m.d)}</small>`:''}</button>`;})()).join('')+(canWrite&&!hpast?'<button type="button" class="hl-oc add" data-hnewocc aria-label="Nytt tillfälle">＋</button>':''):'';
+  const si=ms.length?Math.max(0,ms.findIndex(m=>sel&&m.id===sel.id)):0;const chips=tb.f&&ms.length?ms.map((m,ix)=>(()=>{const isPast=m.d&&m.d<tdy&&!hpast,isOn=food&&m.id===sel.id;const f=m.groups.filter(g=>g.k!=='g'&&g.k!=='a').flatMap(g=>g.items).find(i=>dishArt(i.t,''));return `<button type="button" class="hl-oc hh-pill${isOn?' on':''}${isPast&&!isOn?' past':''}" data-hocc="${m.id}"><b>${esc(m.t)}</b>${isPast?' <i>✓</i>':''}</button>`;})()).join('')+(canWrite&&!hpast?'<button type="button" class="hl-oc add" data-hnewocc aria-label="Nytt tillfälle">＋</button>':''):'';
   if(!tb.g||noG)return chips?`<div class="hl-occrow">${chips}</div>`:'';
   holG(h);const all=h.gifts.flatMap(p=>p.items);const dn=all.filter(i=>i.st===2).length;
-  const k=`<button type="button" class="hl-oc hl-kchip${food?'':' on'}" data-hview="gifts" aria-label="${h.ic==='🎄'?'Klappar':'Presenter'}${all.length?', '+dn+' av '+all.length+' klara':''}" title="${h.ic==='🎄'?'Klappar':'Presenter'}"><img class="hl-gimg" alt="" src="${h.bd?HOL_IMG.bdg:OCC_IMG.gift}"></button>`;
+  const k=`<button type="button" class="hl-oc hh-pill hl-kchip${food?'':' on'}" data-hview="gifts" aria-label="${h.ic==='🎄'?'Klappar':'Presenter'}${all.length?', '+dn+' av '+all.length+' klara':''}" title="${h.ic==='🎄'?'Klappar':'Presenter'}">🎁 ${h.ic==='🎄'?'Klappar':'Presenter'}</button>`;
   if(!chips)return '';
-  return `<div class="hl-obar"><div class="hl-occrow">${chips}</div><span class="hl-bsep"></span>${k}</div>`;}
+  return `<div class="hl-occrow">${chips}${k}</div>`;}
+// Helbild överst på högtidssidan (som receptvyn): följer valt tillfälle, titeln ligger på bilden
+function holHeroHTML(h,ms){const sel=ms.length?holSel(h,ms):null;const s=h.bd?bdImgFor(h.bd.n,h.bd.im):((sel&&occImg(sel.t))||holImgFor(h.t)||'');const big=s?holHeroSrc(s):'';
+  const T=document.getElementById('title'),S=document.getElementById('subtitle');
+  return `<div class="hh-hero">${s?`<img class="hh-img" alt="" src="${big}"${big!==s?` onerror="this.onerror=null;this.src='${s}'"`:''}>`:`<span class="hh-em">${esc(h.ic||'🎄')}</span>`}<div class="hh-tt"><h1>${esc(T?T.textContent:h.t)}</h1>${S&&S.textContent?`<small>${esc(S.textContent)}</small>`:''}</div></div>`;}
 function holLastSrc(h,L,sel){const key=holOccKey(sel.t);const prev=L.filter(x=>x.y<h.y).sort((a,b)=>b.y-a.y);
   for(const x of prev){const m=x.meals.find(mm=>holOccKey(mm.t)===key&&mm.groups.some(g=>g.k!=='g'&&g.items.length));if(m)return {h:x,m,n:prev.filter(z=>z.meals.some(mm=>holOccKey(mm.t)===key)).length};}return null;}
 function holStartHTML(sel,src){const its=src.m.groups.filter(g=>g.k!=='g'&&g.k!=='a').flatMap(g=>g.items);const sh=its.slice(0,5).map(i=>esc(i.t)).join(' · ');
@@ -1061,3 +1067,6 @@ function holImportSheet(fromNew,tid){const y=new Date().getFullYear();
     T.shop.push(...P.shop);holSave();bg.remove();toast(`Tillagt i ${T.t}`);go('hogtid-'+T.id);};
   setTimeout(()=>{try{ta.focus();}catch(e){}},50);}
 
+// Helbildssidan (body.hh) och Inköp utan stor header (body.lv)
+{const _r0=render0;render0=function(){const r=_r0.apply(this,arguments);try{document.body.classList.toggle('hh',!!document.querySelector('#view .hh-hero'));if(route&&route.view==='hogtid')document.body.classList.toggle('lv',route.sub==='i'&&!!route.id);}catch(e){}return r;};}
+{const _ub=updateBack;updateBack=function(){const r=_ub.apply(this,arguments);try{if(document.body.classList.contains('hh')&&!editing){const b=$('#backBtn');if(b)b.hidden=false;}}catch(e){}return r;};}
