@@ -2202,3 +2202,6 @@ body.hh #hdrMore{position:absolute;top:calc(14px + env(safe-area-inset-top));rig
 .hl-oc.hh-pill i{font-style:normal}
 .hl-oc.hh-pill{display:inline-flex;flex-direction:row;align-items:center;gap:6px;white-space:nowrap;height:auto}
 .hl-oc.hh-pill.add{padding:9px 16px!important}
+
+/* ===== Hemma: Vad kan vi laga? under kategorierna ===== */
+.hm-gcirc~.hm-hero,.hm-gcs~.hm-hero,.hm-sh~.card~.hm-hero{margin-top:26px}
