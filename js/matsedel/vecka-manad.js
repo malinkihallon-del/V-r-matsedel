@@ -78,10 +78,10 @@ function renderMonth(v){
     let hn=0;try{hn=+localStorage.getItem('matsedel-qehint')||0;if(hn<6&&canWrite)localStorage.setItem('matsedel-qehint',String(hn+1));}catch(e){}
     if(canWrite&&hn<6)h+=`<p class="hint qehint">Tryck på en rätt för att skriva direkt. Tryck på dagen för att planera i detalj.</p>`;}
   h+=`<div class="calrow" style="margin-top:14px"><div class="segtabs calseg"><button class="seg${wk?' on':''}" data-cm="v">Vecka</button><button class="seg${wk?'':' on'}" data-cm="m">Månad</button></div></div>`;
-  h+=`<div class="calstl"><button type="button" id="calStat"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Statistik</span><span>›</span></button></div>`;
   slideDir='';
   v.innerHTML=h;
   const rer=()=>keepScroll(()=>renderMonth(v));
+  hdrMenu([{t:'Arkiv & statistik',fn:()=>go('arkiv')}]);
   setTimeout(()=>ieRestore(),0);{const sw=$('#wkswipe');if(sw&&canWrite)swapDrag(sw,async(a,b)=>{const y0=homeWeek.y,w0=homeWeek.w;if(await swapDays(y0,w0,a,b)){toastUndo(DAYN[a]+' och '+DAYN[b].toLowerCase()+' bytte plats',async()=>{await swapDays(y0,w0,a,b);rer();});}rer();});}
   const stepW=d=>{const n=d>0?nextWeeks(2,homeWeek)[1]:(homeWeek.w>1?{y:homeWeek.y,w:homeWeek.w-1}:{y:homeWeek.y-1,w:weeksInYear(homeWeek.y-1)});setHomeWeek(n.y,n.w,d>0?'r':'l');};
   const stepM=d=>{let mm=M+d,yy=Y;if(mm<0){mm=11;yy--;}if(mm>11){mm=0;yy++;}route.y=yy;route.m=mm;slideDir=d>0?'r':'l';};
@@ -100,7 +100,6 @@ function renderMonth(v){
     if(homeWeek.y===yy&&homeWeek.w===ww&&wkSel===dd){showInList(yy,ww,dd);return;}
     homeWeek={y:yy,w:ww};wkSel=dd;wkSelKey=yy+'-'+ww;rer();
     const c=v.querySelector('.wcard');if(c&&c.getBoundingClientRect().top<0)c.scrollIntoView({block:'start',behavior:'smooth'});});
-  {const cs=v.querySelector('#calStat');if(cs)cs.onclick=()=>go('arkiv');}
   // Rätt utan recept: meny ovanpå skärmen
   v.querySelectorAll('[data-todayadd]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.todayadd,tn=b.dataset.tn,day=b.dataset.day;
     const bg=sheetModal(`<h2>${esc(tn)}</h2><p class="hint" style="margin-top:0">Inget recept är kopplat till den här rätten än.</p><div class="hl-mlist"><button type="button" class="hl-mi" data-ta="link"><span>Koppla till recept i Kokboken</span></button><button type="button" class="hl-mi" data-ta="new"><span>Skapa nytt recept</span></button>${day?'<button type="button" class="hl-mi" data-ta="day"><span>Redigera dagen</span></button>':''}</div>`,tn);

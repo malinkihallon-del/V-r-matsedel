@@ -223,7 +223,7 @@ function renderEdit(v){
     return `<button class="ws${d===only?' on':''}${D.fest?' fest':''}${editing.swp===d?' swsel':''}" data-ws="${d}"><span class="wsd">${DAYS3[d]}</span><span class="wsn">${addDays(mon,d).getUTCDate()}</span><span class="wst">${D.fest?D.fest.ic+' ':''}${esc(t)||'<span class="muted">–</span>'}</span>${(()=>{const f0=D.rows.find(r=>r.s==='m'&&(r.full??r.t).trim());return f0?`<span class="ws-art">${dartHTML(f0.full??f0.t,f0.c||'','')}</span>`:'<span class="ws-art ws-pl">+</span>';})()}</button>`;}).join('')}</div>`:'';
   h+=`  ${editing.swp!==undefined?`<p class="hint" style="margin:0 2px 8px">${editing.swp===-1?'Tryck på den dag du vill flytta, sedan på dagen den ska byta plats med.':DAYN[editing.swp]+' vald. Tryck på en annan dag.'}</p>`:''}<div class="wsnav">${only!==null?`<button class="btn small" id="allWeek">‹ Hela veckan</button>`:''}${editing.swp!==undefined?'<button class="btn small" id="edSwap">Klar</button>':''}</div>`;
   if(only===null)h+=`<div class="ed-tabs"><button type="button" id="phBtn">✨ Hjälp mig planera</button></div>`;
-  if(only===null)h+=`<details class="card freeplan fold fp-nosum" id="fpFold"${planFold.fp?' open':''}><summary>Skriv vad ni vill äta</summary><div class="small muted" style="margin:0 0 6px">Skriv dag och rätt, som när ni pratar.</div><textarea id="fpT" rows="2" placeholder="tacos på måndag, lax på tisdag">${esc(editing.fp||'')}</textarea><div class="fprow"><button class="qelink" id="fpClr">🧹 Rensa veckan</button><button class="btn small primary" id="fpGo">Lägg in</button></div></details>`;
+  if(only===null)h+=`<details class="card freeplan fold fp-nosum" id="fpFold"${planFold.fp?' open':''}><summary>Skriv vad ni vill äta</summary><div class="small muted" style="margin:0 0 6px">Skriv dag och rätt, som när ni pratar.</div><textarea id="fpT" rows="2" placeholder="tacos på måndag, lax på tisdag">${esc(editing.fp||'')}</textarea><div class="fprow"><button class="btn small primary" id="fpGo">Lägg in</button></div></details>`;
   if(only===null)h+='<div class="edtl">';
   editing.days.forEach((D,d)=>{
     if(only!==null&&d!==only)return;
@@ -331,10 +331,12 @@ function renderEdit(v){
   v.querySelectorAll('[data-sugun]').forEach(b=>b.onclick=()=>{const r=editing.days[+b.dataset.sugun].rows.find(r=>r.sug);if(r)r.sug.ok=false;rr();});
   {const fp=$('#fpT'),fg=$('#fpGo');if(fp){fp.oninput=()=>{editing.fp=fp.value;};const fit=()=>{fp.style.height='auto';fp.style.height=Math.max(fp.scrollHeight,52)+'px';};fp.addEventListener('input',fit);}
    const clearWeek=()=>{for(const D of editing.days){D.rows=[{s:'m',t:'',c:'',k:'',tb:[],sa:[],gr:[],auto:true}];D.note='';}};
-   const cw=$('#clrWk');if(cw)cw.onclick=()=>{if(!editing.days.some(D=>D.note||D.rows.some(r=>r.s==='m'&&(r.full??r.t).trim())||D.rows.some(r=>r.s!=='m'))){toast('Veckan är redan tom');return;}
+   const doClear=()=>{if(!editing.days.some(D=>D.note||D.rows.some(r=>r.s==='m'&&(r.full??r.t).trim())||D.rows.some(r=>r.s!=='m'))){toast('Veckan är redan tom');return;}
      const snap=JSON.stringify(editing.days.map(D=>({rows:D.rows,note:D.note})));clearWeek();rr();
      toastUndo('Veckan är rensad',()=>{JSON.parse(snap).forEach((x,i)=>{editing.days[i].rows=x.rows;editing.days[i].note=x.note;});rr();});};
-   const fc=$('#fpClr');if(fc)fc.onclick=()=>{if(fc.dataset.sure){clearWeek();rr();toast('Veckan är rensad – tryck Avbryt om du ångrar dig');return;}fc.dataset.sure='1';fc.textContent='Säker? Tryck igen';fc.classList.add('danger');setTimeout(()=>{if(fc.isConnected){delete fc.dataset.sure;fc.textContent='🧹 Rensa veckan';fc.classList.remove('danger');}},3500);};
+   const askClear=()=>{if(!editing.days.some(D=>D.note||D.rows.some(r=>r.s==='m'&&(r.full??r.t).trim())||D.rows.some(r=>r.s!=='m'))){toast('Veckan är redan tom');return;}
+     const bg=sheetModal(`<h2>Rensa veckan?</h2><p class="hint">Allt ni planerat i vecka ${w} tas bort ur planeringen. Du kan ångra direkt efteråt, och Avbryt kastar alla ändringar.</p><div class="tagbtns"><button class="btn" data-close>Avbryt</button><button class="btn primary" id="clrOk">Rensa veckan</button></div>`,'Rensa veckan');bg.querySelector('#clrOk').onclick=()=>{bg.remove();doClear();};};
+   hdrMenu(only===null&&canWrite?[{t:'Rensa veckan',danger:1,fn:askClear}]:[]);
    if(fg)fg.onclick=()=>{let txt=fp.value;const wantFill=FP_FILL.test(txt);txt=txt.replace(FP_FILL,' ');const wantClear=FP_CLEAR.test(txt);txt=txt.replace(FP_CLEAR,' ');
      if(wantClear)clearWeek();
      fpMsgs=[];const L=parseFreePlan(txt);if(!L.length&&!wantFill&&!wantClear){toast('Hittade ingen dag – skriv t.ex. ”tacos på måndag”');fp.focus();return;}

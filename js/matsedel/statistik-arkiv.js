@@ -26,10 +26,8 @@ function renderStat(v,years){
     if(dd.includes('data-pdish'))h+=`<div class="card stcard"><h3>Veckodagar</h3><p class="hint" style="margin:0 0 4px">Vanligaste rätten per dag.</p>${dd}</div>`;
     const phs=(home.fb||[]).filter(f=>(f.img||[]).length&&f.y&&(all||String(addDays(isoMonday(f.y,f.w),f.d).getUTCFullYear())===String(Y))).sort((a,b)=>(b.r||0)-(a.r||0)||String(b.at||'').localeCompare(String(a.at||''))).slice(0,9);
     if(phs.length)h+=`<div class="card stcard"><h3>Bilder</h3><div class="fbp-g">${phs.map(f=>{const dt=addDays(isoMonday(f.y,f.w),f.d);return `<button type="button" class="fbp" data-fbp="${esc(f.id)}">${imgTag(f.img[0],'fbp-i')}<span>${esc(f.t||'')} · ${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]}</span></button>`;}).join('')}</div></div>`;
-    if(canWrite){const unr=betygPending().length;h+=`<div class="card stcard"><h3>Rätthistorik</h3><div class="hl-mlist"><button type="button" class="hl-mi" data-sh="hist"><span>Tidigare rätter</span></button>${unr?`<button type="button" class="hl-mi" data-sh="bet"><span>Betygsätt gamla rätter · ${unr}</span></button>`:''}<button type="button" class="hl-mi" data-sh="mng"><span>Hantera rätter</span></button></div></div>`;}
   }
   v.innerHTML=h;arkWireTabs(v);
-  v.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{const k=b.dataset.sh;if(k==='hist')go('tidigare');else if(k==='bet')go('betyg');else rkManageSheet(()=>render0());});
   v.querySelectorAll('[data-syear]').forEach(b=>b.onclick=()=>{const y=b.dataset.syear;if(y==='all')statAll=true;else{statAll=false;arkivYear=+y;}keepScroll(()=>renderArkiv(v));});
   v.querySelectorAll('[data-pdish]').forEach(b=>b.onclick=()=>dishAct(b.dataset.pdish,b.dataset.c||'',statAll?null:{y:arkivYear}));
   v.querySelectorAll('[data-stl]').forEach(b=>b.onclick=()=>statListPop(b.dataset.stl,v,years));
@@ -77,6 +75,7 @@ function renderArkiv(v){
   const ws=allWeeks();const years=[...new Set(ws.map(x=>x.y))].sort((a,b)=>b-a);
   if(!arkivYear||!years.includes(arkivYear))arkivYear=years[0];
   if(searchQ.trim())arkMode='minn';
+  hdrMenu(canWrite?[(()=>{const n=betygPending().length;return n?{t:'Betygsätt gamla rätter ('+n+')',fn:()=>go('betyg')}:null;})()]:[]);
   if(arkMode==='stat'){setHeader('Statistik',(years.length?`${ws.length} veckor sedan ${years[years.length-1]}`:'Inga veckor än'));renderStat(v,years);return;}
   const Y=arkivYear;const cap=s=>s[0].toUpperCase()+s.slice(1);
   const ym=allMeals().filter(x=>x.y===Y&&x.s==='m');const yw=ws.filter(o=>o.y===Y&&o.m.some(x=>x[1]==='m'));
