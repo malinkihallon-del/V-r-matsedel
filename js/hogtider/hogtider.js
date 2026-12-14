@@ -365,10 +365,10 @@ function renderHogtid(v){
         let hintOff=false;try{hintOff=!!localStorage.getItem('matsedel-hlhint');}catch(e){}
         const hintH=(dishes&&!ro&&!hintOff)?`<p class="hl-phint">Tryck på en rätt för att ändra den</p>`:'';
         if(ovEl){
-          out+=btnH+hintH+holOptHTML(sel,ro)+(tb.g?holGiftCard(h):'');
+          out+=btnH+hintH+holOptHTML(sel,ro);
         }else{out+=btnH+hintH+holOptHTML(sel,ro);}}
     }
-    out+=(()=>{const p=window.__phT||'';window.__phT='';return p;})()+`<div class="hl-foot">${canWrite&&!tb.g&&!bookV?'<button type="button" class="btn small" data-htab="g">🎁 Slå på klappar och planering</button>':''}${canWrite&&holTab==='gifts'&&tb.f&&!bookV?'<button type="button" class="btn small" data-htab="-g">Dölj fliken</button>':''}${canWrite&&!hpast&&selM?`<button type="button" class="btn small" data-hmed="${selM.id}">✎ Ändra tillfälle</button>`:''}${mem&&canWrite?`<button type="button" class="btn small" data-hmemedit>${holMemEdit?'Klar med redigering':'✎ Redigera minne'}</button>`:''}${canWrite&&!hpast&&!mem?'<button type="button" class="btn small" data-himp>📋 Klistra in anteckning</button>':''}</div>`;
+    out+=(()=>{const p=window.__phT||'';window.__phT='';return p;})()+`<div class="hl-foot">${canWrite&&!tb.g&&!bookV?'<button type="button" class="btn small" data-htab="g">🎁 Slå på klappar och planering</button>':''}${canWrite&&!hpast&&selM?`<button type="button" class="btn small" data-hmed="${selM.id}">✎ Ändra tillfälle</button>`:''}${mem&&canWrite?`<button type="button" class="btn small" data-hmemedit>${holMemEdit?'Klar med redigering':'✎ Redigera minne'}</button>`:''}${canWrite&&!hpast&&!mem?'<button type="button" class="btn small" data-himp>📋 Klistra in anteckning</button>':''}</div>`;
   }
   if(sub!=='i'&&(!hpast||h.shop.length)){const nS=h.shop.filter(x=>!x.done).length;out+=`<div style="height:70px"></div><button type="button" class="hl-fab sm" data-hshopo="1" aria-label="Inköpslista${nS?', '+nS+' kvar':''}">🛒${nS?`<b>${nS}</b>`:''}</button>`;}
   // ett öppet rättkort flyttas med till den nya sidan direkt, så att det inte blinkar till eller tappar det man skrivit
@@ -698,7 +698,7 @@ function holGiftsHTML(h,ro){holG(h);const W=!ro;const jul=h.ic==='🎄';const bd
       return `<div class="hl-it gk-it s${st}" data-iid="${i.id}" data-gk="g"${W?` data-gedit="${i.id}" role="button" tabindex="0"`:''}>${W?`<button type="button" class="gk-st s${st}" data-gst="${i.id}" aria-label="${esc(i.t)}: ${lab}. Tryck för att ändra">${st===2?GK_GIFT:st===1?GK_CHECK:''}</button>`:`<span class="gk-st s${st}">${st===2?GK_GIFT:st===1?GK_CHECK:''}</span>`}<span class="gk-mid"><b>${esc(i.t)}</b>${i.note?(isN(i)?`<small>Från <span class="gk-tag">${esc(i.note)}</span></small>`:`<small>${esc(i.note)}</small>`):''}</span><span class="gk-pr">${i.pr?holKr(i.pr):''}</span></div>`;};
     o+=`<div class="gk-list"><div class="gk-lh"><b>${esc(p.n)}</b><span>${sm?holKr(sm):''}${W&&!bd?`<button type="button" class="gk-lnk" data-gpe="${p.id}">Ändra</button>`:''}</span></div>${p.items.length?p.items.map(row).join(''):`<p class="gk-empty">Inga ${nm} till ${esc(p.n)} än.</p>`}${W?`<form class="gk-add" data-gadd="g:${p.id}"><input placeholder="Ny ${jul?'klapp':'present'}, t.ex. Lego 299 kr" maxlength="80" autocomplete="off" aria-label="Ny ${jul?'klapp':'present'}"><button type="submit" aria-label="Lägg till">+</button></form>`:''}</div>`;
   }else if(W&&!bd)o+=`<p class="gf-hint">Lägg till personer och sedan deras ${nm}.</p>`;
-  if(all.length)o+=`<div class="hl-leg gf-leg"><span class="s0">idé</span><span class="s1">köpt</span><span class="s2">inslagen</span></div>`;
+
   if(!jul){const L=holTL(h);const thN=h.theme.length;const thOpen=!holFold.has('t');
     const thRow=i=>`<div class="hl-it gf-i2 s2" data-iid="${i.id}" data-gk="t"${W?` data-tedit="${i.id}" role="button" tabindex="0"`:''}><span class="gf-n2">${esc(i.t)}</span>${i.note?`<span class="gf-fr">${esc(i.note)}</span>`:''}<span class="gf-p2">${i.pr?holKr(i.pr):''}</span></div>`;
     const plus=W?`<div class="gf-plw"><button type="button" class="hl-fplus" data-gplus="t:" aria-label="Lägg till idé">+</button></div>`:'';
