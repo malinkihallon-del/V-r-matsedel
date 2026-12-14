@@ -364,7 +364,7 @@ function back(){if(editing&&editing.only===null&&editing.fromDay!=null){editing.
   if(/^lista-/.test(curHash())&&!navStack.length){goReplace('listor');return;}
   if(route&&route.view==='hogtid'&&route.id&&route.sub!=='i'){const h0=typeof holById==='function'?holById(route.id):null;if(h0&&!h0.bd){const C0=holCatList().find(c=>c.L.includes(h0));const L0=C0?C0.L:[h0];const cur0=L0.find(x=>x.y===holTarget(L0));if(cur0&&h0.y<cur0.y){while(navStack.length&&/^hogtid/.test(navStack[navStack.length-1].h))navStack.pop();goReplace('hogtid-'+cur0.id);return;}}while(navStack.length&&/^hogtid/.test(navStack[navStack.length-1].h))navStack.pop();goReplace('hogtid');return;}const p=navStack.pop();if(!p)return;arkBack=true;pendingScroll=p.y;internalNav=true;if(curHash()===p.h){internalNav=false;render();window.scrollTo(0,pendingScroll||0);pendingScroll=null;}else location.hash=p.h;updateBack();}
 function goReplace(h){histDrop();internalNav=true;editing=null;if(location.hash==='#'+h){internalNav=false;render();}else location.replace('#'+h);window.scrollTo(0,0);updateBack();}
-function updateBack(){const b=$('#backBtn');if(b)b.hidden=!(navStack.length||editing||/^(lista|hogtid)-/.test(curHash()))||(!editing&&/^(ideer|recept|vecka|hemma|listor|hogtid(er)?)?$/.test(curHash()));}
+function updateBack(){const b=$('#backBtn');if(b)b.hidden=!(navStack.length||editing||/^(lista|hogtid)-/.test(curHash()))||(!editing&&/^(recept|vecka|hemma|listor|hogtid(er)?)?$/.test(curHash()));}
 function parseHash(){
   if(!internalNav&&navStack.length&&navStack[navStack.length-1].h===curHash()){pendingScroll=navStack.pop().y;arkBack=true;}
   internalNav=false;
