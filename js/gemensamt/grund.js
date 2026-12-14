@@ -369,11 +369,13 @@ function parseHash(){
   if(!internalNav&&navStack.length&&navStack[navStack.length-1].h===curHash()){pendingScroll=navStack.pop().y;arkBack=true;}
   internalNav=false;
   const h=location.hash.slice(1);let m;
+  if(h==='arkiv'&&!arkBack)arkMode='stat';
   if((m=h.match(/^v-(\d{4})-(\d{1,2})$/)))route={tab:'vecka',y:+m[1],w:+m[2]};
   else if(['arkiv','sok','ideer','hemma'].includes(h))route={tab:h};
   else if(h==='listor')route={tab:'listor',view:'listor'};
   else if((m=h.match(/^lista-([A-Za-z0-9]+)$/)))route={tab:'listor',view:'lista',id:m[1]};
   else if(h==='prova')route={tab:'recept',view:'prova'};
+  else if(h==='onska')route={tab:'vecka',view:'onska'};
   else if(h==='recept'||h==='betyg'){route={tab:'recept',view:h};if(h==='betyg')betygList=null;}
   else if((m=h.match(/^recept-(.+)$/)))route={tab:'recept',view:'rlist',list:m[1]};
   else if((m=h.match(/^hogtid(?:er)?(?:-([A-Za-z0-9]+)(?:-(m|f|i|y))?)?$/)))route={tab:'hogtid',view:'hogtid',id:m[1]||'',sub:m[2]||''};
@@ -402,6 +404,7 @@ function render0(){
   if(route.view==='kronika')return renderKronika(v);
   if(route.view==='aweek')return renderArkivWeek(v);
   if(route.view==='prova')return renderProva(v);
+  if(route.view==='onska')return renderOnska(v);
   if(route.view==='recept')return renderRecept(v);
   if(route.view==='betyg')return renderBetyg(v);
   if(route.view==='rlist')return renderReceptList(v);

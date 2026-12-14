@@ -77,9 +77,9 @@ function renderMonth(v){
   if(wk){
     let hn=0;try{hn=+localStorage.getItem('matsedel-qehint')||0;if(hn<6&&canWrite)localStorage.setItem('matsedel-qehint',String(hn+1));}catch(e){}
     if(canWrite&&hn<6)h+=`<p class="hint qehint">Tryck på en rätt för att skriva direkt. Tryck på dagen för att planera i detalj.</p>`;}
-  h+=`<div class="calrow" style="margin-top:14px"><div class="segtabs calseg"><button class="seg${wk?' on':''}" data-cm="v">Vecka</button><button class="seg${wk?'':' on'}" data-cm="m">Månad</button></div></div>`;
+  h+=`<div class="calrow" style="margin-top:14px"><div class="segtabs calseg"><button class="seg${wk?' on':''}" data-cm="v">Vecka</button><button class="seg${wk?'':' on'}" data-cm="m">Månad</button></div></div>`+onskaCardHTML();
   slideDir='';
-  v.innerHTML=h;
+  v.innerHTML=h;{const oc=v.querySelector('[data-onska]');if(oc)oc.onclick=()=>go('onska');}
   const rer=()=>keepScroll(()=>renderMonth(v));
   hdrMenu([{t:'Arkiv & statistik',fn:()=>go('arkiv')}]);
   setTimeout(()=>ieRestore(),0);{const sw=$('#wkswipe');if(sw&&canWrite)swapDrag(sw,async(a,b)=>{const y0=homeWeek.y,w0=homeWeek.w;if(await swapDays(y0,w0,a,b)){toastUndo(DAYN[a]+' och '+DAYN[b].toLowerCase()+' bytte plats',async()=>{await swapDays(y0,w0,a,b);rer();});}rer();});}

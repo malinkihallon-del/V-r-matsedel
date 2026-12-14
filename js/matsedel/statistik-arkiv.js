@@ -1,5 +1,5 @@
 /* Matsedel: statistik, arkiv och sök */
-function arkTabs(){return `<div class="segtabs" id="arkTabs"><button class="seg${arkMode==='stat'?' on':''}" data-am="stat">Statistik</button><button class="seg${arkMode==='minn'?' on':''}" data-am="minn">Tillbakablick</button></div>`;}
+function arkTabs(){return `<div class="segtabs" id="arkTabs"><button class="seg${arkMode==='stat'?' on':''}" data-am="stat">Statistik</button><button class="seg${arkMode==='minn'?' on':''}" data-am="minn">Arkiv</button></div>`;}
 function arkWireTabs(v){v.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>{arkMode=b.dataset.am;arkRestore=null;renderArkiv(v);window.scrollTo(0,0);});}
 function renderStat(v,years){
   const Y=arkivYear,all=statAll;const cap=s=>s[0].toUpperCase()+s.slice(1);
@@ -74,19 +74,19 @@ function renderArkiv(v){
   if(arkReopen){const rf=arkReopen;arkReopen=null;if(arkBack)setTimeout(rf,80);}arkBack=false;
   const ws=allWeeks();const years=[...new Set(ws.map(x=>x.y))].sort((a,b)=>b-a);
   if(!arkivYear||!years.includes(arkivYear))arkivYear=years[0];
-  if(searchQ.trim())arkMode='minn';
-  hdrMenu(canWrite?[(()=>{const n=betygPending().length;return n?{t:'Betygsätt gamla rätter ('+n+')',fn:()=>go('betyg')}:null;})()]:[]);
-  if(arkMode==='stat'){setHeader('Statistik',(years.length?`${ws.length} veckor sedan ${years[years.length-1]}`:'Inga veckor än'));renderStat(v,years);return;}
+  if(searchQ.trim()&&v.id!=='onArk')arkMode='minn';
+  const emb=v.id==='onArk';if(!emb)hdrMenu(canWrite?[(()=>{const n=betygPending().length;return n?{t:'Betygsätt gamla rätter ('+n+')',fn:()=>go('betyg')}:null;})()]:[]);
+  if(arkMode==='stat'&&v.id!=='onArk'){setHeader('Statistik',(years.length?`${ws.length} veckor sedan ${years[years.length-1]}`:'Inga veckor än'));renderStat(v,years);return;}
   const Y=arkivYear;const cap=s=>s[0].toUpperCase()+s.slice(1);
   const ym=allMeals().filter(x=>x.y===Y&&x.s==='m');const yw=ws.filter(o=>o.y===Y&&o.m.some(x=>x[1]==='m'));
-  setHeader('Tillbakablick',(years.length?`${ws.length} veckor sedan ${years[years.length-1]}`:'Inga veckor än'));
+  if(!emb)setHeader('Arkiv',(years.length?`${ws.length} veckor sedan ${years[years.length-1]}`:'Inga veckor än'));
   const yb=`<div class="yearbar">${years.map(y=>`<button class="ychip${y===Y?' on':''}" data-year="${y}">${y}</button>`).join('')}</div>`;
   const dH=`<div class="card arkpick" id="arkD"${searchQ.trim()?' hidden':''}><h3>Välj datum</h3><div class="dpick"><select id="dpd" aria-label="Dag">${[...Array(31)].map((_,i)=>`<option value="${i+1}"${i+1===today.getDate()?' selected':''}>${i+1}</option>`).join('')}</select><select id="dpm" aria-label="Månad">${MON.map((n,i)=>`<option value="${i+1}"${i===today.getMonth()?' selected':''}>${cap(n)}</option>`).join('')}</select><button class="btn" id="dpgo">Visa</button></div></div>`;
   const wH=`<div class="card arkpick" id="arkW"${searchQ.trim()?' hidden':''}><h3>Vecka för vecka</h3><div class="wpick">${[...Array(52)].map((_,i)=>`<button class="wp${i+1===NOW.w?' on':''}" data-wk="${i+1}">${i+1}</button>`).join('')}</div></div>`;
   const mH=`<div class="card arkpick" id="arkM"${searchQ.trim()?' hidden':''}><h3>Månad för månad</h3><div class="mpick">${MON.map((_,m)=>{const ws2=[];for(let w=1;w<=weeksInYear(Y);w++)if(weekMonth(Y,w)===m)ws2.push(w);const n=ws2.map(w=>getWeek(Y,w)).filter(Boolean).reduce((a,W)=>a+W.m.filter(x=>x[1]==='m').length,0);return `<button class="mp${Y===NOW.y&&m===today.getMonth()?' on':''}${n?'':' none'}" data-mo="${m}">${cap(MON[m]).slice(0,3)}<small>${n?n+' middagar':'–'}</small></button>`;}).join('')}</div></div>`;
   const sH=`<div class="card sokcard"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m21 21-6-6"/></svg><input id="q" type="text" enterkeyhint="search" placeholder="${sokPh()}" autocomplete="off" value="${esc(searchQ)}"><button class="qx" id="qx" aria-label="Rensa sökning"${searchQ.trim()?'':' hidden'}>✕</button></div><div class="recent" id="recent" hidden></div></div><div class="sokbar" id="sokbar"${searchQ.trim()?'':' hidden'}><span>Visar sökresultat</span><button class="btn small primary" id="sokClear">✕ Stäng sökning</button></div><div id="sres"></div>`;
   const tabs=`<div class="segtabs tb-tabs" id="arkTb"${searchQ.trim()?' hidden':''}>${[['m','Månader'],['w','Veckor'],['d','Datum']].map(([k,l])=>`<button class="seg${arkPick===k?' on':''}" data-tb="${k}">${l}</button>`).join('')}</div>`;
-  let h=arkTabs()+sH.replace('<div id="sres"></div>','')+`<div id="tbYears"${searchQ.trim()?' hidden':''}>${yb}</div>`+tabs+(arkPick==='w'?wH:arkPick==='d'?dH:mH)+'<div id="sres"></div>';
+  let h=(emb?'':arkTabs())+sH.replace('<div id="sres"></div>','')+`<div id="tbYears"${searchQ.trim()?' hidden':''}>${yb}</div>`+tabs+(arkPick==='w'?wH:arkPick==='d'?dH:mH)+'<div id="sres"></div>';
   v.innerHTML=h;arkWireTabs(v);
   {const q=$('#q');const bar=$('#sokbar');const sc=()=>{const e=document.querySelector('.sokcard');if(e)e.scrollIntoView({block:'start'});};
   const sync=()=>{const on=!!searchQ.trim();['arkW','arkM','arkD','arkTb','tbYears'].forEach(i=>{const e=$('#'+i);if(e)e.hidden=on;});bar.hidden=!on;$('#qx').hidden=!on;drawRecent();};
