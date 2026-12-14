@@ -68,7 +68,7 @@ function quickEdit(el,y,w,d){
     if(newM[0]){newM[0][9]=ql;newM[0][10]=qn;}
     const m=sortM([...others,...newM,...luNew,...exNew.map(z=>[d,'e',z,'','','',[],[],[]])]);const origM=W.m.map(a=>[...a]);
     qeBusy=true;bg.querySelector('#qeOk').disabled=true;
-    try{await writeWeek(y,w,m,{...(W.n||{})});if(soonId&&t.toLowerCase().includes(soonName)){home.soon=home.soon.filter(s=>s.id!==soonId);saveHome('soon');}bg.remove();
+    try{await writeWeek(y,w,m,{...(W.n||{})});if(soonId&&t.toLowerCase().includes(soonName)){home.soon=home.soon.filter(s=>s.id!==soonId||soonIsWish(s));saveHome('soon');}bg.remove();
       if(giveBack.length){for(const x of giveBack)invPut({t:x[11].t,q:1,u:x[11].u||''},x[11].loc);saveHome('inv');}
       toastUndo((t?'Sparat':'Borttaget')+(giveBack.length?` · lade tillbaka ${joinSv(giveBack.map(x=>x[11].t.toLowerCase()))}`:''),async()=>{await writeWeek(y,w,origM,{...(W.n||{})});if(!editing)keepScroll(render);});
       const fresh=newM.filter(x=>!mains.some(o=>o[2].toLowerCase()===x[2].toLowerCase())).map(x=>x[2]);if(fresh.length)setTimeout(()=>askUseInv(fresh),300);}

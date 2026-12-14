@@ -2259,3 +2259,14 @@ body.hm #hdrMore svg{width:20px;height:20px}
 .on-w.d{background:color-mix(in srgb,var(--accent) 14%,var(--card));color:var(--accent)}
 .on-more{width:100%;margin-top:12px;justify-content:center}
 .segtabs:has([data-ontab]) .seg{font-size:13px;padding:8px 4px;white-space:nowrap}
+.on-chips.on-kok{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;margin-right:-14px;padding-right:14px}
+.on-kok .chip{flex:none;white-space:nowrap}
+.on-cal{flex:none;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--head);display:grid;place-items:center;font-size:18px;padding:0;cursor:pointer}
+.on-pl{display:inline-flex;align-items:center;gap:5px;margin-top:5px;border:0;border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--head) 8%,var(--card));color:var(--head);cursor:pointer}
+.on-look{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;cursor:pointer;border-radius:22px;padding:14px 16px;margin-top:20px;border:1.5px dashed var(--line);background:none;color:var(--ink)}
+.on-look .on-t b{font-family:inherit;font-size:15px}.on-look .on-t small{color:var(--muted);opacity:1;font-size:12.5px}
+/* Vecka/Månad-reglaget är lika brett som korten runt om */
+.calrow .calseg{width:100%;padding:4px}.calrow .calseg .seg{padding:9px 0;font-size:14.5px}
+.on-row.pl{opacity:.62;border:1.5px dashed #cdb89f;background:transparent}
+/* Vecka/Månad-reglaget sitter nederst inuti rutan */
+.calrow.in{margin:12px 12px 12px}.calrow.in .calseg{width:100%}

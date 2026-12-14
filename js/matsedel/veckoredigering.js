@@ -366,7 +366,7 @@ async function saveEdit(after){
     await writeWeek(y,w,m,n,tag,f);
     updateRecurring();
     const used=new Set(editing.days.flatMap(D=>D.rows.filter(r=>r.fromSoon&&r.t.trim()).map(r=>r.fromSoon)));
-    if(used.size){home.soon.filter(s=>used.has(s.id)).forEach(s=>wishToRec(s.t,s.link,s.note));home.soon=home.soon.filter(s=>!used.has(s.id));saveHome('soon');}
+    if(used.size){home.soon.filter(s=>used.has(s.id)).forEach(s=>wishToRec(s.t,s.link,s.note));home.soon=home.soon.filter(s=>!used.has(s.id)||soonIsWish(s));saveHome('soon');}
     const took=[],gave=[];for(const id of takes){const it=home.inv.find(x=>x.id===id);if(it){took.push(it.t);invAdj(it.id,-1);}}
     for(const iu of back){invPut({t:iu.t,q:1,u:iu.u||''},iu.loc);gave.push(iu.t);}if(gave.length)saveHome('inv');
     const usedNames=new Set(editing.days.flatMap(D=>D.rows.filter(r=>r.iu).map(r=>r.t.trim().toLowerCase())));
