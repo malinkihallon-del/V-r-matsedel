@@ -2173,3 +2173,8 @@ body.lv #hdrMore{position:absolute;top:calc(14px + env(safe-area-inset-top));rig
 .sm-alt button.on{color:var(--ink);text-decoration:underline}
 .toast.act .tch{border:0;background:none;color:inherit;font:inherit;font-weight:800;text-decoration:underline;margin-left:10px}
 .lk-sec [data-lkplus]{border:0;background:none;color:#b9aa9b;font-weight:600;font-size:13px;padding:6px 4px}
+
+/* ===== Skola & förskola: flikar Händelser / Läxor ===== */
+.lk-seg{display:flex;gap:6px;margin:0 0 12px;background:var(--soft);border-radius:999px;padding:4px}
+.lk-seg button{flex:1;border:0;background:none;font:inherit;font-weight:800;font-size:14px;color:var(--muted);padding:9px;border-radius:999px;cursor:pointer}
+.lk-seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
