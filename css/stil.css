@@ -2100,3 +2100,27 @@ body.rp-edit .rfinline .rfbar.top button.rfb-l{color:#2a2320}
 .om-imgb{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:700;padding:6px 4px}
 .omp-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.omp-c{font-style:normal;font-size:12.5px;color:var(--muted);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .om-imgadd{display:block;margin-top:4px;border:0;background:transparent;padding:6px 0;font:inherit;font-size:14px;font-weight:700;color:var(--accent);cursor:pointer}
+
+/* Receptformuläret: alla egenskaper samlade överst */
+.rpe-props{margin:12px 0 4px;padding:12px 14px 10px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.rpe-props>.fl{margin:0 0 6px;font-family:'Fraunces',serif;font-size:15px;color:var(--ink)}
+.rpe-pg{margin-top:10px}.rpe-pg[hidden]{display:none}
+.rpe-pl{display:block;margin-bottom:5px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.rpe-pl i{font-style:normal;font-weight:500;letter-spacing:0;text-transform:none;font-size:11.5px;margin-left:4px}
+
+/* Egenskaper: hopfälld som standard, valda visas som små piller */
+.rpe-props{padding:0}.rpe-props>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer}.rpe-props>summary::-webkit-details-marker{display:none}
+.rpe-props>summary::after{content:'';margin-left:auto;flex:none;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s}
+.rpe-props[open]>summary::after{transform:rotate(-135deg)}
+.rpe-pt{font-family:'Fraunces',serif;font-size:15px;color:var(--ink);flex:none}
+.rpe-ps{display:flex;flex-wrap:wrap;gap:5px;min-width:0}.rpe-pill{padding:3px 10px;border-radius:99px;background:var(--soft);font-size:12px;font-weight:700;color:var(--ink)}.rpe-none{font-size:12.5px;color:var(--muted)}
+.rpe-props[open]>summary .rpe-ps{display:none}.rpe-props>.rpe-pg{margin:0 14px 12px}.rpe-props>.rpe-pg:first-of-type{margin-top:0}
+
+/* Egenskaper: diskretare, utan kortram när den är hopfälld */
+.rpe-props:not([open]){background:transparent;border-color:transparent;border-radius:12px}
+.rpe-props>summary{padding:6px 2px;gap:8px}
+.rpe-pt{font-family:'Nunito',sans-serif;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.rpe-pill{padding:2px 8px;background:transparent;border:1px solid var(--line);font-size:11.5px;font-weight:600;color:var(--muted)}
+.rpe-none{font-size:12px}
+.rpe-props>summary::after{width:6px;height:6px;border-width:1.5px}
+.rpe-props[open]{padding-top:4px}.rpe-props[open]>summary{padding:8px 14px 4px}

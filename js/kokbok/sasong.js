@@ -16,8 +16,8 @@ const SZ_I={vinter:/grönkål|palsternack|kålrot/,var:/sparris|rabarber|nässl|
 function szGuess(title,rec){const t=String(title||'').toLowerCase(),a=t+' '+String((rec&&rec.ing)||'').toLowerCase();return SZ_ORDER.filter(k=>SZ_T[k].test(t)||(SZ_I[k]&&SZ_I[k].test(a)));}
 /* gissning + gamla Julmat-markeringar + egna val */
 function szBase(key,title,rec,tg){const s=new Set(szGuess(title,rec));if(tg.has('jul:'+key)||((rec&&rec.egen)||[]).includes('jul'))s.add('jul');return s;}
-function szOf(key,title,rec,tg){const s=szBase(key,title,rec,tg);for(const z of SZ_ORDER){if(tg.has('sz+:'+z+':'+key))s.add(z);if(tg.has('sz-:'+z+':'+key))s.delete(z);}return [...s];}
-function szSet(key,title,rec,z,on){const tg=new Set(home.tg||[]);const auto=szBase(key,title,rec,tg).has(z);
+function szOf(key,title,rec,tg){if(rec&&Array.isArray(rec.sz))return SZ_ORDER.filter(z=>rec.sz.includes(z));/* receptets egna val vinner */const s=szBase(key,title,rec,tg);for(const z of SZ_ORDER){if(tg.has('sz+:'+z+':'+key))s.add(z);if(tg.has('sz-:'+z+':'+key))s.delete(z);}return [...s];}
+function szSet(key,title,rec,z,on){if(rec&&home.rec.includes(rec)){const cur=szOf(key,title,rec,new Set(home.tg||[]));rec.sz=SZ_ORDER.filter(x=>x===z?on:cur.includes(x));rec.mt=Date.now();saveHome('rec');rkVer++;return;}const tg=new Set(home.tg||[]);const auto=szBase(key,title,rec,tg).has(z);
   home.tg=(home.tg||[]).filter(x=>x!=='sz+:'+z+':'+key&&x!=='sz-:'+z+':'+key);
   if(on&&!auto)home.tg.push('sz+:'+z+':'+key);if(!on&&auto)home.tg.push('sz-:'+z+':'+key);
   saveHome('tg');rkVer++;}
