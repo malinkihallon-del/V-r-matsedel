@@ -2362,3 +2362,11 @@ body.hm #hdrMore svg{width:20px;height:20px}
 .on-hidh{display:flex;justify-content:space-between;width:100%;border:0;background:none;font:800 14px Nunito,sans-serif;color:var(--ink);cursor:pointer;padding:0}
 .on-hidi{display:flex;align-items:center;justify-content:space-between;padding-top:10px;font-size:14.5px;gap:8px}
 .on-hidi button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font:800 12.5px Nunito,sans-serif;color:var(--ink);cursor:pointer}
+
+/* Laddvy: tysta kortformer i stället för text, så att headern inte står ensam */
+.loading{padding:40px 0 0;text-align:left;display:flex;flex-direction:column;gap:14px}
+.loading i{display:block;height:92px;border-radius:20px;background:var(--soft);opacity:.7;animation:ldpulse 1.6s ease-in-out infinite}
+.loading i:nth-child(2){height:120px;animation-delay:.2s}
+.loading i:nth-child(3){height:74px;animation-delay:.4s}
+@keyframes ldpulse{0%,100%{opacity:.45}50%{opacity:.8}}
+@media (prefers-reduced-motion:reduce){.loading i{animation:none}}
