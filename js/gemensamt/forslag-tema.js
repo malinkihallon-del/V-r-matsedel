@@ -72,7 +72,7 @@ function openTheme(){
   bg.querySelector('#homeTog').onchange=e=>{homeOn=e.target.checked;try{localStorage.setItem('matsedel-hemma',homeOn?'1':'0')}catch(x){}invIdx=null;seasonPicks=null;render();toast(homeOn?'Hemma är påslaget':'Hemma är avstängt');};
 }
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();if(g.hasAttribute('data-rep'))goReplace(g.dataset.go);else go(g.dataset.go);}});
-document.querySelectorAll('.tabbar button').forEach(b=>b.onclick=()=>{histDrop();editing=null;document.querySelectorAll('.sheetbg').forEach(x=>{x._popped=true;x.remove();});go(b.dataset.tab);});
+document.querySelectorAll('.tabbar button').forEach(b=>b.onclick=()=>{histDrop();editing=null;document.querySelectorAll('.sheetbg').forEach(x=>{x._popped=true;x.remove();});if(b.dataset.tab==='vecka'){try{calMode='v';homeWeek={...NOW};wkSel=(today.getDay()+6)%7;wkSelKey=NOW.y+'-'+NOW.w;calPick=null;}catch(e){}}go(b.dataset.tab);});
 $('#backBtn').onclick=back;
 $('#bkBtn').onclick=openTheme;setTimeout(updateBkDot,1500);setInterval(updateBkDot,60000);
 window.addEventListener('hashchange',parseHash);

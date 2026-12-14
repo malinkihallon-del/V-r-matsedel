@@ -2212,3 +2212,10 @@ body.hm #hdrMore svg{width:20px;height:20px}
 
 /* ===== Receptsidan: Planera in som rund ikon, Ta bort receptet i ⋯ ===== */
 .ra2-menu button.dg{color:#b4503a;border-top:1px solid var(--line)}
+
+/* Listor: plusknappen lägre ned */
+.lk-fab{bottom:calc(88px + env(safe-area-inset-bottom))}
+
+/* Listor: markering av raden man just öppnat från Idag */
+.lk-flash{animation:lkflash 1.8s ease-out;border-radius:18px}
+@keyframes lkflash{0%{background:var(--soft);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}100%{box-shadow:0 0 0 3px transparent}}
