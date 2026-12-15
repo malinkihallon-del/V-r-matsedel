@@ -2385,3 +2385,97 @@ body.hm #hdrMore svg{width:20px;height:20px}
 .pv-note{margin:10px 2px 0;font-size:14px;color:var(--muted)}
 .pv-acts{display:flex;flex-direction:column;gap:8px;margin-top:16px}.pv-acts .btn{width:100%;justify-content:center;text-align:center;text-decoration:none}
 .pv-l{background:none;border:0;font:inherit;font-weight:700;font-size:13.5px;color:var(--muted);padding:6px;text-align:center;text-decoration:none;cursor:pointer}.pv-d{color:#a4452f}
+
+/* Hemma: skåpvy med hyllor (hyllor.js) */
+.hk-cab,.hp-stage{--hk-wall:radial-gradient(ellipse at 50% -5%,rgba(250,252,255,.95) 0%,rgba(250,252,255,0) 62%),linear-gradient(180deg,#e7e7e3,#dbdbd7);--hk-sf:linear-gradient(104deg,rgba(255,255,255,0) 12%,rgba(255,255,255,.8) 22%,rgba(255,255,255,0) 31%,rgba(255,255,255,0) 52%,rgba(255,255,255,.45) 58%,rgba(255,255,255,0) 63%),linear-gradient(180deg,rgba(255,255,255,.25),rgba(190,224,220,.55)),#e4f0ee;--hk-bk:rgba(255,255,255,.95);--hk-lip:linear-gradient(180deg,#f6fdfc 0%,#c7e3df 45%,#8fbab5 100%);--hk-lipb:rgba(40,90,85,.45);--hk-lips:0 10px 14px -8px rgba(59,42,36,.38),inset 0 1px 0 #fff;
+  position:relative;margin:6px 0 0;border-radius:28px;border:5px solid #d9c6a8;overflow:hidden;background:var(--hk-wall);padding:16px 0 4px;box-shadow:0 10px 24px -10px rgba(59,42,36,.4),inset 24px 0 24px -16px rgba(90,55,25,.38),inset -24px 0 24px -16px rgba(90,55,25,.38),inset 0 18px 22px -14px rgba(90,55,25,.4),inset 0 -10px 18px -12px rgba(90,55,25,.3)}
+.hk-cab[data-loc=frys],.hp-stage[data-loc=frys]{--hk-wall:radial-gradient(ellipse at 50% -5%,rgba(236,245,253,.9) 0%,rgba(236,245,253,0) 62%),linear-gradient(180deg,#d6e2ee,#c5d5e4);--hk-sf:linear-gradient(104deg,rgba(255,255,255,0) 16%,rgba(255,255,255,.6) 27%,rgba(255,255,255,0) 40%),linear-gradient(180deg,rgba(255,255,255,.6),rgba(228,240,250,.9)),#f1f6fb;--hk-bk:#fff;--hk-lip:linear-gradient(180deg,#fff 0%,#e9f2f9 50%,#c0d3e2 100%);--hk-lipb:rgba(90,120,145,.45);--hk-lips:0 10px 14px -8px rgba(59,42,36,.34),inset 0 1px 0 #fff}
+.hk-cab[data-loc=skafferi],.hp-stage[data-loc=skafferi]{--hk-wall:radial-gradient(ellipse at 50% -5%,rgba(255,240,205,.95) 0%,rgba(255,240,205,0) 62%),linear-gradient(180deg,#ead8bc,#e0cba9);--hk-sf:linear-gradient(180deg,#f2dfb9 0%,#e8cd9a 100%);--hk-bk:rgba(255,246,222,.95);--hk-lip:linear-gradient(180deg,#ebcd96 0%,#d2a666 100%);--hk-lipb:rgba(110,70,30,.45);--hk-lips:0 9px 12px -7px rgba(59,42,36,.4),inset 0 1px 0 rgba(255,242,210,.9)}
+.hk-sh{position:relative;height:152px;margin-bottom:8px}
+.hk-sf{position:absolute;left:0;right:0;top:26px;height:96px;background:var(--hk-sf)}
+.hk-wl,.hk-wr{position:absolute;top:26px;height:96px;width:48px;z-index:1;filter:blur(5px)}
+.hk-wl{left:-20px}.hk-wr{right:-20px}
+.hk-wl::before,.hk-wr::before{content:"";display:block;width:48px;height:100%}
+.hk-wl::before{background:linear-gradient(90deg,rgba(90,55,25,.38) 0,rgba(90,55,25,.38) 41.7%,rgba(90,55,25,0) 100%);clip-path:polygon(0 0,100% 0,41.7% 100%,0 100%)}
+.hk-wr::before{background:linear-gradient(270deg,rgba(90,55,25,.38) 0,rgba(90,55,25,.38) 41.7%,rgba(90,55,25,0) 100%);clip-path:polygon(0 0,100% 0,100% 100%,58.3% 100%)}
+.hk-bk{position:absolute;left:0;right:0;top:26px;height:2px;background:var(--hk-bk)}
+.hk-lip{position:absolute;left:0;right:0;top:122px;height:8px;background:var(--hk-lip);border-bottom:1px solid var(--hk-lipb);box-shadow:var(--hk-lips)}
+.hk-row{position:absolute;left:0;right:0;top:-50px;height:170px;display:flex;gap:4px;padding:54px 14px 0;box-sizing:border-box;overflow-x:auto;overflow-y:hidden;z-index:3;scroll-snap-type:x proximity;scrollbar-width:none}
+.hk-row::-webkit-scrollbar{display:none}
+.hk-it{flex:none;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;text-align:center;align-self:flex-start;background:none;border:0;padding:0;font:inherit;color:var(--ink);cursor:pointer}
+.hk-it.stale{opacity:.65}
+.hk-bx{position:relative;display:block;width:80px;height:80px}
+.hk-sd{position:absolute;left:3px;right:3px;bottom:-5px;height:12px;border-radius:50%;background:rgba(40,40,30,.42);filter:blur(4px)}
+.hk-ph{position:absolute;left:50%;bottom:0;transform:translateX(-50%)}
+.hk-ln{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);display:block}
+.hk-bd{position:absolute;left:-4px;top:-6px;background:#FAECE7;color:#993C1D;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:800;font-style:normal}
+.hk-nm{margin-top:9px;font-size:12px;font-weight:700;line-height:1.05;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hk-q.hm-tq{margin-top:1px;background:none;color:var(--muted);padding:0;font-size:10.5px;font-weight:600}
+.hk-pl{position:absolute;left:20px;top:128px;height:23px;display:flex;align-items:center;gap:6px;padding:0 11px;border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 4px rgba(59,42,36,.2);z-index:4}
+.hk-pl b{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:12px}.hk-pl span{font-size:11px;font-weight:700;color:var(--muted)}
+
+/* Hemma: popup för en vara (hyllor.js) */
+@keyframes hpUnf{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.hp-bg{position:fixed;inset:0;z-index:300;background:rgba(59,42,36,.48)}
+.hp-card{position:absolute;left:50%;top:50%;width:min(354px,calc(100% - 32px));max-height:calc(100% - 32px);overflow-y:auto;transform:translate(-50%,-50%);background:var(--card);border-radius:28px;padding:18px 20px 20px;box-sizing:border-box;box-shadow:0 24px 60px -12px rgba(30,20,15,.55);animation:hpPop2 .22s ease-out}
+@keyframes hpPop2{from{opacity:0;transform:translate(-50%,-50%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.hp-x{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:17px;border:0;background:var(--soft);color:var(--muted);font-size:18px;font-weight:800;cursor:pointer;z-index:2}
+.hp-stage{position:relative;height:128px;margin:0 -20px 4px}
+.hp-sf{position:absolute;left:0;right:0;top:28px;height:84px;background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(228,240,250,.9)),#f1f6fb}
+.hp-lp{position:absolute;left:0;right:0;top:112px;height:8px;background:linear-gradient(180deg,#fff 0%,#e9f2f9 50%,#c0d3e2 100%);border-bottom:1px solid rgba(90,120,145,.45);box-shadow:0 8px 10px -6px rgba(59,42,36,.3)}
+.hp-sd{position:absolute;left:50%;bottom:20px;width:120px;height:14px;margin-left:-60px;border-radius:50%;background:rgba(40,40,30,.4);filter:blur(5px)}
+.hp-pic{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:block}.hp-pic img{display:block}
+.hp-card h3{margin:10px 0 0;text-align:center;font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:25px;line-height:1.1}
+.hp-sub{text-align:center;font-size:13px;color:var(--muted);margin-top:3px}
+.hp-q{display:flex;align-items:center;justify-content:center;gap:14px;margin:16px 0 14px}
+.hp-b{width:50px;height:50px;border-radius:25px;border:0;background:var(--soft);font-size:26px;font-weight:800;color:var(--ink);cursor:pointer}
+.hp-n{display:flex;align-items:baseline;justify-content:center;gap:6px;min-width:96px}.hp-n b{font-size:32px;font-weight:800}
+.hp-n input{width:58px;text-align:center;font-weight:800;font-size:32px;font-family:inherit;border:0;border-bottom:2px dashed var(--line);background:none;color:var(--ink);outline:none;padding:0 0 2px}
+.hp-n small{font-size:14px;font-weight:700;color:var(--muted)}
+.hp-more{animation:hpUnf .22s ease-out}
+.hp-fix{background:var(--soft);border-radius:16px;padding:10px 14px;font-size:13.5px;margin-bottom:12px}.hp-fix button{display:block;margin-top:8px;min-height:36px;padding:0 14px;border-radius:18px;border:0;background:var(--head);color:var(--head-ink);font-weight:800;font-size:13px;font-family:inherit;cursor:pointer}
+.hp-pills{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+.hp-pill{min-height:38px;padding:0 14px;border-radius:19px;border:0;background:var(--soft);font-weight:800;font-size:14px;font-family:inherit;color:var(--ink);cursor:pointer}.hp-pill.dash{border:1px dashed var(--line);background:transparent;padding:0 16px}.hp-pill.dash.on{background:var(--soft)}
+.hp-tot{font-size:15px;font-weight:800;color:var(--muted)}
+.hp-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 12px;animation:hpUnf .18s ease-out}
+.hp-size{background:var(--soft);border-radius:16px;padding:12px 12px 10px;margin-bottom:12px;animation:hpUnf .2s ease-out}.hp-size .hp-chips{justify-content:flex-start;margin:8px 0 2px}
+.hp-l{font-size:12px;font-weight:800;color:var(--muted);margin:0 0 6px 2px}
+.hp-size input{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;padding:0 14px;min-height:42px;font:inherit;font-size:14px;background:var(--card);color:var(--ink);outline:none}
+.hp-clr{margin:6px 0 0 2px;border:0;background:none;font-weight:700;font-size:13px;font-family:inherit;color:#a4452f;cursor:pointer}
+.hp-two{display:flex;gap:8px;margin-bottom:14px}.hp-box{flex:1;text-align:left;border:1px solid var(--line);border-radius:14px;padding:9px 12px;font-size:13px;font-family:inherit;background:var(--card);color:var(--ink);cursor:pointer}.hp-box small{display:block;color:var(--muted);font-weight:800;font-size:11.5px}
+.hp-act{display:flex;gap:8px}.hp-btn{flex:1;min-height:48px;border-radius:24px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:14px;font-family:inherit;cursor:pointer}.hp-btn.pri{background:var(--head);border-color:var(--head);color:var(--head-ink)}
+
+/* Hemma: skåpsflikar överst och slimmad topprad (hyllor.js) */
+body.hmv header.top{background:none!important;min-height:0;margin:0;padding:0;box-shadow:none;overflow:visible}
+body.hmv header.top .deco,body.hmv header.top .wave,body.hmv header.top .wrap{display:none!important}
+body.hmv #hdrMore{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px}
+body.hmv #view{padding-top:calc(14px + env(safe-area-inset-top))}
+.hk-top{margin:0 2px 14px!important;padding-right:52px}
+.hk-tt{display:flex;align-items:baseline;gap:10px}.hk-tt b{font-family:'Fraunces',serif;font-weight:600;font-size:28px;line-height:1}.hk-tt small{font-family:'Caveat',cursive;font-size:20px;color:var(--muted)}
+.hk-top .hm-hb{margin-right:0}.hk-top .hm-ib{width:40px;height:40px}
+.hk-doors{display:flex;gap:8px;margin:0 0 12px}
+.hk-door{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;border:0;border-radius:999px;background:var(--soft,#F3EFE8);color:var(--ink);font:inherit;font-size:14px;font-weight:700;padding:0 8px}
+.hk-door svg{width:17px;height:17px;flex:none;opacity:.7}.hk-door small{font-size:12px;font-weight:700;opacity:.65}
+.hk-door.on{background:var(--head);color:var(--head-ink,#fff)}.hk-door.on svg{opacity:1}
+.hk-cab{animation:hkfade .25s ease-out}@keyframes hkfade{from{opacity:0}to{opacity:1}}
+.hk-cab~.hm-hero{margin-top:18px}
+
+/* Hemma: popupens knappar (hyllor.js) */
+.hp-mr{display:flex;justify-content:center;margin:0 0 12px}.hp-mbtn{min-height:32px;padding:0 16px;border:0;border-radius:16px;background:var(--soft,#F3EFE8);color:var(--muted);font-family:inherit;font-weight:800;font-size:13px;cursor:pointer}
+.hp-act .hp-btn.red{flex:0 0 34%;background:#FBE9E4;border-color:#F1CFC6;color:#A4452F}.hp-act .hp-btn.pri{flex:1;min-height:52px;font-size:16px}
+
+/* Hemma: popupens utfällda läge, allt på en gång (hyllor.js) */
+.hp-l{font-size:11.5px;font-weight:800;color:var(--muted);margin:2px 2px 5px}.hp-l em{font-style:normal;font-weight:700;color:#b6a48f}
+.hp-urow{display:flex;gap:6px;margin-bottom:12px}.hp-urow .hp-uc{flex:1;padding:0}
+.hp-rs{display:flex;gap:6px;overflow-x:auto;margin:0 -20px 12px;padding:0 20px;scrollbar-width:none}.hp-rs::-webkit-scrollbar{display:none}.hp-rs .hp-uc{flex:none}
+.hp-uc{min-height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:#fff;color:var(--ink);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}.hp-uc.on{background:var(--head);border-color:var(--head);color:var(--head-ink)}
+.hp-pk{width:100%;box-sizing:border-box;margin:-4px 0 12px;border:1px solid var(--line);border-radius:14px;padding:0 14px;min-height:42px;font:inherit;font-size:14px;background:#fff;color:var(--ink);outline:none}
+.hp-card{top:max(16px,calc(env(safe-area-inset-top) + 8px));transform:translateX(-50%);animation:hpPop3 .22s ease-out}
+@keyframes hpPop3{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%)}}
+@media(min-height:760px){.hp-card{top:72px}}
+.hk-bk{display:none}
+/* Hemma: mjukare färger på kyl och frys, närmare appens varma toner */
+.hk-cab[data-loc=kyl],.hp-stage[data-loc=kyl]{--hk-wall:radial-gradient(ellipse at 50% -5%,rgba(255,253,246,.95) 0%,rgba(255,253,246,0) 62%),linear-gradient(180deg,#eceade,#e0ddcd);--hk-sf:linear-gradient(104deg,rgba(255,255,255,0) 12%,rgba(255,255,255,.7) 22%,rgba(255,255,255,0) 31%),linear-gradient(180deg,rgba(255,255,255,.3),rgba(205,222,196,.5)),#eaf0e4;--hk-lip:linear-gradient(180deg,#fbf9f2 0%,#e4e3d3 50%,#bfbea8 100%);--hk-lipb:rgba(100,95,60,.4)}
+.hk-cab[data-loc=frys],.hp-stage[data-loc=frys]{--hk-wall:radial-gradient(ellipse at 50% -5%,rgba(246,248,250,.95) 0%,rgba(246,248,250,0) 62%),linear-gradient(180deg,#e2e6e8,#d5dadf);--hk-sf:linear-gradient(104deg,rgba(255,255,255,0) 16%,rgba(255,255,255,.55) 27%,rgba(255,255,255,0) 40%),linear-gradient(180deg,rgba(255,255,255,.5),rgba(226,234,240,.8)),#f2f4f6;--hk-lip:linear-gradient(180deg,#fcfbf8 0%,#e6e6e3 50%,#c3c6c9 100%);--hk-lipb:rgba(90,100,110,.4)}
+/* Hemma: popupens bildyta får samma vägg och hylla som skåpet, utan hyllkant */
+.hp-stage{background:var(--hk-wall);height:132px;border:0;border-radius:0;box-shadow:none;padding:0;margin:0 -20px 4px;overflow:visible}.hp-sf{top:34px;bottom:0;height:auto;background:var(--hk-sf)}.hp-lp{display:none}

@@ -1,0 +1,287 @@
+/* Hemma: skåpvy med hyllor för Kyl, Frys och Skafferi. Varje vara står på en hylla med ett utklippt foto.
+   Ikonerna ligger i bilder/hemma/ och gäller även liknande varor (nyckelord i HM_AL). */
+// namn: [fil, största bredd, största höjd] i px
+const HM_IC={
+  'Alaska pollock':['alaska_pollock',112,80],
+  'Bacon':['bacon',112,80],
+  'Banan':['banan',108,80],
+  'Björnbär':['bjornbar',108,80],
+  'Blomkål':['blomkal',112,80],
+  'Blåbär':['blabar',96,76],
+  'Broccoli':['broccoli',92,90],
+  'Chicken tenders':['chicken_tenders',112,80],
+  'Chili cheese tops':['chili_cheese_tops',112,80],
+  'Creme fraiche':['creme_fraiche',108,88],
+  'English muffins':['english_muffins',100,76],
+  'Falukorv':['falukorv',112,80],
+  'Fetaost':['fetaost',112,76],
+  'Fiskpinnar':['fiskpinnar',112,80],
+  'Fläskfilé':['flaskfile',112,80],
+  'Fläskfärs':['flaskfars',112,80],
+  'Fläskkarré':['flaskkarre',112,80],
+  'Fläskstek':['flaskstek',112,84],
+  'Frallor':['frallor',104,76],
+  'Färskost med vitlök':['farskost_med_vitlok',108,88],
+  'Getost':['getost',112,80],
+  'Grillkorv':['grillkorv',112,80],
+  'Grädde':['gradde',42,108],
+  'Gurka':['gurka',112,72],
+  'Hallon':['hallon',100,76],
+  'Hamburgerbröd':['hamburgerbrod',104,66],
+  'Hel kyckling':['hel_kyckling',112,84],
+  'Jordgubbar':['jordgubbar',108,80],
+  'Jätteräkor':['jatterakor',112,80],
+  'Korv':['korv',112,80],
+  'Korvbröd':['korvbrod',108,72],
+  'Kroketter':['kroketter',112,80],
+  'Kycklingfilé':['kycklingfile',112,80],
+  'Kycklingfärs':['kycklingfars',112,80],
+  'Kycklinginnerfilé':['kycklinginnerfile',112,80],
+  'Kycklinglårfilé':['kycklinglarfile',112,80],
+  'Köttbullar':['kottbullar',112,80],
+  'Köttfärs':['kottfars',112,80],
+  'Köttfärssås':['kottfarssas',100,84],
+  'Lax':['lax',112,80],
+  'Limpa':['limpa',108,72],
+  'Lökringar':['lokringar',112,80],
+  'Lövbiff':['lovbiff',112,80],
+  'Majs':['majs',112,80],
+  'Majskolvar':['majskolvar',108,80],
+  'Mango':['mango',108,80],
+  'Mjölk':['mjolk',46,110],
+  'Morötter':['morotter',112,78],
+  'Naanbröd':['naanbrod',112,72],
+  'Nötstek':['notstek',112,84],
+  'Ost':['ost',115,105],
+  'Paprika':['paprika',104,82],
+  'Passionsfrukt':['passionsfrukt',112,80],
+  'Philadelphia':['philadelphia',112,90],
+  'Pizza':['pizza',112,80],
+  'Citron':['citron',104,76],
+  'Äpple':['apple',104,76],
+  'Apelsin':['apelsin',104,76],
+  'Kaffe':['kaffe',64,104],
+  'Te':['te',84,104],
+  'Flingor':['flingor',100,76],
+  'Nötter':['notter',100,76],
+  'Choklad':['choklad',100,92],
+  'Honung':['honung',80,96],
+  'Nudlar':['nudlar',100,80],
+  'Buljong':['buljong',100,80],
+  'Krydda':['krydda',48,92],
+  'Pastasås':['pastasas',54,96],
+  'Sojasås':['sojasas',32,104],
+  'Senap':['senap',66,92],
+  'Pasta':['pasta',70,106],
+  'Spaghetti':['spaghetti',112,46],
+  'Ris':['ris',64,104],
+  'Vetemjöl':['vetemjol',78,104],
+  'Socker':['socker',62,102],
+  'Havregryn':['havregryn',60,104],
+  'Krossade tomater':['krossade_tomater',112,96],
+  'Kikärtor':['kikartor',64,102],
+  'Kokosmjölk':['kokosmjolk',62,104],
+  'Olivolja':['olivolja',36,106],
+  'Sylt':['sylt',66,100],
+  'Tonfisk':['tonfisk',112,58],
+  'Potatis':['potatis',104,74],
+  'Lök':['lok',104,80],
+  'Vitlök':['vitlok',104,80],
+  'Polarbröd':['polarbrod',108,72],
+  'Pommes':['pommes',112,80],
+  'Prinskorv':['prinskorv',112,80],
+  'Rester':['rester',100,70],
+  'Riven ost':['riven_ost',112,80],
+  'Rostbröd':['rostbrod',104,70],
+  'Ryggbiff':['ryggbiff',112,80],
+  'Sallad':['sallad',100,90],
+  'Skinka tunt skivad':['skinka_tunt_skivad',112,80],
+  'Skinksås':['skinksas',100,84],
+  'Smör':['smor',115,105],
+  'Sockerärtor':['sockerartor',108,80],
+  'Surdegsbröd':['surdegsbrod',112,80],
+  'Tomat':['tomat',104,76],
+  'Wienerkorv':['wienerkorv',112,80],
+  'Wookgrönsaker':['wookgronsaker',112,80],
+  'Yoghurt':['yoghurt',92,84],
+  'Ägg':['agg',100,92],
+  'Älgskav':['algskav',112,80],
+  'Ärtor':['artor',96,76]
+};
+const HM_ICL={};for(const k in HM_IC)HM_ICL[k.toLowerCase()]=k;
+// Nyckelord → ikon. Första träffen vinner, så det specifika står före det allmänna.
+const HM_AL=[
+  [/köttfärssås|bolognese|kötts[åa]s/,'Köttfärssås'],
+  [/skinks[åa]s|pasta med skinka|carbonara|gräddsås|kycklingsås|svampsås/,'Skinksås'],
+  [/kokosmjölk|kokosgrädde/,'Kokosmjölk'],
+  [/vetemjöl|mjöl(?!k)|bakpulver|maizena/,'Vetemjöl'],
+  [/spaghetti|spagetti|tagliatelle|linguine/,'Spaghetti'],
+  [/pasta|penne|makaron|fusilli|farfalle|tortellini|lasagneplattor/,'Pasta'],
+  [/\bris\b|basmati|jasmin|risotto|arborio|couscous|bulgur|quinoa/,'Ris'],
+  [/socker|sirap|vaniljsocker/,'Socker'],
+  [/havregryn|gryn|müsli|musli/,'Havregryn'],
+  [/krossad|passerad|tomatpur|tomater på burk|burktomat|hela tomater/,'Krossade tomater'],
+  [/kikärt|linser|böna|bönor/,'Kikärtor'],
+  [/olja|vinäger|ättika/,'Olivolja'],
+  [/sylt|marmelad|\bjam\b/,'Sylt'],
+  [/tonfisk|sardin|ansjovis/,'Tonfisk'],
+  [/vitlök/,'Vitlök'],
+  [/lökring/,'Lökringar'],
+  [/lök|schalott|purjo/,'Lök'],
+  [/potatis(?!bull|krokett)/,'Potatis'],
+  [/pastas[åa]s|tomats[åa]s|passata|ketchup|chilisås|grillsås|bbq/,'Pastasås'],
+  [/soja|teriyaki|ostronsås|worcester/,'Sojasås'],
+  [/senap|dijon|majonnäs|remoulad|dressing/,'Senap'],
+  [/pulver|krydd|\bsalt\b|oregano|timjan|kanel(?!bull)|kummin|curry|örter/,'Krydda'],
+  [/buljong|fond/,'Buljong'],
+  [/nudl|ramen/,'Nudlar'],
+  [/honung/,'Honung'],
+  [/choklad|kakao|godis/,'Choklad'],
+  [/(^|\s)nötter|mandel|cashew|valnöt|jordnöt|hasselnöt|solroskärn/,'Nötter'],
+  [/flingor|cornflakes|cheerios/,'Flingor'],
+  [/(^|\s)te(\s|$)|tepåsar|chai/,'Te'],
+  [/kaffe|espresso/,'Kaffe'],
+  [/citron|lime/,'Citron'],
+  [/apelsin|clementin|mandarin|grapefrukt/,'Apelsin'],
+  [/äpple|päron/,'Äpple'],
+  [/krokett|potatisbull|rårak|dauphine/,'Kroketter'],
+  [/korvbröd|hotdogbröd|hot dog ?bröd/,'Korvbröd'],
+  [/hamburgerbröd|burgarbröd|briochebröd|brioche/,'Hamburgerbröd'],
+  [/english muffin|engelska muffins|muffins|tekakor/,'English muffins'],
+  [/original ?rost|rostbröd|toast|formbröd|frukostbröd/,'Rostbröd'],
+  [/limpa|pågen|skogaholm|rågbröd|vörtbröd|kavring/,'Limpa'],
+  [/polar|rågkaka|runda mackor|tunnbröd|knäcke/,'Polarbröd'],
+  [/surdeg|lantbröd|bondbröd|ciabatta|baguette|ljust bröd|formbakat/,'Surdegsbröd'],
+  [/frall|kaiser|småfranska|lunchbröd|semmel|mjuka bröd|bullar/,'Frallor'],
+  [/naan|pita|tortilla|wrap|chapati|flatbread/,'Naanbröd'],
+  [/kycklingfärs|kalkonfärs/,'Kycklingfärs'],
+  [/fläskfärs|blandfärs/,'Fläskfärs'],
+  [/köttfärs|nötfärs|färs/,'Köttfärs'],
+  [/ryggbiff|entrec|oxfil[eé]|rostbiff|biff|nötfil[eé]|filé av nöt/,'Ryggbiff'],
+  [/lövbiff|biffstrimlor|wokstrimlor/,'Lövbiff'],
+  [/fläskfil[eé]|fläskytterfil[eé]|ytterfil[eé]|julskinka|skinkstek/,'Fläskfilé'],
+  [/bacon|pancetta|sidfläsk/,'Bacon'],
+  [/skinka|pålägg|salami|prosciutto|kalkonbröst/,'Skinka tunt skivad'],
+  [/fläskkarré|karré|kotlett|fläsk|revben|kassler/,'Fläskkarré'],
+  [/nötstek|oxstek|högrev|fransyska|flankstek|innanlår|ytterlår|grytbitar|gryta|bog|bringa|skank|oxsvans/,'Nötstek'],
+  [/älgskav|skav|renskav|strimlad/,'Älgskav'],
+  [/prinskorv|cocktailkorv/,'Prinskorv'],
+  [/wiener|frankfurter/,'Wienerkorv'],
+  [/falukorv|stroganoffkorv|kabanoss/,'Falukorv'],
+  [/grillkorv|bratwurst|salsiccia|medwurst|chorizo|korv/,'Grillkorv'],
+  [/tender|nuggets|nugget|schnitzel|panerad kyckling/,'Chicken tenders'],
+  [/innerfil/,'Kycklinginnerfilé'],
+  [/lårfil|kycklinglår|klubba|kycklingben|vingar/,'Kycklinglårfilé'],
+  [/hel kyckling|grillkyckling|hel kalkon/,'Hel kyckling'],
+  [/kyckling|kalkon/,'Kycklingfilé'],
+  [/fiskpinn|fiskgratäng|fiskburgare/,'Fiskpinnar'],
+  [/pollock|torsk|sej|vitling|kolja|rödspätta|fiskfil[eé]/,'Alaska pollock'],
+  [/lax|röding|öring|makrill|sill/,'Lax'],
+  [/räk|scampi|havskräft|mussla|skaldjur|kräft/,'Jätteräkor'],
+  [/köttbull|frikadell/,'Köttbullar'],
+  [/pizza(?!ost)|lasagne|pirog|paj|quiche/,'Pizza'],
+  [/pommes|klyft|stekpotatis|rösti|hasselback/,'Pommes'],
+  [/lökring/,'Lökringar'],
+  [/chili cheese|jalapeño|cheese tops/,'Chili cheese tops'],
+  [/wok|grönsaksblandning|grönsaksmix|blandade grönsaker|pannagrönsaker|ratatouille/,'Wookgrönsaker'],
+  [/sockerärt|sugarsnaps|edamame|haricot/,'Sockerärtor'],
+  [/ärt|böna|bönor/,'Ärtor'],
+  [/majskolv/,'Majskolvar'],
+  [/majs/,'Majs'],
+  [/blomkål|vitkål|rödkål|spetskål|kål/,'Blomkål'],
+  [/broccoli|brysselkål/,'Broccoli'],
+  [/gurka|squash|zucchini/,'Gurka'],
+  [/paprika|chili|peppar/,'Paprika'],
+  [/sallad|isberg|romansallad|spenat|ruccola|bladspenat/,'Sallad'],
+  [/morot|morötter|rotfrukt|rödbet|palsternack|selleri|kålrot/,'Morötter'],
+  [/tomat|körsbärstomat|cherry/,'Tomat'],
+  [/jordgubb|smultron/,'Jordgubbar'],
+  [/björnbär/,'Björnbär'],
+  [/blåbär|blabär/,'Blåbär'],
+  [/mango|ananas|persika|exotisk/,'Mango'],
+  [/passion|kiwi|granatäpple/,'Passionsfrukt'],
+  [/banan|äpple|päron|apelsin/,'Banan'],
+  [/hallon|vinbär|lingon|tranbär|bär/,'Hallon'],
+  [/mjölk|havredryck|havremjölk|sojadryck|filmjölk|kefir|dryck/,'Mjölk'],
+  [/yoghurt|yogurt|kvarg|\bfil\b/,'Yoghurt'],
+  [/smör|margarin|bregott|matfett/,'Smör'],
+  [/feta|halloumi|salladsost/,'Fetaost'],
+  [/getost|chèvre|chevre|brie|camembert|blåmögel|gorgonzola/,'Getost'],
+  [/riven|rivet|pizzaost/,'Riven ost'],
+  [/philadelphia|cream cheese/,'Philadelphia'],
+  [/färskost|kryddost/,'Färskost med vitlök'],
+  [/creme|crème|fraiche|gräddfil|gräddfil|sur ?grädde/,'Creme fraiche'],
+  [/grädde|vispgrädde/,'Grädde'],
+  [/ägg/,'Ägg'],
+  [/\b\w*ost\b|cheddar|mozzarella|gouda|parmesan|ostskivor|herrgård/,'Ost']
+];
+function hmIconOf(it){const n=invName(it.t);let k=HM_ICL[n.toLowerCase()];
+  if(!k){const l=n.toLowerCase();for(const [rx,nm] of (it.cat==='rest'?HM_AL.slice(0,2):HM_AL))if(rx.test(l)){k=nm;break;}}
+  if(!k&&it.cat==='rest')k='Rester';
+  return k?HM_IC[k]:null;}
+// Hyllor i den ordning de visas
+const HM_SH=[['rester','Rester & färdigmat'],['kott','Kött'],['farss','Köttfärs'],['kyckling','Kyckling'],['fisk','Fisk'],['fardigt','Färdigt'],['mejeri','Mejeri'],['gront','Grönt'],['frukt','Frukt & bär'],['brod','Bröd & bakat'],['tillb','Tillbehör'],['ovr','Övrigt']];
+const HM_FRUKT=/hallon|jordgubb|björnbär|blåbär|lingon|vinbär|smultron|mango|ananas|persika|passion|banan|äpple|päron|apelsin|kiwi|frukt|bär\b/i;
+function hmShelfKey(it){const [g,sub]=invGrp(it);
+  if(it.cat==='farss'||(g==='protein'&&sub==='Kött'&&/färs/i.test(it.t)))return 'farss';
+  if(g==='protein')return sub==='Kyckling'?'kyckling':sub==='Fisk'?'fisk':sub==='Färdigt'?'fardigt':'kott';
+  if(g==='gront')return HM_FRUKT.test(it.t)?'frukt':'gront';
+  if(g==='farr')return 'rester';
+  return g;}
+function hmItemHTML(it){const ic=hmIconOf(it);
+  const w=invName(it.t).length>12?130:(ic&&ic[1]>92?119:92);
+  const pic=ic?`<img class="hk-ph" alt="" loading="lazy" src="bilder/hemma/${ic[0]}.png" style="max-width:${ic[1]}px;max-height:${ic[2]}px">`:`<span class="hk-ln">${hmTI(it).replace('hm-ti','hm-ti hk-ti')}</span>`;
+  return `<button type="button" class="hk-it${invStale(it)?' stale':''}" data-hmt="${it.id}" style="width:${w}px"><span class="hk-bx"><span class="hk-sd"></span>${pic}${invIsOld(it)?'<em class="hk-bd">snart</em>':''}</span><span class="hk-nm">${esc(invName(it.t))}</span><span class="hk-q hm-tq">${esc(fmtQ0(it))}</span></button>`;}
+function hmShelvesHTML(L,loc){const by={};for(const it of L)(by[hmShelfKey(it)]||(by[hmShelfKey(it)]=[])).push(it);
+  const sh=HM_SH.filter(([k])=>by[k]);
+  return `<div class="hk-cab" data-loc="${loc}">${sh.map(([k,T])=>`<div class="hk-sh"><div class="hk-sf"></div><i class="hk-wl"></i><i class="hk-wr"></i><div class="hk-bk"></div><div class="hk-lip"></div><div class="hk-row">${by[k].map(hmItemHTML).join('')}</div><div class="hk-pl"><b>${esc(T)}</b><span>${by[k].length}</span></div></div>`).join('')}</div>`;}
+function hmBindShelves(v,rer){v.querySelectorAll('.hk-it').forEach(b=>b.onclick=()=>{const it=home.inv.find(x=>x.id===b.dataset.hmt);if(it)hmPopup(it,rer);});}
+// Popup för en vara: mitt på skärmen. Siffra med − och + först, resten fälls ut under Mer.
+const HP_UNITS=['förp','st','påse','burk'],HP_SIZES=['200 g','250 g','300 g','400 g','500 g','1 kg'];
+const hpNum=n=>String(Math.round(n*100)/100).replace('.',',');
+function hpTotal(it){const m=/^\s*([\d.,]+)\s*(kg|g|l|dl|ml)\s*$/i.exec(it.p||'');if(!m)return '';let v=parseFloat(m[1].replace(',','.'))*it.q,u=m[2].toLowerCase();if(isNaN(v))return '';if(u==='g'&&v>=1000){v/=1000;u='kg';}if(u==='ml'&&v>=1000){v/=1000;u='l';}return hpNum(v)+' '+u;}
+function hmPopup(it,rer){const ic=hmIconOf(it);const W=canWrite;let more=false,so=false;
+  const bg=document.createElement('div');bg.className='hp-bg';
+  const pic=ic?`<img alt="" src="bilder/hemma/${ic[0]}.png" style="max-width:${Math.min(ic[1]*1.3,150)}px;max-height:${Math.min(ic[2]*1.3,106)}px">`:hmTI(it);
+  const unitTxt=()=>fmtQ0(it).replace(/^[\d.,]+\s*/,'');
+  const close=()=>{bg.remove();rer();};
+  const draw=()=>{const wt=/^(g|kg|hg|ml|dl|cl|l|liter)$/i.test(it.u||'')&&!it.p,tot=hpTotal(it);
+    bg.innerHTML=`<div class="hp-card" role="dialog" aria-label="${esc(it.t)}"><button type="button" class="hp-x" aria-label="Stäng">×</button>
+    <div class="hp-stage" data-loc="${esc(it.loc)}"><i class="hp-sf"></i><i class="hp-lp"></i><i class="hp-sd"></i><span class="hp-pic">${pic}</span></div>
+    <h3>${esc(invName(it.t))}</h3><div class="hp-sub">${esc(INV_CAT[it.cat]||'')} · ${esc(HM_LN[it.loc]||'')}</div>
+    <div class="hp-q">${W?'<button type="button" class="hp-b" id="hpM" aria-label="Minska">−</button>':''}<span class="hp-n">${W?`<input id="hpQ" type="text" inputmode="decimal" value="${hpNum(it.q)}" aria-label="Antal">`:`<b>${hpNum(it.q)}</b>`}<small>${esc(unitTxt())}</small></span>${W?'<button type="button" class="hp-b" id="hpP" aria-label="Öka">+</button>':''}</div>
+    ${W?`<div class="hp-mr"><button type="button" class="hp-mbtn" id="hpMer">${more?'Mindre ▴':'Mer ▾'}</button></div>`:''}
+    ${more&&W?`<div class="hp-more">${wt?`<div class="hp-fix">Det här står som <b>${esc(fmtQ0(it))}</b>. Är det egentligen en förpackning?<button type="button" id="hpPkg">Ja, 1 förp à ${esc(fmtQ0(it))}</button></div>`:''}
+      <div class="hp-l">Räknas i</div><div class="hp-urow">${HP_UNITS.map(u=>`<button type="button" class="hp-uc${invUnitKey(it)===u?' on':''}" data-u="${u}">${u}</button>`).join('')}</div>
+      <div class="hp-l">Storlek på en ${esc(unitTxt())}${tot?` <em>= ${esc(tot)}</em>`:''}</div><div class="hp-rs">${HP_SIZES.map(s=>`<button type="button" class="hp-uc${it.p===s?' on':''}" data-pk="${s}">${s}</button>`).join('')}<button type="button" class="hp-uc${it.p&&!HP_SIZES.includes(it.p)?' on':''}" id="hpS">${it.p&&!HP_SIZES.includes(it.p)?'à '+esc(it.p):'Egen …'}</button></div>
+      ${so?`<input id="hpPk" class="hp-pk" value="${esc(it.p||'')}" placeholder="t.ex. 300 g eller 1 kg" maxlength="14">`:''}
+      <div class="hp-l">Grupp</div><div class="hp-rs">${Object.keys(INV_CAT).map(c=>`<button type="button" class="hp-uc${it.cat===c?' on':''}" data-c="${c}">${c==='rest'?'Rester':INV_CAT[c]}</button>`).join('')}</div></div>`:''}
+    <div class="hp-act">${W?'<button type="button" class="hp-btn red" id="hpGone">Slut</button>':''}<button type="button" class="hp-btn pri" id="hpDone">Klar</button></div></div>`;
+    const $=s=>bg.querySelector(s),save=()=>saveHome('inv');
+    $('.hp-x').onclick=close;
+    $('#hpDone').onclick=close;
+    if(!W)return;
+    $('#hpMer').onclick=()=>{more=!more;so=false;draw();};
+    const gone=()=>{const ix=home.inv.indexOf(it),q0=it.q,isR=it.cat==='rest',nm0=it.t;home.inv=home.inv.filter(x=>x!==it);save();bg.remove();rer();toastUndo(it.t+' är slut',()=>{it.q=q0;home.inv.splice(Math.min(ix,home.inv.length),0,it);save();rer();});if(isR)setTimeout(()=>offerPlanRest(nm0,''),50);};
+    $('#hpGone').onclick=gone;
+    $('#hpM').onclick=()=>{if(it.q-stepOf(it)<=0){gone();return;}it.q=Math.round((it.q-stepOf(it))*100)/100;save();draw();};
+    $('#hpP').onclick=()=>{it.q=Math.round((it.q+stepOf(it))*100)/100;save();draw();};
+    {const qi=$('#hpQ');qi.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();qi.blur();}};qi.onfocus=()=>qi.select();qi.onchange=()=>{const v=parseFloat(qi.value.replace(',','.'));if(!isNaN(v)&&v>0){it.q=Math.round(v*100)/100;save();}draw();};}
+    if(!more)return;
+    const pk=$('#hpPkg');if(pk)pk.onclick=()=>{it.p=(hpNum(it.q)+' '+(it.u||'').toLowerCase()).slice(0,14);it.q=1;it.u='';save();draw();};
+    $('#hpS').onclick=()=>{so=!so;draw();};
+    bg.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{it.u=b.dataset.u==='st'?'':b.dataset.u;save();draw();});
+    {const pi=$('#hpPk');if(pi){pi.onchange=()=>{it.p=pi.value.replace(/^\s*à\s*/i,'').trim().slice(0,14);save();draw();};}}
+    bg.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{it.p=it.p===b.dataset.pk?'':b.dataset.pk;save();so=false;draw();});
+    bg.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{it.cat=b.dataset.c;it.cs=true;save();draw();});};
+  bg.addEventListener('click',e=>{if(e.target===bg)close();});
+  document.addEventListener('keydown',function k(e){if(!bg.isConnected){document.removeEventListener('keydown',k);return;}if(e.key==='Escape')close();});
+  document.body.appendChild(bg);draw();}
+
+/* Skåpsflikarna överst: en per skåp. Tryck på den valda stänger alla */
+let hmShut=false;
+const HM_DOORS=[['frys','Frys'],['kyl','Kyl'],['skafferi','Skafferi']];
+function hmDoorsHTML(cnt){return `<div class="hk-doors">${HM_DOORS.map(([k,n])=>{const on=!hmShut&&invTab===k;
+  return `<button type="button" class="hk-door ${k}${on?' on':''}" data-hmdoor="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M15.5 7v3"/></svg>${n}${cnt[k]?` <small>${cnt[k]}</small>`:''}</button>`;}).join('')}</div>`;}
+function hmBindDoors(v,rer){v.querySelectorAll('[data-hmdoor]').forEach(b=>b.onclick=()=>{const k=b.dataset.hmdoor;const on=!hmShut&&invTab===k;
+  hmShut=on;if(!on){invTab=k;try{localStorage.setItem('matsedel-inv-tab',invTab)}catch(e){}}rer();});}

@@ -16,21 +16,18 @@ function renderHemma(v){{const seen=new Set();let ch=false;for(const it of home.
   const ago=hmAgo(invTab);
   const cats=INV_GRP.map(([g])=>[g,L.filter(x=>invGrp(x)[0]===g)]).filter(([,l])=>l.length);
   if(hmCat&&!cats.some(([c])=>c===hmCat))hmCat=null;
-  let h=`<div class="segtabs invtabs" style="margin-bottom:10px">${Object.entries(INV_LOC).map(([k,[ic,n]])=>`<button class="seg${invTab===k?' on':''}" data-invtab="${k}">${INV_SVG[k]}<span>${n}</span>${cnt[k]?` <span class="segn">${cnt[k]}</span>`:''}</button>`).join('')}</div>`;
+  let h=`<div class="hm-sh hk-top"><span class="hk-tt"><b>Hemma</b><small>${home.inv.length} ${home.inv.length===1?'sak':'saker'}</small></span><span class="hm-hb"><button type="button" class="hm-ib" id="hmSrch" aria-label="Sök">⌕</button>${canWrite?'<button type="button" class="hm-ib pl" id="hmDump" aria-label="Lägg till">+</button>':''}</span></div>`;
   h+=`<div class="hm-qr" id="hmQr" hidden><div class="hm-q"><i aria-hidden="true">⌕</i><input id="hmQ" type="search" placeholder="Har vi …?" autocomplete="off" enterkeyhint="search"></div></div><div id="hmRes"></div>`;
-  h+=`<div id="hmMain">`;
+  h+=`<div id="hmMain">${hmDoorsHTML(cnt)}`;
   {const dg=canWrite?hmDupGroups(invTab):[];if(dg.length)h+=`<button type="button" class="hm-dup" id="hmDupAll">${dg.length===1?esc(invName(dg[0][0].t))+' ligger på '+dg[0].length+' rader ('+dg[0].map(x=>esc(fmtQty(x))).join(' och ')+')':dg.length+' varor ligger på flera rader'}. <b>Slå ihop ›</b></button>`;}
   let vm='cirklar';
-  const HD=`<div class="hm-sh"><h3>I ${HM_LN[invTab]}</h3><span class="hm-hb"><button type="button" class="hm-ib" id="hmSrch" aria-label="Sök">⌕</button>${canWrite?'<button type="button" class="hm-ib pl" id="hmDump" aria-label="Lägg till">+</button>':''}</span></div>`;
-  if(!cats.length)h+=HD+`<div class="card"><div class="small muted">Inget i ${HM_LN[invTab]} än. Tryck på <b>+</b> och skriv det du hittar, en sak per rad. Slarvigt går bra.</div></div>`;
-  else{const HMI={protein:'🍗',gront:'🥦',mejeri:'🧀',brod:'🍞',tillb:'🍚',farr:'🍲',ovr:'📦'};h+=HD;const gcol=c=>INV_COL[INV_GDOT[c]]||INV_COL.ovr;
-    if(vm==='kort')h+=`<div class="hm-gcs">${cats.map(([c,l])=>{const nm=[...new Set(l.map(x=>invName(x.t)))];const sh=nm.slice(0,2).join(', ');const more=nm.length-2;return `<button type="button" class="hm-gc" data-hmc="${c}"><span class="gc-ic" style="background:${gcol(c)[0]}">${CAT_IMG[c]?`<img class="hm-ci" alt="" src="${CAT_IMG[c]}">`:HMI[c]}</span><span class="gc-t"><b>${esc(INV_GRP.find(z=>z[0]===c)[1])}</b><small>${esc(sh)}${more>0?' +'+more:''}</small></span><em>${l.length}</em></button>`;}).join('')}</div>`;
-    else h+=`<div class="hm-gcirc">${cats.map(([c,l])=>`<button type="button" class="hm-gd" data-hmc="${c}"><span class="gd-c" style="background:${gcol(c)[0]}">${CAT_IMG[c]?`<img class="hm-ci" alt="" src="${CAT_IMG[c]}">`:HMI[c]}<em>${l.length}</em></span><b>${esc(INV_GRP.find(z=>z[0]===c)[1])}</b></button>`).join('')}</div>`;
-  }
+  const HD='';let hero='';
+  if(hmShut){}else if(!cats.length)h+=HD+`<div class="card"><div class="small muted">Inget i ${HM_LN[invTab]} än. Tryck på <b>+</b> och skriv det du hittar, en sak per rad. Slarvigt går bra.</div></div>`;
+  else h+=HD+hmShelvesHTML(L,invTab);
   {const cook=invCookIdeas();    if(cook.length)h+=`<button type="button" class="hm-hero" data-iq="cook"><span class="hh-t"><small>utifrån det vi har hemma</small><b>Vad kan vi laga?</b><i>Visa förslag ›</i></span><span class="hh-ph">${[['Kycklinggryta','kyckling'],['Gryta','kott'],['Pasta','vego']].map(([t,c])=>dartHTML(t,c,'hh-c')).join('')}</span></button>`;}
   {const nr=home.inv.filter(x=>x.cat==='rest').length;if(nr)h+=`<div class="hm-two"><button type="button" class="hm-soft" data-iq="rest"><span class="hs-ic">🍱</span><b>Rester & matlådor</b><em>${nr}</em></button></div>`;}
   h+=`</div>`;
-  v.innerHTML=`<div class="invpage"><div id="invcard">${h}</div></div>`;const rer=()=>keepScroll(()=>renderHemma(v));bindInv(v,rer);{const da=v.querySelector('#hmDupAll');if(da)da.onclick=()=>hmDupChain(invTab,rer);}
+  v.innerHTML=`<div class="invpage"><div id="invcard">${h}</div></div>`;const rer=()=>keepScroll(()=>renderHemma(v));bindInv(v,rer);hmBindShelves(v,rer);hmBindDoors(v,rer);{const da=v.querySelector('#hmDupAll');if(da)da.onclick=()=>hmDupChain(invTab,rer);}
   v.querySelectorAll('[data-hmc]').forEach(b=>b.onclick=()=>hmGroupSheet(b.dataset.hmc,invTab,rer));
   const q=v.querySelector('#hmQ'),R=v.querySelector('#hmRes'),M=v.querySelector('#hmMain');
   q.oninput=()=>{const t=q.value.trim().toLowerCase();M.hidden=!!t;if(!t){R.innerHTML='';return;}const m=home.inv.filter(x=>x.t.toLowerCase().includes(t)||(INV_CAT[x.cat]||'').toLowerCase().includes(t));

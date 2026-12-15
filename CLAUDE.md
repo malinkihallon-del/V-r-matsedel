@@ -24,6 +24,7 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 | `data/receptbibliotek.js` | Receptförslag med länkar |
 | `data/hogtidsbilder.js` | Uppladdade högtidsikoner (mycket stor fil, öppna inte i onödan) |
 | `data/kategoribilder.js` | Kategoribilderna i Kokbokens cirklar (`RK_CATIMG`, 240 px)  |
+| `bilder/hemma/` | Utklippta varuikoner till hyllorna (`namn.png`), kopplas i `HM_IC` |
 | `bilder/hogtid/` | Samma högtidsbilder i större format (`nyckel.jpg`) till helbildskortet |
 | **`js/gemensamt/`** | |
 | `ikoner.js` | Linjeikoner som ersätter emojis i gränssnittet (läses in före `grund.js`) |
@@ -42,7 +43,7 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 | `onskelista-planering.js` | Önskelista och planeringsval |
 | `sondag-omdomen.js`, `forberedelser.js`, `statistik-arkiv.js` | Omdömen, förberedelser, statistik och arkiv |
 | **`js/kokbok/`** | `kokbok.js` (listan), `sasong.js` (säsongsmat: gissning, pill och genomgång), `rattsida.js`, `receptkort.js` (även bilduppladdning), `omdomen.js` (gemensamt lager för betyg och kommentarer), `receptformular.js`, `receptimport.js`, `laga-mat.js`, `ideer.js` |
-| **`js/hemma/`** | `hemma.js`, `lager.js` |
+| **`js/hemma/`** | `hemma.js`, `lager.js`, `hyllor.js` (skåpvyn med hyllor: ikontabellen `HM_IC`, nyckelorden `HM_AL`, hyllorna `HM_SH`) |
 | **`js/listor/`** | `listor.js`, `anteckningar.js` |
 | **`js/hogtider/`** | `hogtider.js` (innehåller även inbyggda ikoner, så vissa rader är enormt långa) |
 
