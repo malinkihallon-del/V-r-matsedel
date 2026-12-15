@@ -66,7 +66,7 @@ function renderMonth(v){
         const lbl=`${DAYN[d]} ${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]}${fest?', '+fest.t:''}${ms.length?', '+ms[0][2]:''}`;
         g+=`<button type="button" class="mcal-c${cls}" data-mday="${o.y}-${o.w}-${d}" aria-label="${esc(lbl)}"><b>${dt.getUTCDate()}</b>${ic?`<img alt="" src="${ic}">`:''}${ms.length?`<small>${esc(mcalShort(ms[0][2]))}</small>`:''}</button>`;}}
     return g+`</div></div>`;};
-  h+=ratePromptHTML();h+=backupPromptHTML();
+  h+=wishNotisHTML();h+=ratePromptHTML();h+=backupPromptHTML();
   const wk=calMode!=='m';
   let pickH='';let navH=`<div class="calnav"><button class="calarr" data-cnav="-1" aria-label="${wk?'Föregående vecka':'Föregående månad'}">‹</button><button class="caltitle" id="calT" aria-expanded="${calPick?'true':'false'}">${wk?`Vecka ${homeWeek.w}${homeWeek.y!==today.getFullYear()?' · '+homeWeek.y:''}`:`${cap(MON[M])} ${Y}`} <span class="caret">▾</span></button><button class="calarr" data-cnav="1" aria-label="${wk?'Nästa vecka':'Nästa månad'}">›</button></div>`;
   if(calPick){const py=calPick.y,pm0=calPick.m;

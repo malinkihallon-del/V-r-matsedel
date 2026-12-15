@@ -8,6 +8,24 @@ function onPMReset(){onPM={on:false,sel:null,c:'',from:null,ask:null,reloc:false
 function onReset(){onRev=false;onRevOrder.length=0;onTab='lagat';onKok='';onQ='';onMore=20;onKeep.clear();onOrder.length=0;onPMReset();}
 function onOrderSync(){for(const x of (home.soon||[]).filter(soonIsWish)){const k=x.t.toLowerCase();if(!onOrder.includes(k))onOrder.push(k);}}
 const onSub=x=>[x.by&&!fbMine(x.by)?fbNm(x.by)+' önskar':'',x.sn||'',x.note||''].filter(Boolean).join(' · ');
+/* notis i Matsedel om nya önskningar från familjen. Stängs med × eller när rätten planerats in (sparas per enhet) */
+function wishDis(){try{return JSON.parse(localStorage.getItem('matsedel-wish-dis'))||[];}catch(e){return [];}}
+function wishDismiss(xs){try{localStorage.setItem('matsedel-wish-dis',JSON.stringify([...wishDis(),...xs.map(x=>x.id+'|'+x.at)].slice(-300)));}catch(e){}}
+// önskningar som redan var sedda i Kokbokens gamla notis ska inte dyka upp igen
+function wishBase(){try{let b=localStorage.getItem('matsedel-wish-base');if(b===null){b=[fbSeenTs(),wishSeenTs()].sort().pop();localStorage.setItem('matsedel-wish-base',b);}return b;}catch(e){return '';}}
+function wishNew(){if(!meOwner)return [];const b=wishBase(),dis=new Set(wishDis());
+  let L=(home.soon||[]).filter(x=>x.by&&!fbMine(x.by)&&x.at>b&&!dis.has(x.id+'|'+x.at));if(!L.length)return L;
+  const pm=onPlannedMap(),done=L.filter(x=>pm.has(famOf(x.t).key));
+  if(done.length){wishDismiss(done);L=L.filter(x=>!done.includes(x));}
+  return L.sort((a,c)=>c.at.localeCompare(a.at));}
+function wishNotisHTML(){const L=wishNew();if(!L.length)return '';
+  const ids=[...new Set(L.map(x=>x.by))].filter(id=>fbNames[id]===undefined);
+  if(ids.length)Promise.all(ids.map(fbName)).then(()=>{if(route.tab==='vecka'&&!editing&&!inputFocused()&&!document.querySelector('.sheetbg,.ie-card'))keepScroll(()=>render0());});
+  return `<div class="wn">${L.slice(0,4).map(x=>`<div class="wn-r"><button type="button" class="wn-t" data-wngo><small>💭 ${esc(fbNm(x.by))} önskar sig</small><b>${esc(x.t)}</b>${x.note?`<i>”${esc(x.note)}”</i>`:''}</button>${canWrite?`<button type="button" class="wn-p" data-wnplan="${esc(x.id)}">Planera in</button>`:''}<button type="button" class="wn-x" data-wnx="${esc(x.id)}" aria-label="Okej, sett">×</button></div>`).join('')}${L.length>4?`<button type="button" class="wn-more" data-wngo>${L.length-4} till på önskelistan ›</button>`:''}</div>`;}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-wngo]')){onReset();go('onskelista');return;}
+  const p=e.target.closest('[data-wnplan]');if(p){const x=home.soon.find(z=>z.id===p.dataset.wnplan);if(x)openPlanPicker(x.t,x.c||'',{noSoon:true,ml:x.link,mn:x.note});return;}
+  const c=e.target.closest('[data-wnx]');if(c){const x=home.soon.find(z=>z.id===c.dataset.wnx);if(x){wishDismiss([x]);toast(x.t+' ligger kvar på önskelistan');}keepScroll(()=>render0());wfbDot();}});
 function onskaCardHTML(){return `<button type="button" class="on-card" data-onska><span class="on-ic">💡</span><span class="on-t"><b>Önska middag</b><small>Bläddra bland rätter vi lagat och önska</small></span><span class="on-ch">›</span></button>`;}
 function onDishes(){
   const rk={fav:0,ok:1};
