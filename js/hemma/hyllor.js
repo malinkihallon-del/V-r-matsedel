@@ -72,18 +72,18 @@ const HM_IC={
   'Pastasås':['pastasas',54,96],
   'Sojasås':['sojasas',32,104],
   'Senap':['senap',66,92],
-  'Pasta':['pasta3',65,106],'Makaroner':['makaroner',67,106],'Tortillas':['tortillas',98,106],'Tacosås':['tacosas',57,106],
-  'Spaghetti':['spaghetti2',112,83],
+  'Pasta':['pasta4',61,106],'Penne':['penne',62,106],'Makaroner':['makaroner2',65,106],'Tortillas':['tortillas',98,106],'Tacosås':['tacosas',57,106],
+  'Spaghetti':['spaghetti3',48,106],
   'Ris':['ris3',60,106],
   'Vetemjöl':['vetemjol3',66,106],
   'Socker':['socker3',65,106],
-  'Havregryn':['havregryn2',61,106],
+  'Havregryn':['havregryn3',68,106],
   'Krossade tomater':['krossade_tomater3',59,106],
-  'Kidneybönor':['kidneybonor2',68,106],'Kikärtor':['kikartor3',67,106],
-  'Kokosmjölk':['kokosmjolk3',67,106],
+  'Kidneybönor':['kidneybonor3',69,106],'Kikärtor':['kikartor4',62,106],
+  'Kokosmjölk':['kokosmjolk4',68,106],
   'Olivolja':['olivolja',36,106],
   'Sylt':['sylt',66,100],
-  'Tonfisk':['tonfisk3',94,97],
+  'Tonfisk':['tonfisk4',100,82],
   'Potatis':['potatis2',104,75],
   'Lök':['lok',104,80],
   'Vitlök':['vitlok',104,80],
@@ -115,15 +115,16 @@ const HM_AL=[
   [/skinks[åa]s|pasta med skinka|carbonara|gräddsås|kycklingsås|svampsås/,'Skinksås'],
   [/kokosmjölk|kokosgrädde/,'Kokosmjölk'],
   [/vetemjöl|mjöl(?!k)|bakpulver|maizena/,'Vetemjöl'],
-  [/spaghetti|spagetti|tagliatelle|linguine/,'Spaghetti'],
+  [/spaghetti|spagetti/,'Spaghetti'],
   [/makaron/,'Makaroner'],
-  [/pasta|penne|fusilli|farfalle|tortellini|lasagneplattor/,'Pasta'],
+  [/penne/,'Penne'],
+  [/pasta|tagliatelle|linguine|fusilli|farfalle|tortellini|lasagneplattor/,'Pasta'],
   [/\bris\b|basmati|jasmin|risotto|arborio|couscous|bulgur|quinoa/,'Ris'],
   [/socker|sirap|vaniljsocker/,'Socker'],
   [/havregryn|gryn|müsli|musli/,'Havregryn'],
   [/krossad|passerad|tomatpur|tomater på burk|burktomat|hela tomater/,'Krossade tomater'],
-  [/kidney|röda bönor|svarta bönor|vita bönor|bruna bönor|kidneybön/,'Kidneybönor'],
-  [/kikärt|linser|böna|bönor/,'Kikärtor'],
+  [/kidney|böna|bönor/,'Kidneybönor'],
+  [/kikärt|linser/,'Kikärtor'],
   [/olja|vinäger|ättika/,'Olivolja'],
   [/sylt|marmelad|\bjam\b/,'Sylt'],
   [/tonfisk|sardin|ansjovis/,'Tonfisk'],
@@ -244,7 +245,7 @@ function hmItemHTML(it){const ic=hmIconOf(it);
   const pic=ic?`<img class="hk-ph" alt="" loading="lazy" src="bilder/hemma/${ic[0]}.png" style="max-width:${ic[1]}px;max-height:${ic[2]}px">`:`<span class="hk-ln">${hmTI(it).replace('hm-ti','hm-ti hk-ti')}</span>`;
   return `<button type="button" class="hk-it${kgHas(it.id)?' sel':''}" data-hmt="${it.id}" style="width:${w}px"><span class="hk-bx"><span class="hk-sd"></span>${pic}<span class="hk-ck">✓</span></span><span class="hk-nm">${esc(invName(it.t))}</span><span class="hk-q hm-tq">${esc(fmtQ0(it))}</span></button>`;}
 const KG_IC='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16l-1.6 8.2a2 2 0 0 1-2 1.6H7.6a2 2 0 0 1-2-1.6L4 10z"/><path d="M8 10l3-6M16 10l-3-6"/></svg>';
-function hmToolsHTML(){return kgPick?`<div class="kg-bar on"><span>Plocka det du vill ha i korgen</span><span class="kg-bt"><button type="button" id="hmClr" aria-label="Töm korgen">${KG_TR}</button><button type="button" id="hmDone">Klar</button></span></div>`:'';}
+function hmToolsHTML(){return '';}
 function hmShelvesHTML(L,loc){const by={};for(const it of L)(by[hmShelfKey(it)]||(by[hmShelfKey(it)]=[])).push(it);
   const sh=HM_SH.filter(([k])=>by[k]);const fd=hmFolded(loc);const all=sh.length>1&&sh.every(([k])=>fd.has(k));
   const tools='';
@@ -257,15 +258,15 @@ function hmBindShelves(v,rer){kgBind(v,rer);v.querySelectorAll('.hk-it').forEach
 const HP_UNITS=['förp','st','påse','burk'],HP_SIZES=['200 g','250 g','300 g','400 g','500 g','1 kg'];
 const hpNum=n=>String(Math.round(n*100)/100).replace('.',',');
 function hpTotal(it){const m=/^\s*([\d.,]+)\s*(kg|g|l|dl|ml)\s*$/i.exec(it.p||'');if(!m)return '';let v=parseFloat(m[1].replace(',','.'))*it.q,u=m[2].toLowerCase();if(isNaN(v))return '';if(u==='g'&&v>=1000){v/=1000;u='kg';}if(u==='ml'&&v>=1000){v/=1000;u='l';}return hpNum(v)+' '+u;}
-function hmPopup(it,rer){const ic=hmIconOf(it);const W=canWrite;let more=false,so=false;
+function hmPopup(it,rer){const W=canWrite;let more=false,so=false;
   const bg=document.createElement('div');bg.className='hp-bg';
-  const pic=ic?`<img alt="" src="bilder/hemma/${ic[0]}.png" style="max-width:${Math.min(ic[1]*1.3,150)}px;max-height:${Math.min(ic[2]*1.3,106)}px">`:hmTI(it);
+  const picOf=()=>{const ic=hmIconOf(it);return ic?`<img alt="" src="bilder/hemma/${ic[0]}.png" style="max-width:${Math.min(ic[1]*1.3,150)}px;max-height:${Math.min(ic[2]*1.3,106)}px">`:hmTI(it);};
   const unitTxt=()=>fmtQ0(it).replace(/^[\d.,]+\s*/,'');
   const close=()=>{bg.remove();rer();};
-  const draw=()=>{const wt=/^(g|kg|hg|ml|dl|cl|l|liter)$/i.test(it.u||'')&&!it.p,tot=hpTotal(it);
+  const draw=()=>{const pic=picOf(),wt=/^(g|kg|hg|ml|dl|cl|l|liter)$/i.test(it.u||'')&&!it.p,tot=hpTotal(it);
     bg.innerHTML=`<div class="hp-card" role="dialog" aria-label="${esc(it.t)}"><button type="button" class="hp-x" aria-label="Stäng">×</button>
     <div class="hp-stage" data-loc="${esc(it.loc)}"><i class="hp-sf"></i><i class="hp-lp"></i><i class="hp-sd"></i><span class="hp-pic">${pic}</span></div>
-    <h3>${esc(invName(it.t))}</h3><div class="hp-sub">${esc(INV_CAT[it.cat]||'')} · ${esc(HM_LN[it.loc]||'')}</div>
+    ${W?`<input id="hpT" class="hp-t" value="${esc(invName(it.t))}" maxlength="40" aria-label="Namn" autocomplete="off">`:`<h3>${esc(invName(it.t))}</h3>`}<div class="hp-sub">${esc(INV_CAT[it.cat]||'')} · ${esc(HM_LN[it.loc]||'')}</div>
     <div class="hp-q">${W?'<button type="button" class="hp-b" id="hpM" aria-label="Minska">−</button>':''}<span class="hp-n">${W?`<input id="hpQ" type="text" inputmode="decimal" value="${hpNum(it.q)}" aria-label="Antal">`:`<b>${hpNum(it.q)}</b>`}<small>${esc(unitTxt())}</small></span>${W?'<button type="button" class="hp-b" id="hpP" aria-label="Öka">+</button>':''}</div>
     ${W?`<div class="hp-mr"><button type="button" class="hp-mbtn" id="hpMer">${more?'Mindre ▴':'Mer ▾'}</button></div>`:''}
     ${more&&W?`<div class="hp-more">${wt?`<div class="hp-fix">Det här står som <b>${esc(fmtQ0(it))}</b>. Är det egentligen en förpackning?<button type="button" id="hpPkg">Ja, 1 förp à ${esc(fmtQ0(it))}</button></div>`:''}
@@ -278,6 +279,7 @@ function hmPopup(it,rer){const ic=hmIconOf(it);const W=canWrite;let more=false,s
     $('.hp-x').onclick=close;
     $('#hpDone').onclick=close;
     if(!W)return;
+    {const ti=$('#hpT');if(ti){ti.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ti.blur();}};ti.onchange=()=>{const v=ti.value.trim().replace(/\s+/g,' ');if(v&&v!==invName(it.t)){it.t=cap1(v);if(!it.cs)it.cat=guessInvCat(v);save();}draw();};}}
     $('#hpMer').onclick=()=>{more=!more;so=false;draw();};
     const gone=()=>{const ix=home.inv.indexOf(it),q0=it.q,isR=it.cat==='rest',nm0=it.t;home.inv=home.inv.filter(x=>x!==it);save();bg.remove();rer();toastUndo(it.t+' är slut',()=>{it.q=q0;home.inv.splice(Math.min(ix,home.inv.length),0,it);save();rer();});if(isR)setTimeout(()=>offerPlanRest(nm0,''),50);};
     $('#hpGone').onclick=gone;

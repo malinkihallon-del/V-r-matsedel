@@ -2668,3 +2668,31 @@ button.hk-pl{font:inherit;color:var(--ink);cursor:pointer;padding:0 6px 0 11px}
 .hk-cab.dn .hk-sh.f:not(.zz) .hk-pl{position:absolute;left:0;right:0;top:0;height:46px;padding:0 14px}
 .hk-cab.dn .hk-sh.f:not(.zz) .hk-pl u{transform:rotate(-90deg)}
 .hk-cab.dn .hk-sh.f .hk-mn{left:150px;right:44px;pointer-events:none}
+
+/* Hemma: namnet i varans popup går att redigera */
+.hp-card .hp-t{display:block;width:calc(100% - 40px);margin:10px 20px 0;box-sizing:border-box;border:0;border-bottom:1.5px dashed var(--line);background:transparent;text-align:center;font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:25px;line-height:1.2;color:var(--ink);padding:0 0 3px;border-radius:0;outline:none}
+.hp-card .hp-t:focus{border-bottom-color:var(--ink)}
+
+/* Hemma: flytande korg nere till höger */
+.kg-fw{position:fixed;left:14px;right:max(16px,calc(50% - 215px));bottom:calc(80px + env(safe-area-inset-bottom));z-index:21;display:flex;justify-content:flex-end;align-items:center;gap:8px;pointer-events:none}
+.kg-fw button{pointer-events:auto;border:0;font:inherit;font-weight:800;cursor:pointer;box-sizing:border-box}
+.kg-fab{position:relative;height:58px;min-width:58px;border-radius:29px;background:var(--ink);color:var(--card);display:flex;align-items:center;justify-content:center;gap:9px;padding:0;box-shadow:0 6px 18px rgba(0,0,0,.28);font-size:14.5px}
+.kg-fab.w{padding:0 18px;min-width:0}
+.kg-fab.w span{white-space:nowrap}
+.kg-fab svg{width:27px;height:27px;flex:none}
+.kg-fab i{position:absolute;top:-4px;right:-4px;min-width:23px;height:23px;padding:0 5px;box-sizing:border-box;border-radius:12px;background:var(--gold,#d9a441);color:var(--ink);font-size:12px;font-style:normal;line-height:23px}
+.kg-fk,.kg-fc{height:48px;border-radius:24px;background:var(--card);color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.16);font-size:14px}
+.kg-fk{padding:0 17px}
+.kg-fc{min-width:48px;padding:0;display:flex;align-items:center;justify-content:center}
+.kg-fc.arm{padding:0 12px;background:#FBE9E4;color:#A4452F;font-size:12.5px}
+.invpage{padding-bottom:84px}
+.kg-h .kg-b[data-a=more]{white-space:nowrap}
+@media(max-width:360px){.kg-fw{gap:6px}.kg-fab.w{padding:0 13px;font-size:13.5px}.kg-fk{padding:0 12px}}
+.hk-cab.kp .hk-it.sel .hk-bx{outline-offset:-3px}
+.kg-fab.on{background:var(--gold,#d9a441);color:var(--ink)}
+.kg-cap{display:flex;align-items:center;height:58px;padding:6px;border-radius:29px;background:var(--ink);color:var(--card);box-shadow:0 6px 18px rgba(0,0,0,.28);box-sizing:border-box}
+.kg-cap button{height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center}
+.kg-co{gap:9px;padding:0 14px 0 14px;background:none;color:inherit;font-size:14.5px!important;white-space:nowrap}
+.kg-co:disabled{cursor:default}
+.kg-co svg{width:25px;height:25px}
+.kg-cd{width:46px;background:var(--gold,#d9a441);color:var(--ink);font-size:21px!important}

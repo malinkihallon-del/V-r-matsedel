@@ -16,9 +16,9 @@ function renderHemma(v){{const seen=new Set();let ch=false;for(const it of home.
   const ago=hmAgo(invTab);
   const cats=INV_GRP.map(([g])=>[g,L.filter(x=>invGrp(x)[0]===g)]).filter(([,l])=>l.length);
   if(hmCat&&!cats.some(([c])=>c===hmCat))hmCat=null;
-  let h=`<div class="hm-sh hk-top"><span class="hk-tt"><b>Hemma</b><small>${home.inv.length} ${home.inv.length===1?'sak':'saker'}</small></span><span class="hm-hb"><button type="button" class="hm-ib kg-ib${kgPick?' on':''}" id="hmVal" aria-label="Plocka i korgen">${KG_IC}${kgCount()?`<i class="kg-bd">${kgCount()}</i>`:''}</button><button type="button" class="hm-ib" id="hmSrch" aria-label="Sök">⌕</button>${canWrite?'<button type="button" class="hm-ib pl" id="hmDump" aria-label="Lägg till">+</button>':''}</span></div>`;
-  h+=hmToolsHTML()+hmDoorsHTML(cnt);
+  let h=`<div class="hm-sh hk-top"><span class="hk-tt"><b>Hemma</b><small>${home.inv.length} ${home.inv.length===1?'sak':'saker'}</small></span><span class="hm-hb"><button type="button" class="hm-ib" id="hmSrch" aria-label="Sök">⌕</button>${canWrite?'<button type="button" class="hm-ib pl" id="hmDump" aria-label="Lägg till">+</button>':''}</span></div>`;
   h+=`<div class="hm-qr" id="hmQr" hidden><div class="hm-q"><i aria-hidden="true">⌕</i><input id="hmQ" type="search" placeholder="Har vi …?" autocomplete="off" enterkeyhint="search"></div></div><div id="hmRes"></div>`;
+  h+=hmToolsHTML()+hmDoorsHTML(cnt);
   h+=`<div id="hmMain">`;
   {const dg=canWrite?hmDupGroups(invTab):[];if(dg.length)h+=`<button type="button" class="hm-dup" id="hmDupAll">${dg.length===1?esc(invName(dg[0][0].t))+' ligger på '+dg[0].length+' rader ('+dg[0].map(x=>esc(fmtQty(x))).join(' och ')+')':dg.length+' varor ligger på flera rader'}. <b>Slå ihop ›</b></button>`;}
   let vm='cirklar';
@@ -35,9 +35,11 @@ function renderHemma(v){{const seen=new Set();let ch=false;for(const it of home.
     R.querySelectorAll('[data-iadj]').forEach(b=>b.onclick=e=>{e.stopPropagation();invAdjUI(b.dataset.iadj,+b.dataset.dir,()=>{const v0=q.value;rer();const q2=$('#hmQ');if(q2){q2.value=v0;q2.oninput();}});});};
   {const dn=canWrite?hmDupGroups(invTab).length:0;
     hdrMenu([{t:hmFridge?'Visa som varor':'Kylskåpsvy',fn:()=>{hmFridge=!hmFridge;try{localStorage.setItem('matsedel-hm-skap',hmFridge?'1':'0')}catch(e){}rer();}},...(canWrite?[dn?{t:`Slå ihop dubbletter (${dn})`,fn:()=>hmDupChain(invTab,rer)}:null,{t:'Lägg till från kvitto',fn:()=>openReceipt(rer)},L.length?{t:`Frågerunda i ${HM_LN[invTab]}`,fn:()=>hmRoundSheet(invTab,rer)}:null]:[])]);}
-  {const sb=v.querySelector('#hmSrch'),qr=v.querySelector('#hmQr');if(sb)sb.onclick=()=>{qr.hidden=!qr.hidden;if(!qr.hidden)v.querySelector('#hmQ').focus();else{v.querySelector('#hmQ').value='';v.querySelector('#hmQ').oninput();}};}
+  {const sb=v.querySelector('#hmSrch'),qr=v.querySelector('#hmQr'),qi=v.querySelector('#hmQ'),shut=()=>{qr.hidden=true;qi.value='';qi.oninput();};
+    if(sb)sb.onclick=()=>{if(!qr.hidden){shut();return;}const c=v.querySelector('.ie-card');if(c)c.remove();qr.hidden=false;qi.focus();};
+    const dp=v.querySelector('#hmDump');if(dp)dp.onclick=()=>{const c=v.querySelector('.ie-card');if(c){c.remove();return;}if(!qr.hidden)shut();hmDumpSheet(invTab,rer);};}
   v.querySelectorAll('[data-hmvy]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('matsedel-hm-vy',b.dataset.hmvy)}catch(e){}rer();});
-  const dp=v.querySelector('#hmDump');if(dp)dp.onclick=()=>hmDumpSheet(invTab,rer);}
+  }
 const INV_GRP=[['protein','Protein'],['gront','Grönt'],['mejeri','Mejeri'],['brod','Bröd & bakat'],['tillb','Tillbehör'],['farr','Rester & färdigmat'],['ovr','Övrigt']];
 const INV_GDOT={protein:'kott',gront:'gron',mejeri:'mejeri',brod:'brod',tillb:'tillb',farr:'fardig',ovr:'ovr'};
 const INV_PTAB={flask:'Kött',farss:'Kött',kott:'Kött',kyckling:'Kyckling',fisk:'Fisk'};
@@ -85,7 +87,7 @@ function hmRoundSheet(loc,rer){const all=home.inv.filter(x=>x.loc===loc).sort((a
   draw();}
 function hmPopSheet(html,label){const a=document.querySelector(".hm-sh");if(a){const d=inlineWrap(html,a);ieScroll(d);return d;}return sheet(html,label);}
 function hmDumpSheet(loc,rer){const nm=HM_LN[loc];
-  const bg=hmPopSheet(`<h2>Lägg till i ${nm}</h2><div class="small muted" style="margin:-4px 2px 8px">Tryck på det ni har, eller skriv själva. Slarvigt går bra.</div>${(()=>{const have=new Set(home.inv.filter(x=>x.loc===loc).map(x=>invName(x.t).toLowerCase()));const Q=(HD_QUICK[loc]||[]).filter(n=>!have.has(n.toLowerCase()));return Q.length?`<div class="hd-quick">${Q.map(n=>`<button type="button" data-hq="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:'';})()}<textarea id="hdRaw" rows="5" placeholder="2 köttfärs&#10;lax, ngn soppa i påse&#10;glass" style="width:100%;box-sizing:border-box"></textarea><button type="button" class="btn primary" id="hdGo" style="width:100%;margin-top:10px">Lägg till</button>`,'Lägg till');
+  const bg=hmPopSheet(`<h2>Lägg till i ${nm}</h2>${(()=>{const have=new Set(home.inv.filter(x=>x.loc===loc).map(x=>invName(x.t).toLowerCase()));const Q=(HD_QUICK[loc]||[]).filter(n=>!have.has(n.toLowerCase()));return Q.length?`<div class="hd-quick">${Q.map(n=>`<button type="button" data-hq="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:'';})()}<textarea id="hdRaw" rows="5" placeholder="2 köttfärs&#10;lax, ngn soppa i påse&#10;glass" style="width:100%;box-sizing:border-box"></textarea><button type="button" class="btn primary" id="hdGo" style="width:100%;margin-top:10px">Lägg till</button>`,'Lägg till');
   {const ta=bg.querySelector('#hdRaw');ta.setAttribute('enterkeyhint','enter');
     bg.querySelectorAll('[data-hq]').forEach(b=>b.onclick=()=>{const n=b.dataset.hq;const L=ta.value.split('\n');const i=L.findIndex(x=>x.trim().toLowerCase()===n.toLowerCase());
       if(i>=0){L.splice(i,1);b.classList.remove('on');}else{if(L.length&&!L[L.length-1].trim())L.pop();L.push(n);b.classList.add('on');}

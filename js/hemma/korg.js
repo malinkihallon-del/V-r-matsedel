@@ -1,4 +1,4 @@
-/* Hemma: Korgen. Välj-läge på hyllorna, en flytande pill och en idébräda där man bygger egna rätter
+/* Hemma: Korgen. Välj-läge på hyllorna, en flytande korgknapp och en idébräda där man bygger egna rätter
    av det man valt (namn, extra ingredienser, anteckning, dag). Korgen sparas bara på den här enheten (localStorage). */
 let kgPick=false,kgFocus='';
 const KG_KEY='matsedel-korg';
@@ -12,19 +12,21 @@ const kgIt=id=>home.inv.find(x=>x.id===id);
 const kgN=loc=>kgS.sel.filter(id=>{const it=kgIt(id);return it&&it.loc===loc;}).length;
 function kgToggle(id){kgIdeaL=null;if(kgHas(id)){kgS.sel=kgS.sel.filter(x=>x!==id);for(const d of kgS.dishes)d.items=d.items.filter(x=>x!==id);kgPk.delete(id);}else kgS.sel.push(id);kgSave();}
 function kgIco(it){const ic=hmIconOf(it);return ic?`<img alt="" src="bilder/hemma/${ic[0]}.png">`:`<span class="kg-ld">${esc(invName(it.t).charAt(0).toUpperCase())}</span>`;}
-function kgPillInner(){const L=kgS.sel.map(kgIt).filter(Boolean);if(!L.length)return '';const n=L.length;
-  return `<button type="button" class="kg-pill"><span class="kg-pi">${L.slice(0,4).map(kgIco).join('')}</span><span class="kg-pt"><b>${n} ${n===1?'vald':'valda'}</b><small>Öppna korgen</small></span><em aria-hidden="true">›</em></button>`;}
-function kgPillHTML(){kgClean();return `<div class="kg-pillw">${kgPillInner()}</div>`;}
-// Uppdaterar pill och dörrmärken utan att rita om skåpet (så inget blinkar)
-function kgRefresh(){const v=document.querySelector('.invpage');if(!v)return;const ib=v.querySelector('.kg-ib');if(ib){let e=ib.querySelector('.kg-bd');const c=kgCount();if(c){if(!e){e=document.createElement('i');e.className='kg-bd';ib.appendChild(e);}e.textContent=c;}else if(e)e.remove();}const w=v.querySelector('.kg-pillw');if(w)w.innerHTML=kgPillInner();
+// Flytande nere till höger: en rund korg startar plockningen. Medan man plockar blir den en kapsel med
+// "3 i korgen" (öppnar korgen) och en guldbock (klar). Töm finns inne i korgen.
+function kgFabInner(){const n=kgCount(),any=n||kgS.dishes.length;
+  if(kgPick)return `<div class="kg-cap"><button type="button" class="kg-co" id="hmOpen"${any?'':' disabled'}>${KG_IC}<span>${n?n+' i korgen':any?'Visa korgen':'Plocka varor'}</span></button><button type="button" class="kg-cd" id="hmDone" aria-label="Klar">✓</button></div>`;
+  return `<button type="button" class="kg-fab" id="hmVal" aria-label="Plocka i korgen">${KG_IC}${n?`<i>${n}</i>`:''}</button>`;}
+function kgPillHTML(){kgClean();return `<div class="kg-fw">${kgFabInner()}</div>`;}
+// Uppdaterar korgen och dörrmärkena utan att rita om skåpet (så inget blinkar)
+function kgRefresh(){const v=document.querySelector('.invpage');if(!v)return;const w=v.querySelector('.kg-fw');if(w)w.innerHTML=kgFabInner();
   v.querySelectorAll('[data-hmdoor]').forEach(b=>{const n=kgN(b.dataset.hmdoor);let e=b.querySelector('.hk-dn');if(n){if(!e){e=document.createElement('i');e.className='hk-dn';b.appendChild(e);}e.textContent=n;}else if(e)e.remove();});}
 const KG_TR='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5"/></svg>';
 function kgCount(){return kgS.sel.filter(kgIt).length;}
-function kgBind(v,rer){v.querySelectorAll('#hmVal,#hmDone').forEach(b=>b.onclick=()=>{kgPick=!kgPick;rer();});
-  const cl=v.querySelector('#hmClr');if(cl)cl.onclick=()=>{if(!kgCount()&&!kgS.dishes.length){toast('Korgen är redan tom');return;}
-    if(cl.dataset.arm){kgS={sel:[],dishes:[]};kgPk.clear();kgSave();rer();return;}
-    cl.dataset.arm='1';cl.classList.add('arm');cl.textContent='Töm?';setTimeout(()=>{if(cl.isConnected){delete cl.dataset.arm;cl.classList.remove('arm');cl.innerHTML=KG_TR;}},3000);};
-  const w=v.querySelector('.kg-pillw');if(w)w.onclick=e=>{if(e.target.closest('button'))kgOpen();};}
+function kgBind(v,rer){const w=v.querySelector('.kg-fw');if(!w)return;
+  w.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.id==='hmOpen'){kgOpen();return;}
+    kgPick=b.id==='hmVal';rer();};}
 // ---- Idébrädan ----
 function kgDays(){const o=[];for(let i=0;i<8;i++){const dt=new Date(today.getFullYear(),today.getMonth(),today.getDate()+i);o.push({iso:isoDay(dt),dt,t:i===0?'Idag':DAYS3[(dt.getDay()+6)%7],n:dt.getDate()});}return o;}
 function kgOpen(){kgIdea=false;kgIdeaL=null;document.querySelectorAll('.kg-bg').forEach(x=>x.remove());kgClean();
