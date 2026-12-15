@@ -2658,3 +2658,13 @@ button.hk-pl{font:inherit;color:var(--ink);cursor:pointer;padding:0 6px 0 11px}
 
 /* Hemma: Planera in för rester i popupen */
 .hp-act #hpPlan{flex:1;min-height:52px;font-size:15px}
+
+/* Hemma: smalare rubrik pÃ¥ telefon, och tydligare kategorirader i Varor-vyn */
+@media(max-width:430px){.hk-tt small{display:none}}
+.hk-cab.dn .hk-sh:not(.zz) .hk-pl{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;margin:0;padding:8px 14px 2px;background:none;border:0;box-shadow:none;text-align:left;border-radius:0}
+.hk-cab.dn .hk-sh:not(.zz) .hk-pl b{font-size:16px;font-weight:600}
+.hk-cab.dn .hk-sh:not(.zz) .hk-pl span{background:var(--soft,#F3EFE8);color:var(--muted);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:800}
+.hk-cab.dn .hk-sh:not(.zz) .hk-pl u{margin-left:auto;width:auto;display:flex;color:var(--muted);transition:transform .2s}
+.hk-cab.dn .hk-sh.f:not(.zz) .hk-pl{position:absolute;left:0;right:0;top:0;height:46px;padding:0 14px}
+.hk-cab.dn .hk-sh.f:not(.zz) .hk-pl u{transform:rotate(-90deg)}
+.hk-cab.dn .hk-sh.f .hk-mn{left:150px;right:44px;pointer-events:none}
