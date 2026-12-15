@@ -2370,3 +2370,9 @@ body.hm #hdrMore svg{width:20px;height:20px}
 .loading i:nth-child(3){height:74px;animation-delay:.4s}
 @keyframes ldpulse{0%,100%{opacity:.45}50%{opacity:.8}}
 @media (prefers-reduced-motion:reduce){.loading i{animation:none}}
+
+/* Prova: pillet i Kokboken och ett enda skrivfält för länk eller namn */
+.rk2-prova{display:flex;align-items:center;gap:6px;flex:none;height:46px;border:0;border-radius:999px;padding:0 14px;background:rgba(255,255,255,.75);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.rk2-prova b{background:var(--head);color:var(--head-ink,#fff);border-radius:999px;font-size:11px;font-weight:700;padding:1px 7px}
+.wq-src{align-self:flex-start;background:var(--soft);border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:700;color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wq-ol{font-size:12.5px;font-weight:700;color:var(--muted);margin:2px 4px 0}

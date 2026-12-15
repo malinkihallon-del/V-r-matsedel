@@ -1,17 +1,17 @@
 /* Önskelista och planering */
 //  soon + planning
-let soonFilt='alla';
 const soonIsWish=x=>!!x.w||!!x.by;
+const soonIsLink=s=>/^(https?:\/\/|www\.)\S+$/i.test(s)||/^[^\s\/]+\.[a-z]{2,}\/\S*$/i.test(s);
+const soonHost=l=>{const h=String(l).replace(/^https?:\/\/(www\.)?/,'').replace(/^www\./,'').split('/')[0];return /instagram/.test(h)?'Instagram':/tiktok/.test(h)?'TikTok':/youtu/.test(h)?'YouTube':h;};
 
 function soonHTML(){let fixed=false;for(const x of home.soon){if(!x.c){const c=catFor(x.t);if(c){x.c=c;fixed=true;}}if(x.kind!=='ny'){x.kind='ny';fixed=true;}}if(fixed&&canWrite)setTimeout(()=>saveHome('soon'),0);
   const src=x=>{if(x.link){const hst=String(x.link).replace(/^https?:\/\/(www\.)?/,'').split('/')[0];return /instagram/.test(hst)?'Instagram':/tiktok/.test(hst)?'TikTok':/youtu/.test(hst)?'YouTube':hst;}return '';};
   const row=x=>{const s=[x.by&&!fbMine(x.by)?fbNm(x.by)+' önskar':'',x.sn||src(x),x.min?x.min+' min':'',x.note||''].filter(Boolean).join(' · ');return `<div class="wrow wrow2">${dartHTML(x.t,x.c||'','wr-art')}<button class="wr-b" data-soonedit="${x.id}"><b>${esc(x.t)}</b>${s?`<span class="wr-n">${esc(s)}</span>`:''}</button>${x.link?`<a class="wr-l" href="${esc(okLink(x.link)||'#')}" target="_blank" rel="noopener" aria-label="Öppna länken">🔗</a>`:''}${canWrite?`<button type="button" class="wr-plan" data-plan-dish="${esc(x.t)}" data-c="${x.c||''}">Planera in</button><button class="wdel" data-soondel="${x.id}" aria-label="Ta bort ${esc(x.t)}" title="Ta bort">✕</button>`:''}</div>${x.ing||x.steps?`<details class="wr-rec"><summary>Visa recept</summary><div class="aip-ing">${String(x.ing||'').split('\n').filter(Boolean).map(l=>`<div>${esc(l)}</div>`).join('')}</div><ol class="aip-st">${String(x.steps||'').split('\n').filter(Boolean).map(l=>`<li>${esc(l)}</li>`).join('')}</ol>${canWrite?`<button type="button" class="btn small" data-soonrec="${x.id}">Gör till eget recept</button>`:''}</details>`:''}`;};
   const sv=home.soon.filter(x=>!soonIsWish(x));
-  const fl=soonFilt==='lank'?sv.filter(x=>x.link):soonFilt==='rec'?sv.filter(x=>x.ing||x.steps):sv;
-  const tabs=sv.length?`<div class="on-chips">${[['alla','Alla'],['lank','Länkar'],['rec','Recept']].map(([k,l])=>`<button type="button" class="chip${soonFilt===k?' on':''}" data-wqf="${k}">${l}</button>`).join('')}</div>`:'';
+  const fl=sv.slice().reverse();
   const list=fl.length?`<div class="wq-body">${fl.map(row).join('')}</div>`:`<p class="hint">${sv.length?'Inget i den här gruppen.':'Inget sparat än. Lägg till en länk eller ett recept ni vill prova laga.'}</p>`;
-  const bridge=`<button type="button" class="on-look" data-towish><span class="on-ic">💭</span><span class="on-t"><b>Önskemål från familjen</b><small>Finns i Matsedel → Önska middag</small></span><span class="on-ch">›</span></button>`;
-  return `<div class="card wishcard wc-ny">${canWrite?`<div class="wq-hero"><small>ATT PROVA</small><b>Vad vill ni prova laga?</b></div><form class="wqadd" data-wq="ny"><div class="wq-r"><input placeholder="t.ex. Thai röd curry" autocomplete="off" enterkeyhint="done"><button class="btn small primary">Lägg till</button></div><div class="wq-more" hidden><input class="wq-l" type="text" inputmode="url" placeholder="Länk (Instagram, recept…)" autocomplete="off"><input class="wq-n" placeholder="Anteckning" autocomplete="off" maxlength="120"></div></form>`:''}${tabs}${list}</div>${bridge}`;}
+  const bridge=`<button type="button" class="on-look" data-towish><span class="on-ic">💭</span><span class="on-t"><b>Önskemål från familjen</b><small>${(n=>n?n+' väntar · ':'')(home.soon.filter(soonIsWish).length)}Matsedel → Önska middag</small></span><span class="on-ch">›</span></button>`;
+  return `<div class="card wishcard wc-ny">${canWrite?`<div class="wq-hero"><small>ATT PROVA</small><b>Vad vill ni prova laga?</b></div><form class="wqadd" data-wq="ny"><div class="wq-r"><input class="wq-a" placeholder="Klistra in en länk eller skriv ett namn" autocomplete="off" enterkeyhint="next"><button class="btn small primary">Lägg till</button></div><div class="wq-more" hidden><span class="wq-src"></span><label class="wq-ol"></label><input class="wq-o" autocomplete="off" enterkeyhint="done"></div></form>`:''}${list}</div>${bridge}`;}
 const DISH_IC=[[/pizza/,'🍕'],[/taco|tortilla|quesadilla|nacho|fajita/,'🌮'],[/burrito|wrap/,'🌯'],[/sushi|poké|poke/,'🍣'],[/ramen|nudl|noodle|pad thai|yakisoba|udon|pho/,'🍜'],[/curry|tikka|masala|korma|dahl|dal\b|vindaloo|butter chicken/,'🍛'],[/soppa|soup|buljong/,'🍲'],[/pannkak|crêpe|crepe|plättar|våffl/,'🥞'],[/hamburg|burgare|burger/,'🍔'],[/kebab|gyros|falafel|souvlaki|pita/,'🥙'],[/dumpling|gyoza|dim sum|wonton/,'🥟'],[/jätteräk|räk|scampi|skaldjur|krabba|hummer|musslor/,'🍤'],[/lasagne|pasta|spaghetti|carbonara|penne|tagliatelle|makaron|gnocchi|ravioli|tortellini|bolognese|köttfärssås/,'🍝'],[/sallad|salad/,'🥗'],[/paj|pie|quiche/,'🥧'],[/korv|hot ?dog|prinskorv|falukorv|chorizo/,'🌭'],[/lax|torsk|sej|fisk|fish|tonfisk|kolja|rödspätta|sill|strömming/,'🐟'],[/kyckling|chicken|kalkon|nugget/,'🍗'],[/fläsk|bacon|karré|kotlett|revben|pulled pork|skinka|kassler/,'🥓'],[/biff|stek|entrecote|oxfilé|steak|högrev|kalops|gryta|stroganoff/,'🥩'],[/köttbull|järpar|frikadell/,'🧆'],[/wok|stekt ris|fried rice/,'🥡'],[/ris\b|risotto|paella/,'🍚'],[/omelett|ägg|frittata/,'🍳'],[/macka|smörgås|toast|panini|sandwich/,'🥪'],[/pommes|fish and chips|fish & chips/,'🍟'],[/potatis|gratäng|mos\b|rösti|janssons/,'🥔'],[/ost|halloumi|fondue/,'🧀'],[/grönsak|vego|veg|quorn|tofu|bön|linser|kikärt/,'🥦']];
 function dishIcon(t,c){const s=(t||'').toLowerCase();for(const [rx,ic] of DISH_IC)if(rx.test(s))return ic;return CAT_ICON[c]||'🍽️';}
 function catFor(t){const r0=catFor0b(t);const g0=guessCat(t);return (r0==='f'&&['n','k','fl'].includes(g0))?g0:r0;}
@@ -24,7 +24,7 @@ function wishToRec(name,link,note){link=(link||'').trim();note=(note||'').trim()
 function wishSeenTs(){try{return localStorage.getItem('matsedel-wish-seen')||'';}catch(e){return '';}}
 
 
-document.addEventListener('click',e=>{if(e.target.closest('[data-wishpop]')){e.preventDefault();if(canWrite&&meId&&!meOwner)wishSimple();else{go('prova');}}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-wishpop]')){e.preventDefault();go('prova');}});
 function renderProva(v){const nI=home.soon.filter(x=>!soonIsWish(x)).length;setHeader('Att prova',nI+(nI===1?' rätt':' rätter'));
   const draw=()=>{const y0=window.scrollY;v.innerHTML=soonHTML();
     bindSoon(v,draw);
@@ -63,12 +63,19 @@ function openWishEdit(x,after,presetKind,float){const isNew=!x;x=x||{t:'',kind:'
   const del=bg.querySelector('#wDel');if(del)del.onclick=()=>{home.soon=home.soon.filter(z=>z!==x);saveHome('soon');bg.remove();toast('Borttagen');after&&after();};
   if(isNew)setTimeout(()=>bg.querySelector('#wT').focus(),60);}
 function bindSoon(v,rer){
-  v.querySelectorAll('[data-wqf]').forEach(b=>b.onclick=()=>{soonFilt=b.dataset.wqf;rer&&rer();});
   v.querySelectorAll('[data-towish]').forEach(b=>b.onclick=()=>{if(typeof onReset==='function')onReset();go('onskelista');});
 
-  v.querySelectorAll('[data-wq]').forEach(f=>{const mo=f.querySelector('.wq-more');if(mo){const op=()=>{mo.hidden=false;};const i0=f.querySelector('input');i0.addEventListener('pointerdown',op);i0.addEventListener('input',op);}});
-  v.querySelectorAll('[data-wq]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const i=f.querySelector('input');const lk=(f.querySelector('.wq-l')||{value:''}).value.trim(),nt=(f.querySelector('.wq-n')||{value:''}).value.trim();let lkOk='';if(lk){lkOk=okLink(/^[a-z]+:/i.test(lk)?lk:'https://'+lk)||'';if(!lkOk){toast('Länken ser inte rätt ut');return;}}const t=cap1(i.value.trim()).slice(0,100);if(!t){i.focus();return;}
-    if(soonAdd(t,'',{kind:f.dataset.wq,link:lkOk,note:nt,w:0})){toast(t+' tillagd');const k=f.dataset.wq;rer();const ni=document.querySelector(`[data-wq="${k}"] input`);if(ni)ni.focus({preventScroll:true});}});
+  v.querySelectorAll('[data-wq]').forEach(f=>{const a=f.querySelector('.wq-a'),mo=f.querySelector('.wq-more'),o=f.querySelector('.wq-o'),sr=f.querySelector('.wq-src'),ol=f.querySelector('.wq-ol');let mode='';
+    const upd=()=>{const t=a.value.trim();if(!t){mo.hidden=true;mode='';return;}const m=soonIsLink(t)?'l':'n';if(m!==mode){mode=m;o.value='';}mo.hidden=false;
+      if(m==='l'){sr.textContent='Länk från '+soonHost(t);ol.textContent='Vad heter rätten?';o.placeholder='t.ex. Krämig citronpasta';}else{sr.textContent='Rätt: '+t;ol.textContent='Länk (om ni har en)';o.placeholder='Klistra in länk, valfritt';}};
+    a.addEventListener('input',upd);
+    f.onsubmit=e=>{e.preventDefault();const t=a.value.trim(),w=o.value.trim();if(!t){a.focus();return;}
+      const aL=soonIsLink(t);let lk=aL?t:w,name=aL?w:t;
+      if(!aL&&lk&&!soonIsLink(lk)){toast('Länken ser inte rätt ut');o.focus();return;}
+      if(!name){upd();o.focus();toast('Vad heter rätten?');return;}
+      let lkOk='';if(lk){lkOk=okLink(/^[a-z]+:/i.test(lk)?lk:'https://'+lk)||'';if(!lkOk){toast('Länken ser inte rätt ut');return;}}
+      name=cap1(name).slice(0,100);
+      if(soonAdd(name,'',{kind:'ny',link:lkOk,note:'',w:0})){toast(name+' tillagd');rer();const ni=document.querySelector('[data-wq] .wq-a');if(ni)ni.focus({preventScroll:true});}};});
   v.querySelectorAll('[data-soonedit]').forEach(b=>b.onclick=()=>{const x=home.soon.find(z=>z.id===b.dataset.soonedit);if(x&&canWrite)openWishEdit(x,rer);});
   v.querySelectorAll('[data-soondel]').forEach(b=>b.onclick=e=>{e.stopPropagation();const x=home.soon.find(z=>z.id===b.dataset.soondel);if(!x)return;const k=home.soon.indexOf(x);home.soon=home.soon.filter(z=>z!==x);saveHome('soon');rer();toastUndo(x.t+' borttagen',()=>{home.soon.splice(Math.min(k,home.soon.length),0,x);saveHome('soon');rer();});});
 }
