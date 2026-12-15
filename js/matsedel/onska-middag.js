@@ -7,7 +7,7 @@ const onKokOf=g=>ON_KOK[g.k]||'Övrigt';
 function onPMReset(){onPM={on:false,sel:null,c:'',from:null,ask:null,reloc:false,viaChip:false,wy:NOW.y,ww:NOW.w};}
 function onReset(){onRev=false;onRevOrder.length=0;onTab='lagat';onKok='';onQ='';onMore=20;onKeep.clear();onOrder.length=0;onPMReset();}
 function onOrderSync(){for(const x of (home.soon||[]).filter(soonIsWish)){const k=x.t.toLowerCase();if(!onOrder.includes(k))onOrder.push(k);}}
-const onSub=x=>[x.by&&!fbMine(x.by)?fbNm(x.by)+' önskar':'',x.src==='ai'?'Förslag från planeraren':x.sn||'',x.note||''].filter(Boolean).join(' · ');
+const onSub=x=>[x.by&&!fbMine(x.by)?fbNm(x.by)+' önskar':'',x.sn||'',x.note||''].filter(Boolean).join(' · ');
 function onskaCardHTML(){return `<button type="button" class="on-card" data-onska><span class="on-ic">💡</span><span class="on-t"><b>Önska middag</b><small>Bläddra bland rätter vi lagat och önska</small></span><span class="on-ch">›</span></button>`;}
 function onDishes(){
   const rk={fav:0,ok:1};
@@ -159,7 +159,7 @@ function renderOnska(v){
       onOrderSync();
       if(x&&soonIsWish(x)){onUnwish(x);toast('Borttagen från önskelistan');}
       else if(x){x.w=1;x.wf=1;if(meId&&(!meOwner||!fbUser))x.by=meId;x.at=new Date().toISOString();saveHome('soon',true);toast(n+' är önskad 💭');}
-      else if(soonAdd(n,b.dataset.c||'')){saveHome('soon',true);toast(n+' är önskad 💭');}
+      else if(soonAdd(n,b.dataset.c||'',{w:1})){saveHome('soon',true);toast(n+' är önskad 💭');}
       redrawList();}};
   v.oninput=e=>{if(e.target.id==='onQ'){onQ=e.target.value;onMore=20;v.querySelector('#onList').innerHTML=onListHTML();}};
   draw();
