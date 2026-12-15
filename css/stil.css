@@ -2638,3 +2638,20 @@ button.hk-pl{font:inherit;color:var(--ink);cursor:pointer;padding:0 6px 0 11px}
 .kg-bar:active{transform:translateY(1px);box-shadow:none}
 .kg-bar small{color:color-mix(in srgb,var(--ink) 75%,var(--card))}
 .kg-bar.on{background:var(--ink);color:var(--card);box-shadow:none}
+
+/* Hemma: Plocka som rund korgikon i rubriken, och en mörk rad medan man plockar */
+.kg-ib{position:relative;color:var(--ink)}.kg-ib svg{width:20px;height:20px}
+.kg-ib.on{background:var(--ink);color:var(--card)}
+.kg-bd{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--ink);color:var(--card);font-size:11px;font-weight:800;font-style:normal;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);box-sizing:content-box}
+.kg-ib.on .kg-bd{background:var(--card);color:var(--ink)}
+.kg-bar.on{cursor:default}
+.kg-bar.on button{border:0;background:var(--card);color:var(--ink);border-radius:999px;padding:8px 18px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+.hk-top .hm-hb{gap:6px}.hk-top .hm-ib{width:38px;height:38px}
+.hk-tt{gap:8px;min-width:0}.hk-tt small{white-space:nowrap;font-size:19px}
+
+/* Hemma: töm-knapp i Plocka-raden */
+.kg-bt{display:flex;align-items:center;gap:6px}
+.kg-bar.on #hmClr{width:36px;height:36px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;color:var(--card);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--card) 45%,transparent)}
+.kg-bar.on #hmClr.arm{width:auto;padding:0 14px;background:#FBE9E4;color:#A4452F;box-shadow:none;font-size:13px}
+.kg-bar.on>span:first-child{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.kg-bar.on #hmClr.arm{padding:0 11px;font-size:12.5px}

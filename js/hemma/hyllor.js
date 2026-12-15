@@ -23,7 +23,7 @@ const HM_IC={
   'Frallor':['frallor',104,76],
   'Färskost med vitlök':['farskost_med_vitlok',108,88],
   'Getost':['getost',112,80],
-  'Grillkorv':['grillkorv',112,80],
+  'Grillkorv':['wienerkorv',112,80],'Chorizo':['grillkorv',112,80],
   'Grädde':['gradde',42,108],
   'Gurka':['gurka',112,72],
   'Hallon':['hallon',100,76],
@@ -168,6 +168,7 @@ const HM_AL=[
   [/prinskorv|cocktailkorv/,'Prinskorv'],
   [/wiener|frankfurter/,'Wienerkorv'],
   [/falukorv|stroganoffkorv|kabanoss/,'Falukorv'],
+  [/chorizo|bratwurst|salsiccia|medwurst|merguez|cumberland|knackkorv|lammkorv|currywurst|bockwurst|weisswurst|vitkorv|nduja|salami/,'Chorizo'],
   [/grillkorv|bratwurst|salsiccia|medwurst|chorizo|korv/,'Grillkorv'],
   [/tender|nuggets|nugget|schnitzel|panerad kyckling/,'Chicken tenders'],
   [/innerfil/,'Kycklinginnerfilé'],
@@ -239,7 +240,7 @@ function hmItemHTML(it){const ic=hmIconOf(it);
   const pic=ic?`<img class="hk-ph" alt="" loading="lazy" src="bilder/hemma/${ic[0]}.png" style="max-width:${ic[1]}px;max-height:${ic[2]}px">`:`<span class="hk-ln">${hmTI(it).replace('hm-ti','hm-ti hk-ti')}</span>`;
   return `<button type="button" class="hk-it${kgHas(it.id)?' sel':''}" data-hmt="${it.id}" style="width:${w}px"><span class="hk-bx"><span class="hk-sd"></span>${pic}<span class="hk-ck">✓</span></span><span class="hk-nm">${esc(invName(it.t))}</span><span class="hk-q hm-tq">${esc(fmtQ0(it))}</span></button>`;}
 const KG_IC='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16l-1.6 8.2a2 2 0 0 1-2 1.6H7.6a2 2 0 0 1-2-1.6L4 10z"/><path d="M8 10l3-6M16 10l-3-6"/></svg>';
-function hmToolsHTML(){return kgPick?`<button type="button" class="kg-bar on" id="hmVal"><span>Plocka det du vill ha i korgen</span><b>Klar</b></button>`:`<button type="button" class="kg-bar" id="hmVal">${KG_IC}<span>Plocka</span><small>det du vill använda</small></button>`;}
+function hmToolsHTML(){return kgPick?`<div class="kg-bar on"><span>Plocka det du vill ha i korgen</span><span class="kg-bt"><button type="button" id="hmClr" aria-label="Töm korgen">${KG_TR}</button><button type="button" id="hmDone">Klar</button></span></div>`:'';}
 function hmShelvesHTML(L,loc){const by={};for(const it of L)(by[hmShelfKey(it)]||(by[hmShelfKey(it)]=[])).push(it);
   const sh=HM_SH.filter(([k])=>by[k]);const fd=hmFolded(loc);const all=sh.length>1&&sh.every(([k])=>fd.has(k));
   const tools='';

@@ -16,8 +16,8 @@ function renderHemma(v){{const seen=new Set();let ch=false;for(const it of home.
   const ago=hmAgo(invTab);
   const cats=INV_GRP.map(([g])=>[g,L.filter(x=>invGrp(x)[0]===g)]).filter(([,l])=>l.length);
   if(hmCat&&!cats.some(([c])=>c===hmCat))hmCat=null;
-  let h=`<div class="hm-sh hk-top"><span class="hk-tt"><b>Hemma</b><small>${home.inv.length} ${home.inv.length===1?'sak':'saker'}</small></span><span class="hm-hb"><button type="button" class="hm-ib" id="hmSrch" aria-label="Sök">⌕</button>${canWrite?'<button type="button" class="hm-ib pl" id="hmDump" aria-label="Lägg till">+</button>':''}</span></div>`;
-  h+=hmDoorsHTML(cnt)+hmToolsHTML();
+  let h=`<div class="hm-sh hk-top"><span class="hk-tt"><b>Hemma</b><small>${home.inv.length} ${home.inv.length===1?'sak':'saker'}</small></span><span class="hm-hb"><button type="button" class="hm-ib kg-ib${kgPick?' on':''}" id="hmVal" aria-label="Plocka i korgen">${KG_IC}${kgCount()?`<i class="kg-bd">${kgCount()}</i>`:''}</button><button type="button" class="hm-ib" id="hmSrch" aria-label="Sök">⌕</button>${canWrite?'<button type="button" class="hm-ib pl" id="hmDump" aria-label="Lägg till">+</button>':''}</span></div>`;
+  h+=hmToolsHTML()+hmDoorsHTML(cnt);
   h+=`<div class="hm-qr" id="hmQr" hidden><div class="hm-q"><i aria-hidden="true">⌕</i><input id="hmQ" type="search" placeholder="Har vi …?" autocomplete="off" enterkeyhint="search"></div></div><div id="hmRes"></div>`;
   h+=`<div id="hmMain">`;
   {const dg=canWrite?hmDupGroups(invTab):[];if(dg.length)h+=`<button type="button" class="hm-dup" id="hmDupAll">${dg.length===1?esc(invName(dg[0][0].t))+' ligger på '+dg[0].length+' rader ('+dg[0].map(x=>esc(fmtQty(x))).join(' och ')+')':dg.length+' varor ligger på flera rader'}. <b>Slå ihop ›</b></button>`;}

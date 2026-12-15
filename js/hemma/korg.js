@@ -16,9 +16,14 @@ function kgPillInner(){const L=kgS.sel.map(kgIt).filter(Boolean);if(!L.length)re
   return `<button type="button" class="kg-pill"><span class="kg-pi">${L.slice(0,4).map(kgIco).join('')}</span><span class="kg-pt"><b>${n} ${n===1?'vald':'valda'}</b><small>Öppna korgen</small></span><em aria-hidden="true">›</em></button>`;}
 function kgPillHTML(){kgClean();return `<div class="kg-pillw">${kgPillInner()}</div>`;}
 // Uppdaterar pill och dörrmärken utan att rita om skåpet (så inget blinkar)
-function kgRefresh(){const v=document.querySelector('.invpage');if(!v)return;const w=v.querySelector('.kg-pillw');if(w)w.innerHTML=kgPillInner();
+function kgRefresh(){const v=document.querySelector('.invpage');if(!v)return;const ib=v.querySelector('.kg-ib');if(ib){let e=ib.querySelector('.kg-bd');const c=kgCount();if(c){if(!e){e=document.createElement('i');e.className='kg-bd';ib.appendChild(e);}e.textContent=c;}else if(e)e.remove();}const w=v.querySelector('.kg-pillw');if(w)w.innerHTML=kgPillInner();
   v.querySelectorAll('[data-hmdoor]').forEach(b=>{const n=kgN(b.dataset.hmdoor);let e=b.querySelector('.hk-dn');if(n){if(!e){e=document.createElement('i');e.className='hk-dn';b.appendChild(e);}e.textContent=n;}else if(e)e.remove();});}
-function kgBind(v,rer){const vb=v.querySelector('#hmVal');if(vb)vb.onclick=()=>{kgPick=!kgPick;rer();};
+const KG_TR='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5"/></svg>';
+function kgCount(){return kgS.sel.filter(kgIt).length;}
+function kgBind(v,rer){v.querySelectorAll('#hmVal,#hmDone').forEach(b=>b.onclick=()=>{kgPick=!kgPick;rer();});
+  const cl=v.querySelector('#hmClr');if(cl)cl.onclick=()=>{if(!kgCount()&&!kgS.dishes.length){toast('Korgen är redan tom');return;}
+    if(cl.dataset.arm){kgS={sel:[],dishes:[]};kgPk.clear();kgSave();rer();return;}
+    cl.dataset.arm='1';cl.classList.add('arm');cl.textContent='Töm?';setTimeout(()=>{if(cl.isConnected){delete cl.dataset.arm;cl.classList.remove('arm');cl.innerHTML=KG_TR;}},3000);};
   const w=v.querySelector('.kg-pillw');if(w)w.onclick=e=>{if(e.target.closest('button'))kgOpen();};}
 // ---- Idébrädan ----
 function kgDays(){const o=[];for(let i=0;i<8;i++){const dt=new Date(today.getFullYear(),today.getMonth(),today.getDate()+i);o.push({iso:isoDay(dt),dt,t:i===0?'Idag':DAYS3[(dt.getDay()+6)%7],n:dt.getDate()});}return o;}
