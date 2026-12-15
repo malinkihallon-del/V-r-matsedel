@@ -269,7 +269,7 @@ function hmPopup(it,rer){const ic=hmIconOf(it);const W=canWrite;let more=false,s
       <div class="hp-l">Storlek på en ${esc(unitTxt())}${tot?` <em>= ${esc(tot)}</em>`:''}</div><div class="hp-rs">${HP_SIZES.map(s=>`<button type="button" class="hp-uc${it.p===s?' on':''}" data-pk="${s}">${s}</button>`).join('')}<button type="button" class="hp-uc${it.p&&!HP_SIZES.includes(it.p)?' on':''}" id="hpS">${it.p&&!HP_SIZES.includes(it.p)?'à '+esc(it.p):'Egen …'}</button></div>
       ${so?`<input id="hpPk" class="hp-pk" value="${esc(it.p||'')}" placeholder="t.ex. 300 g eller 1 kg" maxlength="14">`:''}
       <div class="hp-l">Grupp</div><div class="hp-rs">${Object.keys(INV_CAT).map(c=>`<button type="button" class="hp-uc${it.cat===c?' on':''}" data-c="${c}">${c==='rest'?'Rester':INV_CAT[c]}</button>`).join('')}</div></div>`:''}
-    <div class="hp-act">${W?'<button type="button" class="hp-btn red" id="hpGone">Slut</button>':''}<button type="button" class="hp-btn pri" id="hpDone">Klar</button></div></div>`;
+    <div class="hp-act">${W?'<button type="button" class="hp-btn red" id="hpGone">Slut</button>':''}${W&&it.cat==='rest'?'<button type="button" class="hp-btn" id="hpPlan">Planera in</button>':''}<button type="button" class="hp-btn pri" id="hpDone">Klar</button></div></div>`;
     const $=s=>bg.querySelector(s),save=()=>saveHome('inv');
     $('.hp-x').onclick=close;
     $('#hpDone').onclick=close;
@@ -277,6 +277,7 @@ function hmPopup(it,rer){const ic=hmIconOf(it);const W=canWrite;let more=false,s
     $('#hpMer').onclick=()=>{more=!more;so=false;draw();};
     const gone=()=>{const ix=home.inv.indexOf(it),q0=it.q,isR=it.cat==='rest',nm0=it.t;home.inv=home.inv.filter(x=>x!==it);save();bg.remove();rer();toastUndo(it.t+' är slut',()=>{it.q=q0;home.inv.splice(Math.min(ix,home.inv.length),0,it);save();rer();});if(isR)setTimeout(()=>offerPlanRest(nm0,''),50);};
     $('#hpGone').onclick=gone;
+    {const pl=$('#hpPlan');if(pl)pl.onclick=()=>{bg.remove();rer();planDish(it.t,'');};}
     $('#hpM').onclick=()=>{if(it.q-stepOf(it)<=0){gone();return;}it.q=Math.round((it.q-stepOf(it))*100)/100;save();draw();};
     $('#hpP').onclick=()=>{it.q=Math.round((it.q+stepOf(it))*100)/100;save();draw();};
     {const qi=$('#hpQ');qi.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();qi.blur();}};qi.onfocus=()=>qi.select();qi.onchange=()=>{const v=parseFloat(qi.value.replace(',','.'));if(!isNaN(v)&&v>0){it.q=Math.round(v*100)/100;save();}draw();};}

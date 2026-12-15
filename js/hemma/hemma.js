@@ -25,8 +25,6 @@ function renderHemma(v){{const seen=new Set();let ch=false;for(const it of home.
   const HD='';let hero='';
   if(hmShut){}else if(!cats.length)h+=HD+`<div class="card"><div class="small muted">Inget i ${HM_LN[invTab]} än. Tryck på <b>+</b> och skriv det du hittar, en sak per rad. Slarvigt går bra.</div></div>`;
   else h+=HD+hmShelvesHTML(L,invTab);
-  {const cook=invCookIdeas();    if(cook.length)h+=`<button type="button" class="hm-hero" data-iq="cook"><span class="hh-t"><small>utifrån det vi har hemma</small><b>Vad kan vi laga?</b><i>Visa förslag ›</i></span><span class="hh-ph">${[['Kycklinggryta','kyckling'],['Gryta','kott'],['Pasta','vego']].map(([t,c])=>dartHTML(t,c,'hh-c')).join('')}</span></button>`;}
-  {const nr=home.inv.filter(x=>x.cat==='rest').length;if(nr)h+=`<div class="hm-two"><button type="button" class="hm-soft" data-iq="rest"><span class="hs-ic">🍱</span><b>Rester & matlådor</b><em>${nr}</em></button></div>`;}
   h+=kgPillHTML();h+=`</div>`;
   v.innerHTML=`<div class="invpage"><div id="invcard">${h}</div></div>`;const rer=()=>keepScroll(()=>renderHemma(v));bindInv(v,rer);hmBindShelves(v,rer);hmBindDoors(v,rer);{const da=v.querySelector('#hmDupAll');if(da)da.onclick=()=>hmDupChain(invTab,rer);}
   v.querySelectorAll('[data-hmc]').forEach(b=>b.onclick=()=>hmGroupSheet(b.dataset.hmc,invTab,rer));
@@ -149,7 +147,6 @@ function bindInv(v,rer){
   ic.querySelectorAll('[data-invtab]').forEach(b=>b.onclick=()=>{invTab=b.dataset.invtab;try{localStorage.setItem('matsedel-inv-tab',invTab)}catch(e){}rer();});
   ic.querySelectorAll('[data-invitem]').forEach(b=>b.onclick=()=>{const it=home.inv.find(x=>x.id===b.dataset.invitem);if(it)openInvItem(it,rer);});
   ic.querySelectorAll('[data-iadj]').forEach(b=>b.onclick=e=>{e.stopPropagation();invAdjUI(b.dataset.iadj,+b.dataset.dir,rer);});
-  ic.querySelectorAll('[data-iq]').forEach(b=>b.onclick=()=>{if(b.dataset.iq==='cook')invCookSheet();else invRestSheet(rer);});
   ic.querySelectorAll('.invg').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)invClosed.delete(d.dataset.ig);else invClosed.add(d.dataset.ig);try{localStorage.setItem('matsedel-inv-cl',JSON.stringify([...invClosed]))}catch(e){}}));
   const rco=ic.querySelector('#rcOpen');if(rco)rco.onclick=()=>openReceipt(rer);
   const inp=ic.querySelector('#invIn');if(inp)inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(invAdd(inp.value)){rer();const n=$('#invIn');if(n)n.focus();}}};

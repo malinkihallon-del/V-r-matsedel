@@ -2655,3 +2655,6 @@ button.hk-pl{font:inherit;color:var(--ink);cursor:pointer;padding:0 6px 0 11px}
 .kg-bar.on #hmClr.arm{width:auto;padding:0 14px;background:#FBE9E4;color:#A4452F;box-shadow:none;font-size:13px}
 .kg-bar.on>span:first-child{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .kg-bar.on #hmClr.arm{padding:0 11px;font-size:12.5px}
+
+/* Hemma: Planera in för rester i popupen */
+.hp-act #hpPlan{flex:1;min-height:52px;font-size:15px}
