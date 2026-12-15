@@ -228,14 +228,26 @@ function hmShelfKey(it){const [g,sub]=invGrp(it);
   if(g==='gront')return HM_FRUKT.test(it.t)?'frukt':'gront';
   if(g==='farr')return 'rester';
   return g;}
+// Hyllornas läge: hopfällda hyllor minns vi per dörr, tätt läge gäller alla
+const hmFoldAll=()=>{try{return JSON.parse(localStorage.getItem('matsedel-hm-fold')||'{}')}catch(e){return {}}};
+const hmFolded=loc=>new Set(hmFoldAll()[loc]||[]);
+function hmSetFolded(loc,s){const a=hmFoldAll();a[loc]=[...s];try{localStorage.setItem('matsedel-hm-fold',JSON.stringify(a))}catch(e){}}
+let hmFridge=(()=>{try{return localStorage.getItem('matsedel-hm-skap')==='1'}catch(e){return false}})();
+function hmMiniHTML(it){const ic=hmIconOf(it);return ic?`<img alt="" src="bilder/hemma/${ic[0]}.png">`:`<span class="hk-md">${esc(invName(it.t).charAt(0).toUpperCase())}</span>`;}
 function hmItemHTML(it){const ic=hmIconOf(it);
   const w=invName(it.t).length>12?130:(ic&&ic[1]>92?119:92);
   const pic=ic?`<img class="hk-ph" alt="" loading="lazy" src="bilder/hemma/${ic[0]}.png" style="max-width:${ic[1]}px;max-height:${ic[2]}px">`:`<span class="hk-ln">${hmTI(it).replace('hm-ti','hm-ti hk-ti')}</span>`;
-  return `<button type="button" class="hk-it${invStale(it)?' stale':''}" data-hmt="${it.id}" style="width:${w}px"><span class="hk-bx"><span class="hk-sd"></span>${pic}${invIsOld(it)?'<em class="hk-bd">snart</em>':''}</span><span class="hk-nm">${esc(invName(it.t))}</span><span class="hk-q hm-tq">${esc(fmtQ0(it))}</span></button>`;}
+  return `<button type="button" class="hk-it${kgHas(it.id)?' sel':''}" data-hmt="${it.id}" style="width:${w}px"><span class="hk-bx"><span class="hk-sd"></span>${pic}<span class="hk-ck">✓</span></span><span class="hk-nm">${esc(invName(it.t))}</span><span class="hk-q hm-tq">${esc(fmtQ0(it))}</span></button>`;}
+const KG_IC='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16l-1.6 8.2a2 2 0 0 1-2 1.6H7.6a2 2 0 0 1-2-1.6L4 10z"/><path d="M8 10l3-6M16 10l-3-6"/></svg>';
+function hmToolsHTML(){return kgPick?`<button type="button" class="kg-bar on" id="hmVal"><span>Plocka det du vill ha i korgen</span><b>Klar</b></button>`:`<button type="button" class="kg-bar" id="hmVal">${KG_IC}<span>Plocka</span><small>det du vill använda</small></button>`;}
 function hmShelvesHTML(L,loc){const by={};for(const it of L)(by[hmShelfKey(it)]||(by[hmShelfKey(it)]=[])).push(it);
-  const sh=HM_SH.filter(([k])=>by[k]);
-  return `<div class="hk-cab" data-loc="${loc}">${sh.map(([k,T])=>`<div class="hk-sh"><div class="hk-sf"></div><i class="hk-wl"></i><i class="hk-wr"></i><div class="hk-bk"></div><div class="hk-lip"></div><div class="hk-row">${by[k].map(hmItemHTML).join('')}</div><div class="hk-pl"><b>${esc(T)}</b><span>${by[k].length}</span></div></div>`).join('')}</div>`;}
-function hmBindShelves(v,rer){v.querySelectorAll('.hk-it').forEach(b=>b.onclick=()=>{const it=home.inv.find(x=>x.id===b.dataset.hmt);if(it)hmPopup(it,rer);});}
+  const sh=HM_SH.filter(([k])=>by[k]);const fd=hmFolded(loc);const all=sh.length>1&&sh.every(([k])=>fd.has(k));
+  const tools='';
+  return tools+`<div class="hk-cab${hmFridge?'':' dn'}${kgPick?' kp':''}" data-loc="${loc}">${!hmFridge&&!kgPick&&sh.length>1?`<div class="hk-fr"><button type="button" data-hmfa="${all?'out':'in'}">${all?'Fäll ut alla':'Fäll ihop alla'}</button></div>`:''}${sh.map(([k,T])=>{const f=!hmFridge&&fd.has(k);return `<div class="hk-sh${f?' f':''}"><div class="hk-sf"></div><i class="hk-wl"></i><i class="hk-wr"></i><div class="hk-bk"></div><div class="hk-lip"></div><div class="hk-row">${by[k].map(hmItemHTML).join('')}</div>${hmFridge?`<div class="hk-pl"><b>${esc(T)}</b><span>${by[k].length}</span></div>`:`<button type="button" class="hk-pl" data-hmf="${k}" aria-expanded="${!f}"><b>${esc(T)}</b><span>${by[k].length}</span><u aria-hidden="true">▾</u></button>`}<div class="hk-mn">${by[k].map(hmMiniHTML).join('')}</div></div>`;}).join('')}</div>`;}
+function hmBindShelves(v,rer){kgBind(v,rer);v.querySelectorAll('.hk-it').forEach(b=>b.onclick=()=>{const it=home.inv.find(x=>x.id===b.dataset.hmt);if(!it)return;if(kgPick){kgToggle(it.id);b.classList.toggle('sel',kgHas(it.id));kgRefresh();return;}hmPopup(it,rer);});
+  v.querySelectorAll('[data-hmf]').forEach(b=>b.onclick=()=>{const s=hmFolded(invTab),k=b.dataset.hmf;s.has(k)?s.delete(k):s.add(k);hmSetFolded(invTab,s);rer();});
+  v.querySelectorAll('[data-hmfa]').forEach(b=>b.onclick=()=>{const s=b.dataset.hmfa==='in'?new Set([...v.querySelectorAll('[data-hmf]')].map(x=>x.dataset.hmf)):new Set();hmSetFolded(invTab,s);rer();});
+  v.querySelectorAll('[data-hmsk]').forEach(b=>b.onclick=()=>{hmFridge=b.dataset.hmsk==='1';try{localStorage.setItem('matsedel-hm-skap',hmFridge?'1':'0')}catch(e){}rer();});}
 // Popup för en vara: mitt på skärmen. Siffra med − och + först, resten fälls ut under Mer.
 const HP_UNITS=['förp','st','påse','burk'],HP_SIZES=['200 g','250 g','300 g','400 g','500 g','1 kg'];
 const hpNum=n=>String(Math.round(n*100)/100).replace('.',',');
@@ -282,6 +294,6 @@ function hmPopup(it,rer){const ic=hmIconOf(it);const W=canWrite;let more=false,s
 let hmShut=false;
 const HM_DOORS=[['frys','Frys'],['kyl','Kyl'],['skafferi','Skafferi']];
 function hmDoorsHTML(cnt){return `<div class="hk-doors">${HM_DOORS.map(([k,n])=>{const on=!hmShut&&invTab===k;
-  return `<button type="button" class="hk-door ${k}${on?' on':''}" data-hmdoor="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M15.5 7v3"/></svg>${n}${cnt[k]?` <small>${cnt[k]}</small>`:''}</button>`;}).join('')}</div>`;}
+  return `<button type="button" class="hk-door ${k}${on?' on':''}" data-hmdoor="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M15.5 7v3"/></svg>${n}${cnt[k]?` <small>${cnt[k]}</small>`:''}${typeof kgN==='function'&&kgN(k)?`<i class="hk-dn">${kgN(k)}</i>`:''}</button>`;}).join('')}</div>`;}
 function hmBindDoors(v,rer){v.querySelectorAll('[data-hmdoor]').forEach(b=>b.onclick=()=>{const k=b.dataset.hmdoor;const on=!hmShut&&invTab===k;
   hmShut=on;if(!on){invTab=k;try{localStorage.setItem('matsedel-inv-tab',invTab)}catch(e){}}rer();});}

@@ -17,8 +17,9 @@ function renderHemma(v){{const seen=new Set();let ch=false;for(const it of home.
   const cats=INV_GRP.map(([g])=>[g,L.filter(x=>invGrp(x)[0]===g)]).filter(([,l])=>l.length);
   if(hmCat&&!cats.some(([c])=>c===hmCat))hmCat=null;
   let h=`<div class="hm-sh hk-top"><span class="hk-tt"><b>Hemma</b><small>${home.inv.length} ${home.inv.length===1?'sak':'saker'}</small></span><span class="hm-hb"><button type="button" class="hm-ib" id="hmSrch" aria-label="Sök">⌕</button>${canWrite?'<button type="button" class="hm-ib pl" id="hmDump" aria-label="Lägg till">+</button>':''}</span></div>`;
+  h+=hmDoorsHTML(cnt)+hmToolsHTML();
   h+=`<div class="hm-qr" id="hmQr" hidden><div class="hm-q"><i aria-hidden="true">⌕</i><input id="hmQ" type="search" placeholder="Har vi …?" autocomplete="off" enterkeyhint="search"></div></div><div id="hmRes"></div>`;
-  h+=`<div id="hmMain">${hmDoorsHTML(cnt)}`;
+  h+=`<div id="hmMain">`;
   {const dg=canWrite?hmDupGroups(invTab):[];if(dg.length)h+=`<button type="button" class="hm-dup" id="hmDupAll">${dg.length===1?esc(invName(dg[0][0].t))+' ligger på '+dg[0].length+' rader ('+dg[0].map(x=>esc(fmtQty(x))).join(' och ')+')':dg.length+' varor ligger på flera rader'}. <b>Slå ihop ›</b></button>`;}
   let vm='cirklar';
   const HD='';let hero='';
@@ -26,7 +27,7 @@ function renderHemma(v){{const seen=new Set();let ch=false;for(const it of home.
   else h+=HD+hmShelvesHTML(L,invTab);
   {const cook=invCookIdeas();    if(cook.length)h+=`<button type="button" class="hm-hero" data-iq="cook"><span class="hh-t"><small>utifrån det vi har hemma</small><b>Vad kan vi laga?</b><i>Visa förslag ›</i></span><span class="hh-ph">${[['Kycklinggryta','kyckling'],['Gryta','kott'],['Pasta','vego']].map(([t,c])=>dartHTML(t,c,'hh-c')).join('')}</span></button>`;}
   {const nr=home.inv.filter(x=>x.cat==='rest').length;if(nr)h+=`<div class="hm-two"><button type="button" class="hm-soft" data-iq="rest"><span class="hs-ic">🍱</span><b>Rester & matlådor</b><em>${nr}</em></button></div>`;}
-  h+=`</div>`;
+  h+=kgPillHTML();h+=`</div>`;
   v.innerHTML=`<div class="invpage"><div id="invcard">${h}</div></div>`;const rer=()=>keepScroll(()=>renderHemma(v));bindInv(v,rer);hmBindShelves(v,rer);hmBindDoors(v,rer);{const da=v.querySelector('#hmDupAll');if(da)da.onclick=()=>hmDupChain(invTab,rer);}
   v.querySelectorAll('[data-hmc]').forEach(b=>b.onclick=()=>hmGroupSheet(b.dataset.hmc,invTab,rer));
   const q=v.querySelector('#hmQ'),R=v.querySelector('#hmRes'),M=v.querySelector('#hmMain');
@@ -35,7 +36,7 @@ function renderHemma(v){{const seen=new Set();let ch=false;for(const it of home.
     R.querySelectorAll('[data-invitem]').forEach(b=>b.onclick=()=>{const it=home.inv.find(x=>x.id===b.dataset.invitem);if(it)openInvItem(it,rer);});
     R.querySelectorAll('[data-iadj]').forEach(b=>b.onclick=e=>{e.stopPropagation();invAdjUI(b.dataset.iadj,+b.dataset.dir,()=>{const v0=q.value;rer();const q2=$('#hmQ');if(q2){q2.value=v0;q2.oninput();}});});};
   {const dn=canWrite?hmDupGroups(invTab).length:0;
-    hdrMenu(canWrite?[dn?{t:`Slå ihop dubbletter (${dn})`,fn:()=>hmDupChain(invTab,rer)}:null,{t:'Lägg till från kvitto',fn:()=>openReceipt(rer)},L.length?{t:`Frågerunda i ${HM_LN[invTab]}`,fn:()=>hmRoundSheet(invTab,rer)}:null]:[]);}
+    hdrMenu([{t:hmFridge?'Visa som varor':'Kylskåpsvy',fn:()=>{hmFridge=!hmFridge;try{localStorage.setItem('matsedel-hm-skap',hmFridge?'1':'0')}catch(e){}rer();}},...(canWrite?[dn?{t:`Slå ihop dubbletter (${dn})`,fn:()=>hmDupChain(invTab,rer)}:null,{t:'Lägg till från kvitto',fn:()=>openReceipt(rer)},L.length?{t:`Frågerunda i ${HM_LN[invTab]}`,fn:()=>hmRoundSheet(invTab,rer)}:null]:[])]);}
   {const sb=v.querySelector('#hmSrch'),qr=v.querySelector('#hmQr');if(sb)sb.onclick=()=>{qr.hidden=!qr.hidden;if(!qr.hidden)v.querySelector('#hmQ').focus();else{v.querySelector('#hmQ').value='';v.querySelector('#hmQ').oninput();}};}
   v.querySelectorAll('[data-hmvy]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('matsedel-hm-vy',b.dataset.hmvy)}catch(e){}rer();});
   const dp=v.querySelector('#hmDump');if(dp)dp.onclick=()=>hmDumpSheet(invTab,rer);}
