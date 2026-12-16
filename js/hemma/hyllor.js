@@ -13,7 +13,7 @@ const HM_IC={
   'Blåbär':['blabar_n',104,78],
   'Broccoli':['broccoli2',97,92],
   'Chicken tenders':['chicken_tenders_n',110,80],
-  'Chili cheese tops':['tillbehor_pase_n3',82,100],
+  'Chili cheese tops':['tillbehor_n4',112,78],
   'Creme fraiche':['creme_fraiche_n',84,78],'Gräddfil':['graddfil_n',84,78],
   'English muffins':['english_muffins_n3',112,74],
   'Falukorv':['falukorv_n',112,80],
@@ -36,7 +36,7 @@ const HM_IC={
   'Jätteräkor':['jatterakor_n',108,82],
   'Korv':['korv_n',112,80],
   'Korvbröd':['korvbrod_n3',116,76],
-  'Kroketter':['potatis_klyft_n3',82,100],'Potatisbullar':['potatisbullar_n3',82,100],
+  'Kroketter':['potatis_klyft_n4',112,78],'Potatisbullar':['potatisbullar_n4',112,80],
   'Kycklingfilé':['kycklingfile_n',112,80],
   'Kycklingfärs':['kycklingfars_n',112,80],
   'Kycklinginnerfilé':['kycklinginnerfile_n',112,80],
@@ -46,9 +46,9 @@ const HM_IC={
   'Köttfärssås':['kottfarssas',100,84],
   'Lax':['lax_n',112,80],
   'Limpa':['limpa_n3',118,58],
-  'Lökringar':['tillbehor_pase_n3',82,100],
+  'Lökringar':['tillbehor_n4',112,78],
   'Lövbiff':['lovbiff_n',112,80],
-  'Majs':['majs_n3',72,102],
+  'Majs':['majs_n4',108,76],'Majs på burk':['majs_burk_n4',74,88],
   'Majskolvar':['majskolvar_n',108,80],
   'Mango':['mango_n',100,80],
   'Mjölk':['mjolk_n',50,110],'Havremjölk':['havredryck_n3',48,108],
@@ -91,7 +91,7 @@ const HM_IC={
   'Lök':['lok',104,80],'Rödlök':['rodlok_n',108,84],'Schalottenlök':['schalottenlok_n',110,78],
   'Vitlök':['vitlok',104,80],
   'Polarbröd':['polarbrod_n3',118,58],
-  'Pommes':['pommes_n3',82,100],
+  'Pommes':['pommes_n4',112,78],
   'Prinskorv':['prinskorv_n',106,80],
   'Rester':['rester',100,70],
   'Riven ost':['riven_ost_n',108,82],
@@ -105,15 +105,15 @@ const HM_IC={
   'Surdegsbröd':['surdegsbrod',112,80],
   'Tomat':['tomat',104,76],
   'Wienerkorv':['wienerkorv_n',112,80],
-  'Wookgrönsaker':['wookgronsaker_n3',72,102],
+  'Wookgrönsaker':['wookgronsaker_n4',110,80],
   'Yoghurt':['yoghurt_n',52,108],
   'Ägg':['agg',100,92],
   'Älgskav':['algskav_n',112,80],
-  'Ärtor':['artor_n3',72,102]
+  'Ärtor':['artor_n4',108,74]
 };
 const HM_ICL={};for(const k in HM_IC)HM_ICL[k.toLowerCase()]=k;
 // Ikoner med flera varianter. Valet följer varans id, så samma vara behåller sin bild.
-const HM_ALT={'Kroketter':[HM_IC.Kroketter,['potatis_krokett_n3',82,100]]};
+const HM_ALT={};
 // Nyckelord → ikon. Första träffen vinner, så det specifika står före det allmänna.
 const HM_AL=[
   [/köttfärssås|bolognese|kötts[åa]s/,'Köttfärssås'],
@@ -221,6 +221,7 @@ const HM_AL=[
   [/sockerärt|sugarsnaps|edamame|haricot/,'Sockerärtor'],
   [/ärt|böna|bönor/,'Ärtor'],
   [/majskolv/,'Majskolvar'],
+  [/burkmajs|majs.*(burk|konserv)/,'Majs på burk'],
   [/majs/,'Majs'],
   [/grönkål|svartkål/,'Grönkål'],
   [/brysselkål/,'Brysselkål'],
@@ -281,6 +282,8 @@ function hmIconOf(it){const own=hmIcMine(it.t),O=own&&hmIcByKey(own);if(O)return
   const n=invName(it.t);let k=HM_ICL[n.toLowerCase()];
   if(!k){const l=n.toLowerCase();for(const [rx,nm] of (it.cat==='rest'?HM_AL.slice(0,2):HM_AL))if(rx.test(l)){k=nm;break;}}
   if(!k&&it.cat==='rest')k='Rester';
+  if(!k&&it.cat==='tillb')k='Lökringar';
+  if(k==='Majs'&&it.loc==='skafferi')k='Majs på burk';
   const A=HM_ALT[k];
   if(A){let h=0;for(const c of String(it.id||n))h=(h*31+c.charCodeAt(0))>>>0;return A[h%A.length];}
   return k?HM_IC[k]:null;}
