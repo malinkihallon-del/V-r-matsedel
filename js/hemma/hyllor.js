@@ -271,7 +271,7 @@ function hmPopup(it,rer){const W=canWrite;let more=false,so=false;
     <div class="hp-stage" data-loc="${esc(it.loc)}"><i class="hp-sf"></i><i class="hp-lp"></i><i class="hp-sd"></i><span class="hp-pic">${pic}</span></div>
     ${W?`<input id="hpT" class="hp-t" value="${esc(invName(it.t))}" maxlength="40" aria-label="Namn" autocomplete="off">`:`<h3>${esc(invName(it.t))}</h3>`}<div class="hp-sub">${esc(INV_CAT[it.cat]||'')} · ${esc(HM_LN[it.loc]||'')}</div>
     <div class="hp-q">${W?'<button type="button" class="hp-b" id="hpM" aria-label="Minska">−</button>':''}<span class="hp-n">${W?`<input id="hpQ" type="text" inputmode="decimal" value="${hpNum(it.q)}" aria-label="Antal">`:`<b>${hpNum(it.q)}</b>`}<small>${esc(unitTxt())}</small></span>${W?'<button type="button" class="hp-b" id="hpP" aria-label="Öka">+</button>':''}</div>
-    ${hmRes(it).map(r=>`<div class="hp-res">${hmWt(it)?'Tänkt':esc(hpNum(r.a))} till ${r.t?`<b>${esc(r.t)}</b> på`:''} ${hmWhen(r.d,1)}</div>`).join('')}${invIsOld(it)?'<div class="hp-res old">Har legat ett tag, använd snart</div>':''}
+    ${hmRes(it).map(r=>`<div class="hp-res">${hmWt(it)?'Tänkt':esc(hpNum(r.a))} till ${r.t?`<b>${esc(r.t)}</b> på`:''} ${hmWhen(r.d,1)}</div>`).join('')}${W&&hmRes(it).length?'<div class="hp-mr"><button type="button" class="hp-mbtn" id="hpFree">Gör den ledig</button></div>':''}${invIsOld(it)?'<div class="hp-res old">Har legat ett tag, använd snart</div>':''}
     ${W?`<div class="hp-mr"><button type="button" class="hp-mbtn" id="hpMer">${more?'Mindre ▴':'Mer ▾'}</button></div>`:''}
     ${more&&W?`<div class="hp-more">${wt?`<div class="hp-fix">Det här står som <b>${esc(fmtQ0(it))}</b>. Är det egentligen en förpackning?<button type="button" id="hpPkg">Ja, 1 förp à ${esc(fmtQ0(it))}</button></div>`:''}
       <div class="hp-l">Räknas i</div><div class="hp-urow">${HP_UNITS.map(u=>`<button type="button" class="hp-uc${invUnitKey(it)===u?' on':''}" data-u="${u}">${u}</button>`).join('')}</div>
@@ -284,6 +284,7 @@ function hmPopup(it,rer){const W=canWrite;let more=false,so=false;
     $('#hpDone').onclick=close;
     if(!W)return;
     {const ti=$('#hpT');if(ti){ti.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ti.blur();}};ti.onchange=()=>{const v=ti.value.trim().replace(/\s+/g,' ');if(v&&v!==invName(it.t)){it.t=cap1(v);if(!it.cs)it.cat=guessInvCat(v);save();}draw();};}}
+    {const fr=$('#hpFree');if(fr)fr.onclick=()=>{kgFree(it);draw();toast(invName(it.t)+' är ledig igen');};}
     $('#hpMer').onclick=()=>{more=!more;so=false;draw();};
     const gone=()=>{const ix=home.inv.indexOf(it),q0=it.q,isR=it.cat==='rest',nm0=it.t;home.inv=home.inv.filter(x=>x!==it);save();bg.remove();rer();toastUndo(it.t+' är slut',()=>{it.q=q0;home.inv.splice(Math.min(ix,home.inv.length),0,it);save();rer();});if(isR)setTimeout(()=>offerPlanRest(nm0,''),50);};
     $('#hpGone').onclick=gone;
