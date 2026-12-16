@@ -2949,3 +2949,6 @@ body:has(.hp-bg) .toast{z-index:330}
 .dpic.on{background:var(--soft);border-color:transparent}
 .dpic.on i{background:var(--head);border-color:var(--head);color:var(--head-ink)}
 .dk-add{flex-wrap:wrap}
+/* Veckolistan: tillbehör på en liten rad, fler rätter samma dag som +2 */
+.wc-row .wt .med{display:block;font-size:13px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.wc-row .wt .wt-more{display:inline-block;font-family:Nunito,sans-serif;font-size:12px;font-weight:700;color:var(--muted);background:var(--soft);border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:2px}
