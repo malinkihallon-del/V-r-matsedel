@@ -270,6 +270,21 @@ function hmIconOf(it){const own=hmIcMine(it.t),O=own&&hmIcByKey(own);if(O)return
   const A=HM_ALT[k];
   if(A){let h=0;for(const c of String(it.id||n))h=(h*31+c.charCodeAt(0))>>>0;return A[h%A.length];}
   return k?HM_IC[k]:null;}
+// Vilka ikoner som hör till vilken grupp. Används för förslagen i popupen: grupp → bild och bild → grupp
+const HM_ICAT={
+  flask:['Bacon','Fläskkarré','Fläskfilé','Fläskstek','Falukorv','Korv','Wienerkorv','Chorizo','Prinskorv','Skinka tunt skivad'],
+  farss:['Köttfärs','Fläskfärs','Kycklingfärs'],
+  kyckling:['Kycklingfilé','Kycklinginnerfilé','Kycklinglårfilé','Hel kyckling','Kycklingfärs'],
+  kott:['Ryggbiff','Lövbiff','Nötstek','Älgskav'],
+  fisk:['Lax','Alaska pollock','Fiskpinnar','Jätteräkor','Tonfisk'],
+  fardig:['Pizza','Köttbullar','Chicken tenders','Fiskpinnar'],
+  tillb:['Pommes','Kroketter','Potatisbullar','Lökringar','Chili cheese tops','Majskolvar'],
+  mejeri:['Mjölk','Havremjölk','Yoghurt','Grädde','Gräddfil','Creme fraiche','Smör','Ost','Riven ost','Fetaost','Getost','Philadelphia','Färskost med vitlök','Ägg'],
+  gron:['Potatis','Morötter','Lök','Rödlök','Schalottenlök','Vitlök','Tomat','Gurka','Paprika','Sallad','Broccoli','Blomkål','Grönkål','Brysselkål','Ärtor','Sockerärtor','Majs','Majskolvar','Wookgrönsaker','Hallon','Jordgubbar','Blåbär','Björnbär','Mango','Passionsfrukt','Banan','Äpple','Citron','Apelsin'],
+  brod:['Rostbröd','Limpa','Surdegsbröd','Frallor','Polarbröd','Korvbröd','Hamburgerbröd','English muffins','Naanbröd','Tortillas']
+};
+const hmCatFiles=c=>new Set((HM_ICAT[c]||[]).flatMap(k=>(HM_ALT[k]||[HM_IC[k]]).map(a=>a[0])));
+const hmCatOfFile=f=>Object.keys(HM_ICAT).find(c=>hmCatFiles(c).has(f))||'';
 // Hyllor i den ordning de visas
 const HM_SH=[['rester','Rester & färdigmat'],['kott','Kött'],['farss','Köttfärs'],['kyckling','Kyckling'],['fisk','Fisk'],['fardigt','Färdigt'],['mejeri','Mejeri'],['gront','Grönt'],['frukt','Frukt & bär'],['brod','Bröd & bakat'],['tillb','Tillbehör'],['ovr','Övrigt']];
 const HM_FRUKT=/hallon|jordgubb|björnbär|blåbär|lingon|vinbär|smultron|mango|ananas|persika|passion|banan|äpple|päron|apelsin|kiwi|frukt|bär\b/i;
@@ -306,15 +321,18 @@ function hmBindShelves(v,rer){kgBind(v,rer);v.querySelectorAll('.hk-it').forEach
 const HP_UNITS=['förp','st','påse','burk'],HP_SIZES=['200 g','250 g','300 g','400 g','500 g','1 kg'];
 const hpNum=n=>String(Math.round(n*100)/100).replace('.',',');
 function hpTotal(it){const m=/^\s*([\d.,]+)\s*(kg|g|l|dl|ml)\s*$/i.exec(it.p||'');if(!m)return '';let v=parseFloat(m[1].replace(',','.'))*it.q,u=m[2].toLowerCase();if(isNaN(v))return '';if(u==='g'&&v>=1000){v/=1000;u='kg';}if(u==='ml'&&v>=1000){v/=1000;u='l';}return hpNum(v)+' '+u;}
-function hmPopup(it,rer){const W=canWrite;let more=false,so=false;
+function hmPopup(it,rer){const W=canWrite;let more=false,so=false,sug='';
+  // sug: 'ic' = föreslå bilder ur varans grupp, annars gruppen som den valda bilden hör till
+  const sugIc=()=>`<div class="hp-sug"><b>Vill du ha en av de här bilderna?</b><div class="hp-sr">${HM_ICAT[it.cat].map(k=>`<button type="button" class="hp-si" data-sk="${esc(k)}" aria-label="${esc(k)}" title="${esc(k)}"><img alt="" src="bilder/hemma/${HM_IC[k][0]}.png"></button>`).join('')}</div><button type="button" class="hp-sn" data-sno>Nej tack</button></div>`;
+  const sugCat=()=>`<div class="hp-sug"><b>Ska ${esc(invName(it.t))} flyttas till ${esc(sug==='rest'?'Rester':INV_CAT[sug])}?</b><div class="hp-sa"><button type="button" data-sno>Nej</button><button type="button" class="pri" data-syes>Ja, flytta</button></div></div>`;
   const bg=document.createElement('div');bg.className='hp-bg';
   const picOf=()=>{const ic=hmIconOf(it);return ic?`<img alt="" src="bilder/hemma/${ic[0]}.png" style="max-width:${Math.min(ic[1]*1.3,150)}px;max-height:${Math.min(ic[2]*1.3,106)}px">`:hmTI(it);};
   const unitTxt=()=>fmtQ0(it).replace(/^[\d.,]+\s*/,'');
   const close=()=>{bg.remove();rer();};
-  const draw=()=>{const pic=picOf(),wt=/^(g|kg|hg|ml|dl|cl|l|liter)$/i.test(it.u||'')&&!it.p,tot=hpTotal(it);
+  const draw=()=>{const sy=(bg.querySelector('.hp-card')||{}).scrollTop||0,pic=picOf(),wt=/^(g|kg|hg|ml|dl|cl|l|liter)$/i.test(it.u||'')&&!it.p,tot=hpTotal(it);
     bg.innerHTML=`<div class="hp-card" role="dialog" aria-label="${esc(it.t)}"><button type="button" class="hp-x" aria-label="Stäng">×</button>
     <div class="hp-stage" data-loc="${esc(it.loc)}"><i class="hp-sf"></i><i class="hp-lp"></i><i class="hp-sd"></i><span class="hp-pic">${pic}</span>${W?`<button type="button" class="hp-ic" id="hpIc" aria-label="Byt ikon"><i>${HM_PEN}</i></button>`:''}</div>
-    ${W?`<input id="hpT" class="hp-t" value="${esc(invName(it.t))}" maxlength="40" aria-label="Namn" autocomplete="off">`:`<h3>${esc(invName(it.t))}</h3>`}<div class="hp-sub">${esc(INV_CAT[it.cat]||'')} · ${esc(HM_LN[it.loc]||'')}</div>
+    ${W?`<input id="hpT" class="hp-t" value="${esc(invName(it.t))}" maxlength="40" aria-label="Namn" autocomplete="off">`:`<h3>${esc(invName(it.t))}</h3>`}<div class="hp-sub">${esc(INV_CAT[it.cat]||'')} · ${esc(HM_LN[it.loc]||'')}</div>${W&&sug&&sug!=='ic'?sugCat():''}
     <div class="hp-q">${W?'<button type="button" class="hp-b" id="hpM" aria-label="Minska">−</button>':''}<span class="hp-n">${W?`<input id="hpQ" type="text" inputmode="decimal" value="${hpNum(it.q)}" aria-label="Antal">`:`<b>${hpNum(it.q)}</b>`}<small>${esc(unitTxt())}</small></span>${W?'<button type="button" class="hp-b" id="hpP" aria-label="Öka">+</button>':''}</div>
     ${hmRes(it).map(r=>`<div class="hp-res">${hmWt(it)?'Tänkt':esc(hpNum(r.a))} till ${r.t?`<b>${esc(r.t)}</b> på`:''} ${hmWhen(r.d,1)}</div>`).join('')}${W&&hmRes(it).length?'<div class="hp-mr"><button type="button" class="hp-mbtn" id="hpFree">Gör den ledig</button></div>':''}${invIsOld(it)?'<div class="hp-res old">Har legat ett tag, använd snart</div>':''}
     ${W?`<div class="hp-mr"><button type="button" class="hp-mbtn" id="hpMer">${more?'Mindre ▴':'Mer ▾'}</button></div>`:''}
@@ -322,14 +340,18 @@ function hmPopup(it,rer){const W=canWrite;let more=false,so=false;
       <div class="hp-l">Räknas i</div><div class="hp-urow">${HP_UNITS.map(u=>`<button type="button" class="hp-uc${invUnitKey(it)===u?' on':''}" data-u="${u}">${u}</button>`).join('')}</div>
       <div class="hp-l">Storlek på en ${esc(unitTxt())}${tot?` <em>= ${esc(tot)}</em>`:''}</div><div class="hp-rs">${HP_SIZES.map(s=>`<button type="button" class="hp-uc${it.p===s?' on':''}" data-pk="${s}">${s}</button>`).join('')}<button type="button" class="hp-uc${it.p&&!HP_SIZES.includes(it.p)?' on':''}" id="hpS">${it.p&&!HP_SIZES.includes(it.p)?'à '+esc(it.p):'Egen …'}</button></div>
       ${so?`<input id="hpPk" class="hp-pk" value="${esc(it.p||'')}" placeholder="t.ex. 300 g eller 1 kg" maxlength="14">`:''}
-      <div class="hp-l">Grupp</div><div class="hp-rs">${Object.keys(INV_CAT).map(c=>`<button type="button" class="hp-uc${it.cat===c?' on':''}" data-c="${c}">${c==='rest'?'Rester':INV_CAT[c]}</button>`).join('')}</div></div>`:''}
+      ${sug==='ic'?sugIc():''}<div class="hp-l">Grupp</div><div class="hp-rs">${Object.keys(INV_CAT).map(c=>`<button type="button" class="hp-uc${it.cat===c?' on':''}" data-c="${c}">${c==='rest'?'Rester':INV_CAT[c]}</button>`).join('')}</div></div>`:''}
     <div class="hp-act">${W?'<button type="button" class="hp-btn red" id="hpGone">Slut</button>':''}${W&&it.cat==='rest'?'<button type="button" class="hp-btn" id="hpPlan">Planera in</button>':''}<button type="button" class="hp-btn pri" id="hpDone">Klar</button></div></div>`;
+    if(sy)bg.querySelector('.hp-card').scrollTop=sy;
     const $=s=>bg.querySelector(s),save=()=>saveHome('inv');
     $('.hp-x').onclick=close;
     $('#hpDone').onclick=close;
     if(!W)return;
-    $('#hpIc').onclick=()=>hmIcPick(it,draw);
-    {const ti=$('#hpT');if(ti){ti.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ti.blur();}};ti.onchange=()=>{const v=ti.value.trim().replace(/\s+/g,' ');if(v&&v!==invName(it.t)){it.t=cap1(v);if(!it.cs)it.cat=guessInvCat(v);save();}draw();};}}
+    $('#hpIc').onclick=()=>hmIcPick(it,()=>{const k=hmIcMine(it.t),a=k&&hmIcByKey(k),c=a?hmCatOfFile(a[0]):'';sug=c&&!hmCatFiles(it.cat).has(a[0])?c:'';draw();if(sug)bg.querySelector('.hp-card').scrollTop=0;});
+    bg.querySelectorAll('[data-sno]').forEach(b=>b.onclick=()=>{sug='';draw();});
+    {const y=$('[data-syes]');if(y)y.onclick=()=>{it.cat=sug;it.cs=true;sug='';save();draw();};}
+    bg.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{hmIcSet(it.t,b.dataset.sk);sug='';draw();});
+    {const ti=$('#hpT');if(ti){ti.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ti.blur();}};ti.onchange=()=>{const v=ti.value.trim().replace(/\s+/g,' ');if(v&&v!==invName(it.t)){it.t=cap1(v);if(!it.cs)it.cat=guessInvCat(v);sug='';save();}draw();};}}
     {const fr=$('#hpFree');if(fr)fr.onclick=()=>{kgFree(it);draw();toast(invName(it.t)+' är ledig igen');};}
     $('#hpMer').onclick=()=>{more=!more;so=false;draw();};
     const gone=()=>{const ix=home.inv.indexOf(it),q0=it.q,isR=it.cat==='rest',nm0=it.t;home.inv=home.inv.filter(x=>x!==it);save();bg.remove();rer();toastUndo(it.t+' är slut',()=>{it.q=q0;home.inv.splice(Math.min(ix,home.inv.length),0,it);save();rer();});if(isR)setTimeout(()=>offerPlanRest(nm0,''),50);};
@@ -344,7 +366,7 @@ function hmPopup(it,rer){const W=canWrite;let more=false,so=false;
     bg.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{it.u=b.dataset.u==='st'?'':b.dataset.u;save();draw();});
     {const pi=$('#hpPk');if(pi){pi.onchange=()=>{it.p=pi.value.replace(/^\s*à\s*/i,'').trim().slice(0,14);save();draw();};}}
     bg.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{it.p=it.p===b.dataset.pk?'':b.dataset.pk;save();so=false;draw();});
-    bg.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{it.cat=b.dataset.c;it.cs=true;save();draw();});};
+    bg.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{it.cat=b.dataset.c;it.cs=true;save();const ic=hmIconOf(it);sug=HM_ICAT[it.cat]&&!(ic&&hmCatFiles(it.cat).has(ic[0]))?'ic':'';draw();});};
   bg.addEventListener('click',e=>{if(e.target===bg)close();});
   document.addEventListener('keydown',function k(e){if(!bg.isConnected){document.removeEventListener('keydown',k);return;}if(e.key==='Escape')close();});
   document.body.appendChild(bg);draw();}

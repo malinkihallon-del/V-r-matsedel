@@ -2928,3 +2928,14 @@ body:has(.hp-bg) .toast{z-index:330}
 
 /* Hemma: plats för prickarna på Å, Ä och Ö i namnen på hyllan (raden klipps av overflow:hidden) */
 .hk-nm{line-height:1.35;margin-top:7px}
+
+/* Hemma: förslag i varupopupen (grupp till bild och bild till grupp) */
+.hp-sug{background:var(--soft);border-radius:20px;padding:12px;margin:10px 0 14px}
+.hp-sug b{display:block;font-size:13px;font-weight:800;color:var(--ink);margin-bottom:9px;text-align:center}
+.hp-sr{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none}.hp-sr::-webkit-scrollbar{display:none}
+.hp-si{flex:0 0 74px;height:66px;padding:5px;box-sizing:border-box;border:0;border-radius:15px;background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.hp-si img{max-width:100%;max-height:100%}
+.hp-sa{display:flex;gap:8px}
+.hp-sa button{flex:1;min-height:40px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+.hp-sa button.pri{background:var(--head);border-color:var(--head);color:var(--head-ink)}
+.hp-sn{display:block;margin:6px auto -4px;min-height:32px;padding:0 12px;border:0;background:none;color:var(--muted);font-family:inherit;font-size:12.5px;font-weight:700;text-decoration:underline;cursor:pointer}
