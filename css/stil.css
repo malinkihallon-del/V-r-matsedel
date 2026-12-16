@@ -2832,3 +2832,17 @@ button.hk-pl{font:inherit;color:var(--ink);cursor:pointer;padding:0 6px 0 11px}
 .hka .wn-r .wn-x{width:38px}
 .hka .wn-q{padding-left:16px}
 .hka-hint{font-size:12px;color:var(--muted);padding:10px 16px 12px;border-top:1px solid var(--line)}
+
+/* ----- Hemma: "Vi använde något annat" på raden ----- */
+.hka-w{border-top:1px solid var(--line);padding-bottom:2px}
+.hka-w .wn-r{border-top:0}
+.hka .wn-t em{display:inline-block;margin-top:3px;font-style:normal;font-size:11.5px;font-weight:700;background:var(--soft);border-radius:99px;padding:3px 8px}
+.wn .hka-an{display:block;padding:6px 16px 10px;font-size:12.5px;font-weight:700;color:var(--head);text-decoration:underline;text-underline-offset:3px}
+.hka-pick{background:var(--card);border-radius:16px;padding:12px;margin:6px 10px 8px}
+.hka-pick p{margin:0 0 10px;font-size:13px;font-weight:700}
+.hka-pick .hka-s{display:block;width:100%;box-sizing:border-box;margin:0;border:0;border-radius:99px;background:var(--soft);color:var(--ink);padding:11px 14px;font:inherit;font-size:16px;outline:none}
+.hka-cs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.hka-cs small{color:var(--muted);font-size:12.5px}
+.wn .hka-cs button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:9px 12px;font-size:13px;font-weight:600}
+.wn .hka-no{display:block;width:100%;border-radius:99px;background:var(--soft);padding:11px;margin-top:10px;font-size:13px;font-weight:600}
+.wn .hka-no.q{background:none;margin-top:4px}
