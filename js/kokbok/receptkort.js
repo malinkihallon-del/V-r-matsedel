@@ -65,7 +65,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-kid],[data
   if(b.closest('#view [data-vc]'))rerenderNow();},true);
 // ----- dagen-efter-fråga -----
 // frågan står kvar efter betyget (så att man hinner kryssa i barnen) tills man trycker Klar
-const rpOpen=new Set();
+const rpOpen=new Set(),rpExp=new Set();
 function promptSkips(){try{return JSON.parse(localStorage.getItem('matsedel-betyg-skip')||'{}');}catch(e){return {};}}
 function skipPrompt(k){const s=promptSkips();s[k]=1;try{localStorage.setItem('matsedel-betyg-skip',JSON.stringify(s))}catch(e){}}
 function backupPromptHTML(){if(!canWrite)return '';let at='',sn='';try{at=localStorage.getItem('matsedel-bk-at')||'';sn=localStorage.getItem('matsedel-bk-snooze')||'';}catch(e){}
@@ -90,8 +90,9 @@ function ratePromptHTML(){
   for(const back of [0,1,2]){if(!back&&!eve)continue;const dt=new Date(today.getFullYear(),today.getMonth(),today.getDate()-back);const iw=isoWeek(dt);const W=getWeek(iw.y,iw.w);if(!W)continue;const d=(dt.getDay()+6)%7;
     for(const x of W.m.filter(x=>x[0]===d&&x[1]==='m')){const k=famOf(x[2]).key;const g={k:x[4],c:x[3],t:x[2]};if(!okSuggest(g)||((meId?myFb(iw.y,iw.w,d,k,x[2]):rateVal(k,vkOf(x[2])).r)&&!rpOpen.has(k))||sk[k]||out.some(o=>o.k===k))continue;out.push({y:iw.y,w:iw.w,d,k,t:x[2],when:back===0?'ikväll':back===1?'i går':'i förrgår'});}}
   if(!out.length)return '';const it=out[0];
-  return `<div class="card rprompt" data-rprompt="${esc(it.k)}"><button class="rx" data-rskip="${esc(it.k)}" aria-label="Inte nu">×</button><div class="rp-q">Hur blev <b>${esc(it.t)}</b> ${it.when}?</div><div class="om-blk"><div class="rbox">${meId?myRateHTML(it):rateBtns(it.k,it.t,0,vkOf(it.t))}${kidBtns(it.k,it.t,0,vkOf(it.t))}</div></div>${meId?myNoteHTML(it)+myPhotoHTML(it):''}<button type="button" class="btn primary rp-ok" data-rskip="${esc(it.k)}">Klar</button></div>`;}
-function bindRatePrompt(v){v.querySelectorAll('[data-rskip]').forEach(b=>b.onclick=()=>{skipPrompt(b.dataset.rskip);keepScroll(render);});}
+  const ex=rpExp.has(it.k);
+  return `<div class="card rprompt${ex?' open':''}" data-rprompt="${esc(it.k)}"><button class="rx" data-rskip="${esc(it.k)}" aria-label="Inte nu">×</button><button type="button" class="rp-q" data-rpq aria-expanded="${ex}">Hur blev <b>${esc(it.t)}</b> ${it.when}?</button><div class="rp-body"><div class="om-blk"><div class="rbox">${meId?myRateHTML(it):rateBtns(it.k,it.t,0,vkOf(it.t))}${kidBtns(it.k,it.t,0,vkOf(it.t))}</div></div>${meId?myNoteHTML(it)+myPhotoHTML(it):''}<button type="button" class="btn primary rp-ok" data-rskip="${esc(it.k)}">Klar</button></div></div>`;}
+function bindRatePrompt(v){v.querySelectorAll('[data-rpq]').forEach(b=>b.onclick=()=>{const c=b.closest('[data-rprompt]'),on=c.classList.toggle('open');b.setAttribute('aria-expanded',on);if(on)rpExp.add(c.dataset.rprompt);else rpExp.delete(c.dataset.rprompt);});v.querySelectorAll('[data-rskip]').forEach(b=>b.onclick=()=>{skipPrompt(b.dataset.rskip);keepScroll(render);});}
 // ----- receptkort -----
 const imgCache=new Map();const imgWait=new Map();
 document.addEventListener('click',e=>{const na=e.target.closest&&e.target.closest('[data-noart]');if(na){e.preventDefault();const r=window.__cookR;if(r&&canWrite){r.noart=true;saveHome('rec');rkVer++;keepScroll(render);}return;}const b=e.target.closest&&e.target.closest('[data-addimg]');if(!b)return;e.preventDefault();const r=window.__cookR;if(!r||!canWrite)return;

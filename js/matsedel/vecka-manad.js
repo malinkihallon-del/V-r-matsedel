@@ -66,7 +66,7 @@ function renderMonth(v){
         const lbl=`${DAYN[d]} ${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]}${fest?', '+fest.t:''}${ms.length?', '+ms[0][2]:''}`;
         g+=`<button type="button" class="mcal-c${cls}" data-mday="${o.y}-${o.w}-${d}" aria-label="${esc(lbl)}"><b>${dt.getUTCDate()}</b>${ic?`<img alt="" src="${ic}">`:''}${ms.length?`<small>${esc(mcalShort(ms[0][2]))}</small>`:''}</button>`;}}
     return g+`</div></div>`;};
-  h+=wishNotisHTML();h+=ratePromptHTML();h+=backupPromptHTML();
+  h+=wishNotisHTML();h+=ratePromptHTML();
   const wk=calMode!=='m';
   let pickH='';let navH=`<div class="calnav"><button class="calarr" data-cnav="-1" aria-label="${wk?'Föregående vecka':'Föregående månad'}">‹</button><button class="caltitle" id="calT" aria-expanded="${calPick?'true':'false'}">${wk?`Vecka ${homeWeek.w}${homeWeek.y!==today.getFullYear()?' · '+homeWeek.y:''}`:`${cap(MON[M])} ${Y}`} <span class="caret">▾</span></button><button class="calarr" data-cnav="1" aria-label="${wk?'Nästa vecka':'Nästa månad'}">›</button></div>`;
   if(calPick){const py=calPick.y,pm0=calPick.m;
@@ -77,7 +77,7 @@ function renderMonth(v){
   if(wk){
     let hn=0;try{hn=+localStorage.getItem('matsedel-qehint')||0;if(hn<6&&canWrite)localStorage.setItem('matsedel-qehint',String(hn+1));}catch(e){}
     if(canWrite&&hn<6)h+=`<p class="hint qehint">Tryck på en rätt för att skriva direkt. Tryck på dagen för att planera i detalj.</p>`;}
-  h+=onskaCardHTML();
+  h+=onskaCardHTML();h+=backupPromptHTML();
   slideDir='';
   v.innerHTML=h;{const oc=v.querySelector('[data-onska]');if(oc)oc.onclick=()=>{onReset();go('onska');};}
   const rer=()=>keepScroll(()=>renderMonth(v));
