@@ -35,7 +35,8 @@ function stepOf(it){if(it.u==='g'||it.u==='gram'||it.u==='ml')return 100;if(it.u
 const INV_PK=/^(st|styck|stycken|förp|förpackning|förpackningar|frp|pkt|paket|pack|påse|påsar)$/i;
 const fmtQ0=it=>fmtQty({...it,p:''});
 function fmtQty(it){const q=Math.round(it.q*100)/100;const u0=(it.u||'').toLowerCase();const u=/^(förp|förpackning|förpackningar|frp)$/.test(u0)?'förp':/^(pkt|paket|pack)$/.test(u0)?'pkt':/^(påse|påsar)$/.test(u0)?(q===1?'påse':'påsar'):/^(låda|lådor)$/.test(u0)?(q===1?'låda':'lådor'):it.u&&!INV_PK.test(it.u)?it.u:'st';return String(q).replace('.',',')+' '+u+(it.p?' à '+it.p:'');}
-const invName=t=>String(t).replace(/^(\d+(?:[,.]\d+)?)\s*(g|kg|hg|dl|cl|ml|l)(?![a-zåäö])/i,'$1 $2').replace(/(^|\s)([Aa])lgskav/g,(m,p,a)=>p+(a==='A'?'Ä':'ä')+'lgskav');
+const invFixT=t=>String(t).normalize('NFC').replace(/(^|[^a-zåäöé])(a)(lgskav)/gi,(m,p,a,r)=>p+(a==='A'?'Ä':'ä')+r);
+const invName=t=>invFixT(t).replace(/^(\d+(?:[,.]\d+)?)\s*(g|kg|hg|dl|cl|ml|l)(?![a-zåäö])/i,'$1 $2');
 const INV_STOP=/^(fryst|frysta|färsk|färska|bit|bitar|paket|portion|portioner|rest|rester|hel|hela|liten|stor|stora|små|till|från|eller)$/;
 function invKeys(it){const s=it.t.toLowerCase();const keys=[];
   if(it.cat!=='brod')for(const [,rx] of ING)if(rx.test(s))keys.push(rx);

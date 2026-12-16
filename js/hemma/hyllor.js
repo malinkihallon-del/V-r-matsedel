@@ -226,7 +226,32 @@ const HM_AL=[
   [/ägg/,'Ägg'],
   [/\b\w*ost\b|cheddar|mozzarella|gouda|parmesan|ostskivor|herrgård/,'Ost']
 ];
-function hmIconOf(it){const n=invName(it.t);let k=HM_ICL[n.toLowerCase()];
+// Egna ikonval sparas för familjen i home.tg som ic:varans namn>ikon (ikonens namn i HM_IC, varianter som Namn#1)
+const hmIcNm=t=>invName(t).toLowerCase().replace(/>/g,' ');
+function hmIcByKey(k){const [n,i]=String(k).split('#');return i?(HM_ALT[n]||[])[+i]||null:HM_IC[n]||null;}
+function hmIcMine(t){const p='ic:'+hmIcNm(t)+'>';for(const z of home.tg||[])if(z.startsWith(p))return z.slice(p.length);return '';}
+function hmIcSet(t,k){const p='ic:'+hmIcNm(t)+'>';home.tg=(home.tg||[]).filter(z=>!z.startsWith(p));if(k)home.tg.push(p+k);saveHome('tg',true);}
+function hmIcChoices(){const M=new Map();
+  for(const k in HM_IC){const f=HM_IC[k][0],e=M.get(f);if(e)e.q+=' '+k.toLowerCase();else M.set(f,{k,f,n:k,q:k.toLowerCase()});}
+  for(const k in HM_ALT)HM_ALT[k].forEach((a,i)=>{if(i&&!M.has(a[0]))M.set(a[0],{k:k+'#'+i,f:a[0],n:k,q:k.toLowerCase()});});
+  return [...M.values()].sort((a,b)=>a.n.localeCompare(b.n,'sv'));}
+const HM_PEN='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+const HM_AUTO='<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>';
+function hmIcPick(it,done){const nm=invName(it.t),cur=hmIcMine(it.t),C=hmIcChoices(),cf=cur&&(hmIcByKey(cur)||[])[0];
+  const el=document.createElement('div');el.className='hi-bg';
+  el.innerHTML=`<div class="hi-sh" role="dialog" aria-label="Välj ikon"><div class="hi-hd"><i class="hi-gr"></i><button type="button" class="hi-x" aria-label="Stäng">×</button><h3>Välj ikon</h3><p>Gäller alla varor som heter ${esc(nm)}, hos hela familjen</p><input type="search" placeholder="Sök, t.ex. bröd" aria-label="Sök ikon" autocomplete="off"></div><div class="hi-g"></div></div>`;
+  const g=el.querySelector('.hi-g'),s=el.querySelector('input');
+  const grid=()=>{const q=s.value.trim().toLowerCase(),L=C.filter(c=>!q||c.q.includes(q));
+    g.innerHTML=(q?'':`<button type="button" class="hi-o${cf?'':' on'}" data-k=""><span class="hi-au">${HM_AUTO}</span>Automatisk</button>`)+L.map(c=>`<button type="button" class="hi-o${c.f===cf?' on':''}" data-k="${esc(c.k)}"><img alt="" loading="lazy" src="bilder/hemma/${c.f}.png">${esc(c.n)}</button>`).join('')||'<div class="hi-no">Ingen ikon heter så. Prova ett annat ord.</div>';};
+  const esck=e=>{if(!el.isConnected){document.removeEventListener('keydown',esck,true);return;}if(e.key==='Escape'){e.stopPropagation();el.remove();}};
+  s.oninput=grid;
+  el.onclick=e=>{if(e.target===el||e.target.closest('.hi-x')){el.remove();return;}
+    const b=e.target.closest('.hi-o');if(!b)return;const k=b.dataset.k,was=cur;hmIcSet(it.t,k);el.remove();done();
+    if(k!==was)toast(k?nm+' har fått en ny ikon':nm+' väljer ikon automatiskt igen');};
+  document.addEventListener('keydown',esck,true);
+  grid();document.body.appendChild(el);}
+function hmIconOf(it){const own=hmIcMine(it.t),O=own&&hmIcByKey(own);if(O)return O;
+  const n=invName(it.t);let k=HM_ICL[n.toLowerCase()];
   if(!k){const l=n.toLowerCase();for(const [rx,nm] of (it.cat==='rest'?HM_AL.slice(0,2):HM_AL))if(rx.test(l)){k=nm;break;}}
   if(!k&&it.cat==='rest')k='Rester';
   const A=HM_ALT[k];
@@ -275,7 +300,7 @@ function hmPopup(it,rer){const W=canWrite;let more=false,so=false;
   const close=()=>{bg.remove();rer();};
   const draw=()=>{const pic=picOf(),wt=/^(g|kg|hg|ml|dl|cl|l|liter)$/i.test(it.u||'')&&!it.p,tot=hpTotal(it);
     bg.innerHTML=`<div class="hp-card" role="dialog" aria-label="${esc(it.t)}"><button type="button" class="hp-x" aria-label="Stäng">×</button>
-    <div class="hp-stage" data-loc="${esc(it.loc)}"><i class="hp-sf"></i><i class="hp-lp"></i><i class="hp-sd"></i><span class="hp-pic">${pic}</span></div>
+    <div class="hp-stage" data-loc="${esc(it.loc)}"><i class="hp-sf"></i><i class="hp-lp"></i><i class="hp-sd"></i><span class="hp-pic">${pic}</span>${W?`<button type="button" class="hp-ic" id="hpIc" aria-label="Byt ikon"><i>${HM_PEN}</i></button>`:''}</div>
     ${W?`<input id="hpT" class="hp-t" value="${esc(invName(it.t))}" maxlength="40" aria-label="Namn" autocomplete="off">`:`<h3>${esc(invName(it.t))}</h3>`}<div class="hp-sub">${esc(INV_CAT[it.cat]||'')} · ${esc(HM_LN[it.loc]||'')}</div>
     <div class="hp-q">${W?'<button type="button" class="hp-b" id="hpM" aria-label="Minska">−</button>':''}<span class="hp-n">${W?`<input id="hpQ" type="text" inputmode="decimal" value="${hpNum(it.q)}" aria-label="Antal">`:`<b>${hpNum(it.q)}</b>`}<small>${esc(unitTxt())}</small></span>${W?'<button type="button" class="hp-b" id="hpP" aria-label="Öka">+</button>':''}</div>
     ${hmRes(it).map(r=>`<div class="hp-res">${hmWt(it)?'Tänkt':esc(hpNum(r.a))} till ${r.t?`<b>${esc(r.t)}</b> på`:''} ${hmWhen(r.d,1)}</div>`).join('')}${W&&hmRes(it).length?'<div class="hp-mr"><button type="button" class="hp-mbtn" id="hpFree">Gör den ledig</button></div>':''}${invIsOld(it)?'<div class="hp-res old">Har legat ett tag, använd snart</div>':''}
@@ -290,6 +315,7 @@ function hmPopup(it,rer){const W=canWrite;let more=false,so=false;
     $('.hp-x').onclick=close;
     $('#hpDone').onclick=close;
     if(!W)return;
+    $('#hpIc').onclick=()=>hmIcPick(it,draw);
     {const ti=$('#hpT');if(ti){ti.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ti.blur();}};ti.onchange=()=>{const v=ti.value.trim().replace(/\s+/g,' ');if(v&&v!==invName(it.t)){it.t=cap1(v);if(!it.cs)it.cat=guessInvCat(v);save();}draw();};}}
     {const fr=$('#hpFree');if(fr)fr.onclick=()=>{kgFree(it);draw();toast(invName(it.t)+' är ledig igen');};}
     $('#hpMer').onclick=()=>{more=!more;so=false;draw();};
