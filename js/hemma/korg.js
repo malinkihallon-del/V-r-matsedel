@@ -66,7 +66,6 @@ function kgBind(v,rer){const w=v.querySelector('.kg-fw');if(!w)return;
     if(b.id==='hmOpen'){kgOpen();return;}
     kgPick=b.id==='hmVal';rer();};}
 // ---- Idébrädan ----
-function kgDays(){const o=[],n=14-(today.getDay()+6)%7;for(let i=0;i<n;i++){const dt=new Date(today.getFullYear(),today.getMonth(),today.getDate()+i);o.push({iso:isoDay(dt),dt,t:i===0?'Idag':DAYS3[(dt.getDay()+6)%7],n:dt.getDate()});}return o;}
 function kgOpen(){kgOpenId='';kgIdea=false;kgIdeaL=null;document.querySelectorAll('.kg-bg').forEach(x=>x.remove());kgClean();
   const el=document.createElement('div');el.className='kg-bg';el.innerHTML='<div class="kg-sc" role="dialog" aria-label="Korgen"></div>';document.body.appendChild(el);
   el.onclick=e=>{if(e.target===el)kgClose();};
@@ -77,21 +76,21 @@ function kgOpen(){kgOpenId='';kgIdea=false;kgIdeaL=null;document.querySelectorAl
   kgDraw();}
 function kgClose(){document.querySelectorAll('.kg-bg').forEach(x=>x.remove());kgSure='';if(document.querySelector('.invpage'))keepScroll(render);}
 const kgDish=id=>kgS.dishes.find(d=>d.id===id);
-function kgDayMeals(dt){const {y,w}=isoWeek(dt),W=getWeek(y,w),wd=(dt.getDay()+6)%7;return W?W.m.filter(x=>x[0]===wd&&x[1]==='m'):[];}
+
 function kgIdeaBtn(d){const nm=d.name.trim(),p=pgFind(nm);
   if(p)return `<button type="button" class="kg-b" data-pgopen="${esc(p.id)}">Öppna idén</button>`;
   if(nm&&recHas(recOf(famOf(nm).key)))return '';
   return `<button type="button" class="kg-b" data-a="save" data-d="${d.id}"${kgSaved(d)?' disabled':''}>${kgSaved(d)?'Sparad som idé ✓':'Spara som idé'}</button>`;}
 function kgPlannedHTML(){const L=kgS.dishes.filter(d=>d.pl).sort((a,b)=>String(a.day).localeCompare(String(b.day)));if(!L.length)return '';
   return `<div class="kg-l kg-inl"><span>Inplanerat</span></div><div class="kg-rows">${L.map(d=>{const o=kgOpenId===d.id;return `<button type="button" class="kg-row${o?' on':''}" data-a="row" data-d="${d.id}"><b>${esc(d.name)}</b><span>${esc(d.pl)}</span><i>›</i></button>${o?kgDishHTML(d):''}`;}).join('')}</div>`;}
-function kgDishHTML(d){const days=kgDays();
+function kgDishHTML(d){
   return `<div class="kg-dish"><input class="kg-dn" data-nm="${d.id}" maxlength="80" value="${esc(d.name)}" placeholder="Vad ska det bli?" autocomplete="off" enterkeyhint="done">
   <div class="kg-chips">${d.items.map(kgIt).filter(Boolean).map(it=>`<span class="kg-ch">${kgIco(it)}${esc(invName(it.t))}${!hmWt(it)&&(kgCap(it)>1||kgQ(d,it.id)>1)?`<span class="kg-st"><button type="button" data-a="dec" data-d="${d.id}" data-v="${it.id}" aria-label="Färre">−</button><b>${kgQ(d,it.id)}</b><button type="button" data-a="inc" data-d="${d.id}" data-v="${it.id}" aria-label="Fler"${kgLeft(it)<1?' disabled':''}>+</button></span>`:''}<button type="button" data-a="ri" data-d="${d.id}" data-v="${it.id}" aria-label="Ta bort ${esc(invName(it.t))} ur rätten">✕</button></span>`).join('')}${d.extra.map((x,i)=>`<span class="kg-ch ex">${esc(x)}<button type="button" data-a="rx" data-d="${d.id}" data-v="${i}" aria-label="Ta bort ${esc(x)}">✕</button></span>`).join('')}${kgPk.size?`<button type="button" class="kg-add" data-a="addpk" data-d="${d.id}">+ Lägg in ${kgPk.size} markerade</button>`:''}${!d.items.length&&!d.extra.length&&!kgPk.size?'<span class="kg-mu">Markera lösa varor och tryck + Lägg in</span>':''}</div>
   <div class="kg-mrow"><input data-mi="${d.id}" maxlength="60" placeholder="Lägg till något mer, t.ex. ris" autocomplete="off" enterkeyhint="done"><button type="button" class="kg-b" data-a="mi" data-d="${d.id}">Lägg till</button></div>
   <textarea class="kg-nt" data-nt="${d.id}" rows="2" maxlength="300" placeholder="Anteckning: kanske med ris? Något krispigt till?">${esc(d.note||'')}</textarea>
-  ${canWrite?(d.pl?`<div class="kg-pld"><span>Planerad ${esc(d.pl)} ✓</span><button type="button" data-a="unpl" data-d="${d.id}">Planera en annan dag</button></div>`:`<div class="kg-l kg-pl"><span>Planera in på</span></div><div class="kg-days">${days.map((x,i)=>{const L=kgDayMeals(x.dt);return (i&&x.dt.getDay()===1?'<span class="kg-nw">nästa vecka</span>':'')+`<button type="button" class="kg-dy${L.length?' has':''}" data-a="day" data-d="${d.id}" data-v="${x.iso}"><small>${x.t}</small><b>${x.n}</b>${L.length?`<em>${esc(mcalShort(L[0][2]))}${L.length>1?' +'+(L.length-1):''}</em>`:''}</button>`;}).join('')}</div>`):''}
+  ${canWrite?(d.pl?`<div class="kg-pld"><span>Planerad ${esc(d.pl)} ✓</span><button type="button" data-a="unpl" data-d="${d.id}">Planera en annan dag</button></div>`:`<div class="kg-l kg-pl"><span>Planera in på</span></div>${dvHTML({key:d.id,attr:x=>`data-a="day" data-d="${d.id}" data-v="${x.iso}"`})}`):''}
   <div class="kg-act">${kgIdeaBtn(d)}<button type="button" class="kg-b${kgSure==='d'+d.id?' dng':''}" data-a="del" data-d="${d.id}">${kgSure==='d'+d.id?'Säker?':'Ta bort'}</button></div></div>`;}
-function kgDraw(){const sc=document.querySelector('.kg-sc');if(!sc)return;const keep=sc.scrollTop;
+function kgDraw(){const sc=document.querySelector('.kg-sc');if(!sc)return;const keep=sc.scrollTop,dvs=dvSave(sc);
   const used=new Set(kgS.dishes.filter(kgLive).flatMap(d=>d.items)),loose=kgS.sel.map(kgIt).filter(it=>it&&(kgLeft(it)>0||!used.has(it.id)));
   for(const id of kgPk){const it=kgIt(id);if(!it||kgLeft(it)<=0)kgPk.delete(id);}
   sc.innerHTML=`<div class="kg-h"><h2>Korgen</h2><button type="button" class="kg-b${kgSure==='all'?' dng':''}" data-a="tom">${kgSure==='all'?'Töm allt?':'Töm'}</button><button type="button" class="kg-x" data-a="x" aria-label="Stäng">✕</button></div>
@@ -100,7 +99,7 @@ function kgDraw(){const sc=document.querySelector('.kg-sc');if(!sc)return;const 
   <button type="button" class="kg-dash" data-a="nd">+ Ny rätt${kgPk.size?' av '+kgPk.size+' markerade':''}</button>
   ${kgS.dishes.filter(d=>!d.pl).map(kgDishHTML).join('')}${kgPlannedHTML()}
   <div class="kg-idea"><button type="button" class="kg-idh" data-a="idb"><span>✨ Ge mig en idé</span><span>${kgIdea?'▴':'▾'}</span></button>${kgIdea?kgIdeasHTML():''}</div>`;
-  sc.scrollTop=keep;if(kgFocus){const i=sc.querySelector('[data-mi="'+kgFocus+'"]');if(i)i.focus({preventScroll:true});kgFocus='';}}
+  dvSync(sc,dvs);sc.scrollTop=keep;if(kgFocus){const i=sc.querySelector('[data-mi="'+kgFocus+'"]');if(i)i.focus({preventScroll:true});kgFocus='';}}
 function kgAct(a,id,v,el){const d=id?kgDish(id):null;
   if(a==='x')return kgClose();
   if(a==='tom'){if(kgSure!=='all'){kgSure='all';kgDraw();return;}{const P=kgS.dishes.filter(x=>x.pl);kgS={sel:[...new Set(P.flatMap(x=>x.items))],dishes:P};}kgPk.clear();kgSave();kgSure='';return kgClose();}
