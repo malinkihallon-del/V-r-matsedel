@@ -176,15 +176,17 @@ function dishCands(t,c){const s=String(t||'');const out=[];const add=a=>{if(a&&!
   const h2=[];for(let i=0;i<DISH_ART.length;i++){let p=1e9;for(const re of dishCands.rx[i]){const m=re.exec(s);if(m&&m.index<p)p=m.index;}if(p<1e9)h2.push([p,i]);}
   h2.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);for(const h of h2)add(DISH_ART[h[1]]);
   if(DISH_CAT[c])add(by(DISH_CAT[c]));return out;}
-function dishArt(t,c){const o=artMap().get(artKey(t));if(o){const a=DISH_ART.find(x=>x[0]===o);if(a)return a;}return dishCands(t,c)[0]||null;}
+function dishArt(t,c,h){const o=artMap().get(artKey(t));if(o){const a=DISH_ART.find(x=>x[0]===o);if(a)return a;}return dishCands(h?t+' '+h:t,c)[0]||null;}
+// Curryn står ofta bland tillbehören (”kycklinggryta med ris och gul curry”) och måste med när bilden väljs
+function artHint(x){const s=medText(x);return /curry|korma|tikka|masala/i.test(s)?s:'';}
 // Närbesläktade bilder som fyller ut väljaren när rättens namn bara ger någon enstaka träff
 const ART_KIN=[['Nudlar','Kinamat','Asiatisk färs','Wontons'],['Pasta','Gratäng'],['Soppa','Grönsakssoppa','Krämig soppa','Gryta'],['Gryta','Köttgryta','Ris & curry','Kycklingcurry','Thaicurry'],['Kyckling','Panerad kyckling','Grillspett'],['Fisk','Lax','Torsk','Sprödbakad fisk','Räkor'],['Kött','Biff','Färs','Köttbullar','Färsbiffar','Roast dinner'],['Fläsk','Fläskstek','Bacon','Roast dinner'],['Korv','Grillkorv','Falukorv'],['Burgare','Snabbmat','Varm macka','Pommes'],['Tacos','Kebab'],['Färs','Cottage pie','Färsbiffar'],['Sallad','Rotfrukter'],['Potatis','Gratäng','Pommes'],['Tårta','Sockerkaka','Kakor','Bak','Godis']];
-function dishPicks(t,c){const l=[];const add=x=>{if(l.length<5&&x&&!l.some(a=>a===x||DISH_PHOTO[a[0]]===DISH_PHOTO[x[0]]))l.push(x);};
-  const hits=dishCands(t,c);hits.forEach(add);
+function dishPicks(t,c,h){const l=[];const add=x=>{if(l.length<5&&x&&!l.some(a=>a===x||DISH_PHOTO[a[0]]===DISH_PHOTO[x[0]]))l.push(x);};
+  const hits=dishCands(h?t+' '+h:t,c);hits.forEach(add);
   for(const a of [...l])for(const g of ART_KIN.filter(g=>g.includes(a[0])))for(const n of g)add(DISH_ART.find(z=>z[0]===n));
   if(l.length<2){const n=DISH_ART.find(x=>x[0]==='Ingen bild');if(n&&!l.includes(n))l.push(n);}return l;}
 (function(){try{const st=document.createElement('style');st.textContent=DISH_ART.map((a,i)=>DISH_PHOTO[a[0]]?`.dph-${i}{background:center/cover url("${DISH_PHOTO[a[0]]}")!important}`:'').join('');document.head.appendChild(st);}catch(e){}})();
-function dartHTML(t,c,cls){const a=dishArt(t,c);if(a&&DISH_PHOTO[a[0]])return `<span class="dart dph dph-${DISH_ART.indexOf(a)} ${cls||''}" role="img" aria-label="${a[0]}"></span>`;if(a)return `<span class="dart ${cls||''}" style="background:${a[1]}" role="img" aria-label="${a[0]}"><span class="dart-i">${a[2]}</span></span>`;{const pi=DISH_ART.findIndex(x=>x[0]==='Ingen bild');if(pi>=0)return `<span class="dart dph dph-${pi} ${cls||''}" role="img" aria-label="Bild saknas"></span>`;}const ini=esc(String(t||'?').trim().charAt(0).toUpperCase());return `<span class="dart dart-l ${cls||''}" aria-hidden="true">${ini}</span>`;}
+function dartHTML(t,c,cls,h){const a=dishArt(t,c,h);if(a&&DISH_PHOTO[a[0]])return `<span class="dart dph dph-${DISH_ART.indexOf(a)} ${cls||''}" role="img" aria-label="${a[0]}"></span>`;if(a)return `<span class="dart ${cls||''}" style="background:${a[1]}" role="img" aria-label="${a[0]}"><span class="dart-i">${a[2]}</span></span>`;{const pi=DISH_ART.findIndex(x=>x[0]==='Ingen bild');if(pi>=0)return `<span class="dart dph dph-${pi} ${cls||''}" role="img" aria-label="Bild saknas"></span>`;}const ini=esc(String(t||'?').trim().charAt(0).toUpperCase());return `<span class="dart dart-l ${cls||''}" aria-hidden="true">${ini}</span>`;}
 let wkSel=null,wkSelKey='';const wkListOpen=true;
 const WK_PLATE='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M2 5v6M4 5v6M3 11v8M21 5c-2 1-3 3-3 6h3v8"/></svg>';
 function wkCat(m){const rc=todayRec(m);const tg=(rc&&rc.tags||[]).map(x=>String(x).toLowerCase());
@@ -196,7 +198,7 @@ function wkCat(m){const rc=todayRec(m);const tg=(rc&&rc.tags||[]).map(x=>String(
   if(/nöt|biff|färs|beef|entrecote|oxfil|högrev|köttbull|lamm/.test(t))return 'Nöt';
   return CAT_LBL[m[3]]||'';}
 function wkMedia(m){const rc=todayRec(m);const pid=rc&&rc.img&&rc.img[0];if(pid&&!artOv(m[2]))return `<span class="wbig-m">${imgTag(pid)}</span>`;
-  const a=dishArt(m[2],m[3]);if(a&&DISH_PHOTO[a[0]])return `<span class="wbig-m dph dph-${DISH_ART.indexOf(a)}"></span>`;
+  const a=dishArt(m[2],m[3],artHint(m));if(a&&DISH_PHOTO[a[0]])return `<span class="wbig-m dph dph-${DISH_ART.indexOf(a)}"></span>`;
   if(a)return `<span class="wbig-m" style="background:${a[1]}"><span class="wbig-i">${a[2]}</span></span>`;
   {const pi=DISH_ART.findIndex(x=>x[0]==='Ingen bild');if(pi>=0)return `<span class="wbig-m dph dph-${pi}"></span>`;}
   return `<span class="wbig-m wbig-l">${esc(String(m[2]||'?').trim().charAt(0).toUpperCase())}</span>`;}
@@ -251,7 +253,7 @@ function openDayEdit(y,w,d,anchor,noScroll){const W=getWeek(y,w);const dt=addDay
     {const box=q('#apk');box.addEventListener('click',e=>{if(!e.target.closest('[data-pk]'))return;if(box.classList.contains('shut')){e.stopPropagation();box.classList.remove('shut');}else box.classList.add('shut');},true);}
     const ta=q('#dem'),fit=()=>{ta.style.height='auto';if(ta.scrollHeight)ta.style.height=ta.scrollHeight+'px';};fit();setTimeout(fit,40);
     ta.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ta.blur();}};
-    apk=artPicker(q('#apk'),()=>parsed(r)[2],()=>q('#dec').value,{cur:picks.get(r),onPick:p=>picks.set(r,p),...(r===(pr||rows[0])&&holSrc?{hol:holSrc,iso}:{})});
+    apk=artPicker(q('#apk'),()=>parsed(r)[2],()=>q('#dec').value,{cur:picks.get(r),hint:()=>artHint(parsed(r)),onPick:p=>picks.set(r,p),...(r===(pr||rows[0])&&holSrc?{hol:holSrc,iso}:{})});
     {let tm;const a=apk;ta.addEventListener('input',e=>{r[2]=e.target.value.replace(/\n/g,' ');fit();clearTimeout(tm);tm=setTimeout(a.redraw,180);});}
     q('#del').oninput=e=>{r[9]=e.target.value;};
     q('#den').oninput=e=>{r[10]=e.target.value;};
@@ -283,7 +285,7 @@ const dishesOf=(W,d,ms)=>{const L=[...ms,...(W?W.m.filter(x=>x[0]===d&&x[1]==='e
 function rowRec(W,d,ms){const L=dishesOf(W,d,ms);if(L.length>1){const h=dishMinis(L,'recbtn dmini');return h?`<span class="dminis">${h}</span>`:'';}
   const rb=ms.filter(x=>recHas(recOf(famOf(x[2]).key))).slice(0,1).map(x=>`<button class="recbtn" data-go="${slug(famOf(x[2]).key)}" aria-label="Visa recept för ${esc(x[2])}" title="Recept">📖</button>`).join('');if(rb)return rb;
   for(const x of ms){const pi=pgFind(x[2]);if(pi)return `<button class="recbtn" data-pgopen="${esc(pi.id)}" aria-label="Visa idén för ${esc(x[2])}" title="Idé">💡</button>`;}return '';}
-function dishThumb(x){const rc=todayRec(x),pid=rc&&rc.img&&rc.img[0];return pid&&!artOv(x[2])?`<span class="dart dart-ph">${imgTag(pid)}</span>`:dartHTML(x[2],x[3],'dart-m');}
+function dishThumb(x){const rc=todayRec(x),pid=rc&&rc.img&&rc.img[0];return pid&&!artOv(x[2])?`<span class="dart dart-ph">${imgTag(pid)}</span>`:dartHTML(x[2],x[3],'dart-m',artHint(x));}
 // Små runda genvägar till recepten när en dag har flera rätter
 function dishMinis(list,cls){return list.map(x=>{const k=famOf(x[2]).key,go=recHas(recOf(k))||!canWrite;if(!go&&cls!=='wbig-mini')return '';
   return `<button type="button" class="${cls}"${go?` data-go="${slug(k)}"`:` data-todayadd="${esc(k)}" data-tn="${esc(famOf(x[2]).name||x[2])}"`} aria-label="${go?'Visa recept för':'Lägg till recept för'} ${esc(x[2])}" title="${esc(x[2])}">${dishThumb(x)}</button>`;}).join('');}
@@ -291,14 +293,14 @@ function artOv(t){const o=artMap().get(artKey(t));if(!o||o==='__rec')return null
 function recPid(t){try{const rs=recsOf(famOf(t).key);const r=rs.find(r=>r.img&&r.img[0])||null;return r?r.img[0]:null;}catch(e){return null;}}
 function artThumb(a){return DISH_PHOTO[a[0]]?`<span class="dart dph dph-${DISH_ART.indexOf(a)}"></span>`:`<span class="dart" style="background:${a[1]}"><span class="dart-i">${a[2]}</span></span>`;}
 function artPicker(box,getT,getC,opt){const O=opt||{};let pk=O.cur||null,touched=!!O.cur;
-  const draw=()=>{const t=String(getT()||'').trim();if(!t){box.innerHTML='';return;}const ps=dishPicks(t,getC());const rp=recPid(t);const o=artMap().get(artKey(t))||null;const cur=touched?pk:o;
+  const draw=()=>{const t=String(getT()||'').trim();if(!t){box.innerHTML='';return;}const ps=dishPicks(t,getC(),O.hint?O.hint():'');const rp=recPid(t);const o=artMap().get(artKey(t))||null;const cur=touched?pk:o;
     const sel=O.hol&&!holFood(O.iso)?'__hol':cur==='__rec'&&rp?'__rec':(cur&&ps.some(a=>a[0]===cur)?cur:(rp?'__rec':ps[0][0]));
     box.innerHTML='<small>Bild</small>'+(O.hol?`<button type="button" class="apk-b${sel==='__hol'?' sel':''}" data-pk="__hol" aria-label="Högtidsbild" title="Högtidsbild"><span class="dart dart-hm"><img alt="" src="${O.hol}"></span></button>`:'')+(rp?`<button type="button" class="apk-b${sel==='__rec'?' sel':''}" data-pk="__rec" aria-label="Receptbild" title="Receptbild"><span class="dart dart-ph">${imgTag(rp)}</span></button>`:'')+ps.map(a=>`<button type="button" class="apk-b${a[0]===sel?' sel':''}" data-pk="${esc(a[0])}" aria-label="${esc(a[0])}" title="${esc(a[0])}">${artThumb(a)}</button>`).join('');};
   box.addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;e.stopPropagation();const v=b.dataset.pk;if(O.hol)artPickSet('@'+O.iso,v==='__hol'?'':'mat');if(v!=='__hol'){pk=v;touched=true;const t=String(getT()||'').trim();if(t)artPickSet(t,pk);if(O.onPick)O.onPick(pk);}draw();});
   draw();return {redraw:draw,save:t=>{if(touched&&String(t||'').trim())artPickSet(t,pk);}};}
 function dayArtHTML(y,w,W,d,cls){const p=picOf(W,d);const dt=addDays(isoMonday(y,w),d);
   const rc=p?todayRec(p):null;const pid=rc&&rc.img&&rc.img[0];const iso=dt.toISOString().slice(0,10),hmD=holMealOn(iso);const hmI=hmD&&!(p&&holFood(iso))&&holDayImg(iso,hmD.m.t);
-  return hmI?`<span class="dart dart-hm"><img alt="" src="${hmI}"></span>`:p?(pid&&!artOv(p[2])?`<span class="dart dart-ph">${imgTag(pid)}</span>`:dartHTML(p[2],p[3],cls||'dart-m')):'<span class="dart dart-e"></span>';}
+  return hmI?`<span class="dart dart-hm"><img alt="" src="${hmI}"></span>`:p?(pid&&!artOv(p[2])?`<span class="dart dart-ph">${imgTag(pid)}</span>`:dartHTML(p[2],p[3],cls||'dart-m',artHint(p))):'<span class="dart dart-e"></span>';}
 // Kort rubrik till månadsrutan: huvudrätten utan tillbehör och inledande beskrivningar, med mjuk avstavning
 function mcalShort(t){const w=(String(t||'').split(/\s*\/\s*|\s+(?:med|och|&|\+|with)\s+|,/i)[0]||'').trim().split(/\s+/);
   while(w.length>1&&/(isk|iska|ansk|anska|ensk|enska|ig|iga|rostad|bakad|grillad|stekt|friterad|panerad)$/i.test(w[0]))w.shift();
@@ -358,7 +360,7 @@ function wkCircles(y,w,W,cur,mon,qe,pd){
   let c='';
   for(let d=0;d<7;d++){const ms=mealsOf(d),dt=addDays(mon,d),isT=cur&&d===td,on=d===wkSel,sz=d===wkSel?78:46,SUM=[0,1,2,3,4,5,6].reduce((a,i)=>a+(i===wkSel?78:46),0);
     const p=picOf(W,d),rc=p?todayRec(p):null;const pid=rc&&rc.img&&rc.img[0];
-    const iso=dt.toISOString().slice(0,10),hi=ms.length&&holFood(iso)?'':calIcon(y,w,d,W,festFor(y,w,d,W));const art=hi?`<span class="dart dart-hm"><img alt="" src="${hi}"></span>`:p?(pid&&!artOv(p[2])?`<span class="dart dart-ph">${imgTag(pid)}</span>`:dartHTML(p[2],p[3],'dart-m')):'<span class="dart dart-e"></span>';
+    const iso=dt.toISOString().slice(0,10),hi=ms.length&&holFood(iso)?'':calIcon(y,w,d,W,festFor(y,w,d,W));const art=hi?`<span class="dart dart-hm"><img alt="" src="${hi}"></span>`:p?(pid&&!artOv(p[2])?`<span class="dart dart-ph">${imgTag(pid)}</span>`:dartHTML(p[2],p[3],'dart-m',artHint(p))):'<span class="dart dart-e"></span>';
     c+=`<button type="button" class="wcir${on?' sel':''}${isT?' today':''}" style="width:min(${Math.max(sz,38)}px,calc((min(100vw,520px) - 72px) * ${(Math.max(sz,38)/SUM*0.97).toFixed(4)}))" data-wsel="${d}" data-wday="${y}-${w}-${d}" aria-label="${DAYN[d]} ${dt.getUTCDate()}${ms.length?': '+esc(ms[0][2]):', inget planerat'}" aria-pressed="${on}"><span class="wcir-a" style="--s:min(${sz}px,calc((min(100vw,520px) - 72px) * ${(sz/SUM*0.97).toFixed(4)}))">${art}</span><span class="wcir-d">${DAYS3[d]}</span><b>${dt.getUTCDate()}</b><i></i></button>`;}
   const d=wkSel,ms=mealsOf(d),dt=addDays(mon,d);
   const lbl=cur&&d===td?`Idag, ${DAYN[d].toLowerCase()} ${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]}`:`${DAYN[d]} ${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]}`;
@@ -376,7 +378,7 @@ function wkCircles(y,w,W,cur,mon,qe,pd){
   else if(hmS&&!food)card=`<div class="wbig wbig-e wbig-hm" data-dsheet="${y}-${w}-${d}" ${hmo} role="button" tabindex="0" aria-label="Öppna ${esc(hmS.m.t)}"><small>${lbl.toUpperCase()}</small><h3>${esc(hmS.m.t)}</h3><p>${esc(holMealSum(hmS))}</p><span class="wbig-hml">Öppna menyn ›</span></div>`;
   else if(ms.length){const m=ms[0],k=famOf(m[2]).key,has=recHas(recOf(k));
     const btn=has||!canWrite?`<button type="button" class="wbtn p" data-go="${slug(k)}">Öppna receptet</button>`:`<button type="button" class="wbtn p" data-todayadd="${esc(k)}" data-tn="${esc(famOf(m[2]).name||m[2])}">Lägg till recept</button>`;
-    const p=picOf(W,d),rc0=todayRec(p),pid0=rc0&&rc0.img&&rc0.img[0],a0=dishArt(p[2],p[3]),isPh=!!(pid0||(a0&&DISH_PHOTO[a0[0]]));
+    const p=picOf(W,d),rc0=todayRec(p),pid0=rc0&&rc0.img&&rc0.img[0],a0=dishArt(p[2],p[3],artHint(p)),isPh=!!(pid0||(a0&&DISH_PHOTO[a0[0]]));
     const pgi=has?null:pgFind(m[2]);
     const goA=pgi?` data-pgopen="${esc(pgi.id)}"`:has||!canWrite?` data-go="${slug(k)}"`:` data-todayadd="${esc(k)}" data-tn="${esc(famOf(m[2]).name||m[2])}" data-day="${y}-${w}-${d}"`;
     const holMini=fi?`<${hmS?`button type="button" ${hmo}`:'span'} class="wbig-mini" aria-label="${esc(hmS?'Öppna menyn för '+hmS.m.t:fest&&fest.t||'Högtid')}"><span class="dart dart-hm"><img alt="" src="${fi}"></span></${hmS?'button':'span'}>`:'';
