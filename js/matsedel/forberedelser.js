@@ -85,7 +85,7 @@ function prepStaplesSheet(done){const b2=sheet(`<h2>Alltid hemma</h2><div class=
   b2.querySelector('#stOk').onclick=()=>{const L=b2.querySelector('#stT').value.split('\n').map(x=>x.trim().toLowerCase()).filter(Boolean);try{localStorage.setItem('matsedel-staples',JSON.stringify(L));}catch(e){}b2.remove();toast('Sparat');done&&done();};}
 function prepSweep(){if(!canWrite||!homeOn)return;const td=lkTd();let ch=false;
   for(const it of home.inv){if(!it.rs||!it.rs.length)continue;const keep=[];for(const r of it.rs){const dt=new Date(r.d+'T12:00:00');const iw=isoWeek(dt);const W=getWeek(iw.y,iw.w);const d=(dt.getDay()+6)%7;
-      const still=W&&W.m.some(x=>x[0]===d&&(x[1]==='m'||r.s&&x[1]==='l')&&famOf(x[2]).key===r.k);if(!still){ch=true;continue;}
+      const still=W&&W.m.some(x=>x[0]===d&&(x[1]==='m'||r.s&&(x[1]==='l'||x[1]==='f'))&&famOf(x[2]).key===r.k);if(!still){ch=true;continue;}
       if(r.d<td){ch=true;continue;}keep.push(r);}
     if(keep.length!==it.rs.length){it.rs=keep;ch=true;}if(!it.rs.length)delete it.rs;}
   if(ch){invIdx=null;saveHome('inv');}}

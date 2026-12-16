@@ -9,7 +9,7 @@ function rateOf(k){const r=rateItem(k);return r&&r.r||'';}
 function kidOf(k){const r=rateItem(k);return r&&r.kid||'';}
 // ----- betyg per lagad variant -----
 const vkOf=t=>String(t||'').toLowerCase().replace(/\s+/g,' ').trim();
-function dishVks(k){const g=groupDishes(allMeals().filter(x=>x.s!=='l')).find(z=>z.key===k);return g?[...new Set(g.all.map(x=>vkOf(x.t)))]:[];}
+function dishVks(k){const g=groupDishes(allMeals().filter(x=>x.s!=='l'&&x.s!=='f')).find(z=>z.key===k);return g?[...new Set(g.all.map(x=>vkOf(x.t)))]:[];}
 // namnet räknas som variant om rätten faktiskt lagats under det
 function rateVk(k,t){const v=vkOf(t);return dishVks(k).includes(v)?v:'';}
 function rateVal(k,vk){const it=rateItem(k);if(!it)return {r:'',kid:''};const o=vk?(it.vars&&it.vars[vk])||{}:it.vars?{r:it.r0,kid:it.kid0}:it;return {r:o.r||'',kid:o.kid||''};}

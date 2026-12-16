@@ -328,7 +328,7 @@ let hmFridge=(()=>{try{return localStorage.getItem('matsedel-hm-skap')==='1'}cat
 const hmWt=it=>/^(g|gram|kg|hg|ml|dl|cl|l|liter)$/i.test(it.u||'');
 // Reservationer som fortfarande gäller: dagen har inte passerat och rätten står kvar i matsedeln
 function hmRes(it){if(!it.rs||!it.rs.length)return [];const td=isoDay();
-  return it.rs.filter(r=>{if(r.d<td)return false;const dt=new Date(r.d+'T12:00:00'),iw=isoWeek(dt),W=getWeek(iw.y,iw.w),d=(dt.getDay()+6)%7;return !!W&&W.m.some(x=>x[0]===d&&(x[1]==='m'||r.s&&x[1]==='l')&&famOf(x[2]).key===r.k);}).sort((a,b)=>a.d<b.d?-1:1);}
+  return it.rs.filter(r=>{if(r.d<td)return false;const dt=new Date(r.d+'T12:00:00'),iw=isoWeek(dt),W=getWeek(iw.y,iw.w),d=(dt.getDay()+6)%7;return !!W&&W.m.some(x=>x[0]===d&&(x[1]==='m'||r.s&&(x[1]==='l'||x[1]==='f'))&&famOf(x[2]).key===r.k);}).sort((a,b)=>a.d<b.d?-1:1);}
 const hmResN=L=>Math.round(L.reduce((a,r)=>a+r.a,0)*100)/100;
 const hmWd=iso=>(new Date(iso+'T12:00:00').getDay()+6)%7;
 // Veckodag, och datumet med om det är nästa vecka eller senare

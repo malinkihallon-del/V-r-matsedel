@@ -138,7 +138,7 @@ function findDishBySlug(sl){
   return rt?{k:rt.k,t:rt.t,tags:[],link:'',note:'',own:true}:null;}
 function renderRatt(v){
   try{const k0=famIndex.get(route.slug)||(home.rec.find(x=>slug(x.k)===route.slug)||{}).k;rkOpenMark(k0);}catch(e){}
-  const all=allMeals();const groups=groupDishes(all.filter(x=>x.s!=='l'));
+  const all=allMeals();const groups=groupDishes(all.filter(x=>x.s!=='l'&&x.s!=='f'));
   const key=famIndex.get(route.slug);const g=groups.find(x=>x.key===key)||(home.rec.some(x=>slug(x.k)===route.slug)?undefined:groupDishes(all).find(x=>x.key===key));
   if(!g){const rr0=home.rec.find(x=>slug(x.k)===route.slug);if(rr0){renderRecOnly(v,rr0);return;}}
   if(!g){const hd=holDishBySlug(route.slug);if(hd){const r={k:hd.key,t:hd.t,tags:[],link:'',note:'',own:true};home.rec.push(r);saveHome('rec');renderRecOnly(v,r);return;}}

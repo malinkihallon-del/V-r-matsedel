@@ -400,7 +400,7 @@ function render0(){
   if(editing)return renderEdit(v);
   if(route.view==='listor')return renderListor(v);
   if(route.view==='lista')return renderLista(v);
-  if(route.view==='ratt'){if(!famIndex.size)groupDishes(allMeals().filter(x=>x.s!=='l'));return renderRatt(v);}
+  if(route.view==='ratt'){if(!famIndex.size)groupDishes(allMeals().filter(x=>x.s!=='l'&&x.s!=='f'));return renderRatt(v);}
   if(route.view==='hogtid')return renderHogtid(v);
   if(route.view==='kronika')return renderKronika(v);
   if(route.view==='aweek')return renderArkivWeek(v);

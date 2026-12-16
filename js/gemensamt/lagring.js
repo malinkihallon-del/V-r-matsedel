@@ -25,7 +25,12 @@ function festOK(d){const ok=festDayOK(d);return g=>ok||!FESTIVE_RX.test(g.t||'')
 function okSuggest(g){return !['rest','hos','snabb'].includes(g.k)&&g.c!=='ö'&&!NOSUGGEST.test(g.t)&&rateOf(g.key||famOf(g.t).key)!=='no';}
 const exTxt=(W,d)=>W?W.m.filter(x=>x[0]===d&&x[1]==='e').map(x=>x[2]).join(' · '):'';
 const exSm=(W,d)=>{const t=exTxt(W,d);return t?`<small class="ex-l">Extra: ${esc(t)}</small>`:'';};
-function sortM(m){return m.sort((a,b)=>a[0]-b[0]||'mlep'.indexOf(a[1])-'mlep'.indexOf(b[1]));}
+function sortM(m){return m.sort((a,b)=>a[0]-b[0]||'mflep'.indexOf(a[1])-'mflep'.indexOf(b[1]));}
+const SLOT_N={f:'Frukost',l:'Lunch',m:'Middag',e:'Extra',p:''};
+// Dagens rubrik: middagarna, eller frukosten/lunchen om det inte finns någon middag
+function headOf(W,d){if(!W)return [];const L=W.m.filter(x=>x[0]===d),m=L.filter(x=>x[1]==='m');if(m.length)return m;const o=L.find(x=>x[1]==='f')||L.find(x=>x[1]==='l');return o?[o]:[];}
+// Rätten som ger dagens bild: den man valt (fält 12), annars rubrikens första rätt
+function picOf(W,d){return (W&&W.m.find(x=>x[0]===d&&x[12]&&x[1]!=='p'))||headOf(W,d)[0]||null;}
 function nextWeeks(n,from){const out=[];let {y,w}=from||NOW;for(let i=0;i<n;i++){out.push({y,w});if(w<weeksInYear(y))w++;else{y++;w=1;}}return out;}
 let lastClk=null,lastClkT=0,ieOpen=null;document.addEventListener('click',e=>{lastClk=e.target;lastClkT=Date.now();},true);
 const IE_ANCH='.hl-pc .hl-addw,.hl-pc .hl-mhd,.hl-pc .hl-it,.hl-pc .hl-cbot,.hl-pc .hl-first,.hl-card .hl-gh,.hl-card .hl-it,.hl-card .hl-addw,.wc-row,.wrow,.tdaybox,.hm-gcirc,.hm-gcs';
@@ -147,8 +152,9 @@ function mirror(){if(usesLocal())return;try{localStorage.setItem(LS_BK,JSON.stri
 function loadMirror(){try{const b=JSON.parse(localStorage.getItem(LS_BK)||'null');if(!b)return;if(b.home){home=cleanHome(b.home);mergeExtras(home);}if(Array.isArray(b.weeks))for(const W of b.weeks){const c=cleanWeek(W);if(c)overrides.set(key(c.y,c.w),c);}}catch(e){}}
 const strArr=a=>Array.isArray(a)?a.filter(s=>typeof s==='string'&&s.trim()).map(s=>normT(s).slice(0,40)).filter(Boolean).slice(0,8):[];
 function cleanFest(f){const o={};if(f&&typeof f==='object')for(const [d,v] of Object.entries(f))if(v&&typeof v.ic==='string'&&+d>=0&&+d<7)o[+d]={ic:v.ic.slice(0,4),t:typeof v.t==='string'?v.t.slice(0,80):'',rep:!!v.rep};return o;}
-function cleanMeal(x){if(Array.isArray(x))return [+x[0]|0,(x[1]==='l'||x[1]==='p'||x[1]==='e')?x[1]:'m',normT(String(x[2]||'')),CATS[x[3]]!==undefined?x[3]:'',(KOKN[x[4]]||x[4]==='-')?x[4]:'',typeof x[5]==='string'?x[5]:'',strArr(x[6]),strArr(x[7]),strArr(x[8]),okLink(x[9]),typeof x[10]==='string'?x[10].slice(0,300):'',cleanIU(x[11])];
-  return [+x.d|0,(x.s==='l'||x.s==='p'||x.s==='e')?x.s:'m',normT(x.t),CATS[x.c]!==undefined?x.c:'',(KOKN[x.k]||x.k==='-')?x.k:'',typeof x.note==='string'?x.note:'',strArr(x.tb),strArr(x.sa),strArr(x.gr),okLink(x.ml),typeof x.mn==='string'?x.mn.slice(0,300):'',cleanIU(x.iu)];}
+function cleanMeal(x){const o=cleanMeal0(x);if(Array.isArray(x)?x[12]:x.pi)o[12]=1;return o;}
+function cleanMeal0(x){if(Array.isArray(x))return [+x[0]|0,['f','l','p','e'].includes(x[1])?x[1]:'m',normT(String(x[2]||'')),CATS[x[3]]!==undefined?x[3]:'',(KOKN[x[4]]||x[4]==='-')?x[4]:'',typeof x[5]==='string'?x[5]:'',strArr(x[6]),strArr(x[7]),strArr(x[8]),okLink(x[9]),typeof x[10]==='string'?x[10].slice(0,300):'',cleanIU(x[11])];
+  return [+x.d|0,['f','l','p','e'].includes(x.s)?x.s:'m',normT(x.t),CATS[x.c]!==undefined?x.c:'',(KOKN[x.k]||x.k==='-')?x.k:'',typeof x.note==='string'?x.note:'',strArr(x.tb),strArr(x.sa),strArr(x.gr),okLink(x.ml),typeof x.mn==='string'?x.mn.slice(0,300):'',cleanIU(x.iu)];}
 function cleanIU(o){return o&&typeof o==='object'&&typeof o.t==='string'&&INV_LOC[o.loc]?{t:o.t.slice(0,80),loc:o.loc,u:typeof o.u==='string'?o.u.slice(0,12):''}:null;}
 function okLink(l){return typeof l==='string'&&/^https?:\/\/\S+$/i.test(l.trim())?l.trim().slice(0,400):'';}
 function cleanWeek(b){if(!b||typeof b.y!=='number'||typeof b.w!=='number')return null;
@@ -270,7 +276,7 @@ function syDocDec(col,tree){const d=syDec(tree);if(!syObj(d))return null;
   if(col==='home')return Array.isArray(d.items)?{items:d.items}:null;
   if(typeof d.y!=='number'||typeof d.w!=='number')return null;
   const m=[];for(const s of Object.values(d.m||{})){try{m.push(...JSON.parse(s));}catch(e){}}
-  m.sort((a,b)=>a.d-b.d||'mlep'.indexOf(a.s)-'mlep'.indexOf(b.s));
+  m.sort((a,b)=>a.d-b.d||'mflep'.indexOf(a.s)-'mflep'.indexOf(b.s));
   return {y:d.y,w:d.w,m,n:d.n||{},tag:d.tag||'',f:d.f||{}};}
 function syCanon(v){return JSON.stringify(v,(k,x)=>syObj(x)?Object.fromEntries(Object.keys(x).sort().map(z=>[z,x[z]])):x)??'';}
 // vad skiljer två träd? -> {sökväg: nytt värde eller null}

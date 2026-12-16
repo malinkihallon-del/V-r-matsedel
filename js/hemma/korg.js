@@ -10,7 +10,7 @@ function kgSave(){try{localStorage.setItem(KG_KEY,JSON.stringify(kgS));}catch(e)
 function kgTidy(){let ch=false;const gone=kgS.dishes.filter(d=>!kgLive(d));
   if(gone.length){ch=true;kgS.dishes=kgS.dishes.filter(kgLive);const keep=new Set(kgS.dishes.flatMap(d=>d.items)),out=new Set(gone.flatMap(d=>d.items).filter(i=>!keep.has(i)));kgS.sel=kgS.sel.filter(i=>!out.has(i));}
   for(const d of kgS.dishes){if(!d.pl||!d.day||!d.k)continue;const dt=new Date(d.day+'T12:00:00'),{y,w}=isoWeek(dt),W=getWeek(y,w),wd=(dt.getDay()+6)%7;
-    if(W&&!W.m.some(x=>x[0]===wd&&(x[1]==='m'||x[1]==='l')&&famOf(x[2]).key===d.k)){kgSync(d,1);d.pl='';d.day='';d.k='';ch=true;}}
+    if(W&&!W.m.some(x=>x[0]===wd&&(x[1]==='m'||x[1]==='l'||x[1]==='f')&&famOf(x[2]).key===d.k)){kgSync(d,1);d.pl='';d.day='';d.k='';ch=true;}}
   if(canWrite)for(const d of kgS.dishes)if(d.pl&&d.name)pgOnPlan(d.name);
   if(ch)kgSave();}
 function kgClean(){kgTidy();if(!home.inv.length)return;const ids=new Set(home.inv.map(x=>x.id));kgS.sel=kgS.sel.filter(i=>ids.has(i));for(const d of kgS.dishes)d.items=d.items.filter(i=>ids.has(i));}
@@ -42,7 +42,7 @@ function kgDelAsk(d){
   const bg=sheetModal(`<div class="pg-ask"><h2>Ta bort ${esc(d.name)}?</h2><p>Den är inplanerad ${esc(d.pl)}.</p><button type="button" class="btn primary" data-del="all">Ta bort från matsedeln också</button><button type="button" class="btn" data-del="korg">Bara ur korgen, vi ska äta den</button><button type="button" class="btn" data-close>Avbryt</button></div>`,'Ta bort',true);
   bg.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const all=b.dataset.del==='all';bg.remove();
     try{if(all){const dt=new Date(d.day+'T12:00:00'),{y,w}=isoWeek(dt),W=getWeek(y,w),wd=(dt.getDay()+6)%7,k=d.k||famOf(d.name).key;
-        if(W){const i=W.m.findIndex(x=>x[0]===wd&&(x[1]==='m'||x[1]==='l')&&famOf(x[2]).key===k);if(i>=0)await writeWeek(y,w,W.m.filter((x,j)=>j!==i).map(x=>[...x]),{...(W.n||{})});}
+        if(W){const i=W.m.findIndex(x=>x[0]===wd&&(x[1]==='m'||x[1]==='l'||x[1]==='f')&&famOf(x[2]).key===k);if(i>=0)await writeWeek(y,w,W.m.filter((x,j)=>j!==i).map(x=>[...x]),{...(W.n||{})});}
         kgSync(d,1);}
       kgS.dishes=kgS.dishes.filter(x=>x!==d);
       if(!all){const keep=new Set(kgS.dishes.flatMap(x=>x.items));kgS.sel=kgS.sel.filter(i=>keep.has(i)||!d.items.includes(i));}

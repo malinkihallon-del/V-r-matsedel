@@ -192,7 +192,7 @@ function seasonBoxHTML(){
 let dnCache=null,dnFor=null;
 function dishNames(){const am=allMeals();if(dnFor===am)return dnCache;const m=new Map();for(const x of am)if(x.s==='m'&&!NOSUGGEST.test(x.t)){const k=x.t.toLowerCase();const e=m.get(k);if(e)e.n++;else m.set(k,{t:x.t,c:x.c,n:1});}dnFor=am;return dnCache=[...m.values()].sort((a,b)=>b.n-a.n);}
 function editingToWeek(){const m=[],n={},f={};
-  editing.days.forEach((D,d)=>{for(const r of [...D.rows].sort((a,b)=>'mlep'.indexOf(a.s)-'mlep'.indexOf(b.s))){if(r.s==='m'){applyFull(r);parseRow(r);}const t=r.t.trim();if(t)m.push([d,r.s,t,r.s==='p'?'':(r.c||''),r.s==='p'?'':(r.k||''),r.s==='p'?'':(r.n||'').trim(),r.s==='m'?[...(r.tb||[])]:[],r.s==='m'?[...(r.sa||[])]:[],r.s==='m'?[...(r.gr||[])]:[],r.s==='m'?okLink(r.ml||''):'',r.s==='m'?(r.mn||'').trim().slice(0,300):'',r.s!=='p'&&r.iu?r.iu:null]);}
+  editing.days.forEach((D,d)=>{for(const r of [...D.rows].sort((a,b)=>'mflep'.indexOf(a.s)-'mflep'.indexOf(b.s))){if(r.s==='m'){applyFull(r);parseRow(r);}const t=r.t.trim();const n0=m.length;if(t)m.push([d,r.s,t,r.s==='p'?'':(r.c||''),r.s==='p'?'':(r.k||''),r.s==='p'?'':(r.n||'').trim(),r.s==='m'?[...(r.tb||[])]:[],r.s==='m'?[...(r.sa||[])]:[],r.s==='m'?[...(r.gr||[])]:[],r.s==='m'?okLink(r.ml||''):'',r.s==='m'?(r.mn||'').trim().slice(0,300):'',r.s!=='p'&&r.iu?r.iu:null]);if(r.pi&&m.length>n0)m[n0][12]=1;}
     if(D.note.trim())n[d]=D.note.trim();
     if(D.fest&&D.fest.ic&&!D.fest.fromRep)f[d]={ic:D.fest.ic,t:(D.fest.t||'').trim(),rep:!!D.fest.rep};});
   return {m,n,f,tag:editing.tag||''};}
@@ -237,7 +237,7 @@ function renderArkivWeek(v){
     h+=`<div class="awd${festCls(f)}"><div class="awh"><b>${DAYN[d]}</b><span class="muted small">${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]}${note?' · '+esc(note):''}</span></div>${festLbl(f)}`;
     if(!mains.length)h+=`<div class="muted">–</div>`;
     for(const x of mains)h+=`<div class="awm">${x[3]?dot(x[3]):'<span class="dot none"></span>'}<span class="awt">${canWrite?`<button class="pdish" data-dact="${esc(x[2])}" data-c="${x[3]||''}">${mealHTML(x)}</button>`:mealHTML(x)}</span></div>`;
-    for(const x of ms.filter(x=>x[1]!=='m'))h+=`<div class="small muted awx">${x[1]==='p'?'📝 ':x[1]==='e'?'Extra · ':'Lunch · '}${esc(x[2])}</div>`;
+    for(const x of ms.filter(x=>x[1]!=='m'))h+=`<div class="small muted awx">${x[1]==='p'?'📝 ':SLOT_N[x[1]]+' · '}${esc(x[2])}</div>`;
     h+=`</div>`;}
   h+=`</div>`;
   if(!W||!W.m.length)h+=`<p class="hint">Ingen matsedel sparad för den här veckan.</p>`;

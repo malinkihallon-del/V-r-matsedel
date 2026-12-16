@@ -65,6 +65,7 @@ function quickEdit(el,y,w,d){
       const oldF=mains.find(x=>x[11]&&famOf(x[2]).key===famOf(p.t).key);
       return [d,'m',p.t,old?old[3]:catFor(p.t),old?old[4]:'',old?old[5]:'',p.tb,p.sa,p.gr,old?old[9]||'':'',old?old[10]||'':'',oldF?oldF[11]:null];}):[];
     const giveBack=mains.filter(x=>x[11]&&!newM.some(n=>n[11]===x[11]));
+    for(const n of newM)if(mains.some(o=>o[12]&&o[2].toLowerCase()===n[2].toLowerCase()))n[12]=1;
     if(newM[0]){newM[0][9]=ql;newM[0][10]=qn;}
     const m=sortM([...others,...newM,...luNew,...exNew.map(z=>[d,'e',z,'','','',[],[],[]])]);const origM=W.m.map(a=>[...a]);
     qeBusy=true;bg.querySelector('#qeOk').disabled=true;
