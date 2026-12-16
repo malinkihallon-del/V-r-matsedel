@@ -5,9 +5,11 @@ const HM_IC={
   'Alaska pollock':['alaska_pollock_n',112,80],
   'Bacon':['bacon_n',112,80],
   'Avokado':['avokado_n3',104,88],'Champinjoner':['champinjoner_n3',104,88],'Ingefära':['ingefara_n3',98,90],'Purjolök':['purjolok_n3',96,94],
-  'Chips':['chips_n3',82,102],'Glass':['glass_n3',80,100],'Juice':['juice_n3',46,108],'Läsk':['lask_n3',36,106],
-  'Lasagne':['lasagne_n3',110,84],'Knäckebröd':['knackebrod_n3',62,104],'Vitlöksbröd':['vitloksbrod_n3',92,92],
+  'Chips':['chips_n3',82,102],'Glass':['glass_n7',104,86],'Juice':['juice_n3',46,108],'Läsk':['lask_n3',36,106],
+  'Lasagne':['lasagne_n3',110,84],'Knäckebröd':['knackebrod_n3',62,104],'Vitlöksbröd':['vitloksbrod_n7',114,78],
   'Kanelbullar':['kanelbullar_n6',108,80],
+  'Haricots verts':['haricots_n7',112,74],'Pannkakor':['pannkakor_n7',110,78],'Hamburgare':['hamburgare_n7',92,84],
+  'Soppa':['soppa_n8',96,84],'Gryta':['gryta_n8',96,84],'Currygryta':['curry_n8',96,84],'Gratäng':['gratang_n8',96,84],
   'Banan':['banan_n',108,88],
   'Björnbär':['bjornbar_n',104,78],
   'Blomkål':['blomkal_n',104,88],'Grönkål':['gronkal_n',110,88],'Brysselkål':['brysselkal_n',110,80],
@@ -44,7 +46,7 @@ const HM_IC={
   'Kycklinglårfilé':['kycklinglarfile_n',112,80],
   'Köttbullar':['kottbullar_n',106,84],
   'Köttfärs':['kottfars_n',112,80],
-  'Köttfärssås':['kottfarssas',100,84],
+  'Köttfärssås':['kottfarssas_n8',96,84],
   'Lax':['lax_n',112,80],
   'Limpa':['limpa_n6',112,80],
   'Lökringar':['tillbehor_n5',112,72],
@@ -100,7 +102,7 @@ const HM_IC={
   'Ryggbiff':['ryggbiff_n',112,80],
   'Sallad':['sallad',100,90],
   'Skinka tunt skivad':['skinka_tunt_skivad_n',112,80],
-  'Skinksås':['skinksas',100,84],
+  'Skinksås':['skinksas_n8',96,84],
   'Smör':['smor_n',108,82],
   'Sockerärtor':['sockerartor_n',108,80],
   'Surdegsbröd':['surdegsbrod',112,80],
@@ -119,6 +121,13 @@ const HM_ALT={};
 const HM_AL=[
   [/köttfärssås|bolognese|kötts[åa]s/,'Köttfärssås'],
   [/skinks[åa]s|pasta med skinka|carbonara|gräddsås|kycklingsås|svampsås/,'Skinksås'],
+  [/soppa/,'Soppa'],
+  [/(kyckling|grönsaks|räk|lins|kikärts|fisk)curry|curry ?gryta|curry med/,'Currygryta'],
+  [/gryta|kalops|gulasch|chili con/,'Gryta'],
+  [/(?<!fisk)gratäng(?!ost)/,'Gratäng'],
+  [/haricot|gröna bönor/,'Haricots verts'],
+  [/(pannkak(?!s?mix|smjöl)|plättar|crêpe|crepe)/,'Pannkakor'],
+  [/(?<!fisk|kyckling)burgare/,'Hamburgare'],
   [/lasagne(?!platt)/,'Lasagne'],
   [/vitlöksbröd|vitlöksbaguette/,'Vitlöksbröd'],
   [/knäcke|wasa(?!bi)/,'Knäckebröd'],
@@ -282,8 +291,8 @@ function hmIcPick(it,done){const nm=invName(it.t),cur=hmIcMine(it.t),C=hmIcChoic
   grid();document.body.appendChild(el);}
 function hmIconOf(it){const own=hmIcMine(it.t),O=own&&hmIcByKey(own);if(O)return O;
   const n=invName(it.t);let k=HM_ICL[n.toLowerCase()];
-  if(!k){const l=n.toLowerCase();for(const [rx,nm] of (it.cat==='rest'?HM_AL.slice(0,2):HM_AL))if(rx.test(l)){k=nm;break;}}
-  if(!k&&it.cat==='rest')k='Rester';
+  if(!k){const l=n.toLowerCase();for(const [rx,nm] of (it.cat==='rest'?HM_AL.slice(0,6):HM_AL))if(rx.test(l)){k=nm;break;}}
+  if(!k&&it.cat==='rest')k=/curry|korma|tikka/i.test(n)?'Currygryta':'Rester';
   if(!k&&it.cat==='tillb')k='Lökringar';
   if(k==='Majs'&&it.loc==='skafferi')k='Majs på burk';
   const A=HM_ALT[k];
@@ -292,14 +301,14 @@ function hmIconOf(it){const own=hmIcMine(it.t),O=own&&hmIcByKey(own);if(O)return
 // Vilka ikoner som hör till vilken grupp. Används för förslagen i popupen: grupp → bild och bild → grupp
 const HM_ICAT={
   flask:['Bacon','Fläskkarré','Fläskfilé','Fläskstek','Falukorv','Korv','Wienerkorv','Chorizo','Prinskorv','Skinka tunt skivad'],
-  farss:['Köttfärs','Fläskfärs','Kycklingfärs'],
+  farss:['Köttfärs','Hamburgare','Fläskfärs','Kycklingfärs'],
   kyckling:['Kycklingfilé','Kycklinginnerfilé','Kycklinglårfilé','Hel kyckling','Kycklingfärs'],
   kott:['Ryggbiff','Lövbiff','Nötstek','Älgskav'],
   fisk:['Lax','Alaska pollock','Fiskpinnar','Jätteräkor','Tonfisk'],
-  fardig:['Pizza','Lasagne','Köttbullar','Chicken tenders','Fiskpinnar'],
+  fardig:['Pizza','Pannkakor','Lasagne','Köttbullar','Chicken tenders','Fiskpinnar'],
   tillb:['Pommes','Kroketter','Potatisbullar','Lökringar','Chili cheese tops','Majskolvar'],
   mejeri:['Mjölk','Havremjölk','Yoghurt','Grädde','Gräddfil','Creme fraiche','Smör','Ost','Riven ost','Fetaost','Getost','Philadelphia','Färskost med vitlök','Ägg'],
-  gron:['Potatis','Morötter','Avokado','Champinjoner','Ingefära','Lök','Purjolök','Rödlök','Schalottenlök','Vitlök','Tomat','Gurka','Paprika','Sallad','Broccoli','Blomkål','Grönkål','Brysselkål','Ärtor','Sockerärtor','Majs','Majskolvar','Wookgrönsaker','Hallon','Jordgubbar','Blåbär','Björnbär','Mango','Passionsfrukt','Banan','Äpple','Citron','Apelsin'],
+  gron:['Potatis','Haricots verts','Morötter','Avokado','Champinjoner','Ingefära','Lök','Purjolök','Rödlök','Schalottenlök','Vitlök','Tomat','Gurka','Paprika','Sallad','Broccoli','Blomkål','Grönkål','Brysselkål','Ärtor','Sockerärtor','Majs','Majskolvar','Wookgrönsaker','Hallon','Jordgubbar','Blåbär','Björnbär','Mango','Passionsfrukt','Banan','Äpple','Citron','Apelsin'],
   brod:['Rostbröd','Kanelbullar','Knäckebröd','Vitlöksbröd','Limpa','Surdegsbröd','Frallor','Polarbröd','Korvbröd','Hamburgerbröd','English muffins','Naanbröd','Tortillas']
 };
 const hmCatFiles=c=>new Set((HM_ICAT[c]||[]).flatMap(k=>(HM_ALT[k]||[HM_IC[k]]).map(a=>a[0])));
