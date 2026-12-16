@@ -117,7 +117,61 @@ function fillDay(d,name,c){
 }
 let sugFilt={c:'',k:''};
 let _kk=null,_kkN=-1;function knownKeys(){const L=dishNames();if(!_kk||_kkN!==L.length){_kk=new Set(L.map(x=>famOf(x.t).key));_kkN=L.length;}return _kk;}
+// Idéer till en dag, med önskemål först. Fälls ut i dagkortet i veckoplaneringen, och under ext.after i snabbredigeringen och på förstasidan
+function edIdeas(d,v,ext){
+  const host=ext?ext.after&&ext.after.parentElement:v.querySelector(`.edday.compact[data-eday="${d}"]`)||(editing.only!==null?v.querySelector('.edday'):null);if(!host)return false;
+  const old=(ext?host:v).querySelector('.idp');if(old){const same=old.parentElement===host;old.remove();if(same)return true;}
+  const dt=addDays(isoMonday(ext?ext.y:editing.y,ext?ext.w:editing.w),d);
+  const used=ext?ext.ctx.keys:new Set(editing.days.flatMap(D=>D.rows.filter(r=>r.s==='m').map(r=>String(r.full??r.t).trim()).filter(Boolean).map(t=>famOf(t).key)));
+  const free=(home.soon||[]).filter(x=>!used.has(famOf(x.t).key));
+  const onsk=()=>free.filter(soonIsWish),mina=()=>free.filter(x=>!soonIsWish(x));
+  let tab=onsk().length?'onsk':mina().length?'mina':'mer',q='';
+  const cs=new Set(),seen=new Set();let hist=null;
+  const who=x=>x.by&&!fbMine(x.by)?fbNm(x.by)+' önskar':'Du önskar';
+  const soonIt=x=>({t:x.t,c:x.c||guessCat(x.t),sub:[soonIsWish(x)?who(x):'Att prova',x.note||x.sn||(x.link?'länk sparad':'')].filter(Boolean).join(' · '),id:x.id});
+  const grpIt=g=>({t:g.t,c:g.c||'',sub:[g.c?CATS[g.c]:'',rateOf(g.key)==='fav'?'favorit':''].filter(Boolean).join(' · ')});
+  let cur=[];
+  const rows=L=>L.map(x=>{cur.push(x);return `<button type="button" class="idp-r" data-idi="${cur.length-1}">${dartHTML(x.t,x.c,'idp-art')}<span class="idp-t"><b>${esc(x.t)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:''}</span><span class="idp-p" aria-hidden="true">+</span></button>`;}).join('');
+  const nextHist=()=>{const F={c:'',k:'',cs};let L=historySuggestions(60,F,ext&&ext.ctx).filter(o=>!seen.has(o.g.key));if(!L.length){seen.clear();L=historySuggestions(60,F,ext&&ext.ctx);}L=L.slice(0,6);L.forEach(o=>seen.add(o.g.key));hist=L.map(o=>grpIt(o.g));};
+  const list=()=>{cur=[];const s=q.trim().toLowerCase();
+    if(s){const got=new Set();const L=[...(home.soon||[]).filter(x=>x.t.toLowerCase().includes(s)).map(soonIt),
+        ...mainGroups().filter(g=>!['rest','hos','snabb'].includes(g.k)&&g.c!=='ö'&&rateOf(g.key)!=='no'&&(g.t.toLowerCase().includes(s)||[...g.vars].some(z=>z.includes(s)))).sort((a,b)=>b.n-a.n).map(grpIt)]
+        .filter(x=>{const k=x.t.toLowerCase();return !got.has(k)&&got.add(k);}).slice(0,30);
+      return rows(L)+`<button type="button" class="idp-q" data-idown>+ Lägg in ”${esc(q.trim())}” som det står</button>`;}
+    if(tab==='onsk'){const L=onsk();return L.length?rows(L.map(soonIt)):'<div class="idp-e">Inga önskemål att planera in just nu.</div>';}
+    if(tab==='mina'){const L=mina();return L.length?rows(L.map(soonIt)):'<div class="idp-e">Inga sparade idéer än. Det ni sparar för att prova hamnar här.</div>';}
+    const M=dt.getUTCMonth();
+    const seas=seasonFit(allMeals().filter(x=>x.s==='m'),M).filter(g=>!used.has(famOf(g.t).key)&&(!cs.size||cs.has(g.c))).slice(0,4).map(grpIt);
+    if(!hist)nextHist();
+    return `<div class="idp-cats">${CAT_ORDER.filter(c=>c&&c!=='ö').map(c=>`<button type="button" class="${cs.has(c)?'on':''}" data-idc="${c}" aria-pressed="${cs.has(c)}"><span class="dot c-${c}"></span>${CATS[c]}</button>`).join('')}</div>`
+      +(seas.length?`<div class="idp-h">Säsong · ${MON[M]}</div>${rows(seas)}`:'')
+      +(hist.length?`<div class="idp-h">Lagat förut<button type="button" data-idmore>Visa andra</button></div>${rows(hist)}`:'<div class="idp-e">Inga tidigare rätter med de sorterna.</div>')
+      +'<button type="button" class="idp-q" data-idquiz>Vet ni inte? Svara på tre snabba frågor ›</button>';};
+  const p=document.createElement('div');p.className='idp';
+  const n=k=>{const c=(k==='onsk'?onsk():mina()).length;return c?` <i>${c}</i>`:'';};
+  p.innerHTML=`<div class="idp-in"><div class="idp-top"><input type="text" class="idp-s" placeholder="Sök rätt eller råvara" autocomplete="off" enterkeyhint="search"><button type="button" class="idp-x" data-idclose aria-label="Stäng">×</button></div>
+    <div class="idp-tabs">${[['onsk','Önskemål'+n('onsk')],['mina','Mina idéer'+n('mina')],['mer','Mer']].map(([k,l])=>`<button type="button" class="${tab===k?'on':''}" data-idtab="${k}">${l}</button>`).join('')}</div><div class="idp-list"></div></div>`;
+  const box=p.querySelector('.idp-list'),draw=()=>{box.innerHTML=list();};
+  const pick=x=>{p.remove();if(ext){ext.onPick(x.t,x.c,x.id);return;}const r=fillDay(d,x.t,x.c);delete r.full;delete r.sug;
+    if(x.id){const z=home.soon.find(s=>s.id===x.id);if(z){r.fromSoon=z.id;r.ml=r.ml||z.link||'';r.mn=r.mn||z.note||'';}}
+    parseRow(r);keepScroll(()=>renderEdit(v));toast(x.t+' tillagd på '+DAYN[d].toLowerCase());};
+  p.addEventListener('focusin',e=>e.stopPropagation());
+  p.addEventListener('click',e=>{e.stopPropagation();const t=e.target;let b;
+    if(t.closest('[data-idclose]')){p.remove();return;}
+    if(b=t.closest('[data-idtab]')){tab=b.dataset.idtab;q='';p.querySelector('.idp-s').value='';p.querySelectorAll('[data-idtab]').forEach(z=>z.classList.toggle('on',z===b));draw();return;}
+    if(b=t.closest('[data-idc]')){const c=b.dataset.idc;if(!cs.delete(c))cs.add(c);seen.clear();hist=null;draw();return;}
+    if(t.closest('[data-idmore]')){nextHist();draw();return;}
+    if(t.closest('[data-idquiz]')){ideaQuiz(nm=>{const g=mainGroups().find(z=>z.t===nm);pick({t:nm,c:g?g.c||'':''});});return;}
+    if(t.closest('[data-idown]')){pick({t:q.trim(),c:guessCat(q.trim())});return;}
+    if((b=t.closest('[data-idi]'))&&cur[+b.dataset.idi])pick(cur[+b.dataset.idi]);});
+  p.addEventListener('input',e=>{if(!e.target.matches('.idp-s'))return;q=e.target.value;p.querySelector('.idp-tabs').hidden=!!q.trim();draw();});
+  draw();if(ext)ext.after.after(p);else host.appendChild(p);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{p.classList.add('open');if(ext)setTimeout(()=>{if(p.isConnected)p.scrollIntoView({block:'nearest',behavior:'smooth'});},320);else window.scrollBy({top:host.getBoundingClientRect().top-12,behavior:'smooth'});}));
+  const ids=[...new Set(onsk().map(x=>x.by).filter(id=>id&&fbNames[id]===undefined))];
+  if(ids.length)Promise.all(ids.map(fbName)).then(()=>{if(p.isConnected)draw();});
+  return true;}
 function openSuggest(d,v,ext){
+  if((!ext||ext.after)&&edIdeas(d,v,ext))return;
   const Y0=ext?ext.y:editing.y,W0=ext?ext.w:editing.w,ctx=ext?ext.ctx:undefined;
   const mon=isoMonday(Y0,W0);const dt=addDays(mon,d);sbDay=d;
   const wc=ext?ctx.cats:weekCats();const CS=CAT_ORDER.filter(c=>c&&c!=='ö');
@@ -212,7 +266,6 @@ function edPickSheet(d,tab,v,rr){const mon=isoMonday(editing.y,editing.w),dt=add
   if(tab==='slump'){tb='fav';const g=G().filter(x=>x.n>=2);if(g.length){const x=mk(g[Math.floor(Math.random()*g.length)]);put(x.t,x.c);return;}}
   draw();}
 function renderEdit(v){
-  hmWeeklyCheck();
   for(const D of editing.days)for(const r of D.rows)if(r.full!==undefined)applyFull(r);
   const {y,w,only}=editing;const mon=isoMonday(y,w);
   if(only!==null){const dt=addDays(mon,only);setHeader(DAYN[only],`${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]} · vecka ${w} · planerar`);}
@@ -242,7 +295,7 @@ function renderEdit(v){
         if(r.s!=='m'){h+=`<div class="edrow">${r.s==='l'?'<span class="tag">Lunch</span>':r.s==='e'?'<span class="tag">Extra</span>':'<span class="tag">📝</span>'}<input type="text" data-d="${d}" data-i="${i}" value="${esc(r.t)}" placeholder="${r.s==='l'?'Lunch':r.s==='e'?'Extra rätt':'Att förbereda'}"><button class="x" data-xd="${d}" data-xi="${i}" aria-label="Ta bort">×</button></div>`;return;}
         const med=medText(rowArr(r));
         h+=`<div class="edrow mrow${r.sug?(r.sug.ok?' oksug':' issug'):''}"><textarea rows="1" class="dish-in full-in" data-d="${d}" data-i="${i}" placeholder="Vad blir det?" autocomplete="off" enterkeyhint="done">${esc(fullOf(r))}</textarea>${r.sug?'':`<button class="x" data-xd="${d}" data-xi="${i}" aria-label="Ta bort">×</button>`}</div>${r.sug?`<div class="sugline sw k-${r.sug.kind}" data-sugl="${d}"><span>${r.sug.ok?'✓ Godkänt · ':'✨ Förslag · '}${r.sug.lbl||''}${r.sug.link?` · <a href="${recLink(r.t)}" target="_blank" rel="noopener">Recept ›</a>`:''}</span><span class="sugbtns">${r.sug.ok?`<button class="sugr" data-sugun="${d}" aria-label="Ångra godkännande" title="Ångra">↩</button>`:`<button class="sugr ok" data-sugok="${d}" aria-label="Godkänn" title="Godkänn">✓</button><button class="sugr" data-sugr="${d}" aria-label="Nytt förslag" title="Nytt förslag">↻</button>`}<button class="sugr" data-xd="${d}" data-xi="${i}" aria-label="Ta bort förslaget" title="Ta bort">✕</button></span></div>`:''}<div class="ac" data-acd="${d}" data-aci="${i}"></div>${r.ml||r.mn?`<div class="tagline">${r.ml?'🔗 länk sparad ':''}${r.mn?'📝 '+esc(r.mn):''}</div>`:''}`;});
-      h+=fr?`<div class="addbtns"><button data-add="${d}" data-s="m">+ rätt</button><button data-add="${d}" data-s="l">+ lunch</button><button data-add="${d}" data-s="e">+ extra</button><button class="sugbtn" data-sug="${d}">💭 Idéer</button><button type="button" class="kbbtn" data-kb="${d}">📖 Kokboken</button></div>${(()=>{const mi=D.rows.findIndex(r=>r.s==='m'&&(r.full??r.t).trim());if(mi<0)return '';const r=D.rows[mi];return `<div class="dmore"><input data-mld="${d}" data-mli="${mi}" type="url" inputmode="url" placeholder="Länk till receptet" value="${esc(r.ml||'')}"><input data-mnd="${d}" data-mni="${mi}" placeholder="Anteckning, t.ex. dubbel sats sås" value="${esc(r.mn||'')}"><select data-cd="${d}" data-ci="${mi}" aria-label="Kategori">${CAT_ORDER.map(c=>`<option value="${c}"${r.c===c?' selected':''}>${c?CATS[c]:'Ingen kategori'}</option>`).join('')}</select></div>`;})()}${fika}</div>`:menu?`<div class="ed-chips hd-quiet">${D.own?'':`<button type="button" data-own="${d}">+ egen rätt</button>`}<button type="button" data-add="${d}" data-s="l">+ lunch</button><button type="button" data-add="${d}" data-s="e">+ extra</button></div></div>`:bigEmp?`${(()=>{const S=bigDaySugg(big.word);return S.length?`<div class="hd-k">Passar till ${big.word}</div><div class="hd-sugg">${S.map(x=>`<button type="button" data-hdsug="${d}" data-t="${esc(x.t)}" data-c="${x.c}">${esc(x.t)}</button>`).join('')}</div>`:'';})()}<button type="button" class="hd-go" data-hdgo="${d}">Planera i Högtider ›</button><div class="ed-chips"><button type="button" class="kbbtn" data-kb="${d}">📖 Kokboken</button><button type="button" data-pick="${d}|fav">♥ Favoriter</button>${home.inv.length?`<button type="button" data-pick="${d}|frys">🏠 Hemma</button>`:''}</div><div class="ed-chips hd-quiet"><button type="button" data-add="${d}" data-s="l">+ lunch</button><button type="button" data-add="${d}" data-s="e">+ extra</button></div></div>`:`<div class="ed-chips"><button type="button" class="kbbtn" data-kb="${d}">📖 Kokboken</button>${homeOn?`<button type="button" data-pick="${d}|frys">🏠 Hemma</button>`:''}<button type="button" class="sugbtn" data-sug="${d}">✨ Idéer</button></div><div class="ed-chips hd-quiet"><button type="button" data-add="${d}" data-s="l">+ lunch</button><button type="button" data-add="${d}" data-s="e">+ extra</button></div>${fika}</div>`;
+      h+=fr?`<div class="addbtns"><button data-add="${d}" data-s="m">+ rätt</button><button data-add="${d}" data-s="l">+ lunch</button><button data-add="${d}" data-s="e">+ extra</button><button class="sugbtn" data-sug="${d}">💡 Idéer</button><button type="button" class="kbbtn" data-kb="${d}">📖 Kokboken</button></div>${(()=>{const mi=D.rows.findIndex(r=>r.s==='m'&&(r.full??r.t).trim());if(mi<0)return '';const r=D.rows[mi];return `<div class="dmore"><input data-mld="${d}" data-mli="${mi}" type="url" inputmode="url" placeholder="Länk till receptet" value="${esc(r.ml||'')}"><input data-mnd="${d}" data-mni="${mi}" placeholder="Anteckning, t.ex. dubbel sats sås" value="${esc(r.mn||'')}"><select data-cd="${d}" data-ci="${mi}" aria-label="Kategori">${CAT_ORDER.map(c=>`<option value="${c}"${r.c===c?' selected':''}>${c?CATS[c]:'Ingen kategori'}</option>`).join('')}</select></div>`;})()}${fika}</div>`:menu?`<div class="ed-chips hd-quiet">${D.own?'':`<button type="button" data-own="${d}">+ egen rätt</button>`}<button type="button" data-add="${d}" data-s="l">+ lunch</button><button type="button" data-add="${d}" data-s="e">+ extra</button></div></div>`:bigEmp?`${(()=>{const S=bigDaySugg(big.word);return S.length?`<div class="hd-k">Passar till ${big.word}</div><div class="hd-sugg">${S.map(x=>`<button type="button" data-hdsug="${d}" data-t="${esc(x.t)}" data-c="${x.c}">${esc(x.t)}</button>`).join('')}</div>`:'';})()}<button type="button" class="hd-go" data-hdgo="${d}">Planera i Högtider ›</button><div class="ed-chips"><button type="button" class="kbbtn" data-kb="${d}">📖 Kokboken</button><button type="button" data-pick="${d}|fav">♥ Favoriter</button>${home.inv.length?`<button type="button" data-pick="${d}|frys">🏠 Hemma</button>`:''}</div><div class="ed-chips hd-quiet"><button type="button" data-add="${d}" data-s="l">+ lunch</button><button type="button" data-add="${d}" data-s="e">+ extra</button></div></div>`:`<div class="ed-chips"><button type="button" class="kbbtn" data-kb="${d}">📖 Kokboken</button>${homeOn?`<button type="button" data-pick="${d}|frys">🏠 Hemma</button>`:''}<button type="button" class="sugbtn" data-sug="${d}">💡 Idéer</button></div><div class="ed-chips hd-quiet"><button type="button" data-add="${d}" data-s="l">+ lunch</button><button type="button" data-add="${d}" data-s="e">+ extra</button></div>${fika}</div>`;
       return;}
     h+=`<div class="edday${D.fest?' fest':''}">${D.fest?FEST_DECO:''}${(()=>{const f0=D.rows.find(r=>r.s==='m'&&(r.full??r.t).trim());return f0?`<div class="ed-hero">${dartHTML(f0.full??f0.t,f0.c||'','')}</div>`:'';})()}<div class="h"><span>${DAYN[d]}</span><span class="muted small">${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]} ${sbadge(y,w)}</span></div>`;
     h+=`<details class="dfold dfest${D.fest||D.note?' has':''}" data-pf="dt1"${planFold.dt1||D.fest?' open':''}><summary><span>${D.fest||D.note?'🎉 '+esc([(D.fest?(D.fest.ic||'')+' '+(D.fest.t||''):''),D.note?D.note.slice(0,30):''].filter(x=>x.trim()).join(' · ')||'Firande'):'+ Firande'}</span></summary><div class="festrow">${FEST_IC.map(([ic,n])=>`<button class="festbtn${D.fest&&D.fest.ic===ic?' on':''}" data-fd="${d}" data-ic="${ic}" aria-pressed="${D.fest&&D.fest.ic===ic?'true':'false'}"><span class="fe">${ic}</span>${n}</button>`).join('')}</div>`;
@@ -267,7 +320,7 @@ function renderEdit(v){
   v.querySelectorAll('details[data-pf]').forEach(el=>el.addEventListener('toggle',()=>{planFold[el.dataset.pf]=el.open;}));
   {const f1=$('#fpFold'),f2=$('#sbFold');if(f1)f1.addEventListener('toggle',()=>{planFold.fp=f1.open;});if(f2)f2.addEventListener('toggle',()=>{planFold.sb=f2.open;});}
   const rr=()=>keepScroll(()=>renderEdit(v));
-  const later=()=>setTimeout(()=>{if(editing&&!inputFocused()&&!document.querySelector('.sheetbg,.ie-card'))rr();},220);
+  const later=()=>setTimeout(()=>{if(editing&&!inputFocused()&&!document.querySelector('.sheetbg,.ie-card,.idp'))rr();},220);
   v.querySelectorAll('input[data-d],textarea[data-d]').forEach(inp=>{const r=editing.days[+inp.dataset.d].rows[+inp.dataset.i];
     const isFull=inp.classList.contains('full-in');const fit=()=>{if(isFull){inp.style.height='auto';inp.style.height=inp.scrollHeight+'px';}};fit();
     inp.oninput=()=>{fit();if(r.sug){delete r.sug;const sl=v.querySelector(`[data-sugl="${inp.dataset.d}"]`);if(sl)sl.remove();inp.closest('.edrow').classList.remove('issug');}if(isFull)r.full=inp.value;else r.t=inp.value;if(r.s==='p'||r.s==='l')return;if(r.auto||!r.c){r.auto=true;r.c=guessCat(r.full??r.t);const sel=v.querySelector(`select[data-cd="${inp.dataset.d}"][data-ci="${inp.dataset.i}"]`);if(sel)sel.value=r.c;}const ks=v.querySelector(`select[data-kd="${inp.dataset.d}"][data-ki="${inp.dataset.i}"]`);if(ks)ks.options[0].textContent=kokAutoLabel(r.t);

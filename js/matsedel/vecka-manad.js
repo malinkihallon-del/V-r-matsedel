@@ -258,7 +258,7 @@ function openDayEdit(y,w,d,anchor,noScroll){const W=getWeek(y,w);const dt=addDay
   {const hb=q('#dehem');if(hb)hb.onclick=()=>hmPickSheet((name,c)=>{if(open<0)open=0;const r=rows[open];setDish(r,name);r[3]=c&&CATS[c]!==undefined?c:catFor(name);draw();});}
   q('#deidea').onclick=()=>{const week=(W?W.m:[]).filter(x=>x[1]==='m'),cats={};for(const x of week){const k=x[3]||guessCat(x[2]);cats[k]=(cats[k]||0)+1;}
     const ctx={y,w,d,cats,names:new Set(week.map(x=>x[2].trim().toLowerCase())),keys:new Set(week.map(x=>famOf(x[2]).key))};
-    openSuggest(d,null,{y,w,ctx,modal:true,onPick:(name,c,sid)=>{if(open<0)open=0;const r=rows[open];setDish(r,name);r[3]=c&&CATS[c]!==undefined?c:catFor(name);
+    openSuggest(d,null,{y,w,ctx,modal:true,after:q('.dsrc'),onPick:(name,c,sid)=>{if(open<0)open=0;const r=rows[open];setDish(r,name);r[3]=c&&CATS[c]!==undefined?c:catFor(name);
       const s=sid&&home.soon.find(z=>z.id===sid);if(s){wish.set(r,sid);if(s.link)r[9]=s.link;if(s.note&&!r[10])r[10]=s.note;}draw();}});};};
   draw();
   const typ=on=>{q('#dtyp').hidden=!on;q('#dadd').setAttribute('aria-expanded',String(on));};

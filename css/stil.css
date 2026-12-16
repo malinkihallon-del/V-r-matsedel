@@ -2698,16 +2698,6 @@ button.hk-pl{font:inherit;color:var(--ink);cursor:pointer;padding:0 6px 0 11px}
 .kg-cd{width:46px;background:var(--gold,#d9a441);color:var(--ink);font-size:21px!important}
 
 /* Matsedel: notis om nya önskningar */
-.wn{display:flex;flex-direction:column;gap:4px;padding:6px;margin-bottom:12px;border-radius:20px;background:color-mix(in srgb,var(--head) 8%,var(--card))}
-.wn-r{display:flex;align-items:center;gap:6px}
-.wn button{font:inherit;cursor:pointer;border:0;background:none;color:var(--ink)}
-.wn .wn-t{flex:1;min-width:0;text-align:left;padding:6px 4px 6px 10px;border-radius:16px}
-.wn-t small{display:block;font-family:'Caveat',cursive;font-size:18px;font-weight:600;line-height:1;color:var(--head)}
-.wn-t b{display:block;font-family:var(--serif);font-weight:600;font-size:16px;overflow-wrap:anywhere}
-.wn-t i{display:block;font-size:12px;font-style:normal;color:var(--muted);overflow-wrap:anywhere}
-.wn .wn-p{flex:none;border-radius:99px;background:var(--head);color:var(--head-ink,#fff);padding:9px 14px;font-weight:700;font-size:13px}
-.wn .wn-x{flex:none;width:34px;height:38px;border-radius:99px;color:var(--muted);font-size:20px}
-.wn .wn-more{padding:8px;font-size:12.5px;color:var(--muted)}
 /* ----- Betygsfrågan som utfällbar rad ----- */
 .card.rprompt{padding:4px 10px;border-radius:20px}
 .rprompt .rx{right:6px;top:4px;width:44px;height:44px}
@@ -2783,3 +2773,62 @@ button.hk-pl{font:inherit;color:var(--ink);cursor:pointer;padding:0 6px 0 11px}
 .kg-row.on i{transform:rotate(90deg)}
 .kg-rows .kg-dish{margin:0}/* Frågor och idésidan öppnas även ovanpå korgen (z 340) */
 .sheetbg.pg-bg,.sheetbg:has(.pg-ask){z-index:350}
+
+/* ----- Önskningar från familjen som utfällbar rad ----- */
+.wn{margin-bottom:12px;border-radius:20px;background:color-mix(in srgb,var(--head) 8%,var(--card))}
+.wn button{font:inherit;cursor:pointer;border:0;background:none;color:var(--ink)}
+.wn-h{display:flex;align-items:center}
+.wn .wn-q{flex:1;min-width:0;display:flex;align-items:center;gap:9px;min-height:50px;padding:8px 4px 8px 16px;text-align:left}
+.wn-s{color:var(--head);font-size:19px}
+.wn-l{flex:1;min-width:0;font-size:15px;overflow-wrap:anywhere}
+.wn-l b{font-family:var(--serif);font-weight:600}
+.wn-c{color:var(--muted);transition:transform .25s}
+.wn.open .wn-c{transform:rotate(180deg)}
+.wn .wn-x{flex:none;width:44px;height:48px;border-radius:99px;color:var(--muted);font-size:21px}
+.wn-b{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .28s,visibility .28s}
+.wn.open .wn-b{grid-template-rows:1fr;visibility:visible}
+.wn-in{overflow:hidden;min-height:0}
+.wn-r{display:flex;align-items:center;gap:6px;padding:4px 0 4px 16px;border-top:1px solid var(--line)}
+.wn-t{flex:1;min-width:0}
+.wn-t b{display:block;font-family:var(--serif);font-weight:600;font-size:15.5px;overflow-wrap:anywhere}
+.wn-t i{display:block;font-size:12px;font-style:normal;color:var(--muted);overflow-wrap:anywhere}
+.wn .wn-p{flex:none;border-radius:99px;background:var(--head);color:var(--head-ink,#fff);padding:8px 13px;font-weight:700;font-size:12.5px}
+.wn .wn-more{display:block;width:100%;border-top:1px solid var(--line);border-radius:0 0 20px 20px;padding:12px;font-size:12.5px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.wn-c,.wn-b{transition:none}}
+
+/* ----- Idéer som fälls ut i dagkortet (veckoplaneringen) ----- */
+.edday.compact>.idp{order:9}
+.idp{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s;text-transform:none;letter-spacing:0}
+.idp.open{grid-template-rows:1fr}
+.idp-in{overflow:hidden;min-height:0}
+.idp button{font:inherit;color:var(--ink);cursor:pointer;border:0;background:none}
+.idp-top{display:flex;align-items:center;gap:8px;padding-top:14px}
+.idp .idp-s{flex:1;min-width:0;width:auto;box-sizing:border-box;margin:0;border:0;border-radius:99px;background:var(--soft);color:var(--ink);padding:11px 15px;font:inherit;font-size:16px;outline:none}
+.idp .idp-x{flex:none;width:42px;height:42px;border-radius:99px;background:var(--soft);font-size:21px;color:var(--muted)}
+.idp-tabs{display:flex;gap:4px;background:var(--soft);border-radius:99px;padding:4px;margin-top:10px}
+.idp-tabs[hidden]{display:none}
+.idp .idp-tabs button{flex:1 1 auto;border-radius:99px;padding:9px 4px;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+.idp .idp-tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.idp-tabs i{font-style:normal;font-weight:600;opacity:.7}
+.idp .idp-r{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 0;min-height:56px;border-bottom:1px solid var(--line);border-radius:0}
+.idp .idp-r:last-child{border-bottom:0}
+.idp .idp-art{flex:none;width:40px;height:40px;border-radius:99px;overflow:hidden}
+.idp-t{flex:1;min-width:0}
+.idp-t b{display:block;font-family:var(--serif);font-weight:600;font-size:15.5px;line-height:1.25;overflow-wrap:anywhere}
+.idp-t small{display:block;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.idp-p{flex:none;width:36px;height:36px;border-radius:99px;background:var(--head);color:var(--head-ink,#fff);display:grid;place-items:center;font-size:21px;line-height:1}
+.idp-h{display:flex;align-items:center;justify-content:space-between;min-height:34px;margin-top:10px;font-size:12px;font-weight:700;color:var(--muted)}
+.idp .idp-h button{font-size:12px;color:var(--muted);text-decoration:underline;padding:8px 2px}
+.idp-cats{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.idp .idp-cats button{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 12px;font-size:13px}
+.idp .idp-cats button.on{background:var(--head);border-color:var(--head);color:var(--head-ink,#fff)}
+.idp .idp-q{display:block;width:100%;background:var(--soft);border-radius:99px;padding:12px;font-size:13px;font-weight:600;margin-top:12px}
+.idp-e{font-size:13px;color:var(--muted);padding:16px 2px 6px}
+@media (prefers-reduced-motion:reduce){.idp{transition:none}}
+
+/* ----- Hemma: "kan vara slut" som utfällbar rad (bygger på .wn) ----- */
+.wn.hka{margin-top:4px}
+.wn .hka-m{flex:none;min-width:44px;min-height:38px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:12.5px}
+.hka .wn-r .wn-x{width:38px}
+.hka .wn-q{padding-left:16px}
+.hka-hint{font-size:12px;color:var(--muted);padding:10px 16px 12px;border-top:1px solid var(--line)}

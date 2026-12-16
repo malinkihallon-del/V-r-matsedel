@@ -18,7 +18,7 @@ function renderHemma(v){{const seen=new Set();let ch=false;for(const it of home.
   if(hmCat&&!cats.some(([c])=>c===hmCat))hmCat=null;
   let h=`<div class="hm-sh hk-top"><span class="hk-tt"><b>Hemma</b><small>${home.inv.length} ${home.inv.length===1?'sak':'saker'}</small></span><span class="hm-hb"><button type="button" class="hm-ib" id="hmSrch" aria-label="Sök">⌕</button>${canWrite?'<button type="button" class="hm-ib pl" id="hmDump" aria-label="Lägg till">+</button>':''}</span></div>`;
   h+=`<div class="hm-qr" id="hmQr" hidden><div class="hm-q"><i aria-hidden="true">⌕</i><input id="hmQ" type="search" placeholder="Har vi …?" autocomplete="off" enterkeyhint="search"></div></div><div id="hmRes"></div>`;
-  h+=hmToolsHTML()+hmDoorsHTML(cnt);
+  h+=hmToolsHTML()+hmAskHTML()+hmDoorsHTML(cnt);
   h+=`<div id="hmMain">`;
   {const dg=canWrite?hmDupGroups(invTab):[];if(dg.length)h+=`<button type="button" class="hm-dup" id="hmDupAll">${dg.length===1?esc(invName(dg[0][0].t))+' ligger på '+dg[0].length+' rader ('+dg[0].map(x=>esc(fmtQty(x))).join(' och ')+')':dg.length+' varor ligger på flera rader'}. <b>Slå ihop ›</b></button>`;}
   let vm='cirklar';
@@ -168,25 +168,39 @@ const HD_QUICK={frys:['Köttfärs','Kyckling','Fiskpinnar','Lax','Korv','Pommes'
   kyl:['Mjölk','Ost','Smör','Ägg','Gräddfil','Yoghurt','Skinka','Bacon','Tomater','Gurka','Paprika','Sallad'],
   skafferi:['Pasta','Ris','Krossade tomater','Kokosmjölk','Bönor','Linser','Tortillas','Havregryn','Mjöl','Buljong','Potatis','Lök']};
 
-// Mjuk koll: en gång per dag när man planerar, en enda ruta om det man åt senaste veckan
-function hmWeeklyCheck(){
-  if(!homeOn||!canWrite||!home.inv.length)return;
+// Mjuk koll: en rad överst i Hemma med det som kan ha gått åt. Fylls på en gång per dag och ligger kvar tills man svarat (sparas per enhet)
+let hmAskOpen=false;
+function hmAskGet(){try{return JSON.parse(localStorage.getItem('matsedel-hm-ask'))||[];}catch(e){return [];}}
+function hmAskSet(L){try{localStorage.setItem('matsedel-hm-ask',JSON.stringify(L));}catch(e){}}
+function hmAskRows(){
+  if(!homeOn||!canWrite||!home.inv.length)return [];
   const P=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate());
   const ts=iso(today);let last='';try{last=localStorage.getItem('matsedel-hm-chk')||'';}catch(e){}
-  if(last===ts)return;
-  try{localStorage.setItem('matsedel-hm-chk',ts);}catch(e){}
-  const wk=new Date(today);wk.setDate(wk.getDate()-7);const from=last&&last>iso(wk)?last:iso(wk);
-  const meals=[];
-  for(const k of [-1,0]){const iw=isoWeek(addDays(today,7*k));const W=getWeek(iw.y,iw.w);if(!W)continue;const mon=isoMonday(iw.y,iw.w);
-    for(const x of W.m){if(x[1]!=='m'||!String(x[2]||'').trim())continue;const ds=addDays(mon,x[0]).toISOString().slice(0,10);if(ds>=from&&ds<ts)meals.push(String(x[2]));}}
-  const rows=[],seen=new Set();
-  for(const n of meals)for(const it of invMatchAll(n).filter(z=>z.loc!=='skafferi').slice(0,3)){if(!seen.has(it.id)){seen.add(it.id);rows.push([it,n]);}}
-  if(!rows.length)return;
-  setTimeout(()=>{
-    const bg=sheet(`<h2>🏠 Åt ni upp något?</h2><p class="hint" style="margin-top:0">Det här kan ha gått åt de senaste dagarna. Avmarkera det som finns kvar.</p><div class="hd-quick" id="hwB">${rows.map(([it,n])=>`<button type="button" class="on" data-hw="${it.id}"><b>${esc(invName(it.t))}</b> <small>${esc(fmtQ0(it))} · till ${esc(n)}</small></button>`).join('')}</div><button type="button" class="btn primary" id="hwGo" style="width:100%">Ta bort markerade</button><div style="text-align:center;margin-top:10px"><button class="btn" data-close>Inte nu</button></div>`,'Åt ni upp något');
-    bg.querySelectorAll('[data-hw]').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
-    bg.querySelector('#hwGo').onclick=()=>{const ids=[...bg.querySelectorAll('[data-hw].on')].map(b=>b.dataset.hw);ids.forEach(id=>invAdj(id,-1));bg.remove();invIdx=null;if(ids.length)toast(ids.length+(ids.length===1?' vara uppdaterad':' varor uppdaterade'));};
-  },600);}
+  if(last!==ts&&allWeeks().length){
+    try{localStorage.setItem('matsedel-hm-chk',ts);}catch(e){}
+    const wk=new Date(today);wk.setDate(wk.getDate()-7);const from=last&&last>iso(wk)?last:iso(wk);
+    const L=hmAskGet().filter(a=>home.inv.some(x=>x.id===a.id)),seen=new Set(L.map(a=>a.id));
+    for(const k of [-1,0]){const iw=isoWeek(addDays(today,7*k));const W=getWeek(iw.y,iw.w);if(!W)continue;const mon=isoMonday(iw.y,iw.w);
+      for(const x of W.m){const n=String(x[2]||'');if(x[1]!=='m'||!n.trim())continue;const ds=addDays(mon,x[0]).toISOString().slice(0,10);if(ds<from||ds>=ts)continue;
+        for(const it of invMatchAll(n).filter(z=>z.loc!=='skafferi').slice(0,3))if(!seen.has(it.id)){seen.add(it.id);L.push({id:it.id,n});}}}
+    hmAskSet(L);}
+  return hmAskGet().map(a=>({it:home.inv.find(x=>x.id===a.id),n:a.n})).filter(r=>r.it);}
+function hmAskHTML(){const R=hmAskRows();if(!R.length)return '';
+  return `<div class="wn hka${hmAskOpen?' open':''}"><div class="wn-h"><button type="button" class="wn-q" data-hkatog aria-expanded="${hmAskOpen}"><span class="wn-l"><b>${R.length===1?esc(invName(R[0].it.t)):R.length+' varor'}</b> kan vara slut</span><span class="wn-c" aria-hidden="true">▾</span></button><button type="button" class="wn-x" data-hkaall aria-label="Inte nu">×</button></div><div class="wn-b"><div class="wn-in">${R.map(({it,n})=>{const id=esc(it.id),q=fmtQ0(it);return `<div class="wn-r"><span class="wn-t"><b>${esc(invName(it.t))}</b><i>${esc((q?q+' · ':'')+'till '+n)}</i></span>${it.q>1&&!hmWt(it)?`<button type="button" class="hka-m" data-hkadec="${id}" aria-label="En mindre">−1</button>`:''}<button type="button" class="wn-p" data-hkaout="${id}">Slut</button><button type="button" class="wn-x" data-hkakeep="${id}" aria-label="Finns kvar">×</button></div>`;}).join('')}<div class="hka-hint">Gör inget med det som finns kvar.</div></div></div></div>`;}
+document.addEventListener('click',e=>{
+  const c=e.target.closest&&e.target.closest('.hka');if(!c)return;let b;
+  if(b=e.target.closest('[data-hkatog]')){hmAskOpen=c.classList.toggle('open');b.setAttribute('aria-expanded',hmAskOpen);return;}
+  const re=()=>{invIdx=null;keepScroll(()=>render0());},L0=hmAskGet();
+  const undo=(msg,fn)=>{re();toastUndo(msg,()=>{if(fn)fn();hmAskSet(L0);re();});};
+  const drop=id=>hmAskSet(L0.filter(a=>a.id!==id));
+  if(e.target.closest('[data-hkaall]')){hmAskSet([]);hmAskOpen=false;undo('Okej, inget ändrat');return;}
+  if(b=e.target.closest('[data-hkakeep]')){const it=home.inv.find(x=>x.id===b.dataset.hkakeep);drop(b.dataset.hkakeep);undo((it?invName(it.t):'Varan')+' finns kvar');return;}
+  if(b=e.target.closest('[data-hkaout]')){const it=home.inv.find(x=>x.id===b.dataset.hkaout);if(!it)return;const i=home.inv.indexOf(it);
+    home.inv.splice(i,1);saveHome('inv');drop(it.id);
+    undo(invName(it.t)+' borttagen ur Hemma',()=>{if(!home.inv.some(x=>x.id===it.id)){home.inv.splice(Math.min(i,home.inv.length),0,it);saveHome('inv');}});return;}
+  if(b=e.target.closest('[data-hkadec]')){const id=b.dataset.hkadec,it=home.inv.find(x=>x.id===id);if(!it||it.q<=1)return;const q0=it.q;
+    invAdj(id,-1);undo(invName(it.t)+': '+fmtQ0(it)+' kvar',()=>{const x=home.inv.find(z=>z.id===id);if(x){x.q=q0;saveHome('inv');}});}
+});
 // Varor som legat orörda länge visas dämpade
 function invStale(it){const n=invAgeDays(it);return n!==null&&n>=120&&!invIsOld(it);}
 
