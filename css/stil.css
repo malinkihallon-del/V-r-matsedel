@@ -2717,3 +2717,28 @@ button.hk-pl{font:inherit;color:var(--ink);cursor:pointer;padding:0 6px 0 11px}
 .rprompt .rp-body{display:none;padding:6px 4px 10px}
 .rprompt.open .rp-body{display:block}
 #wkswipe~.bkrow{margin-top:12px}
+
+/* Hemma: varubilderna får aldrig bli bredare än sin kolumn (överlappade i smala mobiler) */
+.hk-cab.dn .hk-ph{max-width:min(84px,calc(100% - 8px))!important}
+
+/* Hemma: antal, upptagna varor och använd snart */
+.hk-nm{display:flex;justify-content:center;align-items:baseline}
+.hk-nm>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.hk-nq{flex:none;font-style:normal;font-weight:600;color:var(--muted);margin-left:3px}
+.hk-res{margin-top:3px;max-width:100%;box-sizing:border-box;background:var(--soft,#F3EFE8);color:var(--muted);border-radius:999px;padding:1px 7px;font-size:10px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hk-cab:not(.dn) .hk-nq,.hk-cab:not(.dn) .hk-res{display:none}
+.hk-ph{transition:opacity .25s}
+.hk-it.busy .hk-ph{opacity:.5}
+.hk-old{position:absolute;top:2px;right:12px;width:11px;height:11px;box-sizing:border-box;border-radius:50%;background:#d98a3d;border:2px solid var(--card);z-index:1}
+.hk-cab.kp .hk-it.sel .hk-old{display:none}
+.hp-res{margin:8px auto 0;max-width:280px;background:var(--soft,#F3EFE8);border-radius:14px;padding:8px 12px;font-size:13.5px;font-weight:600;text-align:center}
+.hp-res.old{background:color-mix(in srgb,#d98a3d 14%,var(--card))}
+/* Korgen: antal och vad som redan står på dagarna */
+.kg-lz small{display:block;width:100%;text-align:center;font-size:10.5px;font-weight:700;opacity:.65;white-space:nowrap}
+.kg-lz.busy{opacity:.55}
+.kg-st{display:inline-flex;align-items:center;background:var(--card);border-radius:999px;margin-left:4px}
+.kg-ch .kg-st button{width:34px;height:34px;border:0;border-radius:50%;background:none;color:var(--ink);font:inherit;font-size:19px;font-weight:700;padding:0;cursor:pointer}
+.kg-ch .kg-st button:disabled{opacity:.25;cursor:default}
+.kg-st b{min-width:16px;text-align:center}
+.kg-days .kg-dy{flex:0 0 66px;width:66px;height:auto;min-height:74px;border-radius:22px;justify-content:flex-start;padding:9px 4px 7px;box-sizing:border-box}
+.kg-dy em{display:block;width:100%;margin-top:3px;font-style:normal;font-size:9.5px;font-weight:700;line-height:1.15;color:var(--muted);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}.kg-nw{flex:none;align-self:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;font-weight:800;color:var(--muted);padding:0 2px;white-space:nowrap}

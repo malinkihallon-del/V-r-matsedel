@@ -71,7 +71,7 @@ function prepSheet(y,w){const PPC=new Set();const P=prepPlan(y,w);if(!P){toast('
   bg.querySelector('#ppSt').onclick=()=>prepStaplesSheet(()=>{P.buy=P.buy.filter(o=>!prepIsStaple(o.n));draw();});
   const un=bg.querySelector('#ppUn');if(un)un.onclick=()=>{const L0=JSON.stringify(home.lists),R0=home.inv.map(it=>[it,JSON.stringify(it.rs||null)]);const [nr,ni]=prepUndoWeek(y,w);bg.remove();toast(nr+ni?`Ångrat: ${nr} reservationer och ${ni} varor borttagna`:'Inget att ångra');keepScroll(()=>render0());};
   bg.querySelector('#ppOk').onclick=()=>{const snapL=JSON.stringify(home.lists),snapR=home.inv.map(it=>[it,JSON.stringify(it.rs||null)]);let nt=0,nb=0;
-    for(const o of P.take)if(o.on){o.it.rs=(o.it.rs||[]).filter(r=>!(r.d===o.iso&&r.k===o.k));o.it.rs.push({d:o.iso,k:o.k,a:o.a});nt++;}
+    for(const o of P.take)if(o.on){o.it.rs=(o.it.rs||[]).filter(r=>!(r.d===o.iso&&r.k===o.k));o.it.rs.push({d:o.iso,k:o.k,a:o.a,s:1,t:o.nm});nt++;}
     if(nt)saveHome('inv',true);
     const L=lkShopList();const ids=[];
     const buy=[];for(const o of buy){const r=shopAddFood(L,cap1(o.n),o.d>=0?o.nm+' · '+D[o.d].toLowerCase():'');if(r[0])ids.push(r[0]);nb++;}
@@ -83,9 +83,9 @@ function prepSheet(y,w){const PPC=new Set();const P=prepPlan(y,w);if(!P){toast('
     toastUndo(msg,()=>{home.lists=JSON.parse(snapL);for(const [it,j] of snapR){const r=JSON.parse(j);if(r)it.rs=r;else delete it.rs;}invIdx=null;try{localStorage.removeItem(PREP_IK(y,w));}catch(e){}saveHome('inv',true);saveHome('lists',true);keepScroll(()=>render0());});keepScroll(()=>render0());};}
 function prepStaplesSheet(done){const b2=sheet(`<h2>Alltid hemma</h2><div class="small muted" style="margin:-6px 0 8px">Basvaror som aldrig föreslås att köpa. En per rad.</div><textarea id="stT" rows="12" style="width:100%;box-sizing:border-box">${esc(prepStaples().join('\n'))}</textarea><button type="button" class="btn primary" id="stOk" style="width:100%;margin-top:10px;justify-content:center">Spara</button>`,'Alltid hemma');
   b2.querySelector('#stOk').onclick=()=>{const L=b2.querySelector('#stT').value.split('\n').map(x=>x.trim().toLowerCase()).filter(Boolean);try{localStorage.setItem('matsedel-staples',JSON.stringify(L));}catch(e){}b2.remove();toast('Sparat');done&&done();};}
-function prepSweep(){if(!canWrite||!homeOn)return;const td=lkTd();let ch=false;const rm=[];
+function prepSweep(){if(!canWrite||!homeOn)return;const td=lkTd();let ch=false;
   for(const it of home.inv){if(!it.rs||!it.rs.length)continue;const keep=[];for(const r of it.rs){const dt=new Date(r.d+'T12:00:00');const iw=isoWeek(dt);const W=getWeek(iw.y,iw.w);const d=(dt.getDay()+6)%7;
-      const still=W&&W.m.some(x=>x[0]===d&&x[1]==='m'&&famOf(x[2]).key===r.k);if(!still){ch=true;continue;}
-      if(r.d<td){it.q=Math.round((it.q-r.a)*100)/100;ch=true;if(it.q<=0)rm.push(it);continue;}keep.push(r);}
+      const still=W&&W.m.some(x=>x[0]===d&&(x[1]==='m'||r.s&&x[1]==='l')&&famOf(x[2]).key===r.k);if(!still){ch=true;continue;}
+      if(r.d<td){ch=true;continue;}keep.push(r);}
     if(keep.length!==it.rs.length){it.rs=keep;ch=true;}if(!it.rs.length)delete it.rs;}
-  if(rm.length)home.inv=home.inv.filter(x=>!rm.includes(x));if(ch){invIdx=null;saveHome('inv');}}
+  if(ch){invIdx=null;saveHome('inv');}}

@@ -236,10 +236,20 @@ function hmShelfKey(it){const [g,sub]=invGrp(it);
   return g;}
 // Hyllornas läge: hopfällda hyllor minns vi per dörr, tätt läge gäller alla
 let hmFridge=(()=>{try{return localStorage.getItem('matsedel-hm-skap')==='1'}catch(e){return false}})();
-function hmItemHTML(it){const ic=hmIconOf(it);
+// Antal som går att räkna (inte gram, liter och liknande)
+const hmWt=it=>/^(g|gram|kg|hg|ml|dl|cl|l|liter)$/i.test(it.u||'');
+// Reservationer som fortfarande gäller: dagen har inte passerat och rätten står kvar i matsedeln
+function hmRes(it){if(!it.rs||!it.rs.length)return [];const td=isoDay();
+  return it.rs.filter(r=>{if(r.d<td)return false;const dt=new Date(r.d+'T12:00:00'),iw=isoWeek(dt),W=getWeek(iw.y,iw.w),d=(dt.getDay()+6)%7;return !!W&&W.m.some(x=>x[0]===d&&(x[1]==='m'||r.s&&x[1]==='l')&&famOf(x[2]).key===r.k);}).sort((a,b)=>a.d<b.d?-1:1);}
+const hmResN=L=>Math.round(L.reduce((a,r)=>a+r.a,0)*100)/100;
+const hmWd=iso=>(new Date(iso+'T12:00:00').getDay()+6)%7;
+// Veckodag, och datumet med om det är nästa vecka eller senare
+const hmWhen=(iso,long)=>{const t=new Date(),sun=isoDay(new Date(t.getFullYear(),t.getMonth(),t.getDate()+6-(t.getDay()+6)%7));return (long?DAYN:DAYS3)[hmWd(iso)].toLowerCase()+(iso>sun?' '+(+iso.slice(8)):'');};
+function hmResLabel(it,L){if(!L.length)return '';const n=hmResN(L),ds=[...new Set(L.map(r=>hmWhen(r.d)))].join(', ');return (!hmWt(it)&&n<it.q?hpNum(n)+' till ':'')+ds;}
+function hmItemHTML(it){const ic=hmIconOf(it),R=hmRes(it),lb=hmResLabel(it,R);
   const w=invName(it.t).length>12?130:(ic&&ic[1]>92?119:92);
   const pic=ic?`<img class="hk-ph" alt="" loading="lazy" src="bilder/hemma/${ic[0]}.png" style="max-width:${ic[1]}px;max-height:${ic[2]}px">`:`<span class="hk-ln">${hmTI(it).replace('hm-ti','hm-ti hk-ti')}</span>`;
-  return `<button type="button" class="hk-it${kgHas(it.id)?' sel':''}" data-hmt="${it.id}" style="width:${w}px"><span class="hk-bx"><span class="hk-sd"></span>${pic}<span class="hk-ck">✓</span></span><span class="hk-nm">${esc(invName(it.t))}</span><span class="hk-q hm-tq">${esc(fmtQ0(it))}</span></button>`;}
+  return `<button type="button" class="hk-it${kgHas(it.id)?' sel':''}${R.length&&hmResN(R)>=it.q?' busy':''}" data-hmt="${it.id}" style="width:${w}px"><span class="hk-bx"><span class="hk-sd"></span>${pic}${invIsOld(it)?'<i class="hk-old" title="Använd snart"></i>':''}<span class="hk-ck">✓</span></span><span class="hk-nm"><span>${esc(invName(it.t))}</span>${!hmWt(it)&&it.q>1?`<i class="hk-nq">·${hpNum(it.q)}</i>`:''}</span>${lb?`<span class="hk-res">${esc(lb)}</span>`:''}<span class="hk-q hm-tq">${esc(fmtQ0(it))}</span></button>`;}
 const KG_IC='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16l-1.6 8.2a2 2 0 0 1-2 1.6H7.6a2 2 0 0 1-2-1.6L4 10z"/><path d="M8 10l3-6M16 10l-3-6"/></svg>';
 function hmToolsHTML(){return '';}
 function hmShelvesHTML(L,loc){const by={};for(const it of L)(by[hmShelfKey(it)]||(by[hmShelfKey(it)]=[])).push(it);
@@ -261,6 +271,7 @@ function hmPopup(it,rer){const W=canWrite;let more=false,so=false;
     <div class="hp-stage" data-loc="${esc(it.loc)}"><i class="hp-sf"></i><i class="hp-lp"></i><i class="hp-sd"></i><span class="hp-pic">${pic}</span></div>
     ${W?`<input id="hpT" class="hp-t" value="${esc(invName(it.t))}" maxlength="40" aria-label="Namn" autocomplete="off">`:`<h3>${esc(invName(it.t))}</h3>`}<div class="hp-sub">${esc(INV_CAT[it.cat]||'')} · ${esc(HM_LN[it.loc]||'')}</div>
     <div class="hp-q">${W?'<button type="button" class="hp-b" id="hpM" aria-label="Minska">−</button>':''}<span class="hp-n">${W?`<input id="hpQ" type="text" inputmode="decimal" value="${hpNum(it.q)}" aria-label="Antal">`:`<b>${hpNum(it.q)}</b>`}<small>${esc(unitTxt())}</small></span>${W?'<button type="button" class="hp-b" id="hpP" aria-label="Öka">+</button>':''}</div>
+    ${hmRes(it).map(r=>`<div class="hp-res">${hmWt(it)?'Tänkt':esc(hpNum(r.a))} till ${r.t?`<b>${esc(r.t)}</b> på`:''} ${hmWhen(r.d,1)}</div>`).join('')}${invIsOld(it)?'<div class="hp-res old">Har legat ett tag, använd snart</div>':''}
     ${W?`<div class="hp-mr"><button type="button" class="hp-mbtn" id="hpMer">${more?'Mindre ▴':'Mer ▾'}</button></div>`:''}
     ${more&&W?`<div class="hp-more">${wt?`<div class="hp-fix">Det här står som <b>${esc(fmtQ0(it))}</b>. Är det egentligen en förpackning?<button type="button" id="hpPkg">Ja, 1 förp à ${esc(fmtQ0(it))}</button></div>`:''}
       <div class="hp-l">Räknas i</div><div class="hp-urow">${HP_UNITS.map(u=>`<button type="button" class="hp-uc${invUnitKey(it)===u?' on':''}" data-u="${u}">${u}</button>`).join('')}</div>
