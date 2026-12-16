@@ -2846,3 +2846,37 @@ button.hk-pl{font:inherit;color:var(--ink);cursor:pointer;padding:0 6px 0 11px}
 .wn .hka-cs button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:9px 12px;font-size:13px;font-weight:600}
 .wn .hka-no{display:block;width:100%;border-radius:99px;background:var(--soft);padding:11px;margin-top:10px;font-size:13px;font-weight:600}
 .wn .hka-no.q{background:none;margin-top:4px}
+
+/* ----- Dagkortet på förstasidan, samma känsla som i veckoplaneringen ----- */
+.ie-card.dk{border:1.5px dashed #d8c9ad;border-radius:22px;padding:14px}
+.sheet .dwrap+.ie-card.dk{border:0;padding:0}
+.dk-h{display:flex;align-items:center;gap:10px;min-height:44px}
+.dk-pl{flex:none;width:44px;height:44px;border-radius:99px;background:var(--soft);color:var(--muted);display:grid;place-items:center;font-size:24px}
+.ie-card.dk .hsh-k{margin:0;font-size:11px;letter-spacing:.08em}
+.ie-card.dk textarea#dem{background:none;border:0;box-shadow:none;border-radius:0!important;padding:12px 0 4px;margin:0;font-family:var(--serif);font-weight:600;font-size:21px;line-height:1.25}
+.ie-card.dk textarea#dem::placeholder{color:var(--muted)}
+.ie-card.dk .dagr .dsrc{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.ie-card.dk .dagr .dsrc .wbtn{flex:0 0 auto;padding:10px 13px;font-size:13px;font-weight:600;color:var(--ink)}
+.dk-qt{display:flex;flex-wrap:wrap;gap:2px;margin-top:6px}
+.dk-qt button{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;padding:11px 10px;cursor:pointer}
+.ie-card.dk .dmore2>summary{display:none}
+.ie-card.dk .dmore2[open]{margin:4px 0}
+.idp-its{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.idp-its.one{margin-top:12px}
+.idp .idp-its button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:9px 12px;font-size:13px;font-weight:600}
+.idp .idp-its button.on{background:var(--head);border-color:var(--head);color:var(--head-ink,#fff)}
+.ie-card.dk .dagr.has .dsrc{display:none}
+.ie-card.dk:not(:has(.dagr.has)) #dbyt{display:none}
+.edday.compact:not(.byt) .addbtns .bytb{display:none!important}
+.dk-pl[hidden]{display:none}
+.dk-pl .dart{width:44px;height:44px;border-radius:99px;overflow:hidden}
+
+/* ----- Planerad dag i veckoplaneringen: textval istället för knapprutor ----- */
+.edday.compact>.dk-qt.pl-qt{order:2!important;margin:-6px 0 -4px}
+.edday.compact>.dk-qt.pl-add{order:6!important}
+.edday.compact:has(>.pl-add)>.ed-chips.pl-src{order:3!important}
+.edday.compact:has(>.pl-add)>.idp{order:3}
+.edday.compact:has(>.pl-add)>.dmore{order:4!important}
+.edday.compact:has(>.pl-add)>.edrow:not(.mrow){order:5!important}
+.edday.compact:not(.open)>.pl-qt,.edday.compact:not(.open.byt)>.pl-src{display:none!important}
+.edday.compact.open:not(.more):has(>.pl-add)>.dmore{display:none}
