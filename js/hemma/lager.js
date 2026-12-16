@@ -15,7 +15,7 @@ const INV_RX=[
  ['brod',/bröd|(?<!kött|vego|fisk|kyckling|potatis|falafel)bulle|(?<!kött|vego|fisk|kyckling|potatis|falafel)bullar|baguette|tortilla|pita|naan|limpa|fralla|frallor|croissant|pizzadeg|pizzabott|(?<!pann)kaka|(?<!pann)kakor|bagel|scones|muffin/],
  ['mejeri',/mjölk|yoghurt|kvarg|keso|kesella|grädde|gräddfil|cr[eèé]me fraiche|(?<![a-zåäö])smör(?!deg)|bregott|margarin|(?<![a-zåäör])ost(?![a-zåäö])|(?<=[a-zåäö])ost(?![a-zåäö])|ostbit|ostar|cheddar|brie|mozzarella|parmesan|feta|halloumi|prästost|herrgård|grevé|(?<![a-zåäö])ägg(?![a-zåäö])|crème|creme/],
  ['kyckling',/(?<!korv)kyckling(?![a-zåäö]*korv)|kalkon|anka(?![a-zåäö])|chicken/],
- ['flask',/korv|wurst|chorizo|salsicc|merguez|kabanoss|cabanoss|wiener|isterband|salami|mortadella|bacon|skinka|kassler|fläsk|karré|revben|kotlett|pancetta|prosciutto|lufttorkad|pork|hot ?dog|medwurst|leverpastej/],
+ ['flask',/korv|wurst|chorizo|salsicc|merguez|kabanoss|cabanoss|wiener|isterband|salami|mortadella|bacon|skinka|kassler|fläsk|späck|karré|revben|kotlett|pancetta|prosciutto|lufttorkad|pork|hot ?dog|medwurst|leverpastej/],
  ['kott',/fransyska|kött|biff|filé|file|lamm|högrev|entrecote|schnitzel|pulled|älg|vilt|kalv|oxfilé|rostbiff|bog|grytbitar/],
  ['gron',/ärt|bön|majs|broccoli|spenat|grönsak|bär|hallon|jordgubb|lingon|wok|morot|morötter|paprika|lök|blomkål|sparris|svamp|potatis|rotfrukt|zucchini|tomat|gurka|sallad|frukt|mango|ananas|edamame|grönkål|purjo|squash|pumpa|avokado/]];
 function guessInvCat0(t){const s=t.toLowerCase();for(const [c,rx] of INV_RX0)if(rx.test(s))return c;return 'ovr';}
