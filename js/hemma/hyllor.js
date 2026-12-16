@@ -99,7 +99,7 @@ const HM_IC={
   'Pommes':['pommes_n4',112,78],
   'Prinskorv':['prinskorv_n',106,80],
   'Rester':['rester',100,70],
-  'Riven ost':['riven_ost_n',108,82],
+  'Riven ost':['riven_prastost_n10',110,76],'Riven cheddar & mozzarella':['riven_cheddar_n10',110,76],
   'Rostbröd':['rostbrod_n6',96,86],
   'Ryggbiff':['ryggbiff_n',112,80],
   'Sallad':['sallad',100,90],
@@ -262,6 +262,7 @@ const HM_AL=[
   [/smör|margarin|bregott|matfett/,'Smör'],
   [/feta|halloumi|salladsost/,'Fetaost'],
   [/getost|chèvre|chevre|brie|camembert|blåmögel|gorgonzola/,'Getost'],
+  [/(rive[nt]|rivna).*(cheddar|mozzarella)|(cheddar|mozzarella).*(rive[nt]|rivna)/,'Riven cheddar & mozzarella'],
   [/riven|rivet|pizzaost/,'Riven ost'],
   [/philadelphia|cream cheese|färskost(?!.*(vitlök|örter|gräslök|chili|kryddost))/,'Philadelphia'],
   [/färskost|kryddost/,'Färskost med vitlök'],
@@ -317,7 +318,7 @@ const HM_ICAT={
   fisk:['Lax','Alaska pollock','Fiskpinnar','Jätteräkor','Tonfisk'],
   fardig:['Pizza','Pannkakor','Lasagne','Köttbullar','Chicken tenders','Fiskpinnar'],
   tillb:['Pommes','Kroketter','Potatisbullar','Lökringar','Chili cheese tops','Majskolvar'],
-  mejeri:['Mjölk','Havremjölk','Yoghurt','Grädde','Gräddfil','Creme fraiche','Smör','Ost','Riven ost','Fetaost','Getost','Philadelphia','Färskost med vitlök','Ägg'],
+  mejeri:['Mjölk','Riven cheddar & mozzarella','Havremjölk','Yoghurt','Grädde','Gräddfil','Creme fraiche','Smör','Ost','Riven ost','Fetaost','Getost','Philadelphia','Färskost med vitlök','Ägg'],
   gron:['Potatis','Spenat','Hackad vitlök','Koriander','Persilja','Dill','Basilika','Haricots verts','Morötter','Avokado','Champinjoner','Ingefära','Lök','Purjolök','Rödlök','Schalottenlök','Vitlök','Tomat','Gurka','Paprika','Sallad','Broccoli','Blomkål','Grönkål','Brysselkål','Ärtor','Sockerärtor','Majs','Majskolvar','Wookgrönsaker','Hallon','Jordgubbar','Blåbär','Björnbär','Mango','Passionsfrukt','Banan','Äpple','Citron','Apelsin'],
   brod:['Rostbröd','Kanelbullar','Knäckebröd','Vitlöksbröd','Limpa','Surdegsbröd','Frallor','Polarbröd','Korvbröd','Hamburgerbröd','English muffins','Naanbröd','Tortillas']
 };
