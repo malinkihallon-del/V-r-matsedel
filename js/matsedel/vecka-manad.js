@@ -134,6 +134,9 @@ function artMap(){const tg=home&&home.tg;if(!tg)return new Map();if(artMap.c&&ar
 function artPickSet(t,name){const k=artKey(t);if(!k)return;const pre='im:'+k+'=';home.tg=(home.tg||[]).filter(z=>!(typeof z==='string'&&z.startsWith(pre)));if(name)home.tg.push((pre+String(name).slice(0,40)).slice(0,190));saveHome('tg',true);}
 const ART_FC=/fish ?(?:and|&|n) ?chips/i;
 const ART_RULES=[
+  [s=>!/soppa|soup|thai|panang|massaman|(?:röd|grön)a? ?curry|(?:red|green) ?curry|nudl|noodle|pasta|sallad|pizza|paj|wrap|korv/i.test(s)&&/kyckling|chicken/i.test(s)&&/curry|korma|tikka|masala/i.test(s),'Kycklingcurry'],
+  [s=>!/krämig|creamy/i.test(s)&&/grönsaks?soppa|minestrone|vegetable soup/i.test(s),'Grönsakssoppa'],
+  [s=>!/soppa|soup|paj|pie/i.test(s)&&/köttgryta|kalops|gulasch|beef stew|högrevsgryta|oxgryta|älggryta|bourguignon/i.test(s),'Köttgryta'],
  [s=>/godis|fudge|marshmallow|polkagris|ischoklad|chokladtryff|(?:^|[^a-zåäö])(?:tec ?)?knäck(?![a-zåäö])|(?<!s)kola(?:kolor)?(?![a-zåäö])|karamell(?:er)?(?![a-zåäö])|toffee(?!.*(?:pudding|kaka|cake|pie))/i.test(s),'Godis'],
  [s=>/sockerkaka|sandkaka|tigerkaka|kryddkaka|citronkaka|saffranskaka|mjuk kaka|pound ?cake|bundt|madeira ?cake|sticky toffee/i.test(s),'Sockerkaka'],
  [s=>!/soppa/i.test(s)&&/(?:mie|mee) ?goreng|(?:^|[^a-zåäö])(?:bami|bakmi)(?![a-zåäö])|yakisoba|lo ?mein|chow ?mein|japchae|pancit|pad ?see|pad ?thai|nudl|noodle/i.test(s),'Nudlar'],
@@ -175,7 +178,7 @@ function dishCands(t,c){const s=String(t||'');const out=[];const add=a=>{if(a&&!
   if(DISH_CAT[c])add(by(DISH_CAT[c]));return out;}
 function dishArt(t,c){const o=artMap().get(artKey(t));if(o){const a=DISH_ART.find(x=>x[0]===o);if(a)return a;}return dishCands(t,c)[0]||null;}
 // Närbesläktade bilder som fyller ut väljaren när rättens namn bara ger någon enstaka träff
-const ART_KIN=[['Nudlar','Kinamat','Asiatisk färs','Wontons'],['Pasta','Gratäng'],['Soppa','Krämig soppa','Gryta'],['Gryta','Ris & curry','Thaicurry'],['Kyckling','Panerad kyckling','Grillspett'],['Fisk','Lax','Torsk','Sprödbakad fisk','Räkor'],['Kött','Biff','Färs','Köttbullar','Färsbiffar','Roast dinner'],['Fläsk','Fläskstek','Bacon','Roast dinner'],['Korv','Grillkorv','Falukorv'],['Burgare','Snabbmat','Varm macka','Pommes'],['Tacos','Kebab'],['Färs','Cottage pie','Färsbiffar'],['Sallad','Rotfrukter'],['Potatis','Gratäng','Pommes'],['Tårta','Sockerkaka','Kakor','Bak','Godis']];
+const ART_KIN=[['Nudlar','Kinamat','Asiatisk färs','Wontons'],['Pasta','Gratäng'],['Soppa','Grönsakssoppa','Krämig soppa','Gryta'],['Gryta','Köttgryta','Ris & curry','Kycklingcurry','Thaicurry'],['Kyckling','Panerad kyckling','Grillspett'],['Fisk','Lax','Torsk','Sprödbakad fisk','Räkor'],['Kött','Biff','Färs','Köttbullar','Färsbiffar','Roast dinner'],['Fläsk','Fläskstek','Bacon','Roast dinner'],['Korv','Grillkorv','Falukorv'],['Burgare','Snabbmat','Varm macka','Pommes'],['Tacos','Kebab'],['Färs','Cottage pie','Färsbiffar'],['Sallad','Rotfrukter'],['Potatis','Gratäng','Pommes'],['Tårta','Sockerkaka','Kakor','Bak','Godis']];
 function dishPicks(t,c){const l=[];const add=x=>{if(l.length<5&&x&&!l.some(a=>a===x||DISH_PHOTO[a[0]]===DISH_PHOTO[x[0]]))l.push(x);};
   const hits=dishCands(t,c);hits.forEach(add);
   for(const a of [...l])for(const g of ART_KIN.filter(g=>g.includes(a[0])))for(const n of g)add(DISH_ART.find(z=>z[0]===n));
