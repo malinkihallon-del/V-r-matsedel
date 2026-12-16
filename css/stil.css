@@ -2925,3 +2925,6 @@ button.hk-pl{font:inherit;color:var(--ink);cursor:pointer;padding:0 6px 0 11px}
 .hi-au{height:70px;display:flex;align-items:center;justify-content:center;color:var(--accent)}
 .hi-no{grid-column:1/-1;text-align:center;color:var(--muted);font-size:14px;padding:30px}
 body:has(.hp-bg) .toast{z-index:330}
+
+/* Hemma: plats för prickarna på Å, Ä och Ö i namnen på hyllan (raden klipps av overflow:hidden) */
+.hk-nm{line-height:1.35;margin-top:7px}
