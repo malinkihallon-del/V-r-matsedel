@@ -3080,3 +3080,11 @@ html.kbup .sheetbg.hl-pop{padding-bottom:calc(var(--kb) + 6px)}
 /* Kokboken: kategoriikonerna utan färgad cirkel (bilden zoomas så att bara tallriken syns) */
 .rk-ibc .rk-iw{display:block;width:66px;height:66px;border-radius:50%;overflow:hidden;box-shadow:0 1px 5px rgba(80,45,20,.22)}
 .rk-ibc .rk-iw img.rk-ial{transform:scale(1.3);box-shadow:none}
+
+/* Önskelistan: receptikon på raden och receptrutan utan avbockning */
+.on-rc{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg,var(--card));display:grid;place-items:center;color:var(--muted);text-decoration:none;cursor:pointer;padding:0}
+.on-rc svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pl-ro .pl-ri{pointer-events:none}.pl-ro [data-ri] .pl-ck{display:none}
+
+/* Receptformuläret: Kök-valet ligger under Egenskaper */
+.rpe-kok select{width:100%;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:9px 12px;font:inherit;font-size:14px}

@@ -46,8 +46,13 @@ function onRow(t,c,sub,id,pm){const x=id?home.soon.find(z=>z.id===id):null;const
     :`<button type="button" class="on-st${on?' on':''}" data-onw="${esc(t)}" data-c="${esc(c||'')}"${id?` data-id="${id}"`:''} aria-label="${on?'På önskelistan, tryck för att ta bort':'Lägg på önskelistan'}" aria-pressed="${on}">${ABAR_LAMP}</button>`;
   return `<div class="on-row${p?' pl':''}">${dartHTML(t,c||'','wr-art')}<div class="on-dt"><b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>${right}</div>`;}
 // raden på önskelistan: tryck planerar in (eller flyttar), svep åt vänster tar bort
+// receptikon på raden: bok om det finns ett Kokboksrecept med ingredienser eller steg, länk om bara en länk finns
+const ON_BOOK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>',ON_LNK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>';
+function onRecBtn(o){const x=(home.soon||[]).find(z=>z.id===o.id);const r=recOf(famOf(o.t).key);
+  if(r&&(r.ing||r.steps))return `<button type="button" class="on-rc" data-onrec="${esc(o.t)}" aria-label="Visa receptet ${esc(o.t)}">${ON_BOOK}</button>`;
+  const l=okLink((x&&x.link)||(r&&r.link)||'');if(l)return `<a class="on-rc" data-onlnk href="${esc(l)}" target="_blank" rel="noopener" aria-label="Öppna länken till ${esc(o.t)}">${ON_LNK}</a>`;return '';}
 function onWishRow(o,pm){const p=pm?pm.get(famOf(o.t).key):null;
-  return `<div class="on-sw"><button type="button" class="on-del" data-ondel="${esc(o.id)}" tabindex="-1">Ta bort</button><div class="on-row tap${p?' pl':''}" data-ontap="${esc(o.id)}"${p?` data-p="${p.y}-${p.w}-${p.d}"`:''}${canWrite?` role="button" tabindex="0" aria-label="${p?'Ändra dag för':'Planera in'} ${esc(o.t)}"`:''}>${dartHTML(o.t,o.c||'','wr-art')}<div class="on-dt"><b>${esc(o.t)}</b>${o.sub?`<small>${esc(o.sub)}</small>`:''}</div>${p?`<span class="on-pd">${esc(onDayLbl(p))}</span>`:canWrite?'<span class="on-go" aria-hidden="true">›</span>':''}</div></div>`;}
+  return `<div class="on-sw"><button type="button" class="on-del" data-ondel="${esc(o.id)}" tabindex="-1">Ta bort</button><div class="on-row tap${p?' pl':''}" data-ontap="${esc(o.id)}"${p?` data-p="${p.y}-${p.w}-${p.d}"`:''}${canWrite?` role="button" tabindex="0" aria-label="${p?'Ändra dag för':'Planera in'} ${esc(o.t)}"`:''}>${dartHTML(o.t,o.c||'','wr-art')}<div class="on-dt"><b>${esc(o.t)}</b>${o.sub?`<small>${esc(o.sub)}</small>`:''}</div>${onRecBtn(o)}${p?`<span class="on-pd">${esc(onDayLbl(p))}</span>`:canWrite?'<span class="on-go" aria-hidden="true">›</span>':''}</div></div>`;}
 function onSwipeBind(root,remove){let open=null;
   root.querySelectorAll('.on-sw').forEach(wr=>{const r=wr.querySelector('.on-row');let x0=null,y0=0,dx=0,base=0,moved=false;
     const set=x=>{r.style.transform=x?`translateX(${x}px)`:'';wr.classList.toggle('sw',x<0);};
@@ -174,6 +179,8 @@ function renderOnska(v){
     if(t.closest('[data-onmore]')){onMore+=20;draw();return;}
     if(t.closest('[data-onavb]')){onPMReset();draw();return;}
     if(b=t.closest('[data-ondel]')){removeWish(b.dataset.ondel);return;}
+    if(t.closest('[data-onlnk]'))return;
+    if(b=t.closest('[data-onrec]')){holPlRecPop(null,b.dataset.onrec);return;}
     if(b=t.closest('[data-ontap]')){if(!canWrite)return;const x=home.soon.find(z=>z.id===b.dataset.ontap);if(!x)return;
       onPMReset();onPM.on=true;onPM.sel=x.t;onPM.c=x.c||'';
       if(b.dataset.p){const [py,pw,pd]=b.dataset.p.split('-').map(Number);const key=famOf(x.t).key;const W=getWeek(py,pw);

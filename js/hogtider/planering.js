@@ -86,10 +86,11 @@ function holPlStepPop(h,m,q0,re){const dn=holPlDinner(m);const S={t:q0?q0.t:'',t
 function holPlRecPop(h,name){const key=famOf(name).key;const r=recOf(key);
   const ing=r?String(r.ing||'').split('\n').map(l=>l.trim()).filter(l=>l&&!/^#/.test(l)):[];
   const steps=r?rfDeg(r.steps||'').split(/\n+/).map(l=>l.trim().replace(/^\d+[.)]\s*/,'')).filter(l=>l&&!/^#/.test(l)):[];
-  const p0=Math.max(1,parseInt(r&&r.port)||4);const tk=(h.rt&&h.rt[key])||{i:[],s:[]};let p=tk.p||p0;
+  const p0=Math.max(1,parseInt(r&&r.port)||4);const tk=(h&&h.rt&&h.rt[key])||{i:[],s:[]};let p=tk.p||p0;/* h är null när rutan öppnas från Önskelistan: då utan avbockning */
   const bg=holPop(`<div class="hl-ppk">Recept</div><div class="pl-rtt">${esc(name)}</div><div id="plb"></div><div class="hl-edf" style="margin-top:12px"><button type="button" class="hl-lnk" data-close>Stäng</button><button type="button" class="hl-ok" id="plgo">Öppna receptet</button></div>`,'Recept');
   const body=bg.querySelector('#plb');
-  const keep=()=>{if(!canWrite)return;h.rt=h.rt||{};h.rt[key]={i:tk.i,s:tk.s,...(p!==p0?{p}:{})};holSave(true);};
+  if(!h)body.classList.add('pl-ro');
+  const keep=()=>{if(!canWrite||!h)return;h.rt=h.rt||{};h.rt[key]={i:tk.i,s:tk.s,...(p!==p0?{p}:{})};holSave(true);};
   const draw=()=>{if(!ing.length&&!steps.length){body.innerHTML='<div class="pl-rno">Den här rätten har inget recept med ingredienser eller steg än.</div>';return;}
     const f=p/p0;
     body.innerHTML=`<div class="pl-rbar"><span>${r&&r.time?esc(String(r.time)):''}</span><div class="pl-stp"><button type="button" data-pp="-1" aria-label="Färre portioner">−</button><b>${p} port</b><button type="button" data-pp="1" aria-label="Fler portioner">+</button></div></div>
@@ -98,6 +99,7 @@ function holPlRecPop(h,name){const key=famOf(name).key;const r=recOf(key);
   draw();
   bg.addEventListener('click',e=>{const t=e.target;const sc=()=>bg.querySelector('.pl-rbody');const st=sc()?sc().scrollTop:0;
     const pp=t.closest('[data-pp]');if(pp){p=Math.max(1,Math.min(99,p+(+pp.dataset.pp)));keep();draw();return;}
+    if(!h)return;
     const ri=t.closest('[data-ri]');if(ri){const i=+ri.dataset.ri;tk.i=tk.i.includes(i)?tk.i.filter(z=>z!==i):[...tk.i,i];keep();draw();if(sc())sc().scrollTop=st;return;}
     const rs=t.closest('[data-rs]');if(rs){const i=+rs.dataset.rs;tk.s=tk.s.includes(i)?tk.s.filter(z=>z!==i):[...tk.s,i];keep();draw();if(sc())sc().scrollTop=st;}});
   bg.querySelector('#plgo').onclick=()=>{bg.remove();go(slug(key));};}
