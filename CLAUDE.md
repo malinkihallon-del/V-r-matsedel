@@ -45,7 +45,7 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 | **`js/kokbok/`** | `kokbok.js` (listan), `sasong.js` (säsongsmat: gissning, pill och genomgång), `rattsida.js`, `receptkort.js` (även bilduppladdning), `omdomen.js` (gemensamt lager för betyg och kommentarer), `receptformular.js`, `receptimport.js`, `laga-mat.js`, `ideer.js` |
 | **`js/hemma/`** | `hemma.js`, `lager.js`, `hyllor.js` (skåpvyn med hyllor: ikontabellen `HM_IC`, nyckelorden `HM_AL`, hyllorna `HM_SH`) |
 | **`js/listor/`** | `listor.js`, `anteckningar.js` |
-| **`js/hogtider/`** | `hogtider.js` (innehåller även inbyggda ikoner, så vissa rader är enormt långa) |
+| **`js/hogtider/`** | `hogtider.js` (innehåller även inbyggda ikoner, så vissa rader är enormt långa), `planering.js` (fliken Planering: Förbereda med uppgifter per dag i tillfällenas "Att göra"-grupper, Tidsplan i `meal.plan` med middagstid `meal.dn`, receptpopup med avbockning sparad i `h.rt`; popuper med `holPop` i hogtider.js) |
 
 ## Designregler
 

@@ -2999,3 +2999,80 @@ html.kbup .sheetbg.hl-pop{padding-bottom:calc(var(--kb) + 6px)}
 /* Inköpslistan i popupen: ingen mörk ram runt tillfällesväljaren, och bockrutorna får luft från kanten */
 .hl-pop .hl-occsel:focus,.hl-pop .hl-occsel:focus-visible{outline:0;box-shadow:none}
 .hl-pop #hsl .hl-it{padding-left:14px;padding-right:8px}
+/* Uppesittarkvällens bild: zoomad närmare ostbrädan */
+.hh-img.z-upps{transform:scale(1.4);transform-origin:57% 60%}
+/* Juldagens bild: zoomad och lite högre upp, så att motivet ligger mer centrerat */
+.hh-img.z-dag{transform:translateY(-12%) scale(1.3);transform-origin:50% 50%}
+/* Högtider: Planering (förbereda och tidsplan) */
+.pl{margin:0 0 18px}
+.pl-seg{display:flex;background:var(--soft);border-radius:999px;padding:3px;margin:6px 0 4px}
+.pl-seg button{flex:1;border:0;background:none;border-radius:999px;padding:10px 4px;font:800 14.5px 'Nunito',sans-serif;color:var(--ink);min-height:44px;cursor:pointer}
+.pl-seg button[aria-pressed=true]{background:var(--head);color:var(--head-ink,#fff)}
+.pl-sum{font-size:13px;color:var(--muted);margin:12px 4px 0}
+.pl-day{margin-top:20px}
+.pl-dh{display:flex;align-items:baseline;gap:8px;padding:0 4px 6px}
+.pl-dh b{font:700 17px 'Fraunces',Georgia,serif;color:var(--ink)}.pl-dh span{font-size:12.5px;color:var(--muted)}
+.pl-late{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:800;color:#a23a41;background:#f9e3e2;border-radius:999px;padding:2px 9px}
+.pl-card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.pl-it{display:flex;align-items:center;gap:10px;padding:4px 10px 4px 8px;border-bottom:1px solid var(--line);min-height:56px}.pl-it:last-child{border-bottom:0}
+.pl-ck{flex:none;width:28px;height:28px;border-radius:50%;padding:0;font:800 14px 'Nunito',sans-serif;color:var(--head-ink,#fff);border:1.5px solid color-mix(in srgb,var(--muted) 45%,var(--line));background:var(--card);cursor:pointer}
+.pl-ck.on{background:var(--head);border-color:var(--head)}.pl-ck.sq{border-radius:8px;width:26px;height:26px}.pl-ck:disabled{cursor:default}
+.pl-nm{flex:1;min-width:0;text-align:left;background:none;border:0;padding:8px 2px;min-height:44px;font:700 16px/1.3 'Nunito',sans-serif;color:var(--ink);cursor:pointer;display:block}
+.pl-nm small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:1px}
+.pl-it.d .pl-nm,.pl-ts.d .pl-nm span{color:var(--muted);text-decoration:line-through}
+.pl-rc{flex:none;display:flex;align-items:center;gap:5px;background:var(--soft);border:0;border-radius:999px;padding:7px 11px;font:700 12.5px 'Nunito',sans-serif;color:var(--ink);min-height:34px;max-width:140px;cursor:pointer}
+.pl-rc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-rb{flex:none;width:40px;height:40px;border-radius:50%;background:var(--soft);border:0;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.pl-lb{font-size:12px;font-weight:700;color:var(--muted);margin:14px 4px 6px}
+.pl-chs{display:flex;flex-wrap:wrap;gap:6px}
+.pl-ch{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 13px;font:700 13px 'Nunito',sans-serif;min-height:36px;cursor:pointer}
+.pl-ch.on{background:var(--head);border-color:var(--head);color:var(--head-ink,#fff)}
+.pl-ch.dash{background:none;border-style:dashed;color:var(--muted)}
+.pl-from{margin-top:20px}
+.pl-dn{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pl-dn small{display:block;font-size:12px;letter-spacing:.12em;color:var(--muted);font-weight:700}
+.pl-dn b{display:block;font:700 30px/1.1 'Fraunces',Georgia,serif;color:var(--ink);margin-top:2px}
+.pl-dn span{font-size:12.5px;color:var(--muted)}
+.pl-stp{display:flex;align-items:center;gap:8px}
+.pl-stp button,.pl-off button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:22px;color:var(--ink);padding:0;cursor:pointer}
+.pl-tl{margin-top:14px;position:relative}
+.pl-tl::before{content:'';position:absolute;left:61px;top:12px;bottom:12px;width:2px;background:var(--line)}
+.pl-ts{display:flex;align-items:center;gap:10px;position:relative;min-height:60px}
+.pl-tm{width:46px;text-align:right;font:700 15px 'Fraunces',Georgia,serif;color:var(--ink);flex:none}
+.pl-ts .pl-ck{position:relative;z-index:1;background:var(--bg)}.pl-ts .pl-ck.on{background:var(--head)}
+.pl-ts .pl-nm span{display:block}
+/* Popuparna i Planering */
+.hl-pop .pl-lb{margin:14px 2px 6px}
+.hl-pop .pl-ch{padding:7px 12px;min-height:34px}
+.pl-off{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:18px;padding:10px 12px}
+.pl-off>div{flex:1;text-align:center}.pl-off b{display:block;font:700 22px 'Fraunces',Georgia,serif;color:var(--ink)}.pl-off small{font-size:12.5px;color:var(--muted)}
+.pl-off button{width:44px;height:44px}
+.pl-rtt{font:700 24px 'Fraunces',Georgia,serif;color:var(--ink);margin:2px 0 10px}
+.pl-rbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--soft);border-radius:16px;padding:8px 8px 8px 14px;font-size:13px;font-weight:700;color:var(--ink)}
+.pl-rbar .pl-stp{gap:6px}.pl-rbar .pl-stp button{width:40px;height:40px;font-size:20px}.pl-rbar .pl-stp b{min-width:60px;text-align:center;font-size:14px}
+.pl-rbody{max-height:52vh;overflow-y:auto;margin:0 -4px;padding:0 4px}
+.pl-rh{display:flex;align-items:baseline;justify-content:space-between;margin:16px 2px 4px}.pl-rh b{font:700 17px 'Fraunces',Georgia,serif;color:var(--ink)}.pl-rh span{font-size:12.5px;color:var(--muted)}
+.pl-ri{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 2px;min-height:48px;cursor:pointer;font-family:'Nunito',sans-serif}
+.pl-ri .pl-ck{pointer-events:none;flex:none}
+.pl-rt{flex:1;font-size:15px;line-height:1.4;color:var(--ink)}
+.pl-ri.d .pl-rt{color:var(--muted);text-decoration:line-through}
+.pl-rno{background:var(--soft);border-radius:16px;padding:14px;font-size:14px;color:var(--ink);line-height:1.45}
+.pl-ck:not(.on){color:var(--ink)}
+.pl-ck{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
+
+/* Högtider: Planering, "Förbered från menyn" per kommande tillfälle */
+.pl-fh{font:700 17px 'Fraunces',serif;color:var(--ink);margin:0 4px 2px}
+.pl-fs{font-size:12.5px;color:var(--muted);margin:0 4px 2px}
+.pl-fg{margin-top:12px}
+.pl-fg .pl-lb{display:flex;align-items:baseline;gap:8px;margin:0 4px 7px;color:var(--ink)}
+.pl-fg .pl-lb b{font-size:13px;font-weight:800}
+.pl-fg .pl-lb span{font-size:12px;font-weight:600;color:var(--muted)}
+.pl-chm{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl>.hl-bar,.pl>.hl-occ{margin-top:14px}
+.hl-pop:has(#plok) .hl-edf{position:sticky;bottom:-14px;background:var(--bg,var(--card));padding:8px 0 4px}
+
+/* Högtider: Planering, receptvalet i popupen grupperat per kommande tillfälle */
+#plr.pl-chs{display:block}
+.pl-rg .pl-lb{margin:10px 2px 5px;font-size:12px}
+.pl-rx{margin-top:10px}
+.pl-chs .pl-ch{max-width:100%}
