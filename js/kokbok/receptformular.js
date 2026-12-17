@@ -115,7 +115,7 @@ function openRecipeForm(o){o=o||{};const src=o.src||null;const kind=o.kind||'rec
   const sync=()=>{sh.querySelectorAll('[data-rfm]').forEach(b=>b.classList.toggle('on',b.dataset.rfm===S.meal));sh.querySelectorAll('[data-rfrv]').forEach(b=>b.classList.toggle('on',S.rvs.includes(b.dataset.rfrv)));sh.querySelectorAll('[data-rfk]').forEach(b=>b.classList.toggle('on',b.dataset.rfk===S.kok));sh.querySelectorAll('[data-rfe]').forEach(b=>b.classList.toggle('on',S.egen.includes(b.dataset.rfe)));sh.querySelectorAll('[data-rfsz]').forEach(b=>b.classList.toggle('on',szShow().includes(b.dataset.rfsz)));const bx=q('#rfRvBox');if(bx)bx.hidden=S.meal!=='middag';const sm=q('#rfSum');if(sm)sm.textContent=rfSumText(S);const pp=q('#rfPropSum');if(pp)pp.innerHTML=propPills();};
   const autoFill=nc=>{if(nc!==true)collect();const a=rfAuto(S);if(!touch.meal)S.meal=a.meal;if(S.meal!=='middag')S.rvs=[];else if(!touch.rv)S.rvs=[a.rv].filter(Boolean);if(!touch.kok)S.kok=a.kok;if(!touch.egen)S.egen=a.egen;sync();};
   if(!src&&S.title)autoFill();
-  const base=JSON.stringify(rfSnap(S));
+  const sig=()=>JSON.stringify([rfSnap(S),S.img,S.noart,S.artPick]);const base=sig();/* bilderna räknas också som ändringar vid Avbryt */
   paint();if(inl&&src){try{window.scrollTo(0,sy0);}catch(e){}}setTimeout(()=>{if(!S.title&&q('#rfT'))q('#rfT').focus();},80);
   {let dragT=0;sh.addEventListener('click',e=>{if(Date.now()-dragT<400&&e.target.closest&&e.target.closest('.rc-edimg')){e.stopPropagation();e.preventDefault();}},true);
   sh.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('.rc-edimg');if(!t||(e.target.closest&&e.target.closest('[data-rfrm]')))return;const tiles=[...t.parentElement.querySelectorAll('.rc-edimg')];const from=tiles.indexOf(t);if(tiles.length<2||from<0)return;
@@ -198,7 +198,7 @@ function openRecipeForm(o){o=o||{};const src=o.src||null;const kind=o.kind||'rec
     if('rfsaddh' in d){addRow(false,true,'before');return;}
     if('rfimp2' in d){collect();sh.querySelector('[data-rfimp]').click();return;}
     if('rfcancel' in d){collect();const fin=()=>{S.dead=true;rfDraftClear();bg.remove();if(o.after)o.after();else keepScroll(render);};
-      if(JSON.stringify(rfSnap(S))===base){fin();return;}
+      if(sig()===base){fin();return;}
       const b2=sheet(`<h2>Kasta ändringarna?</h2><p class="hint" style="margin-top:0">Det du ändrat sparas inte.</p><div class="tagbtns"><button class="btn" data-close>Fortsätt redigera</button><button class="btn primary" id="rfKast">Kasta</button></div>`,'Kasta');b2.querySelector('#rfKast').onclick=()=>{b2.remove();fin();};return;}
     if('rfx' in d){collect();const k=d.rfx;if(k.startsWith('rv:')){touch.rv=true;S.rvs=S.rvs.filter(x=>x!==k.slice(3));}else if(k==='kok'){touch.kok=true;S.kok='';}else if(k.startsWith('e:')){touch.egen=true;S.egen=S.egen.filter(x=>x!==k.slice(2));}paint();return;}
     if('rfimp' in d){collect();openRecipeImport((p,tip)=>{apply(p,tip);S.open.ing=false;S.open.steps=false;paint();});return;}

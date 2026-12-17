@@ -2050,7 +2050,7 @@ body.rp::before{display:none}
 /* Redigera recept direkt på receptsidan (R2): bild överst och kort under, samma som receptvyn */
 body.rp-edit header.top{padding-top:0}
 body.rp-edit #backBtn{display:none!important}
-.rp-ehero{height:200px}.rp-ehero.none{height:110px}
+.rp-ehero{height:240px}.rp-ehero.none{height:110px}
 .rp-ecard .rf-nmw{margin-bottom:4px}
 .rp-ecard #rfT{font-family:'Fraunces',serif;font-size:24px;font-weight:600;border:0;border-bottom:1px dashed var(--line);border-radius:0;background:transparent;padding:6px 0}
 .rp-ecard .rfsheet,.rp-ecard .cv-card{border-radius:18px}

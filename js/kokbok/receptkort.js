@@ -111,6 +111,8 @@ async function storeImg(file,k){let d=await resizeImg(file,1000,0.72);if(d.lengt
 function openCrop(id,done){const src=imgCache.get(id);if(!src){loadImg(id);toast('Bilden laddas, försök igen strax');return;}
   const bg=sheet(`<h2>Justera bilden</h2><div class="cr-fr" id="crFr"><img id="crIm" alt="" draggable="false"></div><div class="cr-zr"><span aria-hidden="true">−</span><input type="range" id="crZ" min="100" max="400" value="100" step="1" aria-label="Zoom"><span aria-hidden="true">+</span></div><p class="hint" style="margin:6px 0 0">Ramen visar hur bilden syns i receptet. Dra för att flytta, nyp eller använd reglaget för att zooma.</p><div class="tagbtns"><button class="btn" id="crReset" type="button">Återställ</button><button class="btn" data-close>Avbryt</button><button class="btn primary" id="crOk">Klar</button></div>`,'Justera bilden');
   const fr=bg.querySelector('#crFr'),im=bg.querySelector('#crIm'),zs=bg.querySelector('#crZ');let nw=0,nh=0,z=1,cx=.5,cy=.5;
+  /* ramen får samma form som bilden överst på receptsidan (240 px hög, se .rp-hero) */
+  const hero=document.querySelector('.rp-hero');fr.style.aspectRatio=((hero&&hero.clientWidth)||Math.min(innerWidth,560))+' / 240';
   const FW=()=>fr.clientWidth||1,FH=()=>fr.clientHeight||1,base=()=>Math.max(FW()/nw,FH()/nh);
   const paint=()=>{if(!nw)return;const s0=base();z=Math.min(4,Math.max(1,z));const s=s0*z;const vw=FW()/s/nw,vh=FH()/s/nh;cx=Math.min(1-vw/2,Math.max(vw/2,cx));cy=Math.min(1-vh/2,Math.max(vh/2,cy));im.style.width=nw*s+'px';im.style.height=nh*s+'px';im.style.left=(FW()/2-cx*nw*s)+'px';im.style.top=(FH()/2-cy*nh*s)+'px';zs.value=Math.round(z*100);};
   im.onload=()=>{nw=im.naturalWidth;nh=im.naturalHeight;paint();};im.src=src;
