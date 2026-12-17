@@ -62,8 +62,8 @@ function openRecipeForm(o){o=o||{};const src=o.src||null;const kind=o.kind||'rec
   const load=(r,k)=>{cur=r;S.meal=r.meal||'middag';S.rvs=r.rv?[...rvsOf(r)]:[catFor(r.t)].filter(Boolean);S.kok=r.kok||'';S.sz=szOf(r.k||famOf(r.t).key,r.t,r,new Set(home.tg||[]));S.egen=[...(r.egen||[])].filter(x=>x!=='jul');S.port=r.port||'4';S.time=r.time||'';S.ing=(r.ing||'').split('\n').map(x=>x.trim()).filter(Boolean);if(!S.ing.length)S.ing=[''];S.steps=(r.steps||'').split('\n').filter(Boolean).join('\n');S.temp=r.temp||'';S.kort=r.kort||'';S.note=r.note||'';S.link=r.link||'';S.book=r.book||'';S.ico=r.ico||'';S.untested=!!r.untested;S.noart=!!r.noart;S.img=[...(r.img||[])];touch.meal=touch.rv=touch.kok=touch.egen=true;};
   if(src)load(src,kind);else if(S.title){S.rvs=[catFor(S.title)].filter(Boolean);S.kok=KOK_MAP[guessKok(S.title)]||'';}
   if(!o.mount&&(o.kind||'rec')==='rec'&&!document.querySelector('.sheetbg,.ie-card')&&$('#view'))o.mount=$('#view');
-  const inl=!!o.mount;let bg,sh;
-  if(inl){document.body.classList.add('rp','rp-edit');setHeader(src?'Redigera recept':'Nytt recept',src&&src.t?src.t:'');bg=document.createElement('div');bg.className='rfinline';sh=document.createElement('div');sh.className='rfsheet rfin';bg.appendChild(sh);o.mount.innerHTML='';o.mount.appendChild(bg);try{window.scrollTo(0,0);}catch(e){}}
+  const inl=!!o.mount;let bg,sh;const sy0=window.scrollY||0;
+  if(inl){document.body.classList.add('rp','rp-edit');setHeader(src?'Redigera recept':'Nytt recept',src&&src.t?src.t:'');bg=document.createElement('div');bg.className='rfinline';sh=document.createElement('div');sh.className='rfsheet rfin';bg.appendChild(sh);o.mount.innerHTML='';o.mount.appendChild(bg);try{window.scrollTo(0,src?sy0:0);}catch(e){}}
   else{bg=sheet('','Recept');sh=bg.querySelector('.sheet');sh.classList.add('tall','rfsheet');}
   const q=s=>sh.querySelector(s);
   const szShow=()=>S.sz||szGuess(S.title,{ing:S.ing.join('\n')});
@@ -115,7 +115,7 @@ function openRecipeForm(o){o=o||{};const src=o.src||null;const kind=o.kind||'rec
   const autoFill=nc=>{if(nc!==true)collect();const a=rfAuto(S);if(!touch.meal)S.meal=a.meal;if(S.meal!=='middag')S.rvs=[];else if(!touch.rv)S.rvs=[a.rv].filter(Boolean);if(!touch.kok)S.kok=a.kok;if(!touch.egen)S.egen=a.egen;sync();};
   if(!src&&S.title)autoFill();
   const base=JSON.stringify(rfSnap(S));
-  paint();setTimeout(()=>{if(!S.title&&q('#rfT'))q('#rfT').focus();},80);
+  paint();if(inl&&src){try{window.scrollTo(0,sy0);}catch(e){}}setTimeout(()=>{if(!S.title&&q('#rfT'))q('#rfT').focus();},80);
   {let dragT=0;sh.addEventListener('click',e=>{if(Date.now()-dragT<400&&e.target.closest&&e.target.closest('.rc-edimg')){e.stopPropagation();e.preventDefault();}},true);
   sh.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('.rc-edimg');if(!t||(e.target.closest&&e.target.closest('[data-rfrm]')))return;const tiles=[...t.parentElement.querySelectorAll('.rc-edimg')];const from=tiles.indexOf(t);if(tiles.length<2||from<0)return;
     const sx=e.clientX,sy=e.clientY,rects=tiles.map(x=>x.getBoundingClientRect());let on=false,tgt=from;
@@ -182,7 +182,7 @@ function openRecipeForm(o){o=o||{};const src=o.src||null;const kind=o.kind||'rec
       if(!n.at&&!prev)n.at=Date.now();Recipes.put(n,{to:'rec',prev,cur,dup:x=>x.k===k&&String(x.t).toLowerCase()===t.toLowerCase()});}
     for(const id of removed)db&&db.doc('bilder/'+id).delete().catch(()=>{});
     if(S.artPick&&!S.noart)artPickSet(t,S.artPick);S.dead=true;rfDraftClear();bg.remove();toast('Receptet är sparat');if(o.after)o.after();else keepScroll(render);};
-  rfDraftBind(sh,S,collect,()=>cur&&home.rec.includes(cur)?'id:'+(cur.k||cur.t):'new:'+String(o.title||o.forceKey||'').trim().toLowerCase(),()=>paint());
+  rfDraftBind(sh,S,collect,()=>cur&&home.rec.includes(cur)?'id:'+(cur.k||cur.t)+'|'+cur.t:'new:'+String(o.title||o.forceKey||'').trim().toLowerCase(),()=>paint());
   bg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!sh.contains(b))return;
     if(b.hasAttribute('data-close'))return;
     const d=b.dataset;
