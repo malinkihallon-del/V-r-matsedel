@@ -3076,3 +3076,7 @@ html.kbup .sheetbg.hl-pop{padding-bottom:calc(var(--kb) + 6px)}
 .pl-rg .pl-lb{margin:10px 2px 5px;font-size:12px}
 .pl-rx{margin-top:10px}
 .pl-chs .pl-ch{max-width:100%}
+
+/* Kokboken: kategoriikonerna utan färgad cirkel (bilden zoomas så att bara tallriken syns) */
+.rk-ibc .rk-iw{display:block;width:66px;height:66px;border-radius:50%;overflow:hidden;box-shadow:0 1px 5px rgba(80,45,20,.22)}
+.rk-ibc .rk-iw img.rk-ial{transform:scale(1.3);box-shadow:none}
