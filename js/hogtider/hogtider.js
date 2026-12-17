@@ -217,10 +217,11 @@ function holRow2(i,k,ro){const who=i.who?`<span class="hl-who">${esc(i.who)}</sp
 function holDishBySlug(sl){for(const h of home.hol)for(const m of h.meals)for(const g of m.groups){if(g.k!=='m'&&g.k!=='b')continue;for(const i of g.items){const t=String(i.t||'').trim();if(t&&slug(famOf(t).key)===sl)return {key:famOf(t).key,t};}}return null;}
 let holPlanOpen='',holTodoOpen='',holMenuOpen=true,holSwDir=0;
 const HOL_PLSUG=n=>{n=String(n).toLowerCase();return /nyår/.test(n)?[['16:00','Förbered förrätten'],['18:00','Sätt på ugnen'],['19:30','Förrätt'],['21:00','Varmrätt'],['23:30','Efterrätt & bubbel']]:/advent|lucia/.test(n)?[['14:00','Baka eller pyssla'],['16:00','Tänd ljusen & fika'],['18:00','Middag']]:[['09:00','Ta fram maten ur kylen'],['12:00','Duka & pynta'],['15:00','Börja värma & göra klart'],['17:00','Servera'],['19:00','Efterrätt & kaffe']];};
+const holByDue=L=>[...L].sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
 function holTodoHTML(m,ro){const gs=m.groups.filter(g=>g.k==='g');const n=gs.reduce((a,g)=>a+g.items.length,0);
-  if(ro)return n?`<div class="hl-card">${gs.filter(g=>g.items.length).map(g=>`<div class="hl-sec"><div class="hl-gh"><span>${esc(g.t)}</span><span></span></div><div class="hl-list">${g.items.map(i=>holRow2(i,'g',true)).join('')}</div></div>`).join('')}</div>`:'';
+  if(ro)return n?`<div class="hl-card">${gs.filter(g=>g.items.length).map(g=>`<div class="hl-sec"><div class="hl-gh"><span>${esc(g.t)}</span><span></span></div><div class="hl-list">${holByDue(g.items).map(i=>holRow2(i,'g',true)).join('')}</div></div>`).join('')}</div>`:'';
   if(!n&&holTodoOpen!==m.id)return '';
-  return `<div class="hl-card hl-todo">${gs.map((g,ix)=>`<div class="hl-sec"><div class="hl-gh"><button type="button" class="hl-gt" data-hged="${g.id}">${esc(g.t)}</button><span><em>frivilligt</em>${!n&&ix===0?'<button type="button" class="hl-x" data-htdx aria-label="Dölj" style="padding:0 0 0 10px">✕</button>':''}</span></div><div class="hl-list hl-dz" data-dz="g:${g.id}">${g.items.map(i=>holRow2(i,'g',false)).join('')}</div><div class="hl-addw" data-hw="${m.id}|${g.id}"><button type="button" class="hl-addb" data-hab>+ Lägg till uppgift</button></div></div>`).join('')}</div>`;}
+  return `<div class="hl-card hl-todo">${gs.map((g,ix)=>`<div class="hl-sec"><div class="hl-gh"><button type="button" class="hl-gt" data-hged="${g.id}">${esc(g.t)}</button><span>${!n&&ix===0?'<button type="button" class="hl-x" data-htdx aria-label="Dölj" style="padding:0 0 0 10px">✕</button>':''}</span></div><div class="hl-list hl-dz" data-dz="g:${g.id}">${holByDue(g.items).map(i=>holRow2(i,'g',false)).join('')}</div><div class="hl-addw" data-hw="${m.id}|${g.id}"><button type="button" class="hl-addb" data-hab>+ Lägg till uppgift</button></div></div>`).join('')}</div>`;}
 function holTidy(v){const acts=[];
   const grab=sel=>v.querySelectorAll(sel).forEach(b=>{acts.push(b);});
   grab('.hl-foot button');v.querySelectorAll('.hl-acts [data-htdo], .hl-acts [data-hplo]').forEach(b=>acts.push(b));
@@ -490,7 +491,7 @@ function holServe(m){const gs=[...m.groups].filter(g=>g.k!=='g'&&g.items.length)
   const d=document.createElement('div');d.className='hl-serve';d.setAttribute('role','dialog');d.setAttribute('aria-label','Meny');
   d.innerHTML=`<div class="hs-in"><div class="hs-k">Meny</div><div class="hs-t">${esc(m.t)}</div><div class="hs-o">✦</div>${gs.map(g=>`<div class="hs-g${g.k==='a'?' a':''}">${esc(g.t)}</div>${g.items.map(i=>`<div class="hs-i">${esc(i.t)}</div>`).join('')}`).join('')}<div class="hs-end"><span></span>✦<span></span></div></div><div class="hs-x">Tryck för att stänga</div>`;
   const close=()=>{d.classList.add('out');setTimeout(()=>d.remove(),200);document.removeEventListener('keydown',kd);};const kd=e=>{if(e.key==='Escape')close();};
-  d.onclick=close;document.addEventListener('keydown',kd);document.body.appendChild(d);}
+  d.onclick=close;document.addEventListener('keydown',kd);d._layer=true;layerOpen();document.body.appendChild(d);}
 function holAddSheet(hid,mid,gid,re){const H0=holById(hid);if(!H0)return;const L=(holCatList().find(c=>c.L.includes(H0))||{L:[H0]}).L;const nm=x=>String(x).toLowerCase().trim();
   const lv=()=>{const H=holById(hid);const M=H&&H.meals.find(x=>x.id===mid);const G=M&&gid?M.groups.find(x=>x.id===gid):null;return {H,M,G};};
   const {M:M0,G:G0}=lv();if(!M0)return;const P=holPastItems(H0,L,M0);const k0=G0?G0.k:'';const hc=G0?holHeadCats(G0.t,G0.k):null;

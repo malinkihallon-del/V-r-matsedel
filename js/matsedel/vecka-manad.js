@@ -79,7 +79,7 @@ function renderMonth(v){
   h+=`<div id="wkswipe" class="${slideDir?'in-'+slideDir:''}">${weekCard(homeWeek.y,homeWeek.w)}</div>`;
   if(wk){
     let hn=0;try{hn=+localStorage.getItem('matsedel-qehint')||0;if(hn<6&&canWrite)localStorage.setItem('matsedel-qehint',String(hn+1));}catch(e){}
-    if(canWrite&&hn<6)h+=`<p class="hint qehint">Tryck på en rätt för att skriva direkt. Tryck på dagen för att planera i detalj.</p>`;}
+    if(canWrite&&hn<6)h+=`<p class="hint qehint">Tryck på en dag för att se eller ändra den.</p>`;}
   h+=onskaCardHTML();h+=backupPromptHTML();
   slideDir='';
   v.innerHTML=h;{const oc=v.querySelector('[data-onska]');if(oc)oc.onclick=()=>{onReset();go('onska');};}
@@ -100,7 +100,7 @@ function renderMonth(v){
   {const c=v.querySelector('.wcirs');if(c)scrubDays(c,d=>pickDay(c,d),rer);}
   {const g=v.querySelector('.mcal-g');if(g)onSwipe(g,()=>nav(1,true),()=>nav(-1,true));}
   v.querySelectorAll('[data-mday]').forEach(b=>b.onclick=()=>{const [yy,ww,dd]=b.dataset.mday.split('-').map(Number);
-    if(homeWeek.y===yy&&homeWeek.w===ww&&wkSel===dd){showInList(yy,ww,dd);return;}
+    if(homeWeek.y===yy&&homeWeek.w===ww&&wkSel===dd){openDay(yy,ww,dd);return;}
     homeWeek={y:yy,w:ww};wkSel=dd;wkSelKey=yy+'-'+ww;rer();
     const c=v.querySelector('.wcard');if(c&&c.getBoundingClientRect().top<0)c.scrollIntoView({block:'start',behavior:'smooth'});});
   // Rätt utan recept: meny ovanpå skärmen
@@ -208,11 +208,16 @@ function wkMedia(m){const rc=todayRec(m);const pid=rc&&rc.img&&rc.img[0];if(pid&
 function inlineWrap(html,anchor){document.querySelectorAll('.ie-card').forEach(x=>x.remove());const d=document.createElement('div');d.className='ie-card';d.innerHTML='<button type="button" class="ie-x" data-close aria-label="Stäng">✕</button>'+html;d.remove=function(){Element.prototype.remove.call(d);if(ieOpen&&ieOpen.el===d)ieOpen=null;};d.addEventListener('click',e=>{if(e.target.closest('[data-close]'))d.remove();});anchor.after(d);{const qs=d.querySelector.bind(d);d.querySelector=sel=>qs(sel)||(sel==='.sheet'?d:null);}return d;}
 function ieScroll(d){setTimeout(()=>{try{d.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}},30);}
 function ieRestore(v){if(!ieOpen||document.querySelector('.ie-card'))return;const o=ieOpen;
-  if(o.k==='day'){const hw=homeWeek;const r=document.querySelector(`.wc-days [data-dsheet="${o.y}-${o.w}-${o.d}"]`);const rw=r&&r.closest('.wc-row,.tdaybox');if(rw)openDayEdit(o.y,o.w,o.d,rw,true);else ieOpen=null;}
-  else if(o.k==='hol'){const H=holById(o.hid);const row=document.querySelector(`[data-iid="${o.id}"],[data-hed="${o.id}"]`);const it=row&&row.closest('.hl-it');if(H&&it&&holFind(H,o.id)&&v)holItemSheet(H,o.id,()=>keepScroll(()=>renderHogtid(v)),it,true);else ieOpen=null;}
+  if(o.k==='hol'){const H=holById(o.hid);const row=document.querySelector(`[data-iid="${o.id}"],[data-hed="${o.id}"]`);const it=row&&row.closest('.hl-it');if(H&&it&&holFind(H,o.id)&&v)holItemSheet(H,o.id,()=>keepScroll(()=>renderHogtid(v)),it,true);else ieOpen=null;}
   else if(o.k==='holadd'){const a=holById(o.hid)&&holAddAnchor(o.mid,o.gid);if(a&&v)holAddInline(o.hid,o.mid,o.gid,()=>keepScroll(()=>renderHogtid(v)),a,true);else ieOpen=null;}}
 // Dagens ruta: en rad per rätt med egen bild, länk och kategori. Bara en rätt är utfälld i taget.
-function openDayEdit(y,w,d,anchor,noScroll){const W=getWeek(y,w);const dt=addDays(isoMonday(y,w),d);const all=W?W.m.filter(x=>x[0]===d):[];
+// Byter en öppen ruta mot en annan utan att den glider ner och upp igen
+function swapSheet(old,open){const n=open();if(n){n.classList.add('noanim');Element.prototype.remove.call(old);}else old.remove();}
+// Tryck på en dag: översikten, eller redigeringen direkt om dagen är tom
+function openDay(y,w,d){const W=getWeek(y,w);const iso=addDays(isoMonday(y,w),d).toISOString().slice(0,10);
+  if(canWrite&&!(W&&W.m.some(x=>x[0]===d))&&!holMealOn(iso))openDayEdit(y,w,d);else openDaySheet(y,w,d);}
+// back = öppnad från översikten, dit Klar och Avbryt då leder tillbaka
+function openDayEdit(y,w,d,back){const W=getWeek(y,w);const dt=addDays(isoMonday(y,w),d);const all=W?W.m.filter(x=>x[0]===d):[];
   const mk=(s)=>[d,s,'','','','',[],[],[],'','',null];
   const rows=all.filter(x=>x[1]!=='p').map(x=>[...x]);if(!rows.length)rows.push(mk('m'));
   const other=all.filter(x=>x[1]==='p');
@@ -229,41 +234,48 @@ function openDayEdit(y,w,d,anchor,noScroll){const W=getWeek(y,w);const dt=addDay
     const p=text?parseDish(text,hints):null;o[2]=p?p.t:text&&cap1(text);o[6]=p?p.tb:[];o[7]=p?p.sa:[];o[8]=p?p.gr:[];return o;};
   const setDish=(r,name)=>{src.delete(r);wish.delete(r);r[2]=name;r[6]=[];r[7]=[];r[8]=[];};
   const iso=dt.toISOString().slice(0,10),holSrc=calIcon(y,w,d,W,festFor(y,w,d,W));
-  const html=`<div class="dk-h"><span class="dk-pl" aria-hidden="true">+</span><span class="hsh-k"><b>${DAYN[d]}</b> ${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]}</span></div>
+  const isT=y===NOW.y&&w===NOW.w&&d===(today.getDay()+6)%7;
+  const html=`<div class="dsh-top"><span class="dsh-art"></span><div class="dsh-t"><small>${esc(((isT?'Idag · ':'')+DAYN[d]+' '+dt.getUTCDate()+' '+MONS[dt.getUTCMonth()]).toUpperCase())}</small><h3>${all.some(x=>x[1]!=='p')?'Ändra dagen':'Planera dagen'}</h3></div></div>
   <div id="drows"></div>
-  <div class="dk-qt dk-add"><button type="button" data-dx="f">+ frukost</button><button type="button" data-dx="l">+ lunch</button><button type="button" data-dx="m">+ middag</button><button type="button" data-dx="e">+ extra</button></div>
-  <div class="tagbtns"><button class="btn" data-close>Avbryt</button><button class="btn primary" id="dsave">Spara</button></div>`;
-  const wrap=anchor?null:sheetModal('<div class="dwrap"></div>','Ändra dagen');
-  const bg=inlineWrap(html,anchor||wrap.querySelector('.dwrap'));bg.classList.add('dk');const done=()=>{bg.remove();if(wrap)wrap.remove();};
-  if(anchor){ieOpen={k:'day',y,w,d,el:bg};if(!noScroll)ieScroll(bg);}
+  <div class="dk-add"><button type="button" class="dk-new">+ Lägg till rätt</button></div>
+  <div class="tagbtns"><button class="btn" id="dback">Avbryt</button><button class="btn primary" id="dsave">Klar</button></div>`;
+  const wrap=sheetModal('<div class="dwrap"></div>','Ändra dagen');
+  const bg=inlineWrap(html,wrap.querySelector('.dwrap'));bg.classList.add('dk');const done=()=>{bg.remove();wrap.remove();};
   const q=x=>bg.querySelector(x);let apk=null;
+  const thumb=r=>r&&String(r[2]||'').trim()?dishThumb(parsed(r)):'<span class="dart dart-e"></span>';
+  const topArt=()=>{const pr=picRow();q('.dsh-art').innerHTML=holSrc&&!(pr&&holFood(iso))?`<span class="dart dart-hm"><img alt="" src="${holSrc}"></span>`:thumb(pr);};
+  // knappen på rätten: öppna receptet, eller koppla ett om det saknas
+  const recKey=r=>famOf(parsed(r)[2]).key;
+  const recBtn=r=>{const b=q('#drec');if(!b)return;const has=!!String(r[2]||'').trim()&&recHas(recOf(recKey(r)));b.textContent=has?'📖 Öppna receptet':'🔗 Koppla recept';b.classList.toggle('hi',!has);};
   const draw=()=>{const many=rows.length>1;{const cr=rows[open];slotSort();if(cr)open=rows.indexOf(cr);}
-    const pr=picRow();
-    {const pl=q('.dk-pl'),r0=rows[0],one=rows.length===1&&String(r0[2]||'').trim();pl.hidden=rows.length>1;pl.innerHTML=one?dishThumb(parsed(r0)):'+';}
-    q('#drows').innerHTML=rows.map((r,i)=>i!==open?`<button type="button" class="dagr-c" data-dopen="${i}" aria-expanded="false">${r[2]?dishThumb(parsed(r)):'<span class="dart dart-e"></span>'}<span class="dagr-t"><b>${esc(r[2]||'Ny rätt')}</b><small>${SLOT_N[r[1]]}${many&&r===pr?' · dagens bild':''}</small></span><span class="caret">▾</span></button>`
-      :`<div class="dagr${many?' many':''}">${many?`<div class="dagr-h"><button type="button" class="dagr-fold" data-dfold aria-expanded="true">${SLOT_N[r[1]]} ▴</button><button type="button" data-ddel>Ta bort</button></div>`:''}
-      <textarea id="dem" class="ie-big" rows="1" enterkeyhint="done" placeholder="${({f:'Vad blir det till frukost?',l:'Vad blir det till lunch?',e:'Vad mer blir det?'})[r[1]]||'Vad blir det?'}">${esc(r[2]||'')}</textarea>
+    const pr=picRow();topArt();
+    q('#drows').innerHTML=rows.map((r,i)=>i!==open?`<button type="button" class="dagr-c" data-dopen="${i}" aria-expanded="false">${thumb(r)}<span class="dagr-t"><b>${esc(r[2]||'Ny rätt')}</b><small>${SLOT_N[r[1]]}${many&&r===pr?' · ★ dagens bild':''}</small></span><span class="caret">▾</span></button>`
+      :`<div class="dagr many">
+      <div class="dk-head"><span class="dk-th">${thumb(r)}</span><textarea id="dem" class="ie-big" rows="1" enterkeyhint="done" aria-label="Rätt" placeholder="${({f:'Vad blir det till frukost?',l:'Vad blir det till lunch?',e:'Vad mer blir det?'})[r[1]]||'Vad blir det?'}">${esc(r[2]||'')}</textarea></div>
       <div class="dslot" role="group" aria-label="Typ av måltid">${['f','l','m','e'].map(s=>`<button type="button" data-dslot="${s}"${s===r[1]?' class="on" aria-pressed="true"':' aria-pressed="false"'}>${SLOT_N[s]}</button>`).join('')}</div>
-      ${many?`<button type="button" class="dpic${r===pr?' on':''}" data-dpic aria-pressed="${r===pr}">${String(r[2]||'').trim()?dishThumb(parsed(r)):'<span class="dart dart-e"></span>'}<span>Visa som dagens bild</span><i aria-hidden="true">${r===pr?'✓':''}</i></button>`:''}
       <div class="addbtns dsrc"><button type="button" class="wbtn" id="dekb">📖 Kokboken</button>${homeOn?'<button type="button" class="wbtn" id="dehem">🏠 Hemma</button>':''}<button type="button" class="wbtn" id="deidea">💡 Idéer</button></div>
-      <div class="dk-qt dk-row"><button type="button" id="dmoreb">+ länk & anteckning</button><button type="button" id="dbyt">Byt rätt</button></div>
+      <div class="dk-acts"><button type="button" id="dbyt">⇄ Byt rätt</button><button type="button" id="drec"></button><button type="button" id="dmoreb">+ länk & anteckning</button><button type="button" id="dbild">Byt bild</button></div>
       <details class="dmore2"${r[9]||r[10]?' open':''}><summary>Länk & anteckning</summary>
       <select id="dec" class="dec-q" aria-label="Kategori">${Object.entries(CATS).map(([k,v])=>`<option value="${k}"${(r[3]||'')===k?' selected':''}>${esc(v)}</option>`).join('')}</select>
       <input id="del" value="${esc(r[9]||'')}" placeholder="Länk till receptet">
-      <input id="den" value="${esc(r[10]||'')}" placeholder="Anteckning, t.ex. barnen gillar det"></details><div class="apk shut" id="apk"></div></div>`).join('');
+      <input id="den" value="${esc(r[10]||'')}" placeholder="Anteckning, t.ex. barnen gillar det"></details><div class="apk" id="apk" hidden></div>
+      ${many?`<div class="dk-foot"><button type="button" class="dpic${r===pr?' on':''}" data-dpic aria-pressed="${r===pr}">${r===pr?'★ Dagens bild':'☆ Visa som dagens bild'}</button><button type="button" class="dk-del" data-ddel>Ta bort</button></div>`:''}</div>`).join('');
     bg.querySelectorAll('[data-dopen]').forEach(b=>b.onclick=e=>{e.stopPropagation();open=+b.dataset.dopen;draw();});
     const r=rows[open];if(!r)return;
-    {const box=q('#apk');box.addEventListener('click',e=>{if(!e.target.closest('[data-pk]'))return;if(box.classList.contains('shut')){e.stopPropagation();box.classList.remove('shut');}else box.classList.add('shut');},true);}
     const ta=q('#dem'),fit=()=>{ta.style.height='auto';if(ta.scrollHeight)ta.style.height=ta.scrollHeight+'px';};fit();setTimeout(fit,40);
     ta.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ta.blur();}};
+    const newArt=()=>{q('.dk-th').innerHTML=thumb(r);topArt();};
     apk=artPicker(q('#apk'),()=>parsed(r)[2],()=>q('#dec').value,{cur:picks.get(r),hint:()=>artHint(parsed(r)),onPick:p=>picks.set(r,p),...(r===(pr||rows[0])&&holSrc?{hol:holSrc,iso}:{})});
-    {let tm;const a=apk;ta.addEventListener('input',e=>{r[2]=e.target.value.replace(/\n/g,' ');fit();clearTimeout(tm);tm=setTimeout(a.redraw,180);});}
+    q('#apk').addEventListener('click',e=>{if(e.target.closest('[data-pk]'))setTimeout(newArt,0);});
+    q('#dbild').onclick=()=>{const box=q('#apk');box.hidden=!box.hidden;};
+    recBtn(r);
+    q('#drec').onclick=async()=>{const k=recKey(r),name=famOf(parsed(r)[2]).name||parsed(r)[2],has=recHas(recOf(k));if(!await save())return;done();if(has)go(slug(k));else recLinkSheet(k,name);};
+    {let tm;const a=apk;ta.addEventListener('input',e=>{r[2]=e.target.value.replace(/\n/g,' ');fit();clearTimeout(tm);tm=setTimeout(()=>{a.redraw();newArt();recBtn(r);},180);});}
     q('#del').oninput=e=>{r[9]=e.target.value;};
     q('#den').oninput=e=>{r[10]=e.target.value;};
-    q('#dec').onchange=e=>{r[3]=e.target.value;apk.redraw();};
+    q('#dec').onchange=e=>{r[3]=e.target.value;apk.redraw();newArt();};
     q('.dagr').classList.toggle('has',!!String(r[2]||'').trim());ta.addEventListener('input',()=>{if(!ta.value.trim())ta.closest('.dagr').classList.remove('has');});
     bindSrc();
-    const fold=q('[data-dfold]');if(fold)fold.onclick=e=>{e.stopPropagation();open=-1;draw();};
     bg.querySelectorAll('[data-dslot]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.dslot===r[1])return;r[1]=b.dataset.dslot;draw();});
     const pb=q('[data-dpic]');if(pb)pb.onclick=e=>{e.stopPropagation();if(!String(r[2]||'').trim()){toast('Skriv vad det blir först');return;}const was=r[12];for(const x of rows)if(x[12])x[12]=0;if(!was&&r!==pr)r[12]=1;draw();};
     const del=q('[data-ddel]');if(del)del.onclick=e=>{e.stopPropagation();rows.splice(open,1);if(!rows.some(x=>x[1]!=='e'))rows[0][1]='m';open=rows.length>1?-1:0;draw();};};
@@ -276,12 +288,16 @@ function openDayEdit(y,w,d,anchor,noScroll){const W=getWeek(y,w);const dt=addDay
       const s=sid&&home.soon.find(z=>z.id===sid);if(s){wish.set(r,sid);if(s.link)r[9]=s.link;if(s.note&&!r[10])r[10]=s.note;}draw();}});};};
   draw();
   bg.addEventListener('click',e=>{if(e.target.closest('#dmoreb')){const m=q('.dmore2');if(m)m.open=!m.open;}else if(e.target.closest('#dbyt')){const g=q('.dagr');if(g)g.classList.remove('has');}});
-  bg.querySelectorAll('[data-dx]').forEach(b=>b.onclick=()=>{rows.push(mk(b.dataset.dx));open=rows.length-1;draw();q('#dem').focus();});
-  q('#dsave').onclick=async()=>{ieOpen=null;try{
+  q('.dk-new').onclick=()=>{rows.push(mk(rows.some(x=>x[1]==='m')?'e':'m'));open=rows.length-1;draw();q('#dem').focus();};
+  const leave=()=>{if(back)swapSheet(wrap,()=>openDaySheet(y,w,d));else done();};
+  q('#dback').onclick=leave;
+  q('#dsave').onclick=async()=>{if(await save())leave();};
+  const save=async()=>{try{
     const kept=rows.filter(r=>(r[2]||'').trim());const nr=kept.map(r=>{const o=parsed(r),l=String(r[9]||'').trim();if(!o[3]&&o[2]!==orig.get(r))o[3]=catFor(o[2]);o[9]=l?(/^https?:\/\//i.test(l)?l.slice(0,400):'https://'+l.slice(0,390)):'';if(orig.get(r)&&famOf(o[2]).key!==famOf(orig.get(r)).key)o[11]=null;o[10]=String(r[10]||'').trim().slice(0,300);return o;});
     const m=sortM((W?W.m:[]).filter(x=>x[0]!==d).concat(nr,other));
-    await writeWeek(y,w,m,W?W.n:{},W?W.tag:'',W?W.f:{});if(holSrc&&nr.some(x=>x[12]))artPickSet('@'+iso,'mat');done();for(const [r,p] of picks)if(rows.includes(r)&&p!=='__hol'&&(r[2]||'').trim())artPickSet(parsed(r)[2],p);
-      const used=new Set(kept.map(r=>wish.get(r)).filter(Boolean));if(used.size){home.soon.filter(s=>used.has(s.id)&&soonIsWish(s)).forEach(s=>wishToRec(s.t,s.link,s.note));soonPlanned(used);}toast('Sparat');render0();}catch(e){console.error(e);ieOpen={k:'day',y,w,d,el:bg};toast(errMsg(e));}};}
+    await writeWeek(y,w,m,W?W.n:{},W?W.tag:'',W?W.f:{});if(holSrc&&nr.some(x=>x[12]))artPickSet('@'+iso,'mat');for(const [r,p] of picks)if(rows.includes(r)&&p!=='__hol'&&(r[2]||'').trim())artPickSet(parsed(r)[2],p);
+      const used=new Set(kept.map(r=>wish.get(r)).filter(Boolean));if(used.size){home.soon.filter(s=>used.has(s.id)&&soonIsWish(s)).forEach(s=>wishToRec(s.t,s.link,s.note));soonPlanned(used);}toast('Sparat');render0();return true;}catch(e){console.error(e);toast(errMsg(e));return false;}};
+  return wrap;}
 // På högtidsdagar visas högtidsbilden, om man inte själv har valt en matbild för just den dagen
 const holFood=iso=>artMap().get(artKey('@'+iso))==='mat';
 const dishesOf=(W,d,ms)=>{const L=[...ms,...(W?W.m.filter(x=>x[0]===d&&x[1]==='e'):[])],p=picOf(W,d);return p&&p[12]&&!L.includes(p)?[...L,p]:L;};
@@ -320,7 +336,7 @@ function openDaySheet(y,w,d){const W=getWeek(y,w);const dt=addDays(isoMonday(y,w
   const isT=y===NOW.y&&w===NOW.w&&d===(today.getDay()+6)%7;const note=W&&W.n?W.n[d]:'';
   const lbl=(isT?'Idag · ':'')+DAYN[d]+' '+dt.getUTCDate()+' '+MONS[dt.getUTCMonth()];
   const m=ms[0];const k=m?famOf(m[2]).key:'';const has=!!(m&&recHas(recOf(k)));
-  const exs=extra.map(x=>x[1]==='p'?`<div class="dsh-ex"><small>NOTERING</small><span>${esc(x[2])}</span></div>`:`<div class="dsh-ex"><small>${x[1]==='e'?'ÄVEN':SLOT_N[x[1]].toUpperCase()}</small><span>${esc(x[2])}</span></div>`).join('');
+  const exs=extra.map(x=>{if(x[1]==='p')return `<div class="dsh-ex"><small>NOTERING</small><span>${esc(x[2])}</span></div>`;const rec=recHas(recOf(famOf(x[2]).key)),tag=rec||canWrite?'button':'div';return `<${tag}${tag==='button'?` type="button" data-dx2="${extra.indexOf(x)}"`:''} class="dsh-ex dsh-dish">${dishThumb(x)}<span><small>${x[1]==='e'?'ÄVEN':SLOT_N[x[1]].toUpperCase()}</small>${esc(x[2])}</span>${tag==='button'?`<em>${rec?'Recept':'Koppla'} ›</em>`:''}</${tag}>`;}).join('');
   const fi=ms.length&&holFood(iso)?'':calIcon(y,w,d,W,fest),art=fi?`<span class="dart dart-hm"><img alt="" src="${fi}"></span>`:dayArtHTML(y,w,W,d,'dart-xl');
   let h=`<h2 style="height:0;margin:0;overflow:hidden">${esc(lbl)}</h2><div class="dsh"><div class="dsh-top"><span class="dsh-art">${art}</span><div class="dsh-t"><small>${esc(lbl.toUpperCase())}</small><h3>${ms.length?ms.map(mealHTML).join(' / '):(hm?esc(hm.m.t):'Inget planerat än')}</h3></div></div>`;
   if(fest)h+=`<div class="dsh-f">${festLbl(fest)}</div>`;
@@ -338,6 +354,7 @@ function openDaySheet(y,w,d){const W=getWeek(y,w);const dt=addDays(isoMonday(y,w
   h+=`</div><div class="dsh-n"><button type="button" data-dnav="-1">‹ ${DAYS3[(d+6)%7]}</button><button type="button" data-dnav="1">${DAYS3[(d+1)%7]} ›</button></div></div>`;
   const bg=sheetModal(h,lbl);
   const nav=dn=>{const n=addDays(dt,dn);const iw=isoWeek(new Date(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()));bg.remove();openDaySheet(iw.y,iw.w,(n.getUTCDay()+6)%7);};
+  bg.querySelectorAll('img[data-img]:not([src])').forEach(i=>loadImg(i.dataset.img));
   bg.querySelectorAll('[data-dnav]').forEach(b=>b.onclick=()=>nav(+b.dataset.dnav));
   const q=a=>bg.querySelector(a);
   const bindC=ta=>{let tm=0,own=mine;const save=()=>{clearTimeout(tm);const c=ta.value.trim().slice(0,500);if(c===(own?own.c||'':''))return;own=omSave(y,w,d,k,m[2],{c});};
@@ -348,10 +365,12 @@ function openDaySheet(y,w,d){const W=getWeek(y,w);const dt=addDays(isoMonday(y,w
   if(q('[data-dgo]'))q('[data-dgo]').onclick=()=>{bg.remove();go(slug(k));};
   if(q('[data-dadd]'))q('[data-dadd]').onclick=()=>{bg.remove();const tn=famOf(m[2]).name||m[2];openRecipeAdd({title:tn,forceKey:k,after:()=>render0()});};
   if(q('[data-dlink]'))q('[data-dlink]').onclick=()=>{bg.remove();recLinkSheet(k,famOf(m[2]).name||m[2]);};
-  if(q('[data-dedit]'))q('[data-dedit]').onclick=()=>{bg.remove();openDayEdit(y,w,d,null);};
+  if(q('[data-dedit]'))q('[data-dedit]').onclick=()=>swapSheet(bg,()=>openDayEdit(y,w,d,true));
+  bg.querySelectorAll('[data-dx2]').forEach(b=>b.onclick=()=>{const x=extra[+b.dataset.dx2],key=famOf(x[2]).key;bg.remove();if(recHas(recOf(key)))go(slug(key));else recLinkSheet(key,famOf(x[2]).name||x[2]);});
   if(q('[data-dhol]'))q('[data-dhol]').onclick=()=>{bg.remove();const e=document.createElement('i');e.dataset.hmopen=hm.H.id+'|'+hm.m.id;document.body.appendChild(e);e.click();e.remove();};
+  return bg;
 }
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-dsheet]');if(t){if(e.target.closest('.recbtn,.wfb-ic,.wfb-peek,.wbig-arr,.wbig-b,button.wbig-mini'))return;const [yy,ww,dd]=t.dataset.dsheet.split('-').map(Number);if(canWrite&&t.closest('.wc-days')){const rw=t.closest('.wc-row,.tdaybox');const ex=rw&&rw.nextElementSibling;if(ex&&ex.classList.contains('ie-card')){ex.remove();return;}openDayEdit(yy,ww,dd,rw||null);return;}openDaySheet(yy,ww,dd);return;}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-dsheet]');if(t){if(e.target.closest('.recbtn,.wfb-ic,.wfb-peek,.wbig-arr,.wbig-b,button.wbig-mini'))return;const [yy,ww,dd]=t.dataset.dsheet.split('-').map(Number);openDay(yy,ww,dd);return;}
   const c=e.target.closest&&e.target.closest('[data-cmw]');if(c){const [yy,ww]=c.dataset.cmw.split('-').map(Number);calMode='v';calPick=null;try{localStorage.setItem('matsedel-cal','v');}catch(x){}setHomeWeek(yy,ww,'');render0();window.scrollTo(0,0);return;}
 });
 // Pilen är en egen knapp: genväg till receptet eller menyn. Själva bilden öppnar dagens översiktskort.
@@ -390,15 +409,7 @@ function wkCircles(y,w,W,cur,mon,qe,pd){
   else card=`<div class="wbig wbig-e"><div class="wbig-plate">${WK_PLATE}</div><small>${lbl.toUpperCase()}</small><h3>Inget planerat än</h3>${canWrite?`<p>Skriv in något, få idéer eller låt appen slumpa fram ett förslag.</p><div class="wbig-b"><button type="button" class="wbtn p"${qe(y,w,d)}>Planera</button><button type="button" class="wbtn"${qe(y,w,d)} data-wqi="i">Idéer</button></div><button type="button" class="wbig-lk"${qe(y,w,d)} data-wqi="r">Slumpa något åt oss</button>`:''}</div>`;
   const big=[0,1,2,3,4,5,6].reduce((a,i)=>a+(i===wkSel?78:46),0);
   return {card,circ:`<div class="wcirs" style="--wmax:min(78px,calc((min(100vw,520px) - 72px) * ${(78/big*0.97).toFixed(4)}))">${c}</div>`};}
-document.addEventListener('click',e=>{const ho=e.target.closest&&e.target.closest('[data-hmopen]');if(ho){const [hid,mid]=ho.dataset.hmopen.split('|');const H=home.hol.find(x=>x.id===hid),M=H&&H.meals.find(x=>x.id===mid);if(H){holOccH=H.id;holOcc=M?M.id:'';holOccName=M?M.t.toLowerCase():'';holDet=true;holMoveMode=false;holMemEdit=false;holFold.clear();holTab='food';go('hogtid-'+H.id);}return;}const b=e.target.closest&&e.target.closest('[data-wsel]');if(b){const [yy,ww,dd]=b.dataset.wday.split('-').map(Number);if(wkSel===dd&&b.classList.contains('sel')){showInList(yy,ww,dd);return;}wkSel=dd;keepScroll(()=>render0());return;}});
-// Andra trycket på den valda dagen: gå till veckovyn, öppna "Hela veckan" och scrolla till dagen
-function showInList(y,w,d){let redraw=false;
-  if(calMode==='m'){calMode='v';calPick=null;homeWeek={y,w};wkSel=d;wkSelKey=y+'-'+w;try{localStorage.setItem('matsedel-cal','v');}catch(x){}redraw=true;}
-  if(redraw)keepScroll(()=>render0());
-  const t=document.querySelector(`.wc-days [data-dsheet="${y}-${w}-${d}"]`);const row=t&&t.closest('.wc-row,.tdaybox');if(!row)return;
-  // dagen öppnas direkt i listan
-  let card=row.nextElementSibling;if(!card||!card.classList.contains('ie-card')){if(canWrite){openDayEdit(y,w,d,row,true);card=row.nextElementSibling;}else card=null;}
-  (card||row).scrollIntoView({block:'center',behavior:'smooth'});}
+document.addEventListener('click',e=>{const ho=e.target.closest&&e.target.closest('[data-hmopen]');if(ho){const [hid,mid]=ho.dataset.hmopen.split('|');const H=home.hol.find(x=>x.id===hid),M=H&&H.meals.find(x=>x.id===mid);if(H){holOccH=H.id;holOcc=M?M.id:'';holOccName=M?M.t.toLowerCase():'';holDet=true;holMoveMode=false;holMemEdit=false;holFold.clear();holTab='food';go('hogtid-'+H.id);}return;}const b=e.target.closest&&e.target.closest('[data-wsel]');if(b){const [yy,ww,dd]=b.dataset.wday.split('-').map(Number);if(wkSel===dd&&b.classList.contains('sel')){openDay(yy,ww,dd);return;}wkSel=dd;keepScroll(()=>render0());return;}});
 // Håll var som helst på cirklarna och dra: markeringen flyttar sig från där den står, bilden ovanför följer med
 function scrubDays(c,pick,done){let x0=null,y0=0,d0=0,on=false,end=0;
   c.addEventListener('pointerdown',e=>{if(e.button>0)return;x0=e.clientX;y0=e.clientY;d0=wkSel;on=false;});

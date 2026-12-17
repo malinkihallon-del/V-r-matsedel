@@ -2939,9 +2939,9 @@ body:has(.hp-bg) .toast{z-index:330}
 .dslot{display:flex;gap:3px;background:var(--soft);border-radius:999px;padding:3px;margin:10px 0 8px}
 .dslot button{flex:1;min-width:0;border:0;background:none;border-radius:999px;padding:8px 2px;font:inherit;font-size:13px;font-weight:600;color:var(--muted)}
 .dslot button.on{background:var(--head);color:var(--head-ink)}
-.dpic{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);border-radius:999px;background:none;padding:6px 14px 6px 6px;margin:0 0 10px;text-align:left;font:inherit;font-size:14px;font-weight:600;color:var(--ink)}
-.dpic .dart{width:32px;height:32px;flex:none}
-.dpic i{margin-left:auto;width:24px;height:24px;flex:none;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:14px}
+.dpic{display:inline-flex;align-items:center;gap:8px;max-width:100%;border:1px solid var(--line);border-radius:999px;background:none;padding:3px 5px 3px 3px;margin:0 0 6px;text-align:left;font:inherit;font-size:13px;font-weight:600;color:var(--ink)}
+.dpic .dart{width:24px;height:24px;flex:none}
+.dpic i{width:20px;height:20px;flex:none;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:12px}
 .dpic.on{background:var(--soft);border-color:transparent}
 .dpic.on i{background:var(--head);border-color:var(--head);color:var(--head-ink)}
 .dk-add{flex-wrap:wrap}
@@ -3084,3 +3084,20 @@ html.kbup .sheetbg.hl-pop{padding-bottom:calc(var(--kb) + 6px)}
 
 /* Receptformuläret: Kök-valet ligger under Egenskaper */
 .rpe-kok select{width:100%;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:9px 12px;font:inherit;font-size:14px}
+
+/* Dagens ruta: redigeringen ser ut som översikten */
+.sheetbg.noanim,.sheetbg.noanim .sheet{animation:none}
+.dk-head{display:flex;gap:10px;align-items:center}.dk-th,.dk-th .dart{width:48px;height:48px;flex:none;border-radius:50%}.dk-head textarea{flex:1;min-width:0}
+.ie-card.dk .dk-head textarea#dem{padding:6px 0;font-size:18px}
+.ie-card.dk .dagr.many{padding:10px;background:var(--card)}
+.dk-acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.dk-acts button{border:1px solid var(--line);border-radius:999px;background:none;padding:9px 6px;font:inherit;font-size:13px;font-weight:600;color:var(--ink)}
+.dk-acts button.hi{background:var(--soft);border-color:transparent;color:var(--accent)}
+.ie-card .dagr:not(.has) #drec,.ie-card .dagr:not(.has) #dbild{display:none}
+.apk[hidden]{display:none}
+.dk-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+.dk-foot .dpic{margin:0;padding:6px 12px}
+.dk-del{border:0;background:none;color:var(--muted);text-decoration:underline;font:inherit;font-size:13px;padding:6px 4px}
+.dk-new{width:100%;border:1px dashed var(--muted);border-radius:999px;background:none;padding:10px;font:inherit;font-weight:700;color:var(--muted);margin-top:2px}
+.dsh-dish{width:100%;border:0;font:inherit;color:var(--ink);text-align:left;align-items:center;padding:7px 12px 7px 7px}
+.dsh-ex.dsh-dish .dart{width:40px;height:40px;flex:none;border-radius:50%}.dsh-dish>span:not(.dart){flex:1;min-width:0;display:flex;flex-direction:column}.dsh-dish em{font-style:normal;font-size:13px;color:var(--muted);flex:none}

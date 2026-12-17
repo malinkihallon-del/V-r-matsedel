@@ -73,7 +73,7 @@ function histDrop(){if(pendingBack){clearTimeout(histTimer);pendingBack=false;}l
 function endEdit(){if(editing&&editing._layer&&!editing._popped)layerClose();editing=null;}
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.removedNodes)if(n._layer&&!n._popped){n._popped=true;layerClose();}}).observe(document.body,{childList:true});
 window.addEventListener('popstate',e=>{if(histSkip>0){histSkip--;e.stopImmediatePropagation();return;}
-  if(layers>0){const sh=[...document.querySelectorAll('.sheetbg')].filter(x=>x._layer).pop();
+  if(layers>0){const sh=[...document.querySelectorAll('.sheetbg,.hl-serve')].filter(x=>x._layer).pop();
     if(sh){sh._popped=true;sh.remove();layers--;if(typeof sbDay!=='undefined')sbDay=null;}
     else if(editing&&editing.only===null&&editing.fromDay!=null){editing.only=editing.fromDay;editing.fromDay=null;renderEdit($('#view'));window.scrollTo(0,0);try{history.pushState({layer:1},'',location.href);}catch(x){}layers=Math.max(layers,1);return;}
     else if(editing){editing._popped=true;editing=null;layers--;render();updateBack();window.scrollTo(0,editScroll);}
