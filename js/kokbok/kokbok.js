@@ -20,6 +20,12 @@ function recItems0(){const groups=mGroups();const gm=new Map(groups.map(g=>[g.ke
   try{const T=new Set(home.tg||[]);for(const it of out){const k=it.key;it.sz=szOf(k,it.t,it.rec,T);it.jul=it.sz.includes('jul');if(T.has('fest:'+k)||(it.egen||[]).includes('fest'))it.fest=true;if((it.egen||[]).includes('lee'))it.lee=true;}}catch(e){}
   try{compUsage(out,gm);}catch(e){}
   return out;}
+/* hopslagna recept (flera varianter under en nyckel) visas som egna rader i listan; receptsidan visar alla kopplade */
+function rkSplit(items){const out=[];for(const it of items){const rs=recsOf(it.key);const own=rs.filter(recOwnText);if(rs.length<2||own.length<2){out.push(it);continue;}
+  for(const r of own){out.push({...it,t:r.t,rec:r,vx:rs.indexOf(r),ico:r.ico,meal:r.meal||it.meal,c:r.rv||it.c,cs:rvsOf(r).length?rvsOf(r):it.cs,kok:r.kok||it.kok,egen:r.egen||it.egen,add:Number(r.mt)||Number(r.at)||0,ai:home.rec.indexOf(r),has:true,
+    txt:[r.t,r.ing,r.note,r.kok,rfMealName(r.meal||'middag')].join(' ').toLowerCase()});}}
+  return out;}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vx]');if(b&&b.dataset.vk)rvSel[b.dataset.vk]=+b.dataset.vx;},true);
 function rkGuessMeal(t){const s=String(t).toLowerCase();if(/kaka|kakor|tårta|muffin|glass|paj\b|pudding|dessert|choklad|kladd|mousse|cheesecake|knäck|godis|marängsvamp|semla|pepparkak/.test(s)&&!/bulle|bröd/.test(s))return 'sott';if(/bröd|limpa|focaccia|scones|bulle|bullar|bagel|frallor|pizzadeg|lussekatt/.test(s))return 'bak';if(/sås|dressing|dipp|sylt|aioli|remoulad|potatismos|chutney/.test(s))return 'sas';if(/plock|tapas|chark|snacks|bruschetta|nachos|ostbricka|tilltugg/.test(s))return 'plock';if(/frukost|gröt|filmjölk|müsli|yoghurt|smoothie|våffl|pannkak/.test(s))return 'frukost';return 'middag';}
 function rkMealOpts(it,sel){const L=RF_MEAL.map(([k,,n])=>[k,n]);return L.map(([k,n])=>`<option value="${k}"${sel===k?' selected':''}>${esc(n)}</option>`).join('');}
 function rkRename(it,v){const old=it.t;v=v.slice(0,100);
@@ -76,7 +82,7 @@ function renderRecept(v){
   qi.oninput=()=>{rk.q=qi.value;rk.lim=40;rsShow();list();};
   $('#rkSort').onclick=()=>{const bg=sheet(`<h2>Sortera</h2><div class="hl-mlist">${[1,5,3,2].map(k=>`<button type="button" class="hl-mi" data-sk="${k}"><span>${RK_SORT[k]}${rk.sort===k?' ✓':''}</span></button>`).join('')}</div><div class="tagbtns"><button class="btn" data-close>Stäng</button></div>`,'Sortera');bg.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{rk.sort=+b.dataset.sk;try{localStorage.setItem('matsedel-rksort',rk.sort)}catch(e){}bg.remove();keepScroll(list);});};
   $('#rkGrid').onclick=()=>{rk.grid=!rk.grid;try{localStorage.setItem('matsedel-rkgrid',rk.grid?'1':'0');}catch(e){}keepScroll(list);};
-  const list=()=>{const items=recItems();const q=rk.q.trim().toLowerCase();const on=rk.on;on.add('rec');rk.all=true;rk.browse=true;
+  const list=()=>{const items=rkSplit(recItems());const q=rk.q.trim().toLowerCase();const on=rk.on;on.add('rec');rk.all=true;rk.browse=true;
     {const gb=$('#rkGrid');if(gb)gb.innerHTML=rk.grid?'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>':'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>';
       let ic=v.querySelector('#rkIc');if(!ic){ic=document.createElement('div');ic.id='rkIc';ic.className='rk-ic';$('#rkCh').before(ic);}
       const anyCat=[...on].some(k=>k.startsWith('c:')||k.startsWith('m:')||k==='x:godis'||k==='x:otest'||k==='x:lee');
@@ -132,9 +138,9 @@ if(!sg.length)return '';return `<div class="rk-ban"><div class="rk-bt">Spara rec
     $('#rkCnt').textContent=L.length+(L.length===1?' rätt':' rätter');$('#rkSort').textContent='Sortera: '+RK_SORT[rk.sort]+' ▾';
 
     const vis=L.slice(0,rk.lim);
-    const gcard=it=>{const meta=[rkMealOf(it.meal)!=='middag'?rfMealName(it.meal).split(' ')[0]:''].filter(Boolean).join(' · ');return `<button type="button" class="rk-gc" data-go="${it.go}">${rkThumb(it,false,true)}<span class="rk-gt"><b>${esc(it.t)}</b>${meta?`<small>${meta}</small>`:''}</span></button>`;};
+    const gcard=it=>{const meta=[rkMealOf(it.meal)!=='middag'?rfMealName(it.meal).split(' ')[0]:''].filter(Boolean).join(' · ');return `<button type="button" class="rk-gc" data-go="${it.go}"${it.vx!=null?` data-vk="${esc(it.key)}" data-vx="${it.vx}"`:''}>${rkThumb(it,false,true)}<span class="rk-gt"><b>${esc(it.t)}</b>${meta?`<small>${meta}</small>`:''}</span></button>`;};
     const row=it=>{const meta=[rk.sort===3&&it.add?rkAgo(it.add):'',rk.sort===5&&it.made?rkAgo(it.made):'',rkMealOf(it.meal)!=='middag'?rfMealName(it.meal).split(' ')[0]:'',it.kid?'😋':''].filter(Boolean).join(' · ');
-      return `<button type="button" class="rk2-r" data-go="${it.go}">${rkThumb(it)}<span class="rk2-b"><b>${esc(it.t)}</b>${meta?`<small>${meta}</small>`:''}</span><i class="rk2-ar">›</i></button>`;};
+      return `<button type="button" class="rk2-r" data-go="${it.go}"${it.vx!=null?` data-vk="${esc(it.key)}" data-vx="${it.vx}"`:''}>${rkThumb(it)}<span class="rk2-b"><b>${esc(it.t)}</b>${meta?`<small>${meta}</small>`:''}</span><i class="rk2-ar">›</i></button>`;};
     {const top=q?'':szBanner()+rkTopHTML();const tgo=['jul','fest'].find(t=>on.has('x:'+t)&&canWrite&&!(home.tg||[]).some(z=>z.startsWith(t+':')));$('#rbody').innerHTML=top+(tgo?`<button type="button" class="rk-wl" data-tgpick="${tgo}"><span>Välj ${tgo==='jul'?'julmat':'festliga rätter'} från era högtider</span><span class="rk-wr">›</span></button>`:'')+(vis.length?(rk.grid?`<div class="rk-grid">${vis.map(gcard).join('')}</div>`:`<div class="card rk2-list">${vis.map(row).join('')}</div>`)+`${L.length>vis.length?`<button class="btn" id="rkMore" style="width:100%;margin-top:10px">Visa fler (${L.length-vis.length})</button>`:''}`:`<div class="card muted small" style="text-align:center;padding:18px">Inga rätter matchar. ${on.size?'Prova att ta bort ett filter.':''}</div>`);if(top)rkTopBind(list);}
     {const tp=$('#rbody').querySelector('[data-tgpick]');if(tp)tp.onclick=()=>tgPick(tp.dataset.tgpick,()=>keepScroll(list));}
     const mo=$('#rkMore');if(mo)mo.onclick=()=>{rk.lim+=40;keepScroll(list);};};
