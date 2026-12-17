@@ -2952,3 +2952,50 @@ body:has(.hp-bg) .toast{z-index:330}
 /* Veckolistan: tillbehör på en liten rad, fler rätter samma dag som +2 */
 .wc-row .wt .med{display:block;font-size:13px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .wc-row .wt .wt-more{display:inline-block;font-family:Nunito,sans-serif;font-size:12px;font-weight:700;color:var(--muted);background:var(--soft);border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+/* Högtider: små popupfönster mitt på skärmen (ändra rätt, ny rätt, inköpslista). Tryck på bakgrunden stänger */
+.sheetbg.hl-pop,.sheetbg.hl-pop.top{align-items:center;padding:24px 16px}
+html.kbup .sheetbg.hl-pop{padding-bottom:calc(var(--kb) + 6px)}
+.hl-pop .sheet{max-width:300px;padding:14px 14px 10px;border-radius:20px;animation-name:sbPop}
+.hl-pop .hl-ppk{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 6px 2px}
+.hl-pop .hl-ppn{font-size:12px;color:var(--muted);text-align:center;margin:2px 0 4px}
+.hl-pop input,.hl-pop textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:8px 13px;font:inherit;font-size:15px;color:var(--ink);margin:0 0 6px}
+.hl-pop textarea{border-radius:14px}
+.hl-pop .hl-seg{gap:2px;background:var(--soft);border-radius:999px;padding:2px;margin-bottom:8px}
+.hl-pop .hl-seg button{border:0;background:none;padding:5px 2px;font-size:12px;font-weight:700;min-height:30px}
+.hl-pop .hl-seg button[aria-pressed=true]{background:var(--head);color:var(--head-ink,#fff)}
+.hl-pop .hl-chs{gap:4px;justify-content:flex-start;margin-bottom:6px}
+.hl-pop .hl-chs button{padding:4px 9px;font-size:11.5px;font-weight:700;min-height:26px}
+.hl-pop .hl-edf{margin-top:6px}
+.hl-pop .hl-lnk{font-size:13px;font-weight:700;padding:10px 6px}
+.hl-pop .hl-ok{padding:8px 26px;font-weight:800;min-height:40px}
+.hl-pop [hidden]{display:none}
+/* Inköpslistan i popupen är lite bredare, så att raderna får plats */
+.hl-pop:has(#hsmain) .sheet{max-width:420px;padding:18px 16px 18px}
+.hl-pop .hl-sugs{justify-content:flex-start}.hl-pop .hl-sugs button{text-align:left;font-size:11.5px;padding:4px 9px;min-height:26px}
+/* Klappar och presenter: ändra i popup, personens namn är knappen */
+.gk-lh .gk-nm{border:0;background:none;padding:6px 0;margin:-6px 0;font:700 17px 'Fraunces',Georgia,serif;color:var(--ink);cursor:pointer;text-align:left;text-decoration:underline dotted color-mix(in srgb,var(--muted) 55%,transparent);text-underline-offset:5px}
+.hl-pop .fl{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin:0 0 2px 2px}
+.hl-pop .fl input{margin-top:2px}
+.hl-pop .gk-lab{margin:8px 0 3px 2px;font-size:11.5px}
+.hl-pop .gk-seg{padding:2px}.hl-pop .gk-seg button{padding:5px 6px;font-size:12px;min-height:30px}
+.hl-pop .tagbtns{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:8px}
+.hl-pop .tagbtns .btn{padding:8px 14px;font-size:13px;min-height:40px}
+.hl-pop .tagbtns .btn.primary{padding:8px 22px;font-weight:800}
+/* Popuparna lite rymligare igen. Bara statusraden är liten, eftersom status också byts direkt i menyn */
+.hl-pop .sheet{max-width:360px;padding:18px 18px 14px}
+.hl-pop .hl-ppk{font-size:12px;margin-bottom:8px}
+.hl-pop input,.hl-pop textarea{padding:11px 15px;font-size:16px}
+.hl-pop .hl-seg{max-width:230px;margin-bottom:10px}
+.hl-pop .hl-seg button{padding:3px 2px;font-size:11.5px;min-height:26px}
+.hl-pop .hl-chs{gap:6px;margin-bottom:8px}
+.hl-pop .hl-chs button{padding:7px 12px;font-size:13px;min-height:34px}
+.hl-pop .hl-edf{margin-top:12px}
+.hl-pop .hl-ok{padding:10px 30px;font-size:15px;min-height:44px}
+.hl-pop .hl-lnk{font-size:14px}
+.hl-pop .fl{font-size:12px}
+.hl-pop .gk-seg button{padding:8px 8px;font-size:13px;min-height:36px}
+.hl-pop .tagbtns{margin-top:12px}.hl-pop .tagbtns .btn{padding:10px 16px;font-size:14px;min-height:44px}
+.hl-pop .hl-sugs button{font-size:12.5px;padding:6px 11px;min-height:32px}
+/* Inköpslistan i popupen: ingen mörk ram runt tillfällesväljaren, och bockrutorna får luft från kanten */
+.hl-pop .hl-occsel:focus,.hl-pop .hl-occsel:focus-visible{outline:0;box-shadow:none}
+.hl-pop #hsl .hl-it{padding-left:14px;padding-right:8px}
