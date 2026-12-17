@@ -594,7 +594,7 @@ input.qe{width:100%;border:1.5px solid var(--accent);border-radius:9px;padding:7
 .invacc>summary::-webkit-details-marker{display:none}.invacc>summary i{margin-left:auto;font-style:normal;font-size:12px;opacity:.7;font-family:inherit}
 .invacc>summary::after{content:'⌄';font-size:14px;opacity:.6;margin-left:6px}.invacc[open]>summary::after{content:'⌃'}
 .invacc .chgl{margin-bottom:10px}
-.invtabs .seg{font-size:12.5px;padding:7px 2px}.oldtxt{color:#b4622a;font-weight:700}
+.invtabs .seg{font-size:12.5px;padding:7px 2px}
 .cookrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
 .cookrow:last-child{border-bottom:0}
 .cooklink{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;background:none;border:0;padding:0;text-align:left}
@@ -1316,7 +1316,7 @@ html.kbup .sheetbg:not(.top){padding-bottom:calc(var(--kb) + 6px)}html.kbup .she
 .ck-plan{flex:none;border:1px solid var(--line);background:var(--card);color:var(--head);border-radius:999px;font:inherit;font-size:13px;font-weight:700;padding:6px 12px;min-height:34px}
 .invlist{padding:4px 14px 8px!important}
 .irow2{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);background:none;font:inherit;color:var(--ink);text-align:left;padding:10px 0;min-height:46px}
-.ir-dot{width:9px;height:9px;border-radius:50%;flex:none}.irow2 .ir-t{flex:1;min-width:0;font-size:15px}.irow2 .ir-q{font-weight:700;font-size:14px}.irow2 .old{color:#b0573a;font-weight:700}
+.ir-dot{width:9px;height:9px;border-radius:50%;flex:none}.irow2 .ir-t{flex:1;min-width:0;font-size:15px}.irow2 .ir-q{font-weight:700;font-size:14px}
 
 .ifwish{flex:none;display:flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;font:inherit;font-size:17px;padding:0 12px;min-height:44px}.ifwish b{font-size:13px}
 .id-sl{padding:2px 14px!important}.id-sr{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:var(--ink);text-align:left;padding:11px 0;min-height:48px}.id-sr:last-child{border-bottom:0}.id-st{flex:1;min-width:0;display:flex;flex-direction:column}.id-st b{font-size:15.5px;font-weight:500}.id-st small{font-size:12px}.id-sr i{font-style:normal;color:var(--muted);opacity:.6}
@@ -1595,7 +1595,6 @@ textarea,.ie-card textarea{border-radius:14px!important}
 .wc-ny .wrow2{flex-wrap:wrap;row-gap:6px}.wc-ny .wrow2 .wr-b{flex:1 1 calc(100% - 100px)}.wc-ny .wr-b b,.wc-ny .wr-n{overflow-wrap:anywhere}
 .wc-ny .wdel{order:1}.wc-ny .wr-l{order:2;margin-left:auto}.wc-ny .wr-plan{order:3;margin-left:auto}.wc-ny .wr-l+.wr-plan{margin-left:0}
 .irow2 .ir-t{padding-right:8px;overflow-wrap:anywhere;hyphens:auto}.ir-st .ir-q{min-width:46px}
-.soonb{display:inline-block;font-style:normal;font-size:10.5px;font-weight:800;line-height:1.5;padding:0 7px;border-radius:999px;background:#fbe3d3;color:#9a4a1e;white-space:nowrap}
 
 /* Kommentar direkt i dagens översikt och tryckbar presentrubrik */
 .dsh-cadd{display:block;margin-top:8px;border:0;background:transparent;padding:6px 0;font:inherit;font-size:14px;font-weight:700;color:var(--accent);cursor:pointer}
@@ -2711,7 +2710,7 @@ button.hk-pl{font:inherit;color:var(--ink);cursor:pointer;padding:0 6px 0 11px}
 /* Hemma: varubilderna får aldrig bli bredare än sin kolumn (överlappade i smala mobiler) */
 .hk-cab.dn .hk-ph{max-width:min(84px,calc(100% - 8px))!important}
 
-/* Hemma: antal, upptagna varor och använd snart */
+/* Hemma: antal, upptagna varor */
 .hk-nm{display:flex;justify-content:center;align-items:baseline}
 .hk-nm>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .hk-nq{flex:none;font-style:normal;font-weight:600;color:var(--muted);margin-left:3px}
@@ -2719,10 +2718,7 @@ button.hk-pl{font:inherit;color:var(--ink);cursor:pointer;padding:0 6px 0 11px}
 .hk-cab:not(.dn) .hk-nq,.hk-cab:not(.dn) .hk-res{display:none}
 .hk-ph{transition:opacity .25s}
 .hk-it.busy .hk-ph{opacity:.5}
-.hk-old{position:absolute;top:2px;right:12px;width:11px;height:11px;box-sizing:border-box;border-radius:50%;background:#d98a3d;border:2px solid var(--card);z-index:1}
-.hk-cab.kp .hk-it.sel .hk-old{display:none}
 .hp-res{margin:8px auto 0;max-width:280px;background:var(--soft,#F3EFE8);border-radius:14px;padding:8px 12px;font-size:13.5px;font-weight:600;text-align:center}
-.hp-res.old{background:color-mix(in srgb,#d98a3d 14%,var(--card))}
 /* Korgen: antal och vad som redan står på dagarna */
 .kg-lz small{display:block;width:100%;text-align:center;font-size:10.5px;font-weight:700;opacity:.65;white-space:nowrap}
 .kg-lz.busy{opacity:.55}

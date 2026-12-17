@@ -47,8 +47,8 @@ function invBadge(){return '';}
 // Alla varor hemma (frys, kyl och skafferi) som passar texten
 function invAll(text){if(!homeOn||!home.inv.length||!text)return [];if(!invIdx)invIdx=home.inv.map(it=>[it,invKeys(it)]);const s=String(text).toLowerCase(),seen=new Set(),o=[];
   for(const [it,ks] of invIdx){const n=invName(it.t).toLowerCase();if(!seen.has(n)&&ks.some(r=>r.test(s))){seen.add(n);o.push(it);}}return o;}
-// Varorna som en rätt kan använda: efter namnet och receptets ingredienser. Använd snart först.
-function invUses(name,first){const rc=recOf(famOf(name).key);const L=invAll(name+' '+((rc&&rc.ing)||''));if(first&&!L.includes(first))L.unshift(first);return L.sort((a,b)=>(invIsOld(b)?1:0)-(invIsOld(a)?1:0)).slice(0,4);}
+// Varorna som en rätt kan använda: efter namnet och receptets ingredienser.
+function invUses(name,first){const rc=recOf(famOf(name).key);const L=invAll(name+' '+((rc&&rc.ing)||''));if(first&&!L.includes(first))L.unshift(first);return L.slice(0,4);}
 const invCatOpen=new Set();
 let invTab='frys',invPill='alla',invOpen=true,viewMode='1',homeOn=true;
 try{invOpen=localStorage.getItem('matsedel-inv-open')!=='0';invTab=localStorage.getItem('matsedel-inv-tab')||'frys';if(!INV_LOC[invTab])invTab='frys';viewMode=localStorage.getItem('matsedel-vy')||'1';}catch(e){}
@@ -131,10 +131,8 @@ const INV_HALF=/falukorv|kassler|skinka|^ost|\bost\b|ost$|limpa|bröd|baguette|c
 function invAdj(id,dir){const it=home.inv.find(x=>x.id===id);if(!it)return;it.q=invNextQ(it,it.q,dir);
   if(it.q<=0){home.inv=home.inv.filter(x=>x!==it);outOf(it);}saveHome('inv');}
 function outOf(it){toast(`${it.t} är slut`);}
-const INV_OLD={kyl:5};
 function invAgeDays(it){if(!it.d)return null;const [y,m,d]=it.d.split('-').map(Number);return Math.floor((new Date(today.getFullYear(),today.getMonth(),today.getDate())-new Date(y,m-1,d))/864e5);}
 function invAgeTxt(it){if(it.loc==='frys')return '';const n=invAgeDays(it);if(n===null)return '';if(n<=0)return 'inlagd idag';if(n===1)return 'inlagd igår';const [,m,d]=it.d.split('-').map(Number);return `inlagd ${d} ${MONS[m-1]}${n>=60?` · ${Math.round(n/30)} mån`:''}`;}
-function invIsOld(it){const n=invAgeDays(it);return n!==null&&INV_OLD[it.loc]!==undefined&&n>=INV_OLD[it.loc];}
 const INV_NEW=[['Korvgryta med paprika och ris','fl'],['Ugnskorv med potatis och rotfrukter','fl'],['Korvpytt med rödbetor och stekt ägg','fl'],['Currywurst med pommes','fl'],['Korv- och linssoppa','fl'],['Pasta med korv, tomat och grädde','fl'],['Korvwok med nudlar','fl'],
  ['Kycklingwok med cashew','k'],['Kycklinggryta med kokosmjölk','k'],['Kycklingtacos med mango','k'],['Ugnskyckling med citron och vitlök','k'],['Krämig kycklingpasta med soltorkade tomater','k'],['Kycklingsoppa med nudlar','k'],
  ['Fiskpinnar i tortilla med coleslaw','f'],['Fisktacos med limemajonnäs','f'],['Lax i ugn med pesto','f'],['Räkpasta med vitlök och chili','f'],['Torsk med äggsås','f'],['Fiskgratäng med spenat','f'],
@@ -145,7 +143,7 @@ const INV_NEW=[['Korvgryta med paprika och ris','fl'],['Ugnskorv med potatis och
  ['Halloumi med bulgursallad','v'],['Grönsakssoppa med ost och bröd','v'],['Pasta med broccoli och parmesan','v'],['Blomkålsgratäng','v'],['Majsplättar med avokado','v'],['Naanpizza','v'],['Quesadillas med det som finns','v']];
 function invCookIdeas(){
   if(!home.inv.length)return [];const groups=mainGroups().filter(okSuggest);
-  const all=groups.map(g=>{const it=invMatch(g.t);if(!it)return null;const age=invAgeDays(it)||0;const U=invUses(g.t,it);return {g,it,sc:Math.log(1+g.n)*1.5+(U.some(invIsOld)?6:0)+(new Set(U.map(x=>x.loc)).size-1)*2+Math.min(age,120)/30+(weekAge(g.last)<3?-8:0)+Math.random()*4};}).filter(Boolean).sort((a,b)=>b.sc-a.sc);
+  const all=groups.map(g=>{const it=invMatch(g.t);if(!it)return null;const age=invAgeDays(it)||0;const U=invUses(g.t,it);return {g,it,sc:Math.log(1+g.n)*1.5+(new Set(U.map(x=>x.loc)).size-1)*2+Math.min(age,120)/30+(weekAge(g.last)<3?-8:0)+Math.random()*4};}).filter(Boolean).sort((a,b)=>b.sc-a.sc);
   const out=[],used=new Map();for(const o of all){const n=used.get(o.it.id)||0;if(n>=1&&out.length<4)continue;used.set(o.it.id,n+1);out.push(o);if(out.length>=4)break;}
   if(out.length<4)for(const o of all)if(!out.includes(o)&&out.length<4)out.push(o);
   return out;}
@@ -164,7 +162,7 @@ function toastAct(msg,label,fn,ms){const d=document.createElement('div');d.class
 function isPlannedAhead(name){const n=String(name).toLowerCase().trim();if(!n)return false;const td=(today.getDay()+6)%7;for(let k=0;k<6;k++){const iw=isoWeek(addDays(today,7*k));const W=getWeek(iw.y,iw.w);if(!W)continue;for(const x of W.m){if(k===0&&x[0]<td)continue;if(x[1]!=='m'&&x[1]!=='l'&&x[1]!=='f')continue;const t=String(x[2]).toLowerCase();if(t.includes(n)||n.includes(t))return true;}}return false;}
 function offerPlanRest(name,c){if(isPlannedAhead(name)||!canWrite)return;toastAct(name+' är inte inplanerad','Planera in',()=>planDish(name,c||''),6000);}
 function invStep(it){return canWrite?`<span class="ir-st"><button type="button" class="ir-sb" data-iadj="${it.id}" data-dir="-1" aria-label="Minska">−</button><span class="ir-q">${fmtQ0(it)}</span><button type="button" class="ir-sb" data-iadj="${it.id}" data-dir="1" aria-label="Öka">+</button></span>`:`<span class="ir-q">${fmtQ0(it)}</span>`;}
-function invRowHTML(it,c,loc){const old=invIsOld(it);const sub=old?'<span class="old">använd snart</span>':invStale(it)?'<span class="ir-stale">kanske slut?</span>':loc?esc(INV_LOC[it.loc][1]):esc(it.loc==='frys'?'':invShort(it));return `<div class="irow2${old?' old':''}${invStale(it)?' stale':''}"><button type="button" class="ir-main" data-invitem="${it.id}"><span class="ir-dot" style="background:${INV_COL[c||it.cat]?INV_COL[c||it.cat][1]:'#888'}"></span><span class="ir-t">${esc(invName(it.t))}${sub?`<small>${sub}</small>`:''}</span></button>${invStep(it)}</div>`;}
+function invRowHTML(it,c,loc){const sub=invStale(it)?'<span class="ir-stale">kanske slut?</span>':loc?esc(INV_LOC[it.loc][1]):esc(it.loc==='frys'?'':invShort(it));return `<div class="irow2${invStale(it)?' stale':''}"><button type="button" class="ir-main" data-invitem="${it.id}"><span class="ir-dot" style="background:${INV_COL[c||it.cat]?INV_COL[c||it.cat][1]:'#888'}"></span><span class="ir-t">${esc(invName(it.t))}${sub?`<small>${sub}</small>`:''}</span></button>${invStep(it)}</div>`;}
 function invAdjUI(id,dir,rer){const it=home.inv.find(x=>x.id===id);if(!it)return;const idx=home.inv.indexOf(it),copy={...it};invAdj(id,dir);
   if(!home.inv.includes(it)){toastUndo(copy.t+' är slut',()=>{home.inv.splice(Math.min(idx,home.inv.length),0,it);it.q=copy.q;saveHome('inv');rer();});if(copy.cat==='rest')setTimeout(()=>offerPlanRest(copy.t,''),1200);}
   else if(dir<0&&it.cat==='rest')offerPlanRest(it.t,'');

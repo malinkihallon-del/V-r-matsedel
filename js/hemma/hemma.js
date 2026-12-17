@@ -1,5 +1,5 @@
 /* Hemma: startsidan för lagret */
-function hmRow(it){return `<div class="irow2${invStale(it)?' stale':''}"><button type="button" class="ir-main" data-invitem="${it.id}"><span class="ir-dot" style="background:${INV_COL[it.cat]?INV_COL[it.cat][1]:'#888'}"></span><span class="ir-t">${esc(invName(it.t))}${it.p?` <i class="ir-p">${esc(it.p)}</i>`:''}${invIsOld(it)?' <em class="soonb">använd snart</em>':''}${it.rs&&it.rs.length?`<small class="ir-rs">🔖 till ${it.rs.map(r=>DAYS3[(new Date(r.d+'T12:00').getDay()+6)%7].toLowerCase()).join(', ')}</small>`:''}${it.loc!==invTab?`<small>${esc(INV_LOC[it.loc][1])}</small>`:''}</span></button>${invStep(it)}</div>`;}
+function hmRow(it){return `<div class="irow2${invStale(it)?' stale':''}"><button type="button" class="ir-main" data-invitem="${it.id}"><span class="ir-dot" style="background:${INV_COL[it.cat]?INV_COL[it.cat][1]:'#888'}"></span><span class="ir-t">${esc(invName(it.t))}${it.p?` <i class="ir-p">${esc(it.p)}</i>`:''}${it.rs&&it.rs.length?`<small class="ir-rs">🔖 till ${it.rs.map(r=>DAYS3[(new Date(r.d+'T12:00').getDay()+6)%7].toLowerCase()).join(', ')}</small>`:''}${it.loc!==invTab?`<small>${esc(INV_LOC[it.loc][1])}</small>`:''}</span></button>${invStep(it)}</div>`;}
 function renderHemma(v){{const seen=new Set();let ch=false;for(const it of home.inv){if(!it.id||seen.has(it.id)){it.id=uid();ch=true;}seen.add(it.id);}
   let mg='';try{mg=localStorage.getItem('matsedel-inv-mig')||'';}catch(e){}
   if(canWrite&&mg!=='2'){for(const it of home.inv){if(it.q===1&&!it.u){const p=parseInv(it.t);if(p.t!==it.t&&(p.q!==1||p.u)){it.t=p.t;it.q=p.q;it.u=p.u;ch=true;}}
@@ -48,7 +48,7 @@ function invGrp(it){const c=it.cat;if(INV_PTAB[c])return ['protein',INV_PTAB[c]]
 // Grupplistan: en låda per sort med rutor (ikon, namn, mängd). Tryck på en ruta öppnar ett blad med stepper
 const HM_TI={kyckling:'<path d="M14 4c3-1 6 2 5 5-1 2-3 3-5 3l-6 6a2.5 2.5 0 1 1-3-3l-1-1a2.5 2.5 0 1 1 3-3l6-6z"/>',fisk:'<path d="M3 12c3-5 9-6 13-2l5-3v10l-5-3c-4 4-10 3-13-2z"/><circle cx="8" cy="11" r=".6"/>',kott:'<path d="M5 9c1-4 6-5 10-3 4 2 5 6 3 9-2 4-8 4-11 2-3-1-3-5-2-8z"/><circle cx="12" cy="12" r="2"/>',flask:'<path d="M4 15 15 4l5 5L9 20z"/><path d="M8 11l5 5"/>',gron:'<path d="M12 21c-5 0-8-4-8-9 4 0 8 1 8 9zM12 21c5 0 8-4 8-9-4 0-8 1-8 9z"/><path d="M12 21V9"/>',mejeri:'<path d="M3 17 21 8v9H3zM3 17l8-4 10-5"/>',brod:'<path d="M5 11a7 5 0 0 1 14 0v8H5z"/><path d="M9 11v3M13 11v3"/>',gen:'<path d="M5 8h14l-1 12H6zM8 8a4 4 0 0 1 8 0"/>'};
 function hmTI(it){const k=HM_TI[it.cat]?it.cat:it.cat==='farss'?'kott':it.cat==='tillb'||it.cat==='fardig'||it.cat==='rest'?'gen':'gen';const c=INV_COL[it.cat]||INV_COL.ovr;return `<span class="hm-ti" style="background:${c[0]};color:${c[1]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HM_TI[k]}</svg></span>`;}
-function hmTile(it){const c=INV_COL[it.cat]||INV_COL.ovr;const sub=[it.p?esc(it.p):'',invIsOld(it)?'<em class="soonb">använd snart</em>':invStale(it)?'kanske slut?':'',it.rs&&it.rs.length?'till '+it.rs.map(r=>DAYS3[(new Date(r.d+'T12:00').getDay()+6)%7].toLowerCase()).join(', '):''].filter(Boolean).join(' · ');
+function hmTile(it){const c=INV_COL[it.cat]||INV_COL.ovr;const sub=[it.p?esc(it.p):'',invStale(it)?'kanske slut?':'',it.rs&&it.rs.length?'till '+it.rs.map(r=>DAYS3[(new Date(r.d+'T12:00').getDay()+6)%7].toLowerCase()).join(', '):''].filter(Boolean).join(' · ');
   return `<button type="button" class="hm-t${invStale(it)?' stale':''}" data-hmt="${it.id}">${hmTI(it)}<span class="hm-tn">${esc(invName(it.t))}</span><span class="hm-tq" style="background:${c[1]}">${esc(fmtQ0(it))}</span>${sub?`<small>${sub}</small>`:''}</button>`;}
 function hmItemSheet(it,rer){const c=INV_COL[it.cat]||INV_COL.ovr;
   const bg=sheetModal(`<div class="hm-ih">${hmTI(it)}<div><b>${esc(invName(it.t))}</b><small>${esc(INV_CAT[it.cat]||'')} · ${esc(HM_LN[it.loc]||'')}</small></div></div><div class="hm-big">${canWrite?`<span class="ir-st"><button type="button" class="ir-sb" data-iadj="${it.id}" data-dir="-1" aria-label="Minska">−</button><span class="ir-q">${esc(fmtQ0(it))}</span><button type="button" class="ir-sb" data-iadj="${it.id}" data-dir="1" aria-label="Öka">+</button></span>`:`<span class="ir-q">${esc(fmtQ0(it))}</span>`}</div><div class="tagbtns">${canWrite?'<button type="button" class="btn" id="hiGone">Slut</button>':''}<button type="button" class="btn primary" id="hiMore">Mer</button></div>`,'Vara');
@@ -115,7 +115,7 @@ function hmDumpPreview(loc,P,rer){const nm=HM_LN[loc];const had=home.inv.filter(
     hmSetChk(loc);saveHome('inv');bg.remove();hmCat=null;rer();setTimeout(()=>hmDupChain(loc,rer),350);toastUndo(P.length+(P.length===1?' sak':' saker')+' i '+nm,()=>{home.inv=before;saveHome('inv');rer();});};}
 function invShort(it){const n=invAgeDays(it);if(n===null)return '';if(n<=0)return 'idag';if(n===1)return 'igår';const [,m,d]=it.d.split('-').map(Number);return `${d} ${MONS[m-1]}`;}
 function openInvItem(it,rer){const where=k=>INV_LOC[k][1].toLowerCase()+(k==='skafferi'?'et':'en');
-  const bg=sheet(`<input class="iname" id="iiT" value="${esc(it.t)}" aria-label="Namn"><p class="hint" style="margin:2px 0 14px">${esc(invAgeTxt(it)||'')}${invIsOld(it)?' · <b class="oldtxt">använd snart</b>':''}</p>
+  const bg=sheet(`<input class="iname" id="iiT" value="${esc(it.t)}" aria-label="Namn"><p class="hint" style="margin:2px 0 14px">${esc(invAgeTxt(it)||'')}</p>
    <div class="istep"><button class="qb big" id="iiM" aria-label="Minska">−</button><span id="iiQ">${fmtQ0(it)}</span><button class="qb big" id="iiP" aria-label="Öka">+</button></div>
    <p class="ii-sum" id="iiS">${esc(fmtQty(it))}</p>
    ${/^(g|kg|hg|ml|dl|cl|l|liter)$/i.test(it.u||'')&&!it.p?`<div class="ii-fix" id="iiFix">Står som ${esc(fmtQ0(it))} totalt. Är det en förpackning? <button type="button" id="iiPkgs">Ja, 1 förp à ${esc(fmtQ0(it))}</button></div>`:''}
@@ -222,7 +222,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{if(!e.target.matches||!e.target.matches('.hka-s'))return;hmAskQ=e.target.value;e.target.parentElement.querySelector('.hka-cs').innerHTML=hmAskChips();});
 // Varor som legat orörda länge visas dämpade
-function invStale(it){const n=invAgeDays(it);return n!==null&&n>=120&&!invIsOld(it);}
+function invStale(it){const n=invAgeDays(it);return it.loc!=='kyl'&&n!==null&&n>=120;}
 
 // Välj rätt utifrån vad som finns hemma (används från dagkortet)
 function hmPickSheet(onPick){
