@@ -3127,3 +3127,6 @@ header.top h1{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 .da-row .btn,.addbtns button,.edday.compact.open .addbtns button,.wsnav .btn,.ed-tabs button,.invtabs .seg,.segtabs .seg,.on-rs button,.gk-seg button,.idp .idp-tabs button,.rf-qa .chip{min-width:0;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 .wc-wkr .caltitle{flex:0 1 auto!important;flex-wrap:wrap;justify-content:center;white-space:normal}
 .da-row .btn{flex-wrap:wrap;column-gap:5px;padding-left:4px;padding-right:4px;text-align:center}
+
+/* ⋯-menyn får plats på skärmen och går att scrolla, så att Inställningar alltid nås */
+.hdr-menu{box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain}
