@@ -15,6 +15,8 @@ function holPlDishes(h){const seen=new Set(),out=[];for(const m of h.meals)for(c
 function holPlSetDish(h,name,st){const nm=String(name).toLowerCase().trim();for(const m of h.meals)for(const g of m.groups){if(g.k==='g'||g.k==='a')continue;for(const i of g.items)if(String(i.t||'').toLowerCase().trim()===nm){if(st)i.st=st;else delete i.st;}}}
 function holPlDishSt(h,name){const nm=String(name).toLowerCase().trim();for(const m of h.meals)for(const g of m.groups){if(g.k==='g'||g.k==='a')continue;for(const i of g.items)if(String(i.t||'').toLowerCase().trim()===nm)return i.st||0;}return null;}
 function holPlTasks(h){const out=[];for(const m of h.meals)for(const g of m.groups)if(g.k==='g')for(const i of g.items)out.push(i);return out;}
+// Rätter som redan har en uppgift: kopplat recept, eller rubriken är rätten (med eller utan "Förbered")
+function holPlPlanned(h){const out=new Set();for(const i of holPlTasks(h)){if(i.rec)out.add(String(i.rec).toLowerCase().trim());const t=String(i.t||'').toLowerCase().trim();if(t){out.add(t);out.add(t.replace(/^förbered\s+/,''));}}return out;}
 // Nya uppgifter läggs på det tillfälle som infaller först efter dagen, annars det sista (som när gamla förberedelser flyttades över)
 function holPlMealFor(h,iso){const dated=h.meals.filter(m=>m.d).sort((a,b)=>a.d.localeCompare(b.d));if(iso&&dated.length)return dated.find(x=>x.d>=iso)||dated[dated.length-1];return h.meals[0]||null;}
 // Dagarna man kan välja mellan: från idag till sista tillfället (högst tre veckor framåt)
@@ -28,7 +30,7 @@ function holPlPrepHTML(h,W){const t0=isoNow();const all=holPlTasks(h);const by=n
   for(const d of days){const [ti,su]=holPlDay(d.d);const late=d.d&&d.d<t0&&d.items.some(i=>!i.done);
     o+=`<div class="pl-day"><div class="pl-dh"><b>${ti}</b>${su?`<span>${su}</span>`:''}${late?'<em class="pl-late">Försenad</em>':''}</div><div class="pl-card">${d.items.map(i=>`<div class="pl-it${i.done?' d':''}"><button type="button" class="pl-ck${i.done?' on':''}"${W?` data-pltg="${i.id}"`:' disabled'} aria-label="Bocka av ${esc(i.t)}">${i.done?'✓':''}</button>${W?`<button type="button" class="pl-nm" data-pled="${i.id}">${esc(i.t)}</button>`:`<span class="pl-nm">${esc(i.t)}</span>`}${i.rec?holPlRc(i.rec):''}</div>`).join('')}</div></div>`;}
   if(W){o+=`<div class="hl-genw"><button type="button" data-plnew>+ Lägg till uppgift</button></div>`;
-    const used=new Set(all.map(i=>String(i.rec||'').toLowerCase()));const gs=[];
+    const used=holPlPlanned(h);const gs=[];
     for(const m of h.meals){if(m.d&&m.d<t0)continue;const seen=new Set(),ch=[];for(const g of m.groups){if(g.k==='g'||g.k==='a')continue;for(const i of g.items){const k=String(i.t||'').toLowerCase().trim();if(k&&!seen.has(k)&&!used.has(k)){seen.add(k);ch.push(i.t);}}}if(ch.length)gs.push([m,ch]);}
     if(gs.length)o+=`<div class="pl-from"><div class="pl-fh">Förbered från menyn</div><div class="pl-fs">Kommande tillfällen</div>${gs.map(([m,ch])=>`<div class="pl-fg"><div class="pl-lb"><b>${esc(m.t)}</b>${m.d?`<span>${holPlDate(m.d)}</span>`:''}</div><div class="pl-chs">${ch.map(x=>`<button type="button" class="pl-ch pl-chm" data-plmenu="${esc(x)}">+ ${esc(x)}</button>`).join('')}</div></div>`).join('')}</div>`;}
   return o;}
@@ -54,7 +56,7 @@ function holPlTaskPop(h,it,re,pre){pre=pre||{};
   const q=s=>bg.querySelector(s);const t0=isoNow();
   const draw=()=>{q('#pld').innerHTML=['',...holPlDays(h,S.d)].map(d=>{const n=d?isoDiff(d,t0):0;const lb=!d?'Ej planerat':n===0?'Idag':n===1?'Imorgon':holPlDate(d).replace(/ [a-zåäö]+$/,'');return `<button type="button" class="pl-ch${S.d===d?' on':''}" data-d="${d}">${lb}</button>`;}).join('');
 
-    q('#plr').innerHTML=holPlRecChips(h,S);};
+    q('#plr').innerHTML=holPlRecChips(h,S,holPlPlanned(h));};
   draw();q('#plt').addEventListener('input',()=>{S.t=q('#plt').value;draw();});
   bg.addEventListener('click',e=>{const t=e.target;const d=t.closest('[data-d]');if(d){S.d=d.dataset.d;draw();return;}if(t.closest('[data-rall]')){S.all=1;draw();return;}const r=t.closest('[data-r]');if(r){S.rec=r.dataset.r;draw();return;}
     if(t.closest('[data-rfind]')){if(typeof kbPickSheet==='function')kbPickSheet(rc=>{S.rec=rc.t||'';draw();});}});
@@ -120,12 +122,12 @@ function holPlClick(e,h,v){const t=e.target;const re=()=>keepScroll(()=>renderHo
   return false;}
 // Receptval i popuparna: bara rätter som liknar rubriken (tom rubrik eller "Visa alla" ger alla)
 const HOL_PL_STOP=new Set(['med','och','till','från','att','den','det','som']);
-function holPlRecChips(h,S){const t0=isoNow();const ti=String(S.t||'').toLowerCase();const tw=ti.split(/[^a-zåäöé]+/).filter(w=>w.length>=4);
+function holPlRecChips(h,S,skip){const t0=isoNow();const ti=String(S.t||'').toLowerCase();const tw=ti.split(/[^a-zåäöé]+/).filter(w=>w.length>=4);
   const hit=d=>{const dl=d.toLowerCase();return d===S.rec||dl.split(/[^a-zåäöé]+/).some(w=>w.length>=3&&!HOL_PL_STOP.has(w)&&ti.includes(w))||tw.some(w=>dl.includes(w));};
   const filt=!S.all&&ti.trim();const seen=new Set(),gs=[];let hidden=0;
   const add=(lb,d)=>{const k=d.toLowerCase().trim();if(seen.has(k))return;seen.add(k);let g=gs.find(x=>x[0]===lb);if(!g)gs.push(g=[lb,[]]);g[1].push(d);};
   for(const m of h.meals){const past=m.d&&m.d<t0;for(const g of m.groups){if(g.k==='g'||g.k==='a')continue;for(const i of g.items){const d=String(i.t||'');if(!d.trim())continue;
-    if(past&&!S.all){if(!seen.has(d.toLowerCase().trim()))hidden++;continue;}
+    if((past||(skip&&d!==S.rec&&skip.has(d.toLowerCase().trim())))&&!S.all){if(!seen.has(d.toLowerCase().trim()))hidden++;continue;}
     if(filt&&!hit(d)){if(!seen.has(d.toLowerCase().trim()))hidden++;continue;}add(m.t,d);}}}
   if(S.rec&&!seen.has(S.rec.toLowerCase().trim()))add('Valt',S.rec);
   const chip=x=>`<button type="button" class="pl-ch${S.rec===x?' on':''}" data-r="${esc(x)}">${esc(x)}</button>`;
