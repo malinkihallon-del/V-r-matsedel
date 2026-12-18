@@ -68,11 +68,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-kid],[data
 const rpOpen=new Set(),rpExp=new Set();
 function promptSkips(){try{return JSON.parse(localStorage.getItem('matsedel-betyg-skip')||'{}');}catch(e){return {};}}
 function skipPrompt(k){const s=promptSkips();s[k]=1;try{localStorage.setItem('matsedel-betyg-skip',JSON.stringify(s))}catch(e){}}
-function backupPromptHTML(){if(!canWrite)return '';let at='',sn='';try{at=localStorage.getItem('matsedel-bk-at')||'';sn=localStorage.getItem('matsedel-bk-snooze')||'';}catch(e){}
-  const has=overrides.size||home.rec.length||home.rate.length;if(!has)return '';const days=s=>s?Math.floor((today-new Date(s+'T12:00'))/864e5):9999;
-  if(days(at)<14||days(sn)<5)return '';const last=at?(()=>{const [y,m,d]=at.split('-').map(Number);return `${d} ${MONS[m-1]}${y!==today.getFullYear()?' '+y:''}`;})():'';
-  return `<div class="bkrow"><span class="bkr-t">Dags för en säkerhetskopia<small>${last?` · senaste ${last}`:''}</small></span><button class="bkr-go" id="bkNow">Spara</button><button class="bkr-x" id="bkLater" aria-label="Inte nu">✕</button></div>`;}
-function bindBackupPrompt(v){const a=v.querySelector('#bkNow');if(!a)return;a.onclick=exportBackup;v.querySelector('#bkLater').onclick=()=>{try{localStorage.setItem('matsedel-bk-snooze',isoDay())}catch(e){}keepScroll(render);};}
 // mitt eget svar på en viss middag
 const MYR={no:1,ok:2,fav:3};
 function myFb(y,w,d,k,t){return (home.fb||[]).find(f=>!f.n&&omMine(f.u)&&f.y===y&&f.w===w&&f.d===d&&(f.k===k||f.t===t)&&(f.r||f.c))||null;}

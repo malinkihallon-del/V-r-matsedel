@@ -8,7 +8,7 @@ function updateBkDot(){const d=$('#bkDot');if(d)d.hidden=!(canWrite&&bkDue());}
 async function exportBackup(){
   const bilder={};for(const id of [...Recipes.all(),...(home.soon||[]),...(home.fb||[]),...(home.hol||[]).map(h=>({img:h.ph||[]}))].flatMap(r=>r.img||[])){try{if(!imgCache.has(id)&&db){const sn=await db.doc('bilder/'+id).get();const d=sn&&typeof sn.data==='function'?sn.data():sn;if(d&&d.data)imgCache.set(id,d.data);}if(imgCache.has(id))bilder[id]=imgCache.get(id);}catch(e){}}
   const data=JSON.stringify({app:'var-matsedel',v:3,exported:new Date().toISOString(),weeks:allWeeks().map(W=>({y:W.y,w:W.w,m:W.m,n:W.n||{},tag:W.tag||'',f:W.f||{}})),home,settings:bkSettings(),bilder},null,0);
-  const done=()=>{try{localStorage.setItem('matsedel-bk-at',isoDay());localStorage.setItem('matsedel-bk-ts',new Date().toISOString());localStorage.removeItem('matsedel-bk-snooze');}catch(e){}updateBkDot();if(window._bkRefresh)window._bkRefresh();if(route.view==='month'&&!editing)keepScroll(render);};
+  const done=()=>{try{localStorage.setItem('matsedel-bk-at',isoDay());localStorage.setItem('matsedel-bk-ts',new Date().toISOString());}catch(e){}updateBkDot();if(window._bkRefresh)window._bkRefresh();if(route.view==='month'&&!editing)keepScroll(render);};
   const name=`var-matsedel-backup-${isoDay()}.json`;
   try{const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;
     if(dl){await dl.save({filename:name,data});toast('Backupen är sparad');done();return true;}}

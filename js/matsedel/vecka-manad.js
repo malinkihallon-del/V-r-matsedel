@@ -80,7 +80,7 @@ function renderMonth(v){
   if(wk){
     let hn=0;try{hn=+localStorage.getItem('matsedel-qehint')||0;if(hn<6&&canWrite)localStorage.setItem('matsedel-qehint',String(hn+1));}catch(e){}
     if(canWrite&&hn<6)h+=`<p class="hint qehint">Tryck på en dag för att se eller ändra den.</p>`;}
-  h+=onskaCardHTML();h+=backupPromptHTML();
+  h+=onskaCardHTML();
   slideDir='';
   v.innerHTML=h;{const oc=v.querySelector('[data-onska]');if(oc)oc.onclick=()=>{onReset();go('onska');};}
   const rer=()=>keepScroll(()=>renderMonth(v));
@@ -119,7 +119,7 @@ function renderMonth(v){
   v.querySelectorAll('[data-cptoday]').forEach(b=>b.onclick=()=>{calPick=null;setHomeWeek(NOW.y,NOW.w,'');wkSel=(today.getDay()+6)%7;wkSelKey=NOW.y+'-'+NOW.w;route.y=today.getFullYear();route.m=today.getMonth();rer();});
   v.querySelectorAll('[data-pday]').forEach(b=>b.onclick=()=>{const [yy,ww,dd]=b.dataset.pday.split('-').map(Number);openDayEdit(yy,ww,dd,null);});
   v.querySelectorAll('[data-planweek]').forEach(b=>b.onclick=()=>{const [yy,ww]=b.dataset.planweek.split('-').map(Number);startEdit(yy,ww);});
-  bindQE(v);bindInv(v,rer);bindSoon(v,rer);bindRatePrompt(v);bindBackupPrompt(v);
+  bindQE(v);bindInv(v,rer);bindSoon(v,rer);bindRatePrompt(v);
 }
 function renderWeek(v){
   const {y,w}=route;homeWeek={y,w};const th=thuDate(y,w);route={tab:'vecka',view:'month',y:th.getFullYear(),m:th.getMonth()};renderMonth(v);
