@@ -15,8 +15,8 @@ function holPlDishes(h){const seen=new Set(),out=[];for(const m of h.meals)for(c
 function holPlSetDish(h,name,st){const nm=String(name).toLowerCase().trim();for(const m of h.meals)for(const g of m.groups){if(g.k==='g'||g.k==='a')continue;for(const i of g.items)if(String(i.t||'').toLowerCase().trim()===nm){if(st)i.st=st;else delete i.st;}}}
 function holPlDishSt(h,name){const nm=String(name).toLowerCase().trim();for(const m of h.meals)for(const g of m.groups){if(g.k==='g'||g.k==='a')continue;for(const i of g.items)if(String(i.t||'').toLowerCase().trim()===nm)return i.st||0;}return null;}
 function holPlTasks(h){const out=[];for(const m of h.meals)for(const g of m.groups)if(g.k==='g')for(const i of g.items)out.push(i);return out;}
-// Rätter som redan har en uppgift: kopplat recept, eller rubriken är rätten (med eller utan "Förbered")
-function holPlPlanned(h){const out=new Set();for(const i of holPlTasks(h)){if(i.rec)out.add(String(i.rec).toLowerCase().trim());const t=String(i.t||'').toLowerCase().trim();if(t){out.add(t);out.add(t.replace(/^förbered\s+/,''));}}return out;}
+// Rätter som inte ska föreslås: klara i menyn, eller redan har en uppgift (kopplat recept, eller rubriken är rätten med eller utan "Förbered")
+function holPlPlanned(h){const out=new Set();for(const i of holPlTasks(h)){if(i.rec)out.add(String(i.rec).toLowerCase().trim());const t=String(i.t||'').toLowerCase().trim();if(t){out.add(t);out.add(t.replace(/^förbered\s+/,''));}}for(const m of h.meals)for(const g of m.groups){if(g.k==='g'||g.k==='a')continue;for(const i of g.items)if((i.st||0)>=2)out.add(String(i.t||'').toLowerCase().trim());}return out;}
 // Nya uppgifter läggs på det tillfälle som infaller först efter dagen, annars det sista (som när gamla förberedelser flyttades över)
 function holPlMealFor(h,iso){const dated=h.meals.filter(m=>m.d).sort((a,b)=>a.d.localeCompare(b.d));if(iso&&dated.length)return dated.find(x=>x.d>=iso)||dated[dated.length-1];return h.meals[0]||null;}
 // Dagarna man kan välja mellan: från idag till sista tillfället (högst tre veckor framåt)
