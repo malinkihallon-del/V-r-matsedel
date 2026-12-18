@@ -123,7 +123,6 @@ function quickEdit(el,y,w,d){
    sb.onclick=()=>{sug.hidden=true;openSuggest(d,null,{y,w,ctx:sctx,after:bg.querySelector('.qetools'),onPick:(name,c,sid)=>{use(name,sid?home.soon.find(z=>z.id===sid):null);try{inp.focus();}catch(e){}}});};}
 }
 
-function cap1(s){s=s.trim();return s.charAt(0).toUpperCase()+s.slice(1);}
 const SA_KNOWN=/^(bea|béa|bearnaise|béarnaise|bearnaisesås|vitlökssås|currysås|curry ?sås|gräddsås|äggsås|tzatziki|tsatsiki|aioli|pepparsås|rödvinssås|hollandaise|hollandaisesås|sweet ?chili(sås)?|majonnäs|majo|mayo|dressing|salsa|guacamole|guaca|raita|chimichurri|brunsås|svampsås|gravy|ketchup|senap|kantarellsås|ostsås|bbq-?sås|teriyakisås|jordnötssås|sataysås|pesto|remoulad|remouladsås|dillsås|smörsås|citronsås|vitvinssås|skysås|sky|hoisinsås|tacosås|chilimajo|srirachamajo|gräddfil|creme fraiche|crème fraiche|smält smör|skirat smör|brynt smör)$/i;
 const TB_RX=/(potatis|mos$|pommes|gratäng|klyftor|wedges|frites|rösti|^ris$|ris$|jasminris|basmati|pasta|spaghetti|penne|tagliatelle|fusilli|nudlar|^bröd$|bröd$|baguette|naan|pita|tortilla|bulgur|couscous|quinoa|polenta|bao|tacoskal|makaroner|gnocchi)/i;
 const GR_RX=/(morot|morötter|broccoli|sallad|haricot|ärtor|sockerärt|sugar ?snap|majs|rotfrukt|grönsak|sparris|blomkål|brysselkål|spenat|zucchini|squash|tomat|gurka|paprika|svamp|champinjon|kantarell|kål$|vitkål|rödkål|grönkål|bönor|edamame|pak ?choi|pumpa|rödbet|palsternack|avokado|slaw|selleri|fänkål|aubergine|lök|primör|coleslaw|wokgrönsak)/i;

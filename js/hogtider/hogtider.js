@@ -1092,7 +1092,20 @@ function holImportSheet(fromNew,tid){const y=today.getFullYear();
 // Helbildssidan (body.hh) och Inköp utan stor header (body.lv)
 // Fliken Högtider öppnar den högtid som har något inom sex veckor (julen ligger kvar till och med annandagen). Födelsedagar räknas inte
 function holTabHash(){try{const t=isoNow();let best=null,bd='';for(const h of home.hol||[]){if(h.bd||!holReal(h))continue;const D=[h.dt,...h.meals.map(m=>m.d)];if(h.ic==='🎄')D.push(h.y+'-12-24',h.y+'-12-26');const d=D.filter(x=>x&&x>=t).sort()[0];if(d&&isoDiff(d,t)<=42&&(!bd||d<bd)){best=h;bd=d;}}return best?'hogtid-'+best.id:'hogtid';}catch(e){return 'hogtid';}}
-{const _r0=render0;render0=function(){const r=_r0.apply(this,arguments);try{document.body.classList.toggle('hh',!!document.querySelector('#view .hh-hero'));{const H=route&&route.view==='hogtid'&&route.id&&route.sub!=='i'?holById(route.id):null;document.body.classList.toggle('hall',!!H&&!H.bd&&document.body.classList.contains('hh'));const b=$('#backBtn');if(b)b.setAttribute('aria-label',document.body.classList.contains('hall')?'Alla högtider':'Tillbaka');}if(route&&route.view==='hogtid')document.body.classList.toggle('lv',route.sub==='i'&&!!route.id);}catch(e){}return r;};}
+AFTER_VIEW.push(()=>{try{document.body.classList.toggle('hh',!!document.querySelector('#view .hh-hero'));{const H=route&&route.view==='hogtid'&&route.id&&route.sub!=='i'?holById(route.id):null;document.body.classList.toggle('hall',!!H&&!H.bd&&document.body.classList.contains('hh'));const b=$('#backBtn');if(b)b.setAttribute('aria-label',document.body.classList.contains('hall')?'Alla högtider':'Tillbaka');}if(route&&route.view==='hogtid')document.body.classList.toggle('lv',route.sub==='i'&&!!route.id);}catch(e){}});
 // På högtidssidan är bakåtknappen ”Alla högtider”. Annars: tillbaka från Klappar/Presenter går till högtidens meny, inte till högtidslistan
 document.addEventListener('click',e=>{try{if(!e.target.closest('#backBtn'))return;if(document.body.classList.contains('hall')&&!editing){e.preventDefault();e.stopImmediatePropagation();go('hogtid');return;}if(!route||route.view!=='hogtid'||!route.id||holTab!=='gifts')return;const h=holById(route.id);if(!h||!holTabs(h).f)return;e.preventDefault();e.stopImmediatePropagation();holTab='food';window.scrollTo(0,0);renderHogtid($('#view'));}catch(err){}},true);
 {const _ub=updateBack;updateBack=function(){const r=_ub.apply(this,arguments);try{if(document.body.classList.contains('hh')&&!editing){const b=$('#backBtn');if(b)b.hidden=false;}}catch(e){}return r;};}
+
+/* Inköpsknappen nere till höger på högtidsöversikten (window._holSb fylls när översikten ritas) */
+function evShop(){const sb=window._holSb||[];const re=()=>{const v=$('#view');if(v&&route.view==='hogtid'&&!route.id)renderHogtiderList(v);};
+  if(sb.length===1){holShopSheet(sb[0].inst.id,'',re);return;}
+  const b2=sheet(`<h2>🛒 Inköpslistor</h2><div style="display:flex;flex-direction:column;gap:8px">${sb.map(o=>`<button type="button" class="btn hl-shopbtn" data-hs="${o.inst.id}">🛒 ${esc(o.inst.t)}${o.n?' · '+o.n+' kvar':''}</button>`).join('')}</div><div class="tagbtns"><button class="btn" data-close>Stäng</button></div>`,'Inköpslistor');
+  b2.querySelectorAll('[data-hs]').forEach(b=>b.onclick=()=>{b2.remove();holShopSheet(b.dataset.hs,'',re);});}
+function evFab(){let W=document.getElementById('evWrap');
+  const sb=(!editing&&route.view==='hogtid'&&!route.id&&window._holSb)||[];
+  if(!sb.length){if(W)W.hidden=true;return;}
+  if(!W){W=document.createElement('div');W.id='evWrap';W.innerHTML='<button type="button" id="evCart" class="ev-cart"></button>';document.body.appendChild(W);W.firstChild.onclick=evShop;}
+  W.hidden=false;const k=W.firstChild,n=sb.reduce((a,o)=>a+o.n,0);
+  k.innerHTML=`🛒${n?`<b>${n}</b>`:''}`;k.setAttribute('aria-label','Inköpslista'+(n?', '+n+' kvar':''));}
+AFTER_RENDER.push(evFab);

@@ -2,7 +2,7 @@
 function arkTabs(){return `<div class="segtabs" id="arkTabs"><button class="seg${arkMode==='stat'?' on':''}" data-am="stat">Statistik</button><button class="seg${arkMode==='minn'?' on':''}" data-am="minn">Arkiv</button></div>`;}
 function arkWireTabs(v){v.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>{arkMode=b.dataset.am;arkRestore=null;renderArkiv(v);window.scrollTo(0,0);});}
 function renderStat(v,years){
-  const Y=arkivYear,all=statAll;const cap=s=>s[0].toUpperCase()+s.slice(1);
+  const Y=arkivYear,all=statAll;const cap=cap1;
   let h=arkTabs()+`<div class="yearbar">${years.map(y=>`<button class="ychip${!all&&y===Y?' on':''}" data-syear="${y}">${y}</button>`).join('')}<button class="ychip${all?' on':''}" data-syear="all">Alla år</button></div>`;
   const ym=allMeals().filter(x=>x.s==='m'&&(all||x.y===Y)&&!isOuting(x));
   if(!ym.length){h+='<div class="card muted small">Inga middagar sparade för det här året än.</div>';}
@@ -77,7 +77,7 @@ function renderArkiv(v){
   if(searchQ.trim()&&v.id!=='onArk')arkMode='minn';
   const emb=v.id==='onArk';if(!emb)hdrMenu(canWrite?[(()=>{const n=betygPending().length;return n?{t:'Betygsätt gamla rätter ('+n+')',fn:()=>go('betyg')}:null;})()]:[]);
   if(arkMode==='stat'&&v.id!=='onArk'){setHeader('Statistik',(years.length?`${ws.length} veckor sedan ${years[years.length-1]}`:'Inga veckor än'));renderStat(v,years);return;}
-  const Y=arkivYear;const cap=s=>s[0].toUpperCase()+s.slice(1);
+  const Y=arkivYear;const cap=cap1;
   const ym=allMeals().filter(x=>x.y===Y&&x.s==='m');const yw=ws.filter(o=>o.y===Y&&o.m.some(x=>x[1]==='m'));
   if(!emb)setHeader('Arkiv',(years.length?`${ws.length} veckor sedan ${years[years.length-1]}`:'Inga veckor än'));
   const yb=`<div class="yearbar">${years.map(y=>`<button class="ychip${y===Y?' on':''}" data-year="${y}">${y}</button>`).join('')}</div>`;
@@ -196,7 +196,7 @@ function weekPop(w,bg){
   bg.querySelector('#pwsel').onchange=e=>go2(+e.target.value);
   popWire(bg);}
 function monthPop(Y,m,bg){
-  const cap=x=>x[0].toUpperCase()+x.slice(1);const ys=[...new Set(allWeeks().map(o=>o.y))].sort((a,b)=>a-b);
+  const cap=cap1;const ys=[...new Set(allWeeks().map(o=>o.y))].sort((a,b)=>a-b);
   const ws=[];for(let w=1;w<=weeksInYear(Y);w++)if(weekMonth(Y,w)===m)ws.push(w);
   const step=d=>{let mm=m+d,yy=Y;if(mm<0){mm=11;yy--;}if(mm>11){mm=0;yy++;}if(yy<ys[0]||yy>ys[ys.length-1])return;monthPop(yy,mm,bg);};
   const html=popHead(`<select id="pmsel" aria-label="Välj månad">${MON.map((n,i)=>`<option value="${i}"${i===m?' selected':''}>${cap(n)}</option>`).join('')}</select><select id="pysel" aria-label="Välj år">${[...ys].reverse().map(y=>`<option value="${y}"${y===Y?' selected':''}>${y}</option>`).join('')}</select>`)+
@@ -207,7 +207,7 @@ function monthPop(Y,m,bg){
   popWire(bg);}
 function dateRows(mm,dd){const rows=[];for(const o of allWeeks()){for(let d=0;d<7;d++){const dt=addDays(isoMonday(o.y,o.w),d);if(dt.getUTCMonth()!==mm-1||dt.getUTCDate()!==dd)continue;const ms=o.m.filter(x=>x[0]===d&&x[1]==='m');if(ms.length)rows.push({y:dt.getUTCFullYear(),w:o.w,d,ms,o});}}return rows.sort((a,b)=>b.y-a.y);}
 function datePop(mm,dd,bg){
-  const cap=x=>x[0].toUpperCase()+x.slice(1);const dim=[31,29,31,30,31,30,31,31,30,31,30,31][mm-1];if(dd>dim)dd=dim;
+  const cap=cap1;const dim=[31,29,31,30,31,30,31,31,30,31,30,31][mm-1];if(dd>dim)dd=dim;
   const rows=dateRows(mm,dd);
   const html=popHead(`<button data-pd="-1" aria-label="Föregående dag">‹</button><select id="pdd" aria-label="Dag">${[...Array(dim)].map((_,i)=>`<option value="${i+1}"${i+1===dd?' selected':''}>${i+1}</option>`).join('')}</select><select id="pdm" aria-label="Månad">${MON.map((n,i)=>`<option value="${i+1}"${i+1===mm?' selected':''}>${cap(n)}</option>`).join('')}</select><button data-pd="1" aria-label="Nästa dag">›</button>`)+
   (rows.length?`<div class="popcols">${rows.map(r=>{const f=festFor(r.o.y,r.w,r.d,r.o);return `<div class="popyr"><button class="py" data-go="v-${r.o.y}-${r.w}" data-hd="${r.d}"><b>${r.y}</b><span>${DAYN[r.d].toLowerCase()} · v. ${r.w} ›</span></button><div class="pr"><span>${festLbl(f)}${r.ms.map(x=>canWrite?`<button class="pdish" data-pdish="${esc(x[2])}" data-c="${x[3]||''}">${mealHTML(x)}</button>`:mealHTML(x)).join(' / ')}</span></div></div>`;}).join('')}</div>`:'<p class="muted" style="text-align:center;padding:20px 0">Ingen matsedel för det datumet i arkivet.</p>');
@@ -241,7 +241,7 @@ function drawSok(){
     const w=+m[1];const ws=allWeeks().filter(o=>o.w===w&&o.m.length);
     let h=`<p class="hint">Vecka ${w} · ${ws.length} år med matsedel</p>`;
     for(const o of ws){
-      h+=`<div class="card yearblock"><div class="yh"><h3>${o.y} ${o.tag?tagBadge(o.tag,true):''}</h3><span class="muted small">${fmtRange(o.y,o.w)}</span></div><div class="ywk">`;
+      h+=`<div class="card yearblock"><div class="yh"><h3>${o.y} </h3><span class="muted small">${fmtRange(o.y,o.w)}</span></div><div class="ywk">`;
       for(let d=0;d<7;d++){const ms=o.m.filter(x=>x[0]===d&&x[1]==='m');const f=festFor(o.y,o.w,d,o);
         h+=`<div class="ywr"><span class="dn">${DAYS3[d]}</span><span class="ywt">${festLbl(f)}${ms.length?ms.map(x=>canWrite?`<button class="pdish" data-dact="${esc(x[2])}" data-c="${x[3]||''}">${mealHTML(x)}</button>`:mealHTML(x)).join(' / '):(f?'':'<span class="muted">–</span>')}</span></div>`;}
       h+=`</div></div>`;

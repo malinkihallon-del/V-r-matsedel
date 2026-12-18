@@ -1,5 +1,6 @@
 /* Idéer och förslag */
-function weekAge(x){return (NOW.y*53+NOW.w)-(x.y*53+x.w);}
+// hela veckor från v. x.w år x.y till nu, räknat på veckornas måndagar (håller även år med 53 veckor)
+function weekAge(x){return Math.round((isoMonday(NOW.y,NOW.w)-isoMonday(x.y,x.w))/6048e5);}
 function ideaCatOK(x){return !ideaCat.length||ideaCat.some(c=>c==='hemma'?!!invMatch(x.t):x.c===c);}
 function ideaFiltered(){
   const rxs=ideaIng.map(n=>(ING.find(i=>i[0]===n)||[])[1]).filter(Boolean);const words=ideaText.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -46,7 +47,7 @@ function renderIdeer0(v){
   setHeader('Inspiration','Hitta något gott när idéerna tar slut');
   const meals=allMeals().filter(x=>x.s==='m');
   const anyF=ideaCat.length||ideaKok.length||ideaIng.length||ideaText.trim();
-  let h=planTarget?'':rkSegHTML('ideer');
+  let h='';
   h+=planTarget?`<div class="ptbanner"><span>Väljer middag till ${DAYN[planTarget.d].toLowerCase()} v. ${planTarget.w}</span><button id="ptX">Avbryt</button></div>`:'';
   const fOpen=anyF||ifOpen;
   h+=`<div class="ifilter"><div class="ifrow"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m21 21-6-6"/></svg><input id="iq" type="search" placeholder="${ideaPh()}" value="${esc(ideaText)}"></div><button type="button" class="ifwish" data-wishpop aria-label="Önskelistan${home.soon.length?', '+home.soon.length+' idéer':''}" title="Önskelistan">💭${home.soon.length?`<b>${home.soon.length}</b>`:''}</button><button type="button" class="fbtn ifbtn${anyF?' on':''}" id="fOpen" aria-expanded="${fOpen?'true':'false'}">Filter ${anyF?'<b class="ifn">'+(ideaCat.length+ideaKok.length+ideaIng.length)+'</b> ':''}<i class="ifa">${fOpen?'▴':'▾'}</i></button></div>${anyF?'<div class="ifclr"><button class="btn small" id="clearF">Rensa ✕</button></div>':''}

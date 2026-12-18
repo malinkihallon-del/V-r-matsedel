@@ -168,10 +168,10 @@ function lkHdrList(l,rer){if(!canWrite){hdrMenu([]);return;}
   if(l.kind==='laxa'&&l.hw&&(l.hw.p||l.hw.s||l.hw.q))it.push({t:'Ny vecka',fn:()=>lkHwNewWeek(l,rer)});
   if(l.kind==='hand'&&lkSkTab==='l'){const X=lkLaxa();if(X&&X.hw&&(X.hw.p||X.hw.s||X.hw.q))it.push({t:'Ny vecka',fn:()=>lkHwNewWeek(X,rer)});}
   else if(l.kind==='hand'){const td=lkTd();const old=(l.ev||[]).filter(e=>e.d&&e.d<td);if(old.length)it.push({t:`Rensa gamla händelser (${old.length})`,fn:()=>{l.ev=l.ev.filter(e=>!old.some(o=>o.id===e.id));saveHome('lists');rer();toastUndo(old.length+' rensade',()=>{l.ev.push(...old);saveHome('lists');rer();});}});}
-  if(!todo)it.push('-',{t:l.kind==='note'?'Ta bort anteckningen':'Ta bort lista',danger:1,fn:()=>lkDelListSheet(l)});
+  if(!todo)it.push('-',{t:l.kind==='note'?'Ta bort anteckningen':'Ta bort listan',danger:1,fn:()=>lkDelListSheet(l)});
   hdrMenu(it);}
 function lkDelListSheet(l){const n=(l.items||[]).filter(i=>!i.hd).length;const X=l.kind==='hand'?lkLaxa():null;
-  const bg=sheet(`<h2>Ta bort ${l.kind==='note'?'anteckningen':'listan'}?</h2><p style="margin:0 0 12px"><b>${esc(l.t)}</b>${X?' och läxorna med all information försvinner.':l.kind?' och all information i den försvinner.':n?` och ${n} ${n===1?'punkt':'punkter'} försvinner.`:' är tom.'}</p><div class="tagbtns"><button class="btn danger" id="lkYes">Ta bort</button><button class="btn" data-close>Avbryt</button></div>`,'Ta bort lista');
+  const bg=sheet(`<h2>Ta bort ${l.kind==='note'?'anteckningen':'listan'}?</h2><p style="margin:0 0 12px"><b>${esc(l.t)}</b>${X?' och läxorna med all information försvinner.':l.kind?' och all information i den försvinner.':n?` och ${n} ${n===1?'punkt':'punkter'} försvinner.`:' är tom.'}</p><div class="tagbtns"><button class="btn danger" id="lkYes">Ta bort</button><button class="btn" data-close>Avbryt</button></div>`,'Ta bort listan');
   bg.querySelector('#lkYes').onclick=()=>{const before=JSON.stringify(home.lists);const set=[l,...(X?[X]:[])];const T=lkTodoList();
     home.lists=home.lists.filter(x=>!set.includes(x));if(T)T.items=T.items.filter(i=>!set.some(z=>z.id===i.ln));saveHome('lists');bg.remove();go('listor');
     toastUndo((l.kind==='note'?'Anteckningen':'Listan')+' borttagen',()=>{home.lists=cleanHome({lists:JSON.parse(before)}).lists;saveHome('lists');if(route.view==='listor')render0();});};}

@@ -1,6 +1,6 @@
 /* Start av appen (läses in sist av app-filerna) */
-/* ⋯ på alla vyer: de som inte själva anropat hdrMenu() får en meny med bara Inställningar (receptvyn har egen i rattsida.js). Ligger sist så den körs efter övriga render0-omslag. */
-{const _r0=render0;render0=function(){const r=_r0.apply(this,arguments);try{if(hdrItems===null&&!document.body.classList.contains("rp")&&typeof hdrMenu==="function")hdrMenu([]);}catch(e){}return r;};}
+/* ⋯ på alla vyer: de som inte själva anropat hdrMenu() får en meny med bara Inställningar (receptvyn har egen i rattsida.js). Ligger sist i AFTER_VIEW, så att den körs efter de övriga stegen. */
+AFTER_VIEW.push(()=>{if(hdrItems===null&&!document.body.classList.contains("rp"))hdrMenu([]);});
 async function loadArchive(){
   try{const data=window.ARKIV;
     for(const W of data){W.m=W.m.map(x=>[x[0],x[1],normT(x[2]),x[3],x[4]||'',x[5]||'']);archive.set(key(W.y,W.w),W);}
@@ -46,32 +46,10 @@ async function initDb(){
 }
 loadMirror();loadArchive();initDb();
 
-(function(){const _r=render;
-function evShop(){const sb=window._holSb||[];const re=()=>{const v=$('#view');if(v&&route.view==='hogtid'&&!route.id)renderHogtiderList(v);};
-  if(sb.length===1){holShopSheet(sb[0].inst.id,'',re);return;}
-  const b2=sheet(`<h2>🛒 Inköpslistor</h2><div style="display:flex;flex-direction:column;gap:8px">${sb.map(o=>`<button type="button" class="btn hl-shopbtn" data-hs="${o.inst.id}">🛒 ${esc(o.inst.t)}${o.n?' · '+o.n+' kvar':''}</button>`).join('')}</div><div class="tagbtns"><button class="btn" data-close>Stäng</button></div>`,'Inköpslistor');
-  b2.querySelectorAll('[data-hs]').forEach(b=>b.onclick=()=>{b2.remove();holShopSheet(b.dataset.hs,'',re);});}
-function evFab(){let W=document.getElementById('evWrap'),b=document.getElementById('evFab'),k=document.getElementById('evCart');
-  const off=()=>{if(W)W.hidden=true;document.body.classList.remove('ev-hol');};
-  try{if(typeof home==='undefined'||editing){off();return;}const onHol=route.view==='hogtid'&&route.id&&route.id!=='kbd';
-    let best=null;if(home.hol&&home.hol.length)for(const c of holCatList()){const f=c.L[0];if(!c.nd)continue;const n=isoDiff(c.nd,isoNow());const win=f.ic==='🎄'?61:31;if(n>=0&&n<=win&&(!best||n<best.n))best={c,n,f};}
-    const sb=(route.view==='hogtid'&&!route.id&&window._holSb)||[];
-    if(onHol&&best){const H=holById(route.id);const ty=holTarget(best.c.L);if(H&&best.c.L.includes(H)&&(H.y===ty||!holReal(best.c.L.find(x=>x.y===ty))))best=null;}if(onHol&&!best){off();return;}
-    if(!sb.length){off();return;}
-    if(!W){W=document.createElement('div');W.id='evWrap';W.innerHTML='<button type="button" id="evCart" class="ev-cart"></button><span class="ev-sep" aria-hidden="true"></span><button type="button" id="evFab" class="hl-fab sm"></button>';document.body.appendChild(W);
-      b=W.querySelector('#evFab');k=W.querySelector('#evCart');
-      b.onclick=()=>{const x=b._c;if(x){holStartClosed=true;holOccH='';holOpenCat(x);}};k.onclick=evShop;}
-    W.hidden=false;
-    if(best&&route.view==='hogtid'&&!route.id&&sb.length)best=null;
-    if(false&&best){b.hidden=false;b._c=best.c.L;b.textContent=best.f.ic||'🎄';b.setAttribute('aria-label',holCatName(best.f,best.c.L)+' · '+(best.n===0?'idag':'om '+best.n+' dagar')+'. Öppna planeringen');b.title=b.getAttribute('aria-label');}else b.hidden=true;
-    const nAll=sb.reduce((a,o)=>a+o.n,0);
-    if(sb.length){k.hidden=false;k.innerHTML=`🛒${nAll?`<b>${nAll}</b>`:''}`;k.setAttribute('aria-label','Inköpslista'+(nAll?', '+nAll+' kvar':''));}else k.hidden=true;
-    document.body.classList.toggle('ev-hol',!!onHol);W.classList.toggle('pill',!!(sb.length&&best));W.classList.toggle('solo-cart',!!(sb.length&&!best));
-  }catch(e){off();}}
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-hd]');if(c){const m=(c.dataset.go||'').match(/^v-(\d+)-(\d+)$/);if(m){window.hlDay={y:+m[1],w:+m[2],d:+c.dataset.hd,t:Date.now()};if(c.dataset.hk){try{const mk=chipMarks();mk[c.dataset.hk]=m[1]+'-'+m[2]+'-'+c.dataset.hd;localStorage.setItem('matsedel-chipmark',JSON.stringify(mk));}catch(e){}}}}},true);
 function dayPing(){const H=window.hlDay;if(!H)return;if(Date.now()-H.t>4000){window.hlDay=null;return;}
   const el=document.querySelector(`[data-pday="${H.y}-${H.w}-${H.d}"],[data-qe="${H.y}-${H.w}-${H.d}"]`);const row=el&&el.closest('.wc-row,.m4r,.tdaybox,.tdl');if(!row)return;window.hlDay=null;
   try{row.scrollIntoView({block:'center'});}catch(e){}row.classList.add('daymark');
   const t0=Date.now();const off=()=>{document.querySelectorAll('.daymark').forEach(r=>r.classList.remove('daymark'));['pointerdown','keydown','wheel','touchmove'].forEach(ev=>document.removeEventListener(ev,h,true));};
   const h=e=>{if(Date.now()-t0<900)return;off();};['pointerdown','keydown','wheel','touchmove'].forEach(ev=>document.addEventListener(ev,h,true));}
-render=function(){const r=_r.apply(this,arguments);evFab();dayPing();return r;};})();
+AFTER_RENDER.push(dayPing);

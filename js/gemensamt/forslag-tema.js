@@ -59,7 +59,7 @@ const stRow=(ic,t,s,a)=>`<button type="button" class="st-row" ${a}><span class="
 const stBack=t=>`<h2 class="st-h2"><button type="button" class="st-back" data-stback aria-label="Tillbaka till Inställningar">‹</button>${t}</h2>`;
 function stBind(bg){bg.addEventListener('click',e=>{if(e.target.closest('[data-stback]')){bg.remove();openTheme();}});}
 function themeLabel(){if(themePref==='auto')return 'Följer årstiden';const x=Object.values(VARIANTS).flat().find(v=>v[0]===document.body.dataset.theme);return x?x[1].replace(/ \(.*\)$/,'')+' · valt av dig':'Valt av dig';}
-function bkSub(){const w=bkWhen(bkTs());return w==='Ingen backup än'?w:'Senast '+w;}
+function bkSub(){const w=bkWhen(bkTs());return w==='Ingen säkerhetskopia än'?w:'Senast '+w;}
 function openTheme(){
   const bg=sheet(`<h2>Inställningar</h2>
   <div class="st-g">Utseende</div><div class="st-list">${stRow('🎨','Tema',esc(themeLabel()),'data-st="tema"')}</div>
@@ -87,7 +87,7 @@ function openVemPage(){
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();if(g.hasAttribute('data-rep'))goReplace(g.dataset.go);else go(g.dataset.go);}});
 document.querySelectorAll('.tabbar button').forEach(b=>b.onclick=()=>{histDrop();editing=null;document.querySelectorAll('.sheetbg').forEach(x=>{x._popped=true;x.remove();});if(b.dataset.tab==='vecka'){try{calMode='v';homeWeek={...NOW};wkSel=(today.getDay()+6)%7;wkSelKey=NOW.y+'-'+NOW.w;calPick=null;}catch(e){}}go(b.dataset.tab==='hogtid'&&typeof holTabHash==='function'?holTabHash():b.dataset.tab);});
 $('#backBtn').onclick=back;
-$('#bkBtn').onclick=openTheme;setTimeout(updateBkDot,1500);setInterval(updateBkDot,60000);
+setTimeout(updateBkDot,1500);setInterval(updateBkDot,60000);
 window.addEventListener('hashchange',parseHash);
 applyTheme();
 

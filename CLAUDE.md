@@ -27,12 +27,13 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 | `bilder/hemma/` | Utklippta varuikoner till hyllorna (`namn.png`), kopplas i `HM_IC` |
 | `bilder/hogtid/` | Samma högtidsbilder i större format (`nyckel.jpg`) till helbildskortet |
 | **`js/gemensamt/`** | |
+| `dagval.js` | Raden där man väljer dag |
 | `ikoner.js` | Linjeikoner som ersätter emojis i gränssnittet (läses in före `grund.js`) |
-| `grund.js` | Datum, receptregister (`Recipes`), rättnamn och kopplingar, teman och dekorationer |
+| `grund.js` | Datum (`today`/`NOW`, enda källan för "idag"), listorna `AFTER_VIEW`/`AFTER_RENDER`, receptregister (`Recipes`), rättnamn och kopplingar, teman och dekorationer |
 | `lagring.js` | Sparning (localStorage och IndexedDB), datakontroll, ark/rutor, helgdagar, familjesynk mot Firebase |
 | `start.js` | Start av appen och databasen |
 | `hdrmeny.js` | ⋯-menyn i sidhuvudet (`hdrMenu(items)`), se Rubrikmeny nedan |
-| `sakerhetskopia.js` | Backup och återställning |
+| `sakerhetskopia.js` | Säkerhetskopia och återställning |
 | `forslag-tema.js` | Förslag, svepning (`onSwipe`), temaval |
 | `effekter.js` | Små effekter |
 | **`js/matsedel/`** | |
@@ -41,9 +42,10 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 | `planeringshjalp.js` | Knappen Hjälp mig planera: val, sökning och förslag |
 | `snabbredigering.js` | Snabbredigering av en middag |
 | `onskelista-planering.js` | Önskelista och planeringsval |
+| `onska-middag.js` | Sidan Önska middag |
 | `sondag-omdomen.js`, `forberedelser.js`, `statistik-arkiv.js` | Omdömen, förberedelser, statistik och arkiv |
-| **`js/kokbok/`** | `kokbok.js` (listan), `sasong.js` (säsongsmat: gissning, pill och genomgång), `rattsida.js`, `receptkort.js` (även bilduppladdning), `omdomen.js` (gemensamt lager för betyg och kommentarer), `receptformular.js`, `receptimport.js`, `laga-mat.js`, `ideer.js` |
-| **`js/hemma/`** | `hemma.js`, `lager.js`, `hyllor.js` (skåpvyn med hyllor: ikontabellen `HM_IC`, nyckelorden `HM_AL`, hyllorna `HM_SH`) |
+| **`js/kokbok/`** | `kokbok.js` (listan), `sasong.js` (säsongsmat: gissning, pill och genomgång), `rattsida.js`, `receptkort.js` (även bilduppladdning), `omdomen.js` (gemensamt lager för betyg och kommentarer), `receptformular.js`, `receptimport.js`, `laga-mat.js`, `ideer.js`, `matt.js` (måttomvandling), `pa-gang.js` |
+| **`js/hemma/`** | `hemma.js`, `lager.js`, `hyllor.js` (skåpvyn med hyllor: ikontabellen `HM_IC`, nyckelorden `HM_AL`, hyllorna `HM_SH`), `korg.js` (matkorgen) |
 | **`js/listor/`** | `listor.js`, `anteckningar.js` |
 | **`js/hogtider/`** | `hogtider.js` (innehåller även inbyggda ikoner, så vissa rader är enormt långa), `planering.js` (fliken Planering: Förbereda med uppgifter per dag i tillfällenas "Att göra"-grupper, Tidsplan i `meal.plan` med middagstid `meal.dn`, receptpopup med avbockning sparad i `h.rt`; popuper med `holPop` i hogtider.js) |
 

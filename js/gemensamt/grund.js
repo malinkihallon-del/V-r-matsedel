@@ -266,6 +266,8 @@ function allMeals(){
       for(const g of (m.groups||[])){if(g.k!=='m'&&g.k!=='b')continue;for(const i of (g.items||[])){const t=String(i.t||'').trim();if(!t)continue;const key=iw.y+'-'+iw.w+'-'+d+'|'+famOf(t).key;if(seen.has(key))continue;seen.add(key);out.push({y:iw.y,w:iw.w,d,s:'m',t,c:'',nt:'',tb:[],sa:[],gr:[],k:guessKok(t),hol:1,hn:String(m.t||'').slice(0,40),hi:h.ic||'🎄'});}}}}}catch(e){}
   return cache=out;
 }
+// stor första bokstav
+function cap1(s){s=s.trim();return s.charAt(0).toUpperCase()+s.slice(1);}
 /* Den enda källan för "idag": today (kl 12, så att sommartid inte flyttar datum) och NOW. Allt annat räknar härifrån. */
 const noonToday=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate(),12);};
 let today=noonToday();let NOW=isoWeek(today);
@@ -401,8 +403,12 @@ function parseHash(){
   if(route.tab!=='ideer'&&route.view!=='ratt')planTarget=null;
   editing=null;render();window.scrollTo(0,pendingScroll||0);pendingScroll=null;updateBack();
 }
-function render(){try{applyTheme();}catch(e){}document.querySelectorAll('.tapfx,.sheetbg-g').forEach(x=>x.remove());const sy=window.scrollY;const r=render0();if(window.scrollY!==sy)window.scrollTo(0,sy);return r;}
-function render0(){
+function render(){try{applyTheme();}catch(e){}document.querySelectorAll('.tapfx,.sheetbg-g').forEach(x=>x.remove());const sy=window.scrollY;const r=render0();if(window.scrollY!==sy)window.scrollTo(0,sy);runHooks(AFTER_RENDER);return r;}
+/* Det som ska göras efter att en vy ritats läggs i de här listorna (körs i den ordning filerna läses in). */
+const AFTER_VIEW=[],AFTER_RENDER=[];
+const runHooks=L=>{for(const f of L){try{f();}catch(e){console.error(e);}}};
+function render0(){const r=drawView();runHooks(AFTER_VIEW);return r;}
+function drawView(){
   if(typeof hdrMenuClear==='function')hdrMenuClear();
   document.body.classList.toggle('hmv',route.tab==='hemma'&&!route.view);
   document.body.classList.toggle('lv',(route.view==='lista'||route.view==='onska'||route.tab==='arkiv')&&!editing);

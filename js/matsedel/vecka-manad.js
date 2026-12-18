@@ -18,7 +18,7 @@ function swapDrag(root,done){if(root._sd)return;root._sd=true;dragGuard(root);ro
 function rowMealHTML(ms){const h=mealHTML(ms[0]),i=h.search(/ <span class="med">|<span class="mnote">/),c=i<0?h.length:i;
   return h.slice(0,c)+(ms.length>1?`<span class="wt-more">+${ms.length-1}</span>`:'')+szPillSm(ms[0][2])+h.slice(c);}
 function renderMonth(v){
-  const {y:Y,m:M}=route;const cap=s=>s[0].toUpperCase()+s.slice(1);
+  const {y:Y,m:M}=route;const cap=cap1;
   const ws=monthWeeks(Y,M);const isNow=Y===today.getFullYear()&&M===today.getMonth();
   if(!homeWeek)homeWeek={...NOW};
   {const th=thuDate(homeWeek.y,homeWeek.w);if(calMode==='m')setHeader(cap(MON[M]),String(Y));else setHeader(cap(MON[th.getMonth()]),`Vecka ${homeWeek.w} · ${homeWeek.y}`);}
@@ -37,7 +37,7 @@ function renderMonth(v){
     // i veckovyn är veckoraden samtidigt rubriken för listan; i månadsvyn ligger den ensam ovanför kalendern
     const wkHead=`<div class="wc-hl wc-wkr"><button type="button" class="calarr" data-cnav="-1" aria-label="Föregående vecka">‹</button><button type="button" class="caltitle" id="calT" aria-expanded="${calPick?'true':'false'}"><span class="wc-wkn">Vecka ${w}${y!==today.getFullYear()?' · '+y:''}</span><span class="wc-rng">${fmtRange(y,w)}</span></button><button type="button" class="calarr" data-cnav="1" aria-label="Nästa vecka">›</button>${WC?`${planBtn}`:''}</div>${pickH}`;
     h+=`<div class="card wcard${cur?' cur':''}">${WC?WC.card+WC.circ:''}${wk?wkHead:`<div class="wc-pillw">${navH}</div>`}${!cur&&wk?'<button type="button" class="wc-now" data-cptoday>↩ Till den här veckan</button>':''}`;
-    if(W&&W.tag)h+=`<div class="wc-tag">${tagBadge(W.tag)}</div>`;
+    
     if(!has)h+=`<div class="wc-emptynote">Ingen matsedel för vecka ${w} än</div>`;
     if(!wk)h+=monthCal();
     const qd=(y,w,d)=>` data-dsheet="${y}-${w}-${d}"`;
@@ -55,7 +55,7 @@ function renderMonth(v){
     h+=`<div class="calrow in"><div class="segtabs calseg"><button class="seg${wk?' on':''}" data-cm="v">Vecka</button><button class="seg${wk?'':' on'}" data-cm="m">Månad</button></div></div></div>`;
     return h;};
   const mini=(y,w)=>{const W=getWeek(y,w);const cur=y===NOW.y&&w===NOW.w;const nx=nextWeeks(2)[1];
-    const sel=!cur&&homeWeek&&y===homeWeek.y&&w===homeWeek.w;let h=`<div class="mini4${cur?' cur':''}${sel?' sel':''}"><button class="m4h"${canWrite?` data-planweek="${y}-${w}" aria-label="Planera vecka ${w}"`:` data-go="v-${y}-${w}"`}><span><b>v. ${w}</b>${cur?' <span class="badge">Nu</span>':y===nx.y&&w===nx.w?' <span class="badge soft">Nästa</span>':''}</span><span class="m4d">${fmtRange(y,w)}</span></button>${W&&W.tag?`<div class="m4tag">${tagBadge(W.tag,true)}</div>`:''}`;
+    const sel=!cur&&homeWeek&&y===homeWeek.y&&w===homeWeek.w;let h=`<div class="mini4${cur?' cur':''}${sel?' sel':''}"><button class="m4h"${canWrite?` data-planweek="${y}-${w}" aria-label="Planera vecka ${w}"`:` data-go="v-${y}-${w}"`}><span><b>v. ${w}</b>${cur?' <span class="badge">Nu</span>':y===nx.y&&w===nx.w?' <span class="badge soft">Nästa</span>':''}</span><span class="m4d">${fmtRange(y,w)}</span></button>`;
     for(let d=0;d<7;d++){const ms=headOf(W,d);const fest=festFor(y,w,d,W);const isT=cur&&d===(today.getDay()+6)%7;const dt=addDays(isoMonday(y,w),d);
       h+=`<div class="m4r${isT?' today':''}${festCls(fest)}${dt.getUTCMonth()!==M?' outm':''}"><button class="wd"${pd(y,w,d)} aria-label="Planera ${DAYN[d].toLowerCase()}">${DAYS3[d].slice(0,2)}</button>${ms.length?dot(ms[0][3]):'<span class="dot none"></span>'}<span class="wt"${qe(y,w,d)}>${festLbl(fest)}${ms.length?ms.map(mealHTML).join(' / '):(fest?'':'<span class="muted">–</span>')}${exSm(W,d)}</span></div>`;}
     return h+`</div>`;};

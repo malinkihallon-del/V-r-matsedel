@@ -17,7 +17,6 @@ function mealHTML(x){const m=medHTML(x);const sp=!m&&/^(.{3,}?)\s+(med\s+.+)$/i.
 function thuDate(y,w){const th=addDays(isoMonday(y,w),3);return new Date(th.getUTCFullYear(),th.getUTCMonth(),th.getUTCDate());}
 function seasonOf(y,w){return season(thuDate(y,w));}
 function sbadge(y,w,short){const s=seasonOf(y,w);return `<span class="sbadge" title="${SEASON_NAME[s]}">${THEMES[s][0]}${short?'':' '+SEASON_NAME[s]}</span>`;}
-function tagBadge(){return '';}
 function mdOf(dt){return String(dt.getUTCMonth()+1).padStart(2,'0')+'-'+String(dt.getUTCDate()).padStart(2,'0');}
 const FESTIVE_RX=/plankstek|oxfil[ée]|entrec[oô]te|hummer|kräft|ryggbiff|lammrack|lammstek|lammfil[ée]|wellington|tournedos|rostbiff|ribeye|rib eye|t-bone|kalvfil[ée]|anklår|ankbröst|fondue|skaldjursplatt|pilgrimsmussl|chateaubriand|tomahawk|hjortstek|älgstek|rådjur|viltstek|i smördeg/i;
 function festDayOK(d){if(d===null||d===undefined)return false;if(d===5)return true;if(!editing)return false;const D=editing.days[d];return !!(D&&D.fest)||!!festFor(editing.y,editing.w,d,getWeek(editing.y,editing.w));}

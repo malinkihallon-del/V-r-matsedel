@@ -101,8 +101,4 @@ async function rfFetchRecipe(url){const ctl=new AbortController();const to=setTi
   try{const rs=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(url),{signal:ctl.signal});if(!rs.ok)throw new Error('http');const html=await rs.text();
     const re=/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi;let m;while((m=re.exec(html))){try{const f=rfFindRecipe(JSON.parse(m[1].trim()));if(f)return rfFromLD(f);}catch(e){}}return null;}
   catch(e){return null;}finally{clearTimeout(to);}}
-function rkTodayHTML(){return '';try{const dt=new Date();const iw=isoWeek(dt);const W=getWeek(iw.y,iw.w);if(!W)return '';const d=(dt.getDay()+6)%7;const seen=new Set(),out=[];
-  for(const x of W.m.filter(x=>x[0]===d&&x[1]==='m')){const k=famOf(x[2]).key;if(seen.has(k))continue;const r=recOf(k);if(!r)continue;seen.add(k);out.push(r);}
-  if(!out.length)return '';
-  return `<div class="rk-today"><div class="rk-tl">På menyn idag</div>${out.map(r=>`<button type="button" class="rk-tr" data-go="${esc(slug(r.k))}"><span>${esc(r.t)}</span><span class="rk-wr">›</span></button>`).join('')}</div>`;}catch(e){return '';}}
 (function(){const upd=()=>{const b=document.querySelector('.rfinline .rfbar');if(b)b.classList.toggle('top',window.scrollY<=40);};addEventListener('scroll',upd,{passive:true});try{new MutationObserver(upd).observe(document.body,{childList:true,subtree:true});}catch(e){}})();

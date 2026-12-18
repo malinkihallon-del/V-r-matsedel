@@ -231,7 +231,7 @@ function renderArkivWeek(v){
   setHeader(`Vecka ${w}`,`${y} · ${fmtRange(y,w)}`);
   const prev=w>1?[y,w-1]:[y-1,weeksInYear(y-1)],next=w<weeksInYear(y)?[y,w+1]:[y+1,1];
   let h=`<div class="navrow"><button class="btn" data-go="aw-${prev[0]}-${prev[1]}" data-rep>‹ v. ${prev[1]}</button><button class="btn ghost" data-go="arkiv">${y}</button><button class="btn" data-go="aw-${next[0]}-${next[1]}" data-rep>v. ${next[1]} ›</button></div>`;
-  if(W&&W.tag)h+=`<div class="tagrow">${tagBadge(W.tag)}</div>`;
+  
   h+=`<div class="card aweek">`;
   for(let d=0;d<7;d++){const ms=W?W.m.filter(x=>x[0]===d):[];const mains=ms.filter(x=>x[1]==='m');const f=festFor(y,w,d,W);const dt=addDays(mon,d);const note=W&&W.n?W.n[d]:'';
     h+=`<div class="awd${festCls(f)}"><div class="awh"><b>${DAYN[d]}</b><span class="muted small">${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]}${note?' · '+esc(note):''}</span></div>${festLbl(f)}`;

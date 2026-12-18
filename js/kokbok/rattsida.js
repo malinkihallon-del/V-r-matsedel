@@ -60,7 +60,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('.abar,#abarm');c
   if(e.target.closest('[data-ramore]')){if(m)m.hidden=!m.hidden;return;}
   if(e.target.closest('[data-cookmode]')){e.preventDefault();const rr=window.__cookR;const cc=document.querySelector('.cook[data-p]');if(rr)openCookMode(rr,cc?+cc.dataset.p:undefined);return;}
   if(e.target.closest('.ra2-menu button')&&m)m.hidden=true;
-  if(e.target.closest('[data-bset]')){const gb=document.querySelector('#bkBtn');if(gb)gb.click();return;}
+  if(e.target.closest('[data-bset]')){openTheme();return;}
   if(e.target.closest('[data-rvdel]')){if(window.__abarDel)window.__abarDel();return;}
   if(e.target.closest('[data-bedit]')){if(window.__abarEdit)window.__abarEdit();}});
 // ----- kommentarer och betyg per lagad variant -----
@@ -242,7 +242,7 @@ const ING_ICON={'Kyckling':'🍗','Köttfärs':'🥩','Köttbullar':'🍡','Biff
 const SEASON_ICONS={jul:['🎄','⭐','🎁','🕯️','❄️','🎅'],vinter:['❄️','⛄','🧣','☕','🕯️','🧤'],var:['🌷','🌸','🌼','🐝','🌱','🦋'],pask:['🐣','🥚','🌷','🐰','🐥','🌼'],sommar:['☀️','🌼','🍓','🌊','🍉','⛵'],host:['🍂','🍁','🎃','🍄','🍎','🌰']};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rtst]');if(!b)return;e.preventDefault();e.stopPropagation();const r=window.__abarTr;if(!r||!canWrite)return;if(r.untested){delete r.untested;toast('Markerad som testad');}else{r.untested=true;toast('Markerad som inte testad än');}saveHome('rec');try{rkVer++;}catch(x){}keepScroll(render);});
 
-{const _r0=render0;render0=function(){const r=_r0.apply(this,arguments);try{const ed=!!document.querySelector('#view .rp-ehero');document.body.classList.toggle('rp',ed||!!document.querySelector('#view #rpHero'));document.body.classList.toggle('rp-edit',ed);}catch(e){}return r;};}
+AFTER_VIEW.push(()=>{try{const ed=!!document.querySelector('#view .rp-ehero');document.body.classList.toggle('rp',ed||!!document.querySelector('#view #rpHero'));document.body.classList.toggle('rp-edit',ed);}catch(e){}});
 // Tillbaka syns alltid på receptsidan; utan historik går den till Kokboken
 {const _ub=updateBack;updateBack=function(){const r=_ub.apply(this,arguments);try{if(document.body.classList.contains('rp')&&!editing){const b=$('#backBtn');if(b)b.hidden=false;}}catch(e){}return r;};}
 {const _bk=back;back=function(){if(document.body.classList.contains('rp')&&!editing&&!navStack.length){goReplace('recept');return;}return _bk.apply(this,arguments);};}
