@@ -47,7 +47,7 @@ function kgDelAsk(d){
       kgS.dishes=kgS.dishes.filter(x=>x!==d);
       if(!all){const keep=new Set(kgS.dishes.flatMap(x=>x.items));kgS.sel=kgS.sel.filter(i=>keep.has(i)||!d.items.includes(i));}
       kgOpenId='';kgSave();kgDraw();toast(all?d.name+' är borttagen och varorna lediga':d.name+' står kvar i matsedeln');
-    }catch(e){toast(errMsg(e));}});}
+    }catch(e){toast(errMsg(e),4000);}});}
 function kgToggle(id){kgIdeaL=null;if(kgHas(id)){kgS.sel=kgS.sel.filter(x=>x!==id);for(const d of kgS.dishes)if(d.items.includes(id)){d.items=d.items.filter(x=>x!==id);if(d.n)delete d.n[id];kgSync(d);}kgPk.delete(id);}else kgS.sel.push(id);kgSave();}
 function kgIco(it){const ic=hmIconOf(it);return ic?`<img alt="" src="bilder/hemma/${ic[0]}.png">`:`<span class="kg-ld">${esc(invName(it.t).charAt(0).toUpperCase())}</span>`;}
 // Flytande nere till höger: en rund korg startar plockningen. Medan man plockar blir den en kapsel med
@@ -123,7 +123,7 @@ function kgAct(a,id,v,el){const d=id?kgDish(id):null;
   kgSave();kgDraw();}
 async function kgPlan(d,iso){const name=d.name.trim();if(!name){toast('Ge rätten ett namn först');const i=document.querySelector('[data-nm="'+d.id+'"]');if(i)i.focus();return;}d.day=iso;if(!canWrite){toast('Du har inte behörighet att ändra matsedeln');return;}
   const [yy,mm,dd]=d.day.split('-').map(Number),dt=new Date(yy,mm-1,dd),{y,w}=isoWeek(dt),wd=(dt.getDay()+6)%7;
-  try{const mode=await askPlaceMode(y,w,wd,name);if(!mode)return;await addMealTo(y,w,wd,name,'',{mode});d.pl=DAYS3[wd].toLowerCase()+' '+dt.getDate();d.k=famOf(name).key;d.pt=name;kgSync(d);kgSave();kgOpenId='';toast(`${name} lagd på ${DAYN[wd].toLowerCase()}`);kgDraw();if(mode!=='lunch')pgAsk(name,{ing:[...d.items.map(kgIt).filter(Boolean).map(it=>invName(it.t)),...d.extra].join('\n'),note:(d.note||'').slice(0,4000)});}catch(e){toast(errMsg(e));}}
+  try{const mode=await askPlaceMode(y,w,wd,name);if(!mode)return;await addMealTo(y,w,wd,name,'',{mode});d.pl=DAYS3[wd].toLowerCase()+' '+dt.getDate();d.k=famOf(name).key;d.pt=name;kgSync(d);kgSave();kgOpenId='';toast(`${name} lagd på ${DAYN[wd].toLowerCase()}`);kgDraw();if(mode!=='lunch')pgAsk(name,{ing:[...d.items.map(kgIt).filter(Boolean).map(it=>invName(it.t)),...d.extra].join('\n'),note:(d.note||'').slice(0,4000)});}catch(e){toast(errMsg(e),4000);}}
 const kgSaved=d=>!!d.sv&&home.soon.some(x=>x.id===d.sv);
 function kgSaveIdea(d){const name=d.name.trim();if(!name){toast('Ge rätten ett namn först');return;}
   const ing=[...d.items.map(kgIt).filter(Boolean).map(it=>invName(it.t)),...d.extra].join('\n');

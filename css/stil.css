@@ -3130,3 +3130,8 @@ header.top h1{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 
 /* ⋯-menyn får plats på skärmen och går att scrolla, så att Inställningar alltid nås */
 .hdr-menu{box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain}
+
+/* Notiser: ovanför hemstrecket, får radbrytas och blir inte bredare än skärmen */
+.toast{bottom:calc(92px + env(safe-area-inset-bottom));border-radius:22px}
+.toast.act{white-space:normal}
+.toast.act>span{overflow-wrap:break-word;text-align:left}

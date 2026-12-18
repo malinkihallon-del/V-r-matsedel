@@ -163,7 +163,7 @@ function recPaneHTML(g){const rs=recsOf(g.key);const cp=compOf(g);const tot=rs.l
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-recdone]');if(!b||!canWrite)return;const nm=b.dataset.recdone;const nd=today;const iw=isoWeek(nd);const d=(nd.getDay()+6)%7;const W=getWeek(iw.y,iw.w)||{m:[],n:{}};const key=famOf(nm).key;
   if(W.m.some(x=>x[0]===d&&x[1]!=='p'&&famOf(x[2]).key===key)){toast('Det är redan loggat idag');return;}
   const m=W.m.map(a=>[...a]);m.push([d,'e',nm,'','','',[],[],[]]);sortM(m);
-  try{await writeWeek(iw.y,iw.w,m,{...(W.n||{})});toast('Loggat: '+nm+' lagades idag');}catch(err){toast(errMsg(err));}});
+  try{await writeWeek(iw.y,iw.w,m,{...(W.n||{})});toast('Loggat: '+nm+' lagades idag');}catch(err){toast(errMsg(err),4000);}});
 function recCardHTML(g){return `<div id="rtRec">${recPaneHTML(g)}</div>`;}
 function recBody(r,editable,label,o){const has=recHas(r);if(r&&(r.ing||r.steps))return cookHTML(r,editable,label,o);
   let h=`<div class="card reccard"><div class="rc-h"><span class="rc-t">${label||'📖 Receptkort'}</span>${editable?`<button class="btn small" id="recEdit">${has?'Ändra':'+ Fyll på med eget recept'}</button>`:''}</div>`;

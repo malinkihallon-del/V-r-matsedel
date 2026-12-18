@@ -159,14 +159,14 @@ function renderOnska(v){
     window.scrollTo(0,y0);};
   const redrawList=()=>{if(v.querySelector('#onList'))draw();};
   const finish=(undo,msg)=>{onPMReset();
-    if(undo)toastUndo(msg,async()=>{try{await undo();}catch(e){toast(errMsg(e));}keepScroll(render);});
+    if(undo)toastUndo(msg,async()=>{try{await undo();}catch(e){toast(errMsg(e),4000);}keepScroll(render);});
     keepScroll(render);};
   const place=async(mode,relocFrom)=>{const {sel,c,from}=onPM;const {wy,ww}=onPM;const d=onPM.ask?onPM.ask.d:onPM.pendDay;
     try{const undo=await onPlace(sel,c,wy,ww,d,mode,from);const lbl=`${sel} lagd på ${DAYN[d].toLowerCase()} v. ${ww}`;
       if(relocFrom){onPM.sel=relocFrom[2];onPM.c=relocFrom[3]||'';onPM.from=null;onPM.ask=null;onPM.pend=null;
-        toastUndo(lbl,async()=>{try{await undo();}catch(e){toast(errMsg(e));}onPMReset();keepScroll(render);});keepScroll(render);}
+        toastUndo(lbl,async()=>{try{await undo();}catch(e){toast(errMsg(e),4000);}onPMReset();keepScroll(render);});keepScroll(render);}
       else finish(undo,lbl);}
-    catch(e){toast(errMsg(e));}};
+    catch(e){toast(errMsg(e),4000);}};
   v.onclick=e=>{const t=e.target;let b;
     if(t.closest('[data-onhidtog]')){onHidOpen=!onHidOpen;draw();return;}
     if(b=t.closest('[data-onhide]')){if(canWrite){onToggleHide(b.dataset.onhide);draw();}return;}
@@ -189,7 +189,7 @@ function renderOnska(v){
       draw();return;}
     if(t.closest('[data-onok]')){const pd=onPM.pend;if(!pd)return;
       if(pd.t==='rm'){const f=onPM.from;if(!f)return;(async()=>{try{const snap=onWk(f.y,f.w);const m0=snap.m.filter(x=>!(x[0]===f.row[0]&&x[1]===f.row[1]&&x[2]===f.row[2]));await writeWeek(f.y,f.w,m0,snap.n,snap.tag,snap.f);
-        const nm=onPM.sel;finish(async()=>{await writeWeek(f.y,f.w,snap.m,snap.n,snap.tag,snap.f);},nm+' borttagen ur matsedeln');}catch(er){toast(errMsg(er));}})();return;}
+        const nm=onPM.sel;finish(async()=>{await writeWeek(f.y,f.w,snap.m,snap.n,snap.tag,snap.f);},nm+' borttagen ur matsedeln');}catch(er){toast(errMsg(er),4000);}})();return;}
       onPM.wy=pd.y;onPM.ww=pd.w;onPM.pendDay=pd.d;const W=getWeek(pd.y,pd.w);const ex=W?W.m.filter(x=>x[0]===pd.d&&x[1]==='m'):[];
       if(!ex.length){place('add');return;}
       onPM.ask={d:pd.d,dn:addDays(isoMonday(pd.y,pd.w),pd.d).getDate(),names:ex.map(x=>x[2]),first:ex[0]};draw();return;}

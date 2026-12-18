@@ -73,7 +73,7 @@ function quickEdit(el,y,w,d){
       if(giveBack.length){for(const x of giveBack)invPut({t:x[11].t,q:1,u:x[11].u||''},x[11].loc);saveHome('inv');}
       toastUndo((t?'Sparat':'Borttaget')+(giveBack.length?` · lade tillbaka ${joinSv(giveBack.map(x=>x[11].t.toLowerCase()))}`:''),async()=>{await writeWeek(y,w,origM,{...(W.n||{})});if(!editing)keepScroll(render);});
       const fresh=newM.filter(x=>!mains.some(o=>o[2].toLowerCase()===x[2].toLowerCase())).map(x=>x[2]);if(fresh.length)setTimeout(()=>askUseInv(fresh),300);}
-    catch(e){toast(errMsg(e));bg.querySelector('#qeOk').disabled=false;if(e&&e.code==='invalid_argument')canWrite=false;}
+    catch(e){toast(errMsg(e),4000);bg.querySelector('#qeOk').disabled=false;if(e&&e.code==='invalid_argument')canWrite=false;}
     finally{qeBusy=false;if(!editing)keepScroll(render);}};
   inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();commit();}};
   {const le=bg.querySelector('#qeL'),lo=bg.querySelector('#qeLo');const lx=bg.querySelector('#qeLx');const syncL=()=>{const v=le.value.trim();const u=okLink(/^https?:\/\//i.test(v)?v:v?'https://'+v:'');lo.hidden=!u;lx.hidden=!v;if(u)lo.href=u;};lx.onclick=()=>{le.value='';syncL();};le.addEventListener('input',syncL);bg._syncL=syncL;syncL();}

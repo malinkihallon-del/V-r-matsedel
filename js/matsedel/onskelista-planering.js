@@ -105,11 +105,11 @@ function askWith(y,w,d,name,pw){
   bg.querySelector('#awGo').onclick=async()=>{const pick=[...bg.querySelectorAll('[data-aw]')].filter(c=>c.checked).map(c=>pw[+c.dataset.aw]);bg.remove();if(!pick.length)return;
     try{const W=getWeek(y,w)||{m:[],n:{}};const m=W.m.map(a=>[...a]);const row=[...m].reverse().find(x=>x[0]===d&&x[1]!=='n'&&x[2]===name);if(!row)return;
       for(const q of pick){const i=q.k==='sa'?7:6;row[i]=[...(row[i]||[]),q.t];}
-      await writeWeek(y,w,m,{...(W.n||{})});toast('Tillagt');if(!editing)keepScroll(render);}catch(e){toast(errMsg(e));}};}
+      await writeWeek(y,w,m,{...(W.n||{})});toast('Tillagt');if(!editing)keepScroll(render);}catch(e){toast(errMsg(e),4000);}};}
 function planDish(name,c,opts){
   if(!canWrite){toast('Du har inte behörighet att ändra matsedeln');return;}
   if(planTarget){const {y,w,d}=planTarget;
-    askPlaceMode(y,w,d,name).then(mode=>{if(!mode)return null;planTarget=null;return addMealTo(y,w,d,name,c,{mode});}).then(r=>{if(r===null)return;toast(`${name} lagd på ${DAYN[d].toLowerCase()}`);go('v-'+y+'-'+w);askUseInv([name]);if(opts&&opts.pw&&opts.pw.length)askWith(y,w,d,name,opts.pw);}).catch(e=>toast(errMsg(e)));return;}
+    askPlaceMode(y,w,d,name).then(mode=>{if(!mode)return null;planTarget=null;return addMealTo(y,w,d,name,c,{mode});}).then(r=>{if(r===null)return;toast(`${name} lagd på ${DAYN[d].toLowerCase()}`);go('v-'+y+'-'+w);askUseInv([name]);if(opts&&opts.pw&&opts.pw.length)askWith(y,w,d,name,opts.pw);}).catch(e=>toast(errMsg(e),4000));return;}
   openPlanPicker(name,c,opts||{});}
 function weekPicker(ws,wi){return `<div class="segtabs wsel">${ws.map((o,i)=>`<button class="seg${i===wi?' on':''}" data-wi="${i}">v. ${o.w}${o.y===NOW.y&&o.w===NOW.w?' · nu':''}</button>`).join('')}</div>`;}
 function dayRows(y,w,skip){const W=getWeek(y,w);const mon=isoMonday(y,w);let h='';
@@ -125,7 +125,7 @@ function openPlanPicker(name,c,opts={}){
     bg.querySelectorAll('[data-pd]').forEach(b=>b.onclick=async()=>{const d=+b.dataset.pd;const mode=await askPlaceMode(y,w,d,name);if(!mode)return;bg.remove();if(opts.parent)opts.parent.remove();
       try{await addMealTo(y,w,d,name,c,{...opts,mode});toast(`${name} lagd på ${DAYN[d].toLowerCase()} v. ${w}`);
         if(opts.fromSoon){if(home.soon.some(s=>s.id===opts.fromSoon&&soonIsWish(s)))wishToRec(name,opts.ml,opts.mn);soonPlanned(new Set([opts.fromSoon]));}
-        if(!editing)keepScroll(render);askUseInv([name]);if(opts.pw&&opts.pw.length)askWith(y,w,d,name,opts.pw);}catch(e){toast(errMsg(e));if(e&&e.code==='invalid_argument')canWrite=false;}});};
+        if(!editing)keepScroll(render);askUseInv([name]);if(opts.pw&&opts.pw.length)askWith(y,w,d,name,opts.pw);}catch(e){toast(errMsg(e),4000);if(e&&e.code==='invalid_argument')canWrite=false;}});};
   draw();const sb=bg.querySelector('#ppSoon');if(sb)sb.onclick=()=>{bg.remove();if(soonAdd(name,c,{w:1}))toast(name+' sparad i önskelistan');if(!editing)keepScroll(render);};
 }
 document.addEventListener('click',e=>{const da=e.target.closest('[data-dact]');if(da){e.preventDefault();e.stopPropagation();dishAct(da.dataset.dact,da.dataset.c||'');return;}
@@ -218,7 +218,7 @@ function openMoveSheet(d,i,v){
         if(mode==='move')removeRow(d,i);toast(`${mode==='move'?'Flyttad':'Kopierad'} till ${DAYN[td].toLowerCase()}. Tryck Spara.`);if(editing.only!==null&&mode==='move')editing.only=td;keepScroll(()=>renderEdit(v));return;}
       const {y,w}=ws[wi];
       try{await addMealTo(y,w,td,r.t.trim(),r.c,{tb:r.tb,sa:r.sa,gr:r.gr,ml:r.ml,mn:r.mn});toast(`${mode==='move'?'Flyttad':'Kopierad'} till ${DAYN[td].toLowerCase()} v. ${w}`);
-        if(mode==='move'){removeRow(d,i);await saveEdit();}else keepScroll(()=>renderEdit(v));}catch(e){toast(errMsg(e));}});};
+        if(mode==='move'){removeRow(d,i);await saveEdit();}else keepScroll(()=>renderEdit(v));}catch(e){toast(errMsg(e),4000);}});};
   draw();}
 function removeRow(d,i){const D=editing.days[d];D.rows.splice(i,1);if(!D.rows.some(x=>x.s==='m'))D.rows.unshift({s:'m',t:'',c:'',k:'',tb:[],sa:[],gr:[],auto:true});}
 function daySugHTML(d){seasonBoxHTML();const items=(seasonPicks&&seasonPicks.items||[]).slice(0,4);

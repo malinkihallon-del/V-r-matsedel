@@ -7,7 +7,7 @@ function dot(c){return `<span class="dot c-${c||''}"></span>`;}
 let homeWeek=null;
 let moveMode=false;
 async function swapDays(y,w,a,b){const W=getWeek(y,w);if(!W||a===b)return false;const sw=o=>{const c={...(o||{})};const x=c[a],z=c[b];if(z===undefined)delete c[a];else c[a]=z;if(x===undefined)delete c[b];else c[b]=x;return c;};
-  const m=W.m.map(x=>{const c=[...x];if(x[0]===a)c[0]=b;else if(x[0]===b)c[0]=a;return c;});try{await writeWeek(y,w,m,sw(W.n),W.tag,sw(W.f));return true;}catch(e){toast(errMsg(e));return false;}}
+  const m=W.m.map(x=>{const c=[...x];if(x[0]===a)c[0]=b;else if(x[0]===b)c[0]=a;return c;});try{await writeWeek(y,w,m,sw(W.n),W.tag,sw(W.f));return true;}catch(e){toast(errMsg(e),4000);return false;}}
 function swapDrag(root,done){if(root._sd)return;root._sd=true;dragGuard(root);root.addEventListener('pointerdown',e0=>{if(e0.button>0)return;const hd=e0.target.closest('.sw-h');const row=e0.target.closest('[data-swap]');if(!row||!root.contains(row))return;if(!hd&&e0.target.closest('a,.recbtn,input,textarea'))return;
   const begin=e=>{const from=+row.dataset.swap;document.addEventListener('touchmove',noTouchScroll,{passive:false});const unHint=dragHint('Släpp på en annan dag så byter de plats');const r=row.getBoundingClientRect();const gh=document.createElement('div');gh.className='sw-ghost';gh.textContent=(row.querySelector('.wt,.tdt')||row).textContent.trim().slice(0,40)||'Dag';gh.style.left=r.left+'px';gh.style.top=r.top+'px';gh.style.width=r.width+'px';document.body.appendChild(gh);row.style.opacity='.4';const oy=e.clientY-r.top;let tg=null;
   const mv=ev=>{gh.style.top=(ev.clientY-oy)+'px';gh.style.display='none';const el=document.elementFromPoint(ev.clientX,ev.clientY);gh.style.display='';const t=el&&el.closest&&el.closest('[data-swap]');root.querySelectorAll('.sw-over').forEach(z=>z.classList.remove('sw-over'));tg=t&&t!==row?t:null;if(tg)tg.classList.add('sw-over');};
@@ -296,7 +296,7 @@ function openDayEdit(y,w,d,back){const W=getWeek(y,w);const dt=addDays(isoMonday
     const kept=rows.filter(r=>(r[2]||'').trim());const nr=kept.map(r=>{const o=parsed(r),l=String(r[9]||'').trim();if(!o[3]&&o[2]!==orig.get(r))o[3]=catFor(o[2]);o[9]=l?(/^https?:\/\//i.test(l)?l.slice(0,400):'https://'+l.slice(0,390)):'';if(orig.get(r)&&famOf(o[2]).key!==famOf(orig.get(r)).key)o[11]=null;o[10]=String(r[10]||'').trim().slice(0,300);return o;});
     const m=sortM((W?W.m:[]).filter(x=>x[0]!==d).concat(nr,other));
     await writeWeek(y,w,m,W?W.n:{},W?W.tag:'',W?W.f:{});if(holSrc&&nr.some(x=>x[12]))artPickSet('@'+iso,'mat');for(const [r,p] of picks)if(rows.includes(r)&&p!=='__hol'&&(r[2]||'').trim())artPickSet(parsed(r)[2],p);
-      const used=new Set(kept.map(r=>wish.get(r)).filter(Boolean));if(used.size){home.soon.filter(s=>used.has(s.id)&&soonIsWish(s)).forEach(s=>wishToRec(s.t,s.link,s.note));soonPlanned(used);}toast('Sparat');render0();return true;}catch(e){console.error(e);toast(errMsg(e));return false;}};
+      const used=new Set(kept.map(r=>wish.get(r)).filter(Boolean));if(used.size){home.soon.filter(s=>used.has(s.id)&&soonIsWish(s)).forEach(s=>wishToRec(s.t,s.link,s.note));soonPlanned(used);}toast('Sparat');render0();return true;}catch(e){console.error(e);toast(errMsg(e),4000);return false;}};
   return wrap;}
 // På högtidsdagar visas högtidsbilden, om man inte själv har valt en matbild för just den dagen
 const holFood=iso=>artMap().get(artKey('@'+iso))==='mat';
