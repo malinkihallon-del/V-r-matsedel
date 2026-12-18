@@ -266,7 +266,20 @@ function allMeals(){
       for(const g of (m.groups||[])){if(g.k!=='m'&&g.k!=='b')continue;for(const i of (g.items||[])){const t=String(i.t||'').trim();if(!t)continue;const key=iw.y+'-'+iw.w+'-'+d+'|'+famOf(t).key;if(seen.has(key))continue;seen.add(key);out.push({y:iw.y,w:iw.w,d,s:'m',t,c:'',nt:'',tb:[],sa:[],gr:[],k:guessKok(t),hol:1,hn:String(m.t||'').slice(0,40),hi:h.ic||'🎄'});}}}}}catch(e){}
   return cache=out;
 }
-const today=new Date();const NOW=isoWeek(today);
+/* Den enda källan för "idag": today (kl 12, så att sommartid inte flyttar datum) och NOW. Allt annat räknar härifrån. */
+const noonToday=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate(),12);};
+let today=noonToday();let NOW=isoWeek(today);
+let dayPending=false;
+// ny dag: räkna om, flytta med det som visade "idag" och rita om när inget öppet står i vägen
+function dayCheck(){const n=noonToday();
+  if(n.getTime()!==today.getTime()){const o=NOW,od=today,otd=(od.getDay()+6)%7;today=n;NOW=isoWeek(n);
+    try{if(homeWeek&&homeWeek.y===o.y&&homeWeek.w===o.w)homeWeek={...NOW};
+      if(wkSelKey===o.y+"-"+o.w&&wkSel===otd)wkSelKey="";
+      if(route.view==="month"&&route.y===od.getFullYear()&&route.m===od.getMonth()){route.y=n.getFullYear();route.m=n.getMonth();}}catch(e){}
+    rkVer++;cache=null;holFC=null;dayPending=true;}
+  if(dayPending&&!editing&&!inputFocused()&&!document.querySelector(".sheetbg,.rfinline,.ie-card")){dayPending=false;keepScroll(render);}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)dayCheck();});
+setInterval(dayCheck,20000);
 function easterSunday(Y){const a=Y%19,b=Math.floor(Y/100),c=Y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(Y,mo-1,da);}
 function season(dt){const e=easterSunday(dt.getFullYear());const d0=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate());const diff=Math.round((d0-e)/864e5);if(diff>=-14&&diff<=1)return 'pask';const m=dt.getMonth();return m>=10?'jul':m<=1?'vinter':m<=4?'var':m<=7?'sommar':'host';}
 let themePref='auto';try{themePref=localStorage.getItem('matsedel-tema')||'auto'}catch(e){}

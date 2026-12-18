@@ -343,7 +343,7 @@ function hmRes(it){if(!it.rs||!it.rs.length)return [];const td=isoDay();
 const hmResN=L=>Math.round(L.reduce((a,r)=>a+r.a,0)*100)/100;
 const hmWd=iso=>(new Date(iso+'T12:00:00').getDay()+6)%7;
 // Veckodag, och datumet med om det är nästa vecka eller senare
-const hmWhen=(iso,long)=>{const t=new Date(),sun=isoDay(new Date(t.getFullYear(),t.getMonth(),t.getDate()+6-(t.getDay()+6)%7));return (long?DAYN:DAYS3)[hmWd(iso)].toLowerCase()+(iso>sun?' '+(+iso.slice(8)):'');};
+const hmWhen=(iso,long)=>{const t=today,sun=isoDay(new Date(t.getFullYear(),t.getMonth(),t.getDate()+6-(t.getDay()+6)%7));return (long?DAYN:DAYS3)[hmWd(iso)].toLowerCase()+(iso>sun?' '+(+iso.slice(8)):'');};
 function hmResLabel(it,L){if(!L.length)return '';const n=hmResN(L),ds=[...new Set(L.map(r=>hmWhen(r.d)))].join(', ');return (!hmWt(it)&&n<it.q?hpNum(n)+' till ':'')+ds;}
 function hmItemHTML(it){const ic=hmIconOf(it),R=hmRes(it),lb=hmResLabel(it,R);
   const w=invName(it.t).length>12?130:(ic&&ic[1]>92?119:92);

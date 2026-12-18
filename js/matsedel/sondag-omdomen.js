@@ -1,7 +1,7 @@
 /* Söndagskort, omdömen och receptsteg */
 // ----- söndagskort
 const SUN_K='matsedel-sun';
-function sunTarget(now){now=now||new Date();const dw=now.getDay();if(dw!==0&&dw!==1)return null;const t=new Date(now);if(dw===0)t.setDate(t.getDate()+1);const iw=isoWeek(t);return {...iw,next:dw===0};}
+function sunTarget(now){now=now||today;const dw=now.getDay();if(dw!==0&&dw!==1)return null;const t=new Date(now);if(dw===0)t.setDate(t.getDate()+1);const iw=isoWeek(t);return {...iw,next:dw===0};}
 function sunState(){try{return JSON.parse(localStorage.getItem(SUN_K)||'{}')||{};}catch(e){return {};}}
 function sunSet(o){try{localStorage.setItem(SUN_K,JSON.stringify({...sunState(),...o}));}catch(e){}}
 function sunData(T){const {y,w}=T;const mon=isoMonday(y,w);const W=getWeek(y,w);const iso=d=>addDays(mon,d).toISOString().slice(0,10);const a=iso(0),b=iso(6);

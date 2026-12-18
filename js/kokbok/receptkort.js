@@ -69,7 +69,7 @@ const rpOpen=new Set(),rpExp=new Set();
 function promptSkips(){try{return JSON.parse(localStorage.getItem('matsedel-betyg-skip')||'{}');}catch(e){return {};}}
 function skipPrompt(k){const s=promptSkips();s[k]=1;try{localStorage.setItem('matsedel-betyg-skip',JSON.stringify(s))}catch(e){}}
 function backupPromptHTML(){if(!canWrite)return '';let at='',sn='';try{at=localStorage.getItem('matsedel-bk-at')||'';sn=localStorage.getItem('matsedel-bk-snooze')||'';}catch(e){}
-  const has=overrides.size||home.rec.length||home.rate.length;if(!has)return '';const days=s=>s?Math.floor((Date.now()-new Date(s+'T12:00').getTime())/864e5):9999;
+  const has=overrides.size||home.rec.length||home.rate.length;if(!has)return '';const days=s=>s?Math.floor((today-new Date(s+'T12:00'))/864e5):9999;
   if(days(at)<14||days(sn)<5)return '';const last=at?(()=>{const [y,m,d]=at.split('-').map(Number);return `${d} ${MONS[m-1]}${y!==today.getFullYear()?' '+y:''}`;})():'';
   return `<div class="bkrow"><span class="bkr-t">Dags för en säkerhetskopia<small>${last?` · senaste ${last}`:''}</small></span><button class="bkr-go" id="bkNow">Spara</button><button class="bkr-x" id="bkLater" aria-label="Inte nu">✕</button></div>`;}
 function bindBackupPrompt(v){const a=v.querySelector('#bkNow');if(!a)return;a.onclick=exportBackup;v.querySelector('#bkLater').onclick=()=>{try{localStorage.setItem('matsedel-bk-snooze',isoDay())}catch(e){}keepScroll(render);};}
@@ -165,7 +165,7 @@ function recPaneHTML(g){const rs=recsOf(g.key);const cp=compOf(g);const tot=rs.l
     return recBody(cr,false,undefined,{act:1,gk:g.key,chips})+`<div class="comp-foot"><button type="button" class="qelink" data-compgo="${slug(cr.k)}">Öppna ${esc(c.t)} ›</button>${canWrite?`<button type="button" class="qelink" data-compx="${esc(c.id)}">Ta bort koppling</button>`:''}</div>`;}
   const r0=rs[sel]||null;
   return (r0&&(r0.ing||r0.steps)?'':chips)+recBody(r0,canWrite,undefined,{act:1,c:g.c||'',chips,gk:g.key,variants:canWrite,multi:rs.length>1});}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-recdone]');if(!b||!canWrite)return;const nm=b.dataset.recdone;const nd=new Date();const iw=isoWeek(nd);const d=(nd.getDay()+6)%7;const W=getWeek(iw.y,iw.w)||{m:[],n:{}};const key=famOf(nm).key;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-recdone]');if(!b||!canWrite)return;const nm=b.dataset.recdone;const nd=today;const iw=isoWeek(nd);const d=(nd.getDay()+6)%7;const W=getWeek(iw.y,iw.w)||{m:[],n:{}};const key=famOf(nm).key;
   if(W.m.some(x=>x[0]===d&&x[1]!=='p'&&famOf(x[2]).key===key)){toast('Det är redan loggat idag');return;}
   const m=W.m.map(a=>[...a]);m.push([d,'e',nm,'','','',[],[],[]]);sortM(m);
   try{await writeWeek(iw.y,iw.w,m,{...(W.n||{})});toast('Loggat: '+nm+' lagades idag');}catch(err){toast(errMsg(err));}});

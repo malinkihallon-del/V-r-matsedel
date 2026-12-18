@@ -2,7 +2,7 @@
 function bkSettings(){const o={};for(const k of BK_KEYS){try{const v=localStorage.getItem(k);if(v!==null)o[k]=v;}catch(e){}}return o;}
 function bkSummary(){const hol=home.hol||[];return {weeks:allWeeks().length,rate:home.rate.length,rec:Recipes.count(),hol:hol.length,occ:hol.reduce((a,h)=>a+h.meals.length,0),inv:home.inv.length,soon:home.soon.length};}
 function bkTs(){try{return localStorage.getItem('matsedel-bk-ts')||'';}catch(e){return '';}}
-function bkWhen(iso){if(!iso)return 'Ingen backup än';const d=new Date(iso);if(isNaN(d))return 'Ingen backup än';const t=d.toTimeString().slice(0,5);const a=isoDay(d),n=isoDay(),y=isoDay(new Date(Date.now()-864e5));if(a===n)return 'idag kl '+t;if(a===y)return 'igår kl '+t;return d.getDate()+' '+MONS[d.getMonth()]+(d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():'')+' kl '+t;}
+function bkWhen(iso){if(!iso)return 'Ingen backup än';const d=new Date(iso);if(isNaN(d))return 'Ingen backup än';const t=d.toTimeString().slice(0,5);const a=isoDay(d),n=isoDay(),y=isoDay(addDays(today,-1));if(a===n)return 'idag kl '+t;if(a===y)return 'igår kl '+t;return d.getDate()+' '+MONS[d.getMonth()]+(d.getFullYear()!==today.getFullYear()?' '+d.getFullYear():'')+' kl '+t;}
 function bkDue(){const has=overrides.size||home.rec.length||home.rate.length||home.hol.length;if(!has)return false;let ts=bkTs();if(!ts){try{const d=localStorage.getItem('matsedel-bk-at');if(d)ts=d+'T12:00';}catch(e){}}if(!ts)return true;return (Date.now()-new Date(ts).getTime())/864e5>14;}
 function updateBkDot(){const d=$('#bkDot');if(d)d.hidden=!(canWrite&&bkDue());}
 async function exportBackup(){

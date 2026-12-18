@@ -324,7 +324,7 @@ function renderEdit(v){
     if(only!==null&&d!==only)return;
     const dt=addDays(mon,d);
     if(only===null){
-      const fr=D.rows.find(r=>r.s==='m'&&(r.full??r.t).trim());const isT=editing.y===NOW.y&&editing.w===NOW.w&&d===(new Date().getDay()+6)%7;
+      const fr=D.rows.find(r=>r.s==='m'&&(r.full??r.t).trim());const isT=editing.y===NOW.y&&editing.w===NOW.w&&d===(today.getDay()+6)%7;
       const hm=holMealOn(dt.toISOString().slice(0,10));const big=bigDay(y,w,d);const adv=adventName(dt);const menu=!fr&&!!hm;const bigEmp=!fr&&!hm&&!!big;
       const have=new Set(D.rows.map(r=>String(r.t).trim().toLowerCase())),fl=adv?ADVENT_FIKA.filter(t=>!have.has(t.toLowerCase())):[];
       const fika=fl.length?`<div class="hd-k">Till adventsfikat</div><div class="hd-sugg">${fl.map(t=>`<button type="button" data-fika="${d}" data-t="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div>`:'';

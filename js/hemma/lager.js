@@ -52,7 +52,7 @@ function invUses(name,first){const rc=recOf(famOf(name).key);const L=invAll(name
 const invCatOpen=new Set();
 let invTab='frys',invPill='alla',invOpen=true,viewMode='1',homeOn=true;
 try{invOpen=localStorage.getItem('matsedel-inv-open')!=='0';invTab=localStorage.getItem('matsedel-inv-tab')||'frys';if(!INV_LOC[invTab])invTab='frys';viewMode=localStorage.getItem('matsedel-vy')||'1';}catch(e){}
-function isoDay(dt){dt=dt||new Date();return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');}
+function isoDay(dt){dt=dt||today;return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');}
 function invPut(p,loc){const ex=home.inv.find(x=>x.loc===loc&&x.t.toLowerCase()===p.t.toLowerCase()&&(x.u||'')===(p.u||'')&&(x.p||'')===(p.p||''));
   if(ex)ex.q+=p.q;else home.inv.push({id:uid(),t:p.t,q:p.q,u:p.u||(loc==='frys'&&INV_PKG.test(p.t)?'påse':''),p:p.p||'',loc,cat:guessInvCat(p.t),d:isoDay()});}
 const RC_SKIP=/^(?:moms\w*|före moms|avser|summa|totalt?|att betala|betalat|betalning|mottaget|kontant|växel|kort|kortbetalning|bankkort|kreditkort|debit|visa|mastercard|maestro|amex|swish|moms|varav moms|exkl|inkl|netto|brutto|org\.?\s*nr|organisationsnummer|kvitto|kvittonr|kvitto ?nummer|kassa|kassör|kassanr|butik|datum|tid|ref|referens|terminal|köp|godkänt|spara kvittot|tack|välkommen|öppet|öppettider|tel|telefon|www|http|e-post|medlem|stammis|bonus|poäng|erbjudande|rabatt|prisnedsättning|medlemspris|kampanj|avrundning|öresavrundning|pant|retur|returpant|antal varor|antal|art\.?nr|artikel|beskrivning|belopp|pris|st-pris|jmf|jfr|jfrpris|jmfpris|jämf|jämförpris|handla online|leverans|plockavgift|serviceavgift|leveransavgift)\b/i;

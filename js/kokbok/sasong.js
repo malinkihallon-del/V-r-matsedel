@@ -22,7 +22,7 @@ function szSet(key,title,rec,z,on){if(rec&&home.rec.includes(rec)){const cur=szO
   if(on&&!auto)home.tg.push('sz+:'+z+':'+key);if(!on&&auto)home.tg.push('sz-:'+z+':'+key);
   saveHome('tg');rkVer++;}
 /* vilka säsonger som gäller ett visst datum, högtider före årstid */
-function szNow(dt){dt=dt||new Date();const Y=dt.getFullYear(),d0=new Date(Y,dt.getMonth(),dt.getDate()),dd=(a,b)=>Math.round((a-b)/864e5);const out=[];
+function szNow(dt){dt=dt||today;const Y=dt.getFullYear(),d0=new Date(Y,dt.getMonth(),dt.getDate()),dd=(a,b)=>Math.round((a-b)/864e5);const out=[];
   const e=easterSunday(Y);if(dd(d0,e)>=-21&&dd(d0,e)<=1)out.push('pask');
   {const a4=new Date(Y,11,24);a4.setDate(24-a4.getDay());const a1=new Date(a4.getFullYear(),a4.getMonth(),a4.getDate()-21);if(d0>=a1&&d0<=new Date(Y,11,26))out.push('jul');}
   {let ms=new Date(Y,5,19);while(ms.getDay()!==5)ms.setDate(ms.getDate()+1);if(dd(d0,ms)>=-21&&dd(d0,ms)<=1)out.push('midsommar');}

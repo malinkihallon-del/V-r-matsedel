@@ -2,7 +2,7 @@
 function lkSchoolCard(){for(const l of home.lists)if(l.kind==='laxa')lkHwNorm(l);const H=home.lists.filter(x=>x.kind==='hand'),X=home.lists.find(x=>x.kind==='laxa');if(!H.length&&!X)return '';
   const td=lkTd();const ev=[];for(const l of H)for(const e of l.ev||[])if(e.d&&e.d>td)ev.push({l,e});ev.sort((a,b)=>a.e.d.localeCompare(b.e.d));
   const main=H[0];const n=ev.length;
-  const info=iso=>{const [y,m,d]=iso.split('-').map(Number);const dt=new Date(y,m-1,d);const t0=new Date();t0.setHours(0,0,0,0);const k=Math.round((dt-t0)/864e5);return {d,wd:lkWD[dt.getDay()],mon:lkMON[m-1],k,tag:k===0?'idag':k===1?'imorgon':'om '+k+' dagar'};};
+  const info=iso=>{const [y,m,d]=iso.split('-').map(Number);const dt=new Date(y,m-1,d);const t0=new Date(today);t0.setHours(0,0,0,0);const k=Math.round((dt-t0)/864e5);return {d,wd:lkWD[dt.getDay()],mon:lkMON[m-1],k,tag:k===0?'idag':k===1?'imorgon':'om '+k+' dagar'};};
   const card=(go,chip,bg,t,sub,tag)=>`<button type="button" class="lk-sv ev-r" data-lkgo="${go}"><span class="lk-svc" style="background:${bg}">${chip}</span><span class="lk-svb"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${tag?`<em class="${tag==='idag'||tag==='imorgon'?'hot':''}">${tag}</em>`:''}</button>`;
   let o=`<div class="lk-nl lk-sw"><div class="hm-sh"><h3>${main?esc(main.t):'Skolan'}</h3>${main?`<button type="button" class="lk-more" data-lkgo="${main.id}">${n?n+' kommande ':''}›</button>`:''}</div><div class="lk-cards">`;
   if(X&&X.hw&&(X.hw.p||X.hw.s||X.hw.q)&&X.hw.dt!==lkTd())o+=card(X.id,'📚','#E6F1FB',esc(X.hw.p||'Veckans läxa'),esc(X.hw.wk||'Läxa'),'');
@@ -103,7 +103,7 @@ function renderHand(v,l){if(lkOpenList!==l.id){lkOpen=null;lkAdd=null;lkMove=fal
   setHeader(l.t,up.length?up.length+' kommande':'Inget kommande');
   const pen=id=>canWrite?`<button type="button" class="lk-pen" data-evpen="${id}" aria-label="Redigera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>`:'';
   const form=e=>`<div class="ev-f"><input id="evT" type="text" maxlength="120" value="${esc(e.t)}" placeholder="Rubrik" aria-label="Rubrik"><div class="ev-2"><input id="evD" type="date" value="${e.d}" aria-label="Datum"><div class="ev-seg" role="group" aria-label="Gäller">${[['s','Skola'],['f','Fsk'],['','Båda']].map(([k,n])=>`<button type="button" data-ew="${k}" class="${(e.w||'')===k?'on':''}">${n}</button>`).join('')}</div></div><textarea id="evX" rows="2" maxlength="2000" placeholder="Text" aria-label="Text">${esc(e.x)}</textarea><input id="evK" type="text" maxlength="300" value="${esc(e.tk)}" placeholder="Ta med, t.ex. matsäck" aria-label="Ta med"><div class="ev-act"><button type="button" class="qelink" id="evDel">Ta bort</button><button type="button" class="btn primary" id="evOk">Spara</button></div></div>`;
-  const row=e=>{const [y,m,d]=(e.d||'0-1-1').split('-').map(Number);const dt=new Date(y,m-1,d);const tdd=new Date();tdd.setHours(0,0,0,0);const n=Math.round((dt-tdd)/864e5);
+  const row=e=>{const [y,m,d]=(e.d||'0-1-1').split('-').map(Number);const dt=new Date(y,m-1,d);const tdd=new Date(today);tdd.setHours(0,0,0,0);const n=Math.round((dt-tdd)/864e5);
     const sub=[e.w?`<span class="ev-w ${e.w}">${LK_W[e.w]}</span>`:'',e.tk?'🎒 '+esc(e.tk):'',e.x?esc(e.x.split('\n')[0].slice(0,50)):''].filter(Boolean).join(' · ');
     return `<button type="button" class="lk-upr ev-r" ${canWrite?`data-evpen="${e.id}"`:''}><span class="lk-upd">${e.d?esc(lkWD[dt.getDay()]+' '+d+' '+lkMON[m-1])+`<small>${n===0?'idag':n===1?'imorgon':n>1?'om '+n+' dagar':''}</small>`:'Inget datum'}</span><span class="lk-upt">${esc(e.t)}${sub?`<small>${sub}</small>`:''}</span></button>`;};
   const groups=L=>{const o=[];for(const e of L){const k=e.d?lkWkOf(e.d):'Utan datum';let g=o.find(x=>x.k===k);if(!g)o.push(g={k,L:[]});g.L.push(e);}return o.map(g=>`<div class="lk-st">${esc(g.k)}</div><div class="card lk-up">${g.L.map(row).join('')}</div>`).join('');};
@@ -190,7 +190,7 @@ let hmCat=null;
 const hmChk=()=>{try{return JSON.parse(localStorage.getItem('matsedel-inv-chk')||'{}')}catch(e){return {}}};
 const hmAsk=()=>{try{return JSON.parse(localStorage.getItem('matsedel-inv-ask')||'{}')}catch(e){return {}}};
 const hmMark=id=>{const a=hmAsk();a[id]=isoDay();for(const k of Object.keys(a))if(!home.inv.some(x=>x.id===k)&&k!==id)delete a[k];try{localStorage.setItem('matsedel-inv-ask',JSON.stringify(a))}catch(e){}};
-const hmFresh=()=>isoDay(new Date(Date.now()-14*864e5));
+const hmFresh=()=>isoDay(addDays(today,-14));
 const hmSetChk=loc=>{const c=hmChk();c[loc]=isoDay();try{localStorage.setItem('matsedel-inv-chk',JSON.stringify(c))}catch(e){}};
-function hmAgo(loc){const a=hmAsk();let d=hmChk()[loc]||'';for(const it of home.inv)if(it.loc===loc&&a[it.id]&&a[it.id]>d)d=a[it.id];if(!d)return null;const [y,m,dd]=d.split('-').map(Number);const n=Math.round((new Date().setHours(0,0,0,0)-new Date(y,m-1,dd))/864e5);return n<=0?'idag':n===1?'igår':n<14?'för '+n+' dagar sedan':'för '+Math.round(n/7)+' veckor sedan';}
+function hmAgo(loc){const a=hmAsk();let d=hmChk()[loc]||'';for(const it of home.inv)if(it.loc===loc&&a[it.id]&&a[it.id]>d)d=a[it.id];if(!d)return null;const [y,m,dd]=d.split('-').map(Number);const n=Math.round((new Date(today).setHours(0,0,0,0)-new Date(y,m-1,dd))/864e5);return n<=0?'idag':n===1?'igår':n<14?'för '+n+' dagar sedan':'för '+Math.round(n/7)+' veckor sedan';}
 const HM_LN={frys:'frysen',kyl:'kylen',skafferi:'skafferiet'};
