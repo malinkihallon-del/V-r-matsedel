@@ -1,6 +1,8 @@
 /* Kokboken: receptlistan */
 function recItems(){const am=allMeals();if(rkCache&&rkCache.am===am&&rkCache.v===rkVer)return rkCache.items;const items=recItems0();rkCache={am,v:rkVer,items};return items;}
 function isDone(x){const cur=NOW.y*100+NOW.w,xw=x.y*100+x.w,td=(today.getDay()+6)%7;if(xw>cur)return false;if(xw===cur){if(x.d>td)return false;if(x.d===td&&new Date().getHours()<16)return false;}return true;}
+// hela veckor från v. x.w år x.y till nu, räknat på veckornas måndagar (håller även år med 53 veckor)
+const weeksSince=x=>Math.round((isoMonday(NOW.y,NOW.w)-isoMonday(x.y,x.w))/6048e5);
 function lastDone(g){let b=null;for(const x of g.all){if(!isDone(x))continue;const v=(x.y*1000+x.w*10+x.d)*1000+(x.ix||0)*10;if(!b||v>b.v)b={y:x.y,w:x.w,d:x.d,v};}return b;}
 function sideLastMap(){const am=allMeals();const ck=rkVer+'|'+((home.tg||[]).length)+'|'+((home.rec||[]).length)+'|'+((home.dm||[]).length);if(sideLastMap.c&&sideLastMap.c.am===am&&sideLastMap.c.ck===ck)return sideLastMap.c.m;const m=new Map(),tm=new Map();for(const x of am){if(!isDone(x))continue;const ex=[x.t,...(x.tb||[]),...(x.sa||[]),...(x.gr||[])].filter(z=>typeof z==='string'&&z.trim());for(const [j,t] of ex.entries()){const k=famOf(t).key;const v=(x.y*1000+x.w*10+x.d)*1000+((x.s==='m'?500:0)+Math.min(49,x.ix||0)*10+Math.min(9,j));const b=m.get(k);if(!b||v>b.v)m.set(k,{y:x.y,w:x.w,d:x.d,v});const nn=' '+String(t).toLowerCase().replace(/[^a-zåäöéè0-9 ]+/g,' ').replace(/\s+/g,' ').trim()+' ';const tb2=tm.get(nn);if(!tb2||v>tb2.v)tm.set(nn,{y:x.y,w:x.w,d:x.d,v});}}m.tm=tm;sideLastMap.c={am,m,ck};return m;}
 function bestLast(a,b){return !a?(b||null):(!b?a:(b.v>a.v?b:a));}
@@ -96,10 +98,10 @@ function renderRecept(v){
     const ok=it=>(!on.has('fav')||it.rate==='fav')&&(!on.has('barn')||it.kid)&&(!on.has('rec')||isRec(it))&&(!cs.length||(rkMealOf(it.meal)==='middag'&&cs.some(c=>it.cs.includes(c))))&&(!mm.length||mm.includes(rkMealOf(it.meal)))&&(!q||q.split(/\s+/).every(w=>it.txt.includes(w)))&&(!on.has('x:godis')||rkGodis(it))&&(!on.has('x:otest')||(isRec(it)&&it.rec.untested))&&(!on.has('x:sas')||szCur(it.sz))&&(!on.has('x:jul')||it.jul)&&(!on.has('x:fest')||it.fest)&&(!on.has('x:lee')||it.lee)&&(!on.has('rare')||!core(it))&&(rk.all||q||on.has('rare')||core(it))&&it.rate!=='no';
     const ov=!rk.browse&&!q&&!on.size;const ch0=$('#rkCh'),bar0=v.querySelector('.rk2-bar');ch0.hidden=false;bar0.hidden=ov;{const rq=$('#rkQuiz');if(rq)rq.hidden=!ov;}{const rb=$('#rbody');if(rb){rb.classList.remove('rk-fade');void rb.offsetWidth;rb.classList.add('rk-fade');}}
     if(ov){ch0.innerHTML='<button type="button" class="rk2-c" id="rkFil">Kategori ▾</button>';ch0.querySelector('#rkFil').onclick=()=>{rk.browse=true;rk.lim=40;list();setTimeout(()=>{const f=$('#rkFil');if(f)f.click();},0);};
-      const base=items.filter(it=>it.rate!=='no');const mid=base.filter(it=>rkMealOf(it.meal)==='middag');const nowW=NOW.y*100+NOW.w;const lw0=it=>it.last?it.last.y*100+it.last.w:0;
+      const base=items.filter(it=>it.rate!=='no');const mid=base.filter(it=>rkMealOf(it.meal)==='middag');
       const top=mid.filter(core).sort((a,b)=>(b.n||0)-(a.n||0)).slice(0,3);
       const topIds=new Set(top.map(x=>x.go));
-      const miss=mid.filter(it=>!topIds.has(it.go)&&(it.rate==='fav'||(it.n||0)>=8)&&it.last&&nowW-lw0(it)>=10&&!(it.last.y<NOW.y&&nowW-lw0(it)>100+52)).sort((a,b)=>(b.rate==='fav')-(a.rate==='fav')||(b.n||0)-(a.n||0)).slice(0,3);
+      const miss=mid.filter(it=>!topIds.has(it.go)&&(it.rate==='fav'||(it.n||0)>=8)&&it.last&&weeksSince(it.last)>=10&&weeksSince(it.last)<=104).sort((a,b)=>(b.rate==='fav')-(a.rate==='fav')||(b.n||0)-(a.n||0)).slice(0,3);
       const lt=it=>it.last?'senast v.'+it.last.w+(it.last.y!==NOW.y?' '+it.last.y:''):'';
       const r=(it,sub)=>`<button type="button" class="rk2-r" data-go="${it.go}">${rkThumb(it)}<span class="rk2-b"><b>${esc(it.t)}${it.rate==='fav'?'<i class="rk2-fav"> ♥</i>':''}</b><small>${sub}</small></span><i class="rk2-ar">›</i></button>`;
       const cnt=k=>base.filter(it=>{const o=on;return false;}).length;
