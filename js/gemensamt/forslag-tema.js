@@ -85,7 +85,7 @@ function openVemPage(){
   const bg=sheet(`${stBack('Vem är du?')}<div id="vemBox"></div>`,'Vem är du?');stBind(bg);vemBox(bg.querySelector('#vemBox'));
 }
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();if(g.hasAttribute('data-rep'))goReplace(g.dataset.go);else go(g.dataset.go);}});
-document.querySelectorAll('.tabbar button').forEach(b=>b.onclick=()=>{histDrop();editing=null;document.querySelectorAll('.sheetbg').forEach(x=>{x._popped=true;x.remove();});if(b.dataset.tab==='vecka'){try{calMode='v';homeWeek={...NOW};wkSel=(today.getDay()+6)%7;wkSelKey=NOW.y+'-'+NOW.w;calPick=null;}catch(e){}}go(b.dataset.tab);});
+document.querySelectorAll('.tabbar button').forEach(b=>b.onclick=()=>{histDrop();editing=null;document.querySelectorAll('.sheetbg').forEach(x=>{x._popped=true;x.remove();});if(b.dataset.tab==='vecka'){try{calMode='v';homeWeek={...NOW};wkSel=(today.getDay()+6)%7;wkSelKey=NOW.y+'-'+NOW.w;calPick=null;}catch(e){}}go(b.dataset.tab==='hogtid'&&typeof holTabHash==='function'?holTabHash():b.dataset.tab);});
 $('#backBtn').onclick=back;
 $('#bkBtn').onclick=openTheme;setTimeout(updateBkDot,1500);setInterval(updateBkDot,60000);
 window.addEventListener('hashchange',parseHash);
