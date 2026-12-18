@@ -3119,3 +3119,6 @@ body.rp main{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 /* Säkerhetskopia: prick på ⋯ och val överst i menyn */
 .hdr-menu button.due{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--soft)}
 .hdr-menu button.due::after{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:#d98fb0}
+
+/* Smal skärm och stor text: långa rubriker avstavas och bryts i stället för att sticka ut */
+header.top h1{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
