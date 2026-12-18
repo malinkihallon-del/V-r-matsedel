@@ -54,6 +54,7 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 - Varm, lugn och luftig känsla. Rundade hörn överallt: kort cirka 16–22 px, knappar ofta pillerformade, runda dag- och bockcirklar.
 - Använd färgvariablerna (`--card`, `--ink`, `--muted`, `--line`, `--soft`, `--head`, `--head-ink`, `--accent`), inte egna färger. Appen byter tema efter säsong och högtid (`body[data-theme]`, `body[data-season]`).
 - Typsnitt: Fraunces för rubriker, Nunito för brödtext, Caveat som handskriven accent.
+- **Färg betyder ”något att fira”**: högtider och helgdagar visas som emojis i färg, knappar och menyer som linjeikoner (`ikoner.js`). En ny plats som visar en högtids egen ikon läggs till i `IKON_FARG`.
 - Månadskalendern har **inga små matfoton**. Inga emojis i kalendern. Vanliga dagar visar bara en kort, centrerad rubrik på middagen (`mcalShort`). Högtidsdagar visar de uppladdade högtidsbilderna; nya bilder läggs i `data/hogtidsbilder.js` och kopplas i `occImg()`.
 - Julen räknar ner till julafton (24 december).
 - Inget får blinka till vid ändringar: behåll öppna kort och scrollläge vid omritning (`keepScroll`).
