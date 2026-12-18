@@ -2787,8 +2787,8 @@ html.kbup .sheetbg.hl-pop{padding-bottom:calc(var(--kb) + 6px)}
 /* Inköpslistan i popupen: ingen mörk ram runt tillfällesväljaren, och bockrutorna får luft från kanten */
 .hl-pop .hl-occsel:focus,.hl-pop .hl-occsel:focus-visible{outline:0;box-shadow:none}
 .hl-pop #hsl .hl-it{padding-left:14px;padding-right:8px}
-/* Uppesittarkvällens bild: zoomad närmare ostbrädan */
-.hh-img.z-upps{transform:scale(1.4);transform-origin:57% 60%}
+/* Julaftonsbilden: granen står till höger, så den beskärs mer från vänster */
+.hh-img[src$="hogtid/jul.jpg"]{object-position:75% 50%}
 /* Juldagens bild: zoomad och lite högre upp, så att motivet ligger mer centrerat */
 .hh-img.z-dag{transform:translateY(-12%) scale(1.3);transform-origin:50% 50%}
 /* Högtider: Planering (förbereda och tidsplan) */
