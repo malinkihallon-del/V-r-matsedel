@@ -3106,3 +3106,17 @@ html.kbup .sheetbg.hl-pop{padding-bottom:calc(var(--kb) + 6px)}
 body.hh.hall header.top #backBtn{width:auto;height:34px;margin-top:5px;padding:0 14px;border:0;border-radius:999px;background:rgba(25,20,30,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;box-shadow:none;font-size:0}
 body.hh.hall header.top #backBtn>*{display:none}
 body.hh.hall header.top #backBtn::after{content:'‹  Alla högtider';font:700 13px 'Nunito',sans-serif;white-space:pre}
+
+/* Receptsidan: rubrik i full bredd, portionsväljare i kortet, Laga som rund knapp, centrerade prickar */
+h1.rp-t{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+.rp-ic{margin-top:12px;flex-wrap:wrap}
+.rp-ic:empty{display:none}
+.cv-h2{flex-wrap:wrap}
+.cv-h2 .cv-mtb{width:32px;height:32px;margin-right:0;flex:none}
+.cv-h2 .cv-stp{gap:4px;margin-left:auto;padding:4px}
+.cv-h2 .cv-stp button{width:32px;height:32px;flex:none}
+.cv-h2 .cv-stp span{min-width:52px}
+body.rp .abar .ab-fab{left:auto;right:16px;transform:none;width:56px;height:56px;padding:0;border-radius:50%}
+body.rp .abar .ab-fab .ab-fl{display:none}
+body.rp main{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
+.abar.abar-tr .ab-more,.rp-hero .abar.abar-tr .ab-more{padding:0}
