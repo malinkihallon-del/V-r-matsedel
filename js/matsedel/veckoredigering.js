@@ -104,7 +104,7 @@ function fpUse(r,it){const x=invFind(it.t,it.use);const where=it.use==='any'?'he
 let fpMsgs=[];
 // Välj recept ur Kokboken (används i veckoplaneringen, snabbredigeringen och dagkortet)
 function kbName(rc){const t=rc.t.trim();const k0=famOf0(t).key;if(k0&&k0!==rc.k&&!rc.x){home.tg=(home.tg||[]).filter(z=>!z.startsWith('al:'+k0+'>'));home.tg.push('al:'+k0+'>'+rc.k);saveHome('tg');mGroups.c=null;rkVer++;}return t;}
-function kbPickSheet(onPick){const seen=new Set();const L=recPool().filter(r=>r.t&&recHas(r)&&!seen.has(r.k)&&seen.add(r.k)).sort((a,b)=>String(a.t).localeCompare(String(b.t),'sv'));
+function kbPickSheet(onPick){const seen=new Set();const L=recPool().filter(r=>{if(!r.t||!recHas(r))return false;const id=r.k+'|'+r.t.trim().toLowerCase();return !seen.has(id)&&seen.add(id);}).sort((a,b)=>String(a.t).localeCompare(String(b.t),'sv'));
   const bg=sheetModal(`<h2>Välj ur Kokboken</h2><input id="kbQ" class="ra-in" type="search" placeholder="Sök recept" autocomplete="off"><div id="kbL" class="kb-list"></div><div class="tagbtns"><button class="btn" data-close>Avbryt</button></div>`,'Välj ur Kokboken');
   let cur=[];const draw=()=>{const q=bg.querySelector('#kbQ').value.trim().toLowerCase();cur=L.filter(r=>!q||String(r.t).toLowerCase().includes(q)).slice(0,60);
     bg.querySelector('#kbL').innerHTML=cur.length?cur.map((r,i)=>`<button type="button" class="pk-r" data-kbi="${i}">${r.img&&r.img[0]?`<span class="dart dart-ph pk-ra">${imgTag(r.img[0])}</span>`:dartHTML(r.t,r.rv||'','pk-ra')}<span class="pk-rt"><b>${esc(r.t)}</b></span></button>`).join(''):`<div class="small muted" style="padding:10px 2px">${L.length?'Inga recept hittades.':'Kokboken har inga recept än.'}</div>`;};
