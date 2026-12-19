@@ -225,10 +225,16 @@ function holDishBySlug(sl){for(const h of home.hol)for(const m of h.meals)for(co
 let holPlanOpen='',holTodoOpen='',holMenuOpen=true,holSwDir=0;
 const HOL_PLSUG=n=>{n=String(n).toLowerCase();return /nyår/.test(n)?[['16:00','Förbered förrätten'],['18:00','Sätt på ugnen'],['19:30','Förrätt'],['21:00','Varmrätt'],['23:30','Efterrätt & bubbel']]:/advent|lucia/.test(n)?[['14:00','Baka eller pyssla'],['16:00','Tänd ljusen & fika'],['18:00','Middag']]:[['09:00','Ta fram maten ur kylen'],['12:00','Duka & pynta'],['15:00','Börja värma & göra klart'],['17:00','Servera'],['19:00','Efterrätt & kaffe']];};
 const holByDue=L=>[...L].sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
-function holTodoHTML(m,ro){const gs=m.groups.filter(g=>g.k==='g');const n=gs.reduce((a,g)=>a+g.items.length,0);
-  if(ro)return n?`<div class="hl-card">${gs.filter(g=>g.items.length).map(g=>`<div class="hl-sec"><div class="hl-gh"><span>${esc(g.t)}</span><span></span></div><div class="hl-list">${holByDue(g.items).map(i=>holRow2(i,'g',true)).join('')}</div></div>`).join('')}</div>`:'';
+// Kommande tillfällen delar en Att göra-lista med uppgifter från alla tillfällen. Avbockat ligger kvar till och med sitt datum, och resten av dagen det bockades av.
+// Passerade tillfällen (och gamla år) visar bara sina egna.
+function holTodoShared(h){const t=isoNow();const out=[];for(const x of h.meals)for(const g of x.groups)if(g.k==='g')for(const i of g.items){const d=i.due||x.d;if(!(i.done&&d&&d<t&&i.dd!==t))out.push(i);}return out;}
+function holTodoHTML(h,m,ro){const own=m.groups.filter(g=>g.k==='g');
+  if(ro)return own.some(g=>g.items.length)?`<div class="hl-card">${own.filter(g=>g.items.length).map(g=>`<div class="hl-sec"><div class="hl-gh"><span>${esc(g.t)}</span><span></span></div><div class="hl-list">${holByDue(g.items).map(i=>holRow2(i,'g',true)).join('')}</div></div>`).join('')}</div>`:'';
+  const shared=!holPast(h)&&!(m.d&&m.d<isoNow());
+  const secs=shared?[{g:own[0],items:holTodoShared(h)}]:own.map(g=>({g,items:g.items}));
+  const n=secs.reduce((a,s)=>a+s.items.length,0);
   if(!n&&holTodoOpen!==m.id)return '';
-  return `<div class="hl-card hl-todo">${gs.map((g,ix)=>`<div class="hl-sec"><div class="hl-gh"><button type="button" class="hl-gt" data-hged="${g.id}">${esc(g.t)}</button><span class="hl-ghr" data-hw="${m.id}|${g.id}">${!n&&ix===0?'<button type="button" class="hl-x" data-htdx aria-label="Dölj" style="padding:0 0 0 10px">✕</button>':''}<button type="button" class="hl-plus" data-hab aria-label="Lägg till uppgift"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></span></div><div class="hl-list hl-dz" data-dz="g:${g.id}">${holByDue(g.items).map(i=>holRow2(i,'g',false)).join('')}</div></div>`).join('')}</div>`;}
+  return `<div class="hl-card hl-todo">${secs.map(({g,items},ix)=>`<div class="hl-sec"><div class="hl-gh">${g?`<button type="button" class="hl-gt" data-hged="${g.id}">${esc(g.t)}</button>`:'<span class="hl-gt">Att göra</span>'}<span class="hl-ghr" data-hw="${m.id}|${g?g.id:''}">${!n&&ix===0?'<button type="button" class="hl-x" data-htdx aria-label="Dölj" style="padding:0 0 0 10px">âœ•</button>':''}<button type="button" class="hl-plus" data-hab aria-label="Lägg till uppgift"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></span></div><div class="hl-list hl-dz" data-dz="g:${g?g.id:''}">${holByDue(items).map(i=>holRow2(i,'g',false)).join('')}</div></div>`).join('')}</div>`;}
 function holTidy(v){const acts=[];
   const grab=sel=>v.querySelectorAll(sel).forEach(b=>{acts.push(b);});
   grab('.hl-foot button');v.querySelectorAll('.hl-acts [data-htdo], .hl-acts [data-hplo]').forEach(b=>acts.push(b));
@@ -248,7 +254,7 @@ function holTidy(v){const acts=[];
       setTimeout(()=>{const nw=[...document.querySelectorAll('.sheetbg')].filter(s=>!before.has(s)&&s!==bg).pop();if(!nw)return;const sh=nw.querySelector('.sheet');if(!sh||sh.querySelector('.hl-backm'))return;
         const b=document.createElement('button');b.type='button';b.className='hl-backm';b.textContent='‹ Tillbaka';b.onclick=()=>{nw.remove();openMore();};sh.insertBefore(b,sh.firstChild);},0);});};
   more.onclick=openMore;}
-function holOptHTML(m,ro){const t=holTodoHTML(m,ro),p=holPlanHTML(m,ro);if(ro)return t+p;
+function holOptHTML(h,m,ro){const t=holTodoHTML(h,m,ro),p=holPlanHTML(m,ro);if(ro)return t+p;
   const bt=[];if(p.startsWith('<div class="hl-acts">'))return t+(bt.length?`<div class="hl-acts">${bt.join('')}<button type="button" class="btn small" data-hplo>Lägg till dagsschema</button></div>`:p);
   return t+p+(bt.length?`<div class="hl-acts">${bt.join('')}</div>`:'');}
 function holPlanHTML(m,ro){const P=(m.plan||[]).slice().sort((a,b)=>(a.tm||'99').localeCompare(b.tm||'99'));
@@ -374,7 +380,7 @@ function renderHogtid(v){
         const btnH='';
         let hintOff=false;try{hintOff=!!localStorage.getItem('matsedel-hlhint');}catch(e){}
         const hintH=(dishes&&!ro&&!hintOff)?`<p class="hl-phint">Tryck på en rätt för att byta status. Pennan ändrar menyn.</p>`:'';
-        out+=btnH+hintH+holOptHTML(sel,ro);}
+        out+=btnH+hintH+holOptHTML(h,sel,ro);}
       if(!hpast)out+=holTodayHTML(h,true);
     }
     out+=(()=>{const p=window.__phT||'';window.__phT='';return p;})()+`<div class="hl-foot">${canWrite&&!tb.g&&!bookV?'<button type="button" class="btn small" data-htab="g">🎁 Slå på klappar och planering</button>':''}${canWrite&&!hpast&&selM?`<button type="button" class="btn small" data-hmed="${selM.id}">✎ Ändra tillfälle</button>`:''}${mem&&canWrite?`<button type="button" class="btn small" data-hmemedit>${holMemEdit?'Klar med redigering':'✎ Redigera minne'}</button>`:''}${canWrite&&!hpast&&!mem?'<button type="button" class="btn small" data-himp>📋 Klistra in anteckning</button>':''}</div>`;
@@ -792,7 +798,7 @@ function holClick2(e,h,v,L){const t=e.target;const re=()=>keepScroll(()=>renderH
   const ny=t.closest('[data-hnewy]');if(ny){const n=holMakeYear(L,+ny.dataset.hnewy);go('hogtid-'+n.id);return true;}
   if(t.closest('[data-hideas]')&&ms.length){holAddSheet(h.id,holSel(h,ms).id,'',re);return true;}
   const pl=t.closest('[data-hplan]');if(pl){const f=holFind(h,pl.dataset.hplan);if(f){const m=h.meals.find(mm=>mm.groups.some(g=>g.items.includes(f.it)));holPlanTo(f.it.t,m&&m.d);}return true;}
-  const ab=t.closest('[data-hab]');if(ab){const [mi,gi]=ab.parentElement.dataset.hw.split('|');const M=h.meals.find(x=>x.id===mi),G=M&&M.groups.find(x=>x.id===gi);if(G&&G.k!=='g'){keepScroll(()=>holAddInline(h.id,mi,gi,re,ab.parentElement));}else if(G&&typeof holPlTaskPop==='function')holPlTaskPop(h,null,re,{m:M});else holAddSheet(h.id,mi,gi,re);return true;}
+  const ab=t.closest('[data-hab]');if(ab){const [mi,gi]=ab.parentElement.dataset.hw.split('|');const M=h.meals.find(x=>x.id===mi),G=M&&M.groups.find(x=>x.id===gi);if(G&&G.k!=='g'){keepScroll(()=>holAddInline(h.id,mi,gi,re,ab.parentElement));}else if((G||(M&&!gi))&&typeof holPlTaskPop==='function')holPlTaskPop(h,null,re,{m:M});else holAddSheet(h.id,mi,gi,re);return true;}
   const gen=t.closest('[data-hgen] button');if(gen){const w=gen.parentElement;keepScroll(()=>holAddInline(h.id,w.dataset.hgen,'',re,w));return true;}
   if(t.closest('[data-hyears]')){holYearsSheet(h,L);return true;}
   if(t.closest('[data-hundo]')){holDoUndo(v);return true;}
@@ -818,7 +824,7 @@ function holClick2(e,h,v,L){const t=e.target;const re=()=>keepScroll(()=>renderH
 function holClick(e,h,v){const t=e.target;const re=()=>keepScroll(()=>renderHogtid(v));
   const hc=t.closest('[data-hcopyh]');if(hc){holCopySheet(h);return;}
   const gb=t.closest('[data-hgo]');if(gb){if(gb.dataset.hgo)go('hogtid-'+h.id+'-'+gb.dataset.hgo);return;}
-  const ck=t.closest('[data-hck]');if(ck){const f=holFind(h,ck.dataset.hck);if(f&&canWrite){f.it.done=!f.it.done;holSave(true);re();}return;}
+  const ck=t.closest('[data-hck]');if(ck){const f=holFind(h,ck.dataset.hck);if(f&&canWrite){f.it.done=!f.it.done;if(f.it.done)f.it.dd=isoNow();holSave(true);re();}return;}
   const ed=t.closest('[data-hed]');if(ed){if(canWrite)holItemSheet(h,ed.dataset.hed,re,ed.closest('.hl-it')||null);return;}
   const ct=t.closest('[data-hcart]');if(ct){holCart(h,ct.dataset.hcart,re);return;}
   const mi=t.closest('[data-hmiss]');if(mi){const d=h.prep.find(x=>x.id===mi.dataset.hmiss);if(!d)return;const open=d.items.filter(i=>!i.done);d.items=d.items.filter(i=>i.done);let td=h.prep.find(x=>x.d===isoNow());if(!td){td={id:uid(),d:isoNow(),items:[]};h.prep.push(td);}td.items.push(...open);holSave();toastUndo(open.length+' uppgifter flyttade till idag',()=>{td.items=td.items.filter(i=>!open.includes(i));d.items.push(...open);holSave();re();});re();return;}

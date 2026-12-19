@@ -43,7 +43,7 @@ function holPlDayHTML(h,ms,W){if(!ms.length)return '';const m=holSel(h,ms);const
   if(W&&plan.length)o+=`<div class="hl-genw"><button type="button" data-plsn>+ Lägg till tid</button></div>`;
   return o;}
 // Bockar av en uppgift. Har den ett recept blir rätten klar i menyn (och går tillbaka om man tar bort bocken)
-function holPlToggle(h,it,re){it.done=!it.done;
+function holPlToggle(h,it,re){it.done=!it.done;if(it.done)it.dd=isoNow();
   if(it.rec){const prev=holPlDishSt(h,it.rec);
     if(it.done&&prev!==null&&prev<2){it.pz=prev+1;holPlSetDish(h,it.rec,2);holSave(true);re();toastUndo(it.rec+' är klar i menyn',()=>{it.done=false;holPlSetDish(h,it.rec,prev);delete it.pz;holSave(true);re();});return;}
     if(!it.done&&prev===2&&it.pz){holPlSetDish(h,it.rec,it.pz-1);delete it.pz;}}
