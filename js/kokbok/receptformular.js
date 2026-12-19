@@ -199,7 +199,7 @@ function openRecipeForm(o){o=o||{};const src=o.src||null;const kind=o.kind||'rec
     if('rfimp2' in d){collect();sh.querySelector('[data-rfimp]').click();return;}
     if('rfcancel' in d){collect();const fin=()=>{S.dead=true;rfDraftClear();bg.remove();if(o.after)o.after();else keepScroll(render);};
       if(sig()===base){fin();return;}
-      const b2=sheet(`<h2>Kasta ändringarna?</h2><p class="hint" style="margin-top:0">Det du ändrat sparas inte.</p><div class="tagbtns"><button class="btn" data-close>Fortsätt redigera</button><button class="btn primary" id="rfKast">Kasta</button></div>`,'Kasta');b2.querySelector('#rfKast').onclick=()=>{b2.remove();fin();};return;}
+      const b2=sheetModal(`<h2>Kasta ändringarna?</h2><p class="hint" style="margin-top:0">Det du ändrat sparas inte.</p><div class="tagbtns"><button class="btn" data-close>Fortsätt redigera</button><button class="btn primary" id="rfKast">Kasta</button></div>`,'Kasta');b2.classList.add('pA');b2.querySelector('#rfKast').onclick=()=>{b2.remove();fin();};return;}
     if('rfx' in d){collect();const k=d.rfx;if(k.startsWith('rv:')){touch.rv=true;S.rvs=S.rvs.filter(x=>x!==k.slice(3));}else if(k==='kok'){touch.kok=true;S.kok='';}else if(k.startsWith('e:')){touch.egen=true;S.egen=S.egen.filter(x=>x!==k.slice(2));}paint();return;}
     if('rfimp' in d){collect();openRecipeImport((p,tip)=>{apply(p,tip);S.open.ing=false;S.open.steps=false;paint();});return;}
     if('rfpar' in d){collect();let n=0;S.ing=S.ing.map(x=>{const y=rfParen(x);if(y!==x)n++;return y;});toast(n?n+' rader förenklade':'Inget att ta bort');paint();return;}

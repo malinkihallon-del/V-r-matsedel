@@ -56,11 +56,13 @@ function holPlTaskPop(h,it,re,pre){pre=pre||{};
   const q=s=>bg.querySelector(s);const t0=isoNow();
   const draw=()=>{q('#pld').innerHTML=['',...holPlDays(h,S.d)].map(d=>{const n=d?isoDiff(d,t0):0;const lb=!d?'Ej planerat':n===0?'Idag':n===1?'Imorgon':holPlDate(d).replace(/ [a-zåäö]+$/,'');return `<button type="button" class="pl-ch${S.d===d?' on':''}" data-d="${d}">${lb}</button>`;}).join('');
 
-    q('#plr').innerHTML=holPlRecChips(h,S,holPlPlanned(h));};
-  draw();q('#plt').addEventListener('input',()=>{S.t=q('#plt').value;draw();});
-  bg.addEventListener('click',e=>{const t=e.target;const d=t.closest('[data-d]');if(d){S.d=d.dataset.d;draw();return;}if(t.closest('[data-rall]')){S.all=1;draw();return;}const r=t.closest('[data-r]');if(r){S.rec=r.dataset.r;draw();return;}
-    if(t.closest('[data-rfind]')){if(typeof kbPickSheet==='function')kbPickSheet(rc=>{S.rec=rc.t||'';draw();});}});
-  const save=()=>{S.t=q('#plt').value.trim();if(!S.t){bg.remove();return;}
+    q('#plr').innerHTML=holPlRecChips(h,S.auto?{...S,t:''}:S,holPlPlanned(h));};
+  /* ett valt recept skriver in namnet, så länge man inte skrivit något eget */
+  const pick=v=>{S.rec=v;if(!S.t.trim()||S.auto){S.t=v?'Förbered '+v.charAt(0).toLowerCase()+v.slice(1):'';S.auto=!!v;q('#plt').value=S.t;}draw();};
+  draw();q('#plt').addEventListener('input',()=>{S.t=q('#plt').value;S.auto=0;draw();});
+  bg.addEventListener('click',e=>{const t=e.target;const d=t.closest('[data-d]');if(d){S.d=d.dataset.d;draw();return;}if(t.closest('[data-rall]')){S.all=1;draw();return;}const r=t.closest('[data-r]');if(r){pick(r.dataset.r);return;}
+    if(t.closest('[data-rfind]')){if(typeof kbPickSheet==='function')kbPickSheet(rc=>{pick(rc.t||'');});}});
+  const save=()=>{S.t=q('#plt').value.trim();if(!S.t&&S.rec)S.t='Förbered '+S.rec.charAt(0).toLowerCase()+S.rec.slice(1);if(!S.t){toast('Skriv vad som ska förberedas');q('#plt').focus();return;}
     if(it){it.t=S.t.slice(0,100);if(S.rec)it.rec=S.rec.slice(0,100);else delete it.rec;it.due=S.d;}
     else{const m=pre.m||holPlMealFor(h,S.d);if(!m){bg.remove();return;}const n={id:uid(),t:S.t.slice(0,100),done:false,who:'',link:'',due:S.d};if(S.rec)n.rec=S.rec.slice(0,100);holKGroup(m,'g').items.push(n);}
     holSave();bg.remove();re();};
@@ -73,11 +75,12 @@ function holPlStepPop(h,m,q0,re){const dn=holPlDinner(m);const S={t:q0?q0.t:'',t
   const q=s=>bg.querySelector(s);
   const draw=()=>{q('#plo').textContent=holPlOffTxt(dn-S.tm).replace(' middagen','');q('#plk').textContent='kl. '+holPlFmt(S.tm);
 
-    q('#plr').innerHTML=holPlRecChips(h,S);};
-  draw();q('#plt').addEventListener('input',()=>{S.t=q('#plt').value;draw();});
-  bg.addEventListener('click',e=>{const t=e.target;const s=t.closest('[data-st]');if(s){S.tm=holPlClamp(S.tm+(+s.dataset.st));draw();return;}if(t.closest('[data-rall]')){S.all=1;draw();return;}const r=t.closest('[data-r]');if(r){S.rec=r.dataset.r;draw();return;}
-    if(t.closest('[data-rfind]')){if(typeof kbPickSheet==='function')kbPickSheet(rc=>{S.rec=rc.t||'';draw();});}});
-  const save=()=>{S.t=q('#plt').value.trim();if(!S.t){bg.remove();return;}
+    q('#plr').innerHTML=holPlRecChips(h,S.auto?{...S,t:''}:S);};
+  const pick=v=>{S.rec=v;if(!S.t.trim()||S.auto){S.t=v;S.auto=!!v;q('#plt').value=v;}draw();};
+  draw();q('#plt').addEventListener('input',()=>{S.t=q('#plt').value;S.auto=0;draw();});
+  bg.addEventListener('click',e=>{const t=e.target;const s=t.closest('[data-st]');if(s){S.tm=holPlClamp(S.tm+(+s.dataset.st));draw();return;}if(t.closest('[data-rall]')){S.all=1;draw();return;}const r=t.closest('[data-r]');if(r){pick(r.dataset.r);return;}
+    if(t.closest('[data-rfind]')){if(typeof kbPickSheet==='function')kbPickSheet(rc=>{pick(rc.t||'');});}});
+  const save=()=>{S.t=q('#plt').value.trim()||S.rec;if(!S.t){toast('Skriv vad som ska göras');q('#plt').focus();return;}
     if(q0){q0.t=S.t.slice(0,100);q0.tm=holPlFmt(S.tm);if(S.rec)q0.rec=S.rec.slice(0,100);else delete q0.rec;}
     else{const n={id:uid(),tm:holPlFmt(S.tm),t:S.t.slice(0,100)};if(S.rec)n.rec=S.rec.slice(0,100);(m.plan=m.plan||[]).push(n);}
     holSave();bg.remove();re();};

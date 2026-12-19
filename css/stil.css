@@ -2943,3 +2943,11 @@ header.top h1{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 .pz-ev input[type=date]{flex:1 1 118px}
 .pz-ev input[type=date]~input[type=text]{flex:3 1 150px}
 .pz-ev:has(input[type=date]) .pz-sub{flex-basis:100%}
+
+/* Högtider: plus i Att göra-rubriken, och Idag att göra när allt är klart */
+.hl-todo .hl-gh .hl-ghr{display:flex;align-items:center;gap:6px}
+.hl-plus{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0;flex:none}
+.hl-tdd summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.hl-tdd summary::-webkit-details-marker{display:none}
+.hl-tdd summary::after{content:'⌄';color:var(--muted)}
+.hl-tdd[open] summary::after{content:'⌃'}
