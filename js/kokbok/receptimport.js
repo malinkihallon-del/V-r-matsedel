@@ -12,14 +12,15 @@ function rfTitleName(t){t=String(t||'').replace(/\s+/g,' ').trim();if(!t)return 
     if(w.includes('-'))return w.split('-').map((p,j)=>(i+j>0&&RF_SMALL.has(p.toLowerCase()))?p.toLowerCase():up(p)).join('-');
     if(i>0&&RF_SMALL.has(core.toLowerCase()))return w.toLowerCase();return up(w);}).join(' ');}
 const RF_JUNK=/^(?:(?:cups?|metric|us|imperial|us customary|print|pin|save|scale|share|rate|jump to recipe|print recipe|pin recipe|save recipe|1x|2x|3x|ingredients?|instructions?|method|gör så här|directions?|notes?)\s*(?:[|\/·,]\s*)?)+:?$/i;
-function rfSumText(S){const t=[rfMealName(S.meal)];if(S.meal==='middag')for(const v of S.rvs)t.push((RF_RV.find(z=>z[0]===v)||['',''])[1]);if(S.kok)t.push(S.kok);for(const e of S.egen)t.push((RF_EGEN.find(z=>z[0]===e)||['',''])[1].replace(/^[^\p{L}]+/u,''));t.push((S.port||'4')+' port');if(S.time)t.push(S.time);return t.filter(Boolean).join(' · ');}
+function rfSumText(S){const t=S.meals.map(rfMealName);for(const v of S.rvs)t.push((RF_RV.find(z=>z[0]===v)||['',''])[1]);if(S.kok)t.push(S.kok);for(const e of S.egen)t.push((RF_EGEN.find(z=>z[0]===e)||['',''])[1].replace(/^[^\p{L}]+/u,''));t.push((S.port||'4')+' port');if(S.time)t.push(S.time);return t.filter(Boolean).join(' · ');}
 function rfStNum(sh){let n=0;sh.querySelectorAll('.rfst .rfs').forEach((r,k)=>{const t=r.querySelector('textarea'),hd=!!t.dataset.h;r.classList.toggle('rfs-hd',hd);if(!hd)n++;r.querySelector('.rfs-n').textContent=hd?'':n;t.placeholder=hd?'Rubrik, t.ex. Smet':k?'Nästa steg':'Fräs löken 5 min.';});}
 function rfAuto(S){const title=S.title||'',ing=S.ing.join(' '),all=(title+' '+ing+' '+S.steps+' '+S.temp+' '+S.note).toLowerCase(),tl=title.toLowerCase().replace(/pannkak\w*/g,'');
   let meal='middag';
-  if(/bulle|bullar|bröd|fralla|limpa|focaccia|ciabatta|baguette|scones|croissant|bagel|\bdeg\b|knäcke|kex\b/.test(tl))meal='bak';
+  if(/(potatismos|potatisgratäng|klyftpotatis|rostad potatis|coleslaw|stuffing( balls)?)$/.test(tl.trim())&&!/ med | och /.test(tl))meal='till';
+  else if(/bulle|bullar|bröd|fralla|limpa|focaccia|ciabatta|baguette|scones|croissant|bagel|\bdeg\b|knäcke|kex\b/.test(tl))meal='bak';
   else if(/tårta|(?<!pann)kaka|kakor|muffins|brownie|cheesecake|kladd|dessert|glass|mousse|pudding|pannacotta|choklad|godis|kräm\b|paj\b/.test(tl))meal='sott';
   else if(/gröt|frukost|müsli|granola|overnight|smoothie|yoghurt|äggröra/.test(tl))meal='frukost';
-  else if(/(sås|dressing|aioli|majonnäs|pesto|chutney|relish|marinad|salsa|guacamole|tzatziki|hummus|vinägrett)$/.test(tl.trim())&&!PROT_RX.test(tl))meal='sas';
+  else if(/(sås|dressing|aioli|majonnäs|pesto|chutney|relish|marinad|salsa|guacamole|tzatziki|hummus|vinägrett)$/.test(tl.trim())&&!PROT_RX.test(tl))meal='sos';
   else if(/plock|tapas|ostbricka|tilltugg|crostini|bruschetta|nachos|snacks|\bdip\b/.test(tl))meal='plock';
   const cnt=(rx,w)=>{let n=(tl.match(rx)||[]).length*3;n+=Math.min(3,(ing.toLowerCase().match(rx)||[]).length)*w;return n;};
   const sc={fl:cnt(/pork|ham\b|sausage|fläsk|bacon|skinka|korv|kassler|revben|karré|pancetta|chorizo|prosciutto|isterband|sidfläsk/g,1),

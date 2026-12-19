@@ -126,7 +126,7 @@ const compNorm=t=>String(t||'').toLowerCase().replace(/[\u{1F000}-\u{1FAFF}☀-�
 let compC=null,compCk='',compFC=new Map();
 function compCands(){const ck=home.rec.length+'|'+rkVer;if(compC&&compCk===ck)return compC;const out=[];
   const add=(id,kind,t,rec,side)=>{const n=compNorm(t);if(!n)return;out.push({id,kind,t,rec,n,words:n.split(' '),side});};
-  for(const r of home.rec){if(!recHas(r))continue;add('k:'+r.k,'rec',r.t,r,rkMealOf(r.meal||'middag')!=='middag');}
+  for(const r of home.rec){if(!recHas(r))continue;add('k:'+r.k,'rec',r.t,r,(mealsOf(r).length?mealsOf(r):['middag']).some(m=>rkMealOf(m)!=='middag'));}
   compC=out;compCk=ck;compFC=new Map();return out;}
 function recFind(seg,C){const n=compNorm(seg);if(n.length<3)return null;C=C||compCands();if(compFC.has(n))return compFC.get(n);
   let r=C.find(c=>c.n===n)||null;
@@ -180,7 +180,7 @@ function recBody(r,editable,label,o){const has=recHas(r);if(r&&(r.ing||r.steps))
   if(r.note)h+=`<div class="rc-sec">Anteckningar</div><div class="rc-note">${esc(r.note).replace(/\n/g,'<br>')}</div>`;
   return h+`</div>`;}
 // ----- receptboken -----
-const EXTRA_CATS=[['sott','🍰','Sötsaker'],['bak','🥐','Bröd & bak'],['plock','🧀','Plock & tilltugg'],['frukost','🥞','Frukost & mellis'],['sas','🥣','Sås & tillbehör'],['dryck','🍹','Drycker'],['ovr','📌','Övrigt']];
+const EXTRA_CATS=[['sott','🍰','Sötsaker'],['bak','🥐','Bröd & bak'],['plock','🧀','Plock & tilltugg'],['frukost','🥞','Frukost & mellis'],['till','🥔','Tillbehör'],['sos','🥣','Sås'],['dryck','🍹','Drycker'],['ovr','📌','Övrigt']];
 let recCats=new Set(),recRates=new Set(),recAll=false;
 function dishCats(g){const l=[...new Set(recsOf(g.key).flatMap(rvsOf))];return l.length?l:[g.c];}
 function favGroups(){const groups=mGroups();const gm=new Map(groups.map(g=>[g.key,g]));const G=r=>gm.get(r.k)||{key:r.k,t:r.t,c:catFor(r.t),n:0,last:null,nv:1};

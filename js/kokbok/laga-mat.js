@@ -99,7 +99,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('.cook');if(!c)re
 
 let rk={q:'',meal:'',fl:{},rv:'',til:'',kok:'',lim:40,on:null,sort:null,all:false,edit:false,rt:'',rf:''};
 
-const rkMealOf=m=>['middag','bak','sott','plock','frukost','sas'].includes(m)?m:'plock';
+const rkMealOf=m=>['middag','bak','sott','plock','frukost','till','sos'].includes(m)?m:'plock';
 var rkVer=0,rkCache=null;
 const tgHas=(t,k)=>(home.tg||[]).includes(t+':'+k);
 
