@@ -2808,9 +2808,6 @@ html.kbup .sheetbg.hl-pop{padding-bottom:calc(var(--kb) + 6px)}
 .pl-nm{flex:1;min-width:0;text-align:left;background:none;border:0;padding:8px 2px;min-height:44px;font:700 16px/1.3 'Nunito',sans-serif;color:var(--ink);cursor:pointer;display:block}
 .pl-nm small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:1px}
 .pl-it.d .pl-nm,.pl-ts.d .pl-nm span{color:var(--muted);text-decoration:line-through}
-.pl-rc{flex:none;display:flex;align-items:center;gap:5px;background:var(--soft);border:0;border-radius:999px;padding:7px 11px;font:700 12.5px 'Nunito',sans-serif;color:var(--ink);min-height:34px;max-width:140px;cursor:pointer}
-.pl-rc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pl-rb{flex:none;width:40px;height:40px;border-radius:50%;background:var(--soft);border:0;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 .pl-lb{font-size:12px;font-weight:700;color:var(--muted);margin:14px 4px 6px}
 .pl-chs{display:flex;flex-wrap:wrap;gap:6px}
 .pl-ch{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 13px;font:700 13px 'Nunito',sans-serif;min-height:36px;cursor:pointer}
@@ -2951,3 +2948,11 @@ header.top h1{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 .hl-tdd summary::-webkit-details-marker{display:none}
 .hl-tdd summary::after{content:'⌄';color:var(--muted)}
 .hl-tdd[open] summary::after{content:'⌃'}
+
+/* Receptikonen på uppgifter: 32 px synlig, 44 px tryckyta */
+.pl-rc{flex:none;width:44px;height:44px;border:0;background:none;padding:6px;color:var(--ink);cursor:pointer}
+.pl-rc i{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--soft)}
+.pl-it{padding-right:4px}.pl-nm{overflow-wrap:anywhere}
+.nx .hl-it .pl-rc{margin:-6px -6px -6px 0}
+.pl-lbr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}.pl-lbr .pl-lb{margin-top:0;margin-bottom:0}.pl-lbr+.pl-chs{margin-top:2px}
+.pl-rbody{padding-right:14px}

@@ -111,7 +111,7 @@ function holDrag(root,onDrop){if(root._hd)return;root._hd=true;dragGuard(root);
   window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);};
   if(fromHandle||it.classList.contains('mv')){e.preventDefault();begin(e);return;}
   if(root._holEdit)longPress(e,450,()=>{it.classList.add('hl-held');const up=()=>{window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);it.classList.remove('hl-held');root._dragEnd=Date.now();root._holEdit(it.dataset.iid,it);};window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);});else longPress(e,380,begin);});}
-const holRow=(i,o)=>o&&o.ro?`<div class="hl-it ro" data-iid="${i.id}"><span class="hl-t" data-hed="${i.id}">${esc(i.t)}</span>${i.who?`<span class="hl-who">${esc(i.who)}</span>`:''}${i.link?`<a class="hl-lk" href="${esc(i.link)}" target="_blank" rel="noopener">🔗</a>`:''}</div>`:`<div class="hl-it${i.done?' d':''}" data-iid="${i.id}"><button type="button" class="hl-h" aria-label="Flytta">⋮⋮</button><button type="button" class="hl-b${i.done?' on':''}" data-hck="${i.id}" aria-label="Bocka av">${i.done?'✓':''}</button><span class="hl-t" data-hed="${i.id}">${esc(i.t)}</span>${i.who?`<span class="hl-who">${esc(i.who)}</span>`:''}${i.link?`<a class="hl-lk" href="${esc(i.link)}" target="_blank" rel="noopener">🔗</a>`:''}${o&&o.cart?`<button type="button" class="hl-cart" data-hcart="${i.id}" aria-label="Lägg i inköp">🛒</button>`:''}</div>`;
+const holRow=(i,o)=>o&&o.ro?`<div class="hl-it ro" data-iid="${i.id}"><span class="hl-t" data-hed="${i.id}">${esc(i.t)}</span>${i.who?`<span class="hl-who">${esc(i.who)}</span>`:''}${i.link?`<a class="hl-lk" href="${esc(i.link)}" target="_blank" rel="noopener">🔗</a>`:''}</div>`:`<div class="hl-it${i.done?' d':''}" data-iid="${i.id}"><button type="button" class="hl-h" aria-label="Flytta">⋮⋮</button><button type="button" class="hl-b${i.done?' on':''}" data-hck="${i.id}" aria-label="Bocka av">${i.done?'✓':''}</button><span class="hl-t" data-hed="${i.id}">${esc(i.t)}</span>${i.who?`<span class="hl-who">${esc(i.who)}</span>`:''}${i.link?`<a class="hl-lk" href="${esc(i.link)}" target="_blank" rel="noopener">🔗</a>`:''}${o&&o.rec&&i.rec?holPlRc(i.rec):''}${o&&o.cart?`<button type="button" class="hl-cart" data-hcart="${i.id}" aria-label="Lägg i inköp">🛒</button>`:''}</div>`;
 
 const holDates=h=>[...h.meals.map(m=>m.d),...(h.prep||[]).map(d=>d.d),...h.meals.flatMap(m=>m.groups.flatMap(g=>g.items.map(i=>i.due)))].filter(Boolean).sort();
 function holPast(h){const D=holDates(h);return D.length?D[D.length-1]<isoNow():h.y<today.getFullYear();}
@@ -128,7 +128,7 @@ function holToday(h){const t=isoNow();const out=[];for(const m of h.meals)for(co
 // Idag att göra: ligger överst tills allt är avbockat, sedan som en liten utfällbar rad längst ner
 let holTdOpen=false;
 function holTodayHTML(h,done){const td=holToday(h);const n=td.filter(x=>x.i.done).length;if(!td.length||(n===td.length)!==done)return '';
-  const list=`<div class="hl-list" style="margin-top:6px">${td.map(({i})=>holRow(i)).join('')}</div>`;
+  const list=`<div class="hl-list" style="margin-top:6px">${td.map(({i})=>holRow(i,{rec:1})).join('')}</div>`;
   if(!done)return `<div class="nx"><b>Idag att göra</b> · ${n} av ${td.length} klara${list}</div>`;
   return `<details class="nx hl-tdd"${holTdOpen?' open':''}><summary><span>✓ Idag är allt klart · ${n} av ${td.length}</span></summary>${list}</details>`;}
 
