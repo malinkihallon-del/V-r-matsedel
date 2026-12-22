@@ -3368,3 +3368,9 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 
 /* ===== Veckolistan: lunch eller frukost när dagen saknar middag ===== */
 .wslot{font:700 11px/1 'Nunito',sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-right:7px;vertical-align:2px}
+
+/* ===== Veckans rubrikrad: Vecka 52 bryts aldrig, lite mindre luft på smala telefoner ===== */
+.wc-wkr .wc-wkn{white-space:nowrap}
+@media (max-width:374px){.wc-wkr .calarr{width:26px}.wc-wkr .wk-seg .seg{padding-left:10px;padding-right:10px}.wc-wkr .wc-plan{width:30px;margin-left:2px}}
+.wn-l b{white-space:nowrap}
+@media (max-width:374px){.wn-l{font-size:13.5px;letter-spacing:-.005em}}
