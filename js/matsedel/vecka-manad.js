@@ -117,7 +117,7 @@ function renderMonth(v){
   v.querySelectorAll('[data-cptoday]').forEach(b=>b.onclick=()=>{calPick=null;setHomeWeek(NOW.y,NOW.w,'');wkSel=(today.getDay()+6)%7;wkSelKey=NOW.y+'-'+NOW.w;route.y=today.getFullYear();route.m=today.getMonth();rer();});
   v.querySelectorAll('[data-pday]').forEach(b=>b.onclick=()=>{const [yy,ww,dd]=b.dataset.pday.split('-').map(Number);openDayEdit(yy,ww,dd,null);});
   v.querySelectorAll('[data-planweek]').forEach(b=>b.onclick=()=>{const [yy,ww]=b.dataset.planweek.split('-').map(Number);startEdit(yy,ww);});
-  bindQE(v);bindInv(v,rer);bindSoon(v,rer);bindRatePrompt(v);
+  bindQE(v);bindSoon(v,rer);bindRatePrompt(v);
 }
 function renderWeek(v){
   const {y,w}=route;homeWeek={y,w};const th=thuDate(y,w);route={tab:'vecka',view:'month',y:th.getFullYear(),m:th.getMonth()};renderMonth(v);

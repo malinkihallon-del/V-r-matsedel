@@ -1,6 +1,6 @@
 # Vår matsedel – regelbok
 
-Familjeapp för matsedel, recept, hemmalager, listor och högtider. All text i appen är på **svenska** och den används främst i **mobilen**.
+Familjeapp för matsedel, recept, frysinventering, listor och högtider. All text i appen är på **svenska** och den används främst i **mobilen**.
 Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom att öppna `index.html` (eller via GitHub Pages).
 
 ## Arbetssätt
@@ -24,7 +24,7 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 | `data/receptbibliotek.js` | Receptförslag med länkar |
 | `data/hogtidsbilder.js` | Uppladdade högtidsikoner (mycket stor fil, öppna inte i onödan) |
 | `data/kategoribilder.js` | Kategoribilderna i Kokbokens cirklar (`RK_CATIMG`, 240 px)  |
-| `bilder/hemma/` | Utklippta varuikoner till hyllorna (`namn.png`), kopplas i `HM_IC` |
+| `bilder/hemma/` | Utklippta varuikoner från den borttagna Hemma-vyns hyllor. Används inte i appen men sparas |
 | `bilder/hogtid/` | Samma högtidsbilder i större format (`nyckel.jpg`) till helbildskortet |
 | **`js/gemensamt/`** | |
 | `dagval.js` | Raden där man väljer dag |
@@ -47,7 +47,7 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 | `onska-middag.js` | Sidan Önska middag |
 | `sondag-omdomen.js`, `forberedelser.js`, `statistik-arkiv.js` | Omdömen, förberedelser, statistik och arkiv |
 | **`js/kokbok/`** | `kokbok.js` (listan: sökrad med Prova, Inspiration och + för nytt recept, en pillerrad med huvudkategorierna och Fler (resten i ett blad) som ersätter cirklarna och Kategori-bladet, bara rutnät med titeln under bilden), `sasong.js` (säsongsmat: gissning, pill och genomgång), `rattsida.js`, `receptkort.js` (även bilduppladdning), `omdomen.js` (gemensamt lager för betyg och kommentarer), `receptformular.js` (Nytt recept som blad med ×; texten sparas som utkast i localStorage (flera utkast i `home.draft` via `raDrafts`, delas med familjen och sparas när man slutat skriva en stund; + ger alltid ett tomt) och varje utkast visas som kort överst i Kokboken tills receptet sparas eller slängs), `receptimport.js`, `laga-mat.js`, `ideer.js`, `matt.js` (måttomvandling), `pa-gang.js` |
-| **`js/hemma/`** | `frys.js` (Frysinventering, det som visas för `#hemma`: skrivrutan är hela listan, tryck på en rad öppnar `frEdit` (namn, −/+ antal, kategori `fc`, Ta ur frysen), sorteras med `FR_CATS`, sparas som varor med `loc:'frys'` i `home.inv`; kyl och skafferi är dolda men sparade), `hemma.js` (gamla Hemma-vyn, används inte längre som vy), `lager.js`, `hyllor.js` (skåpvyn med hyllor: ikontabellen `HM_IC`, nyckelorden `HM_AL`, hyllorna `HM_SH`), `korg.js` (matkorgen) |
+| **`js/hemma/`** | `frys.js` (Frysinventering, det som visas för `#hemma`: skrivrutan är hela listan, tryck på en rad öppnar `frEdit` (namn, −/+ antal, kategori `fc`, Ta ur frysen), sorteras med `FR_CATS`, sparas som varor med `loc:'frys'` i `home.inv`), `lager.js` (det som blev kvar av Hemma: tolkning av varor (`parseInv`), kategorier, nyckelord (`invKeys`, `invMatch`, `invMatchAll`) och förslag på rätter av det som finns (`invCookIdeas`, `invNewIdeas`)) |
 | **`js/listor/`** | `listor.js` (översikten med växlaren Listor | Anteckningar, sökknapp, + Ny lista och Ordna listor på sidan; listorna), `anteckningar.js` (anteckningar som ark: rutnätet `lkNotesHTML` och arket med linjerat papper som sparas medan man skriver) |
 | **`js/hogtider/`** | `hogtider.js` (innehåller även inbyggda ikoner, så vissa rader är enormt långa), `planering.js` (fliken Planering: Förbereda med uppgifter per dag i tillfällenas "Att göra"-grupper, Tidsplan i `meal.plan` med middagstid `meal.dn`, receptpopup med avbockning sparad i `h.rt`; popuper med `holPop` i hogtider.js) |
 
@@ -67,11 +67,11 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 
 ## Rubrikmeny (⋯)
 
-- **Flikraden** är Högtider · Matsedel · **+** · Kokbok · Listor. Hemma är ingen egen flik längre (nås via +). Matsedel och Kokbok ligger närmast tummen.
+- **Flikraden** är Högtider · Matsedel · **+** · Kokbok · Listor. Hemma-vyn är borttagen; Frysen nås via +. Matsedel och Kokbok ligger närmast tummen.
 - **På översikterna är ⋯ dold** (`body.ovw`, satt i `plusblad.js`). Översikternas egna val ligger på sidan själv (t.ex. Inspiration bredvid Prova i Kokboken), inte i sidhuvudet och inte i +-bladet; sidhuvudet ska vara så rent som möjligt. Inställningar ligger bland genvägarna i +-bladet. Inställningar visar Tema och Säkerhetskopia; det man fyller i en gång (Vem är du?, Familjesynk) ligger under den diskreta raden Familj och enhet (`openFamPage` i forslag-tema.js). En vy utan egna val i ⋯ (bara Inställningar) visar ingen ⋯ alls (`body.hm-none`). Inne i en vy (`body.lv`, `body.hh`, `body.rp`) finns ⋯ kvar som förut, utom i listor och anteckningar (`body.lkin`): där ligger valen som piller längst ner på sidan (`lkPageActs`). Samma sak på högtidssidan (`body.hlin`): Ändra högtid ligger i foten (`holTidy` visar ett enda val direkt, flera under Mer). Inköp behåller ⋯. Att göra är stammen som alla listor hänger i och kan inte tas bort; kortet visas bara när den har något i sig.
 - **⋯-menyn** ersätter kugghjulet (`#bkBtn`, som nu är dolt med `body.hm`). Inställningar ligger alltid sist i menyn och öppnar samma blad som kugghjulet gjorde. Menyn (`#hdrMore`) sätts med `hdrMenu(items)` i vyns render-funktion, `[{t:'Text',fn:()=>{},danger:1}]`. Falska värden hoppas över, så villkorliga val skrivs `cond?{…}:null`.
 - **Ofta på sidan, sällan i ⋯.** Max 4–5 val. Inställningar ligger alltid sist och läggs till automatiskt av `hdrMenu`. Destruktiva val (Ta bort, Rensa) har `danger:1` och ska fråga "Är du säker?" innan om de tar bort något som inte går att ångra direkt.
-- Inne i en vy (lista, högtid, recept) försvinner den stora headern och bara bakåtpil och ⋯ ligger kvar som runda knappar (`body.lv`, `body.hh`, `body.rp`). Översikter (Hemma, Kokboken, Matsedel, Arkiv) behåller sin header.
+- Inne i en vy (lista, högtid, recept) försvinner den stora headern och bara bakåtpil och ⋯ ligger kvar som runda knappar (`body.lv`, `body.hh`, `body.rp`). Översikterna (Matsedel, Kokboken, Högtider, Listor) har det ljusa sidhuvudet (se Designregler).
 - Vyer utan eget `hdrMenu()`-anrop får automatiskt en meny med bara Inställningar (`start.js`).
 - Receptsidan har en egen meny (`abarHTML` i `rattsida.js`): Planera in är en rund ikon vid titeln, och menyn har Redigera, Lagade idag, Ny variant, Tillbehör med recept och Ta bort receptet (`rfDelSheet`).
 
@@ -79,6 +79,12 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 
 - **Kokboken ser framåt** och handlar om det användaren lagt in själv. Historik hör hemma i Matsedel → Arkiv: inga lagningsräknare (”9×”, ”senast v. …”) på raderna i Kokbokens lista, och inga ”Tidigare rätter” eller ”Hantera rätter”. Receptsidan får behålla sin egen historik (fliken Historik).
 - Betygsätt gamla rätter nås bara från ⋯ i Arkiv.
+
+## Frysen
+
+- **Frysen är bara något att titta i.** Den ändras bara när man själv skriver i den: ingen automatisk nedräkning när en rätt planeras, och inga frågor om något har använts eller gått ut.
+- **Bara frysen finns.** Kyl och skafferi är borttagna och släpps inte in igen (`cleanHome` i `lagring.js`). I texterna heter det "frysen", inte "Hemma" ("Alltid hemma" är basvarorna och får heta så).
+- Frysen används när man planerar (knappen Frysen, Idéer och Hjälp mig planera), i förberedelsebladet (det som finns i frysen hamnar inte på inköpslistan) och i högtidernas inköpslista ("finns i frysen").
 
 ## Kodregler
 

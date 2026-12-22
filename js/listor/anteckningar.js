@@ -189,14 +189,6 @@ function lkHeadSheet(l,hd,rer){const bg=sheet(`<h2>${hd?'Rubrik':'Ny rubrik'}</h
   bg.querySelector('#lkSave').onclick=save;bg.querySelector('#lkH').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save();}};
   const d=bg.querySelector('#lkDel');if(d)d.onclick=()=>{const k=l.items.indexOf(hd);l.items.splice(k,1);saveHome('lists');bg.remove();rer();toastUndo('Rubriken borttagen (sakerna ligger kvar)',()=>{l.items.splice(Math.min(k,l.items.length),0,hd);saveHome('lists');rer();});};
   {const sy=window.scrollY,fix=()=>window.scrollTo(0,sy);setTimeout(()=>{bg.querySelector('#lkH').focus({preventScroll:true});fix();},60);[150,350,700].forEach(t=>setTimeout(fix,t));}}
-let hmCat=null;
-const hmChk=()=>{try{return JSON.parse(localStorage.getItem('matsedel-inv-chk')||'{}')}catch(e){return {}}};
-const hmAsk=()=>{try{return JSON.parse(localStorage.getItem('matsedel-inv-ask')||'{}')}catch(e){return {}}};
-const hmMark=id=>{const a=hmAsk();a[id]=isoDay();for(const k of Object.keys(a))if(!home.inv.some(x=>x.id===k)&&k!==id)delete a[k];try{localStorage.setItem('matsedel-inv-ask',JSON.stringify(a))}catch(e){}};
-const hmFresh=()=>isoDay(addDays(today,-14));
-const hmSetChk=loc=>{const c=hmChk();c[loc]=isoDay();try{localStorage.setItem('matsedel-inv-chk',JSON.stringify(c))}catch(e){}};
-function hmAgo(loc){const a=hmAsk();let d=hmChk()[loc]||'';for(const it of home.inv)if(it.loc===loc&&a[it.id]&&a[it.id]>d)d=a[it.id];if(!d)return null;const [y,m,dd]=d.split('-').map(Number);const n=Math.round((new Date(today).setHours(0,0,0,0)-new Date(y,m-1,dd))/864e5);return n<=0?'idag':n===1?'igår':n<14?'för '+n+' dagar sedan':'för '+Math.round(n/7)+' veckor sedan';}
-const HM_LN={frys:'frysen',kyl:'kylen',skafferi:'skafferiet'};
 
 // Anteckningarna som ark i ett rutnät (fliken Anteckningar i Listor); ett tryck öppnar hela arket
 function lkNotesHTML(links){const L=links.map(i=>lkById(i.ln)).filter(Boolean);
