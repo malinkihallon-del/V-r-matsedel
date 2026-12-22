@@ -286,7 +286,7 @@ function kronWire(el,Y,onLeave){
   el.querySelectorAll('[data-kmore]').forEach(b=>b.onclick=()=>{const w=b.previousElementSibling;if(w)w.classList.add('open');b.remove();});
   el.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{if(onLeave)onLeave();},true));}
 function renderKronika(v){
-  const Y=route.y;const ym=allMeals().filter(x=>x.s==='m'&&x.y===Y);
+  const Y=route.y;const ym=allMeals().filter(x=>x.s==='m'&&x.y===Y&&!isOuting(x)); // restaurangbesök räknas inte, som i kortet och Statistik
   setHeader(`✨ Årskrönika ${Y}`,`${ym.length} middagar`);
   const b=kronBody(Y);if(!b){v.innerHTML=`<div class="card">Inga middagar sparade för ${Y}.</div>`;return;}
   v.innerHTML=`<div class="yearbar">${kronYears().map(y=>`<button class="ychip${y===Y?' on':''}" data-go="kronika-${y}" data-rep>${y}</button>`).join('')}</div>`+b;
