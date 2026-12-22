@@ -1,6 +1,6 @@
 /* Tryckeffekter, popup-scroll och tangentbord */
 (function(){const SEL='button,a[href],[data-go],[data-pdish],[role=button],.chip,summary,label.chk,select';
-document.addEventListener('click',e=>{const el=e.target&&e.target.closest&&e.target.closest(SEL);if(!el||el.disabled||el.closest('.hl-pi,.gf-i2,.hl-pc,.gf-pc .hl-dz'))return;
+document.addEventListener('click',e=>{const el=e.target&&e.target.closest&&e.target.closest(SEL);if(!el||el.disabled||el.closest('.hl-pi,.gf-i2,.hl-pc,.gf-pc .hl-dz,.tb-plus'))return;
   const r=el.getBoundingClientRect();if(!r.width||!r.height||r.width>window.innerWidth*1.2)return;
   const cs=getComputedStyle(el);const fx=document.createElement('div');fx.className='tapfx';
   fx.style.left=r.left+'px';fx.style.top=r.top+'px';fx.style.width=r.width+'px';fx.style.height=r.height+'px';fx.style.borderRadius=cs.borderRadius||'12px';
