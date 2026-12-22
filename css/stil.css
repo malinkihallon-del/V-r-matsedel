@@ -3377,3 +3377,6 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 
 /* ===== Att prova: länkikonen i temats färg i stället för webbläsarens blå ===== */
 .wr-l,.wr-l:visited{color:var(--muted)}.wr-l:active{color:var(--ink)}
+
+/* ===== Spara receptet på det ni åt nyligen?: Dölj i samma storlek som Spara, bara dämpad ===== */
+.rk-sx{font-size:14px!important;font-weight:600!important;padding:4px 6px!important;margin-left:6px}
