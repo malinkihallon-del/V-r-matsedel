@@ -2862,9 +2862,6 @@ html.kbup .sheetbg.hl-pop{padding-bottom:calc(var(--kb) + 6px)}
 .dsh-ex.dsh-dish .dart{width:40px;height:40px;flex:none;border-radius:50%}.dsh-dish>span:not(.dart){flex:1;min-width:0;display:flex;flex-direction:column}.dsh-dish em{font-style:normal;font-size:13px;color:var(--muted);flex:none}
 
 /* Högtidssidan: bakåtknappen som genomskinlig pill ”Alla högtider” */
-body.hh.hall header.top #backBtn{width:auto;height:34px;margin-top:5px;padding:0 14px;border:0;border-radius:999px;background:rgba(25,20,30,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;box-shadow:none;font-size:0}
-body.hh.hall header.top #backBtn>*{display:none}
-body.hh.hall header.top #backBtn::after{content:'‹  Alla högtider';font:700 13px 'Nunito',sans-serif;white-space:pre}
 
 /* Receptsidan: rubrik i full bredd, portionsväljare i kortet, Laga som rund knapp, centrerade prickar */
 h1.rp-t{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
@@ -3300,8 +3297,6 @@ body.hm-none #hdrMore{display:none!important}
 .dk-om[open]>summary::after{content:' ‹';}
 
 /* Högtidssidan: bakåtpilen bara när man kommit från en annan flik, Alla högtider längst ner */
-body.hall header.top #backBtn{display:none!important}
-.hl-all{display:block;margin:6px auto 24px;border:0;background:none;font:700 14px 'Nunito',sans-serif;color:var(--muted);padding:10px 14px;cursor:pointer}
 /* Dagkortet hopfällt: middagen först och större, tryck för att öppna en rätt */
 .dk-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 48px 10px 2px}
 .dk-hd small{font-size:11px;letter-spacing:.07em;color:var(--muted);font-weight:700}
