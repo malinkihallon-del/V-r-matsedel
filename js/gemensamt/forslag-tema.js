@@ -58,31 +58,37 @@ let slideDir='',chipsLeft=null,calPick=null,calMode='v';try{calMode=localStorage
 const stRow=(ic,t,s,a)=>`<button type="button" class="st-row" ${a}><span class="st-ic">${ic}</span><span class="st-t"><b>${t}</b><small>${s}</small></span><span class="st-ch">›</span></button>`;
 const stBack=t=>`<h2 class="st-h2"><button type="button" class="st-back" data-stback aria-label="Tillbaka till Inställningar">‹</button>${t}</h2>`;
 function stBind(bg){bg.addEventListener('click',e=>{if(e.target.closest('[data-stback]')){bg.remove();openTheme();}});}
-function themeLabel(){if(themePref==='auto')return 'Följer årstiden';const x=Object.values(VARIANTS).flat().find(v=>v[0]===document.body.dataset.theme);return x?x[1].replace(/ \(.*\)$/,'')+' · valt av dig':'Valt av dig';}
+function themeLabel(){if(themePref==='auto')return 'Följer årstiden';const x=THEMES[themePref];return x?x[1].replace(/tema$/,'')+' · valt av dig':'Valt av dig';}
 function bkSub(){const w=bkWhen(bkTs());return w==='Ingen säkerhetskopia än'?w:'Senast '+w;}
 function openTheme(){
   const bg=sheet(`<h2>Inställningar</h2>
   <div class="st-g">Utseende</div><div class="st-list">${stRow('🎨','Tema',esc(themeLabel()),'data-st="tema"')}</div>
-  <div class="st-g">Familj och data</div><div class="st-list">${fbUser?'':stRow('👤','Vem är du?','Den här enheten: '+esc(VEM[meId]||'inte vald'),'data-st="vem"')}${stRow('💾','Säkerhetskopia',esc(bkSub()),'data-st="bk"')}</div>
-  <div class="st-hint">Temat sparas bara på den här enheten.</div>`,'Inställningar');
-  bg.addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;bg.remove();({tema:openThemePage,vem:openVemPage,bk:openBackup})[b.dataset.st]();});
+  <div class="st-g">Säkerhetskopia</div><div class="st-list">${stRow('💾','Säkerhetskopia',esc(bkSub()),'data-st="bk"')}</div>
+  <button type="button" class="st-more" data-st="fam">Familj och enhet ›</button>`,'Inställningar');
+  bg.addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;bg.remove();({tema:openThemePage,bk:openBackup,fam:openFamPage})[b.dataset.st]();});
 }
+// Familj och enhet: det man fyller i en gång (Vem är du?, Familjesynk), undanstoppat från Inställningar
+function openFamPage(){const sy=typeof syOn==='function'&&syOn();
+  const bg=sheet(`<h2 class="st-h2"><button type="button" class="st-back" data-stback aria-label="Tillbaka till Inställningar">‹</button>Familj och enhet</h2><div class="st-list">${fbUser?'':stRow('👤','Vem är du?','Den här enheten: '+esc(VEM[meId]||'inte vald'),'data-fm="vem"')}${stRow('👨‍👩‍👧','Familjesynk',sy?'På · delar med familjen':'Av','data-fm="sy"')}</div>`,'Familj och enhet');stBind(bg);
+  bg.addEventListener('click',e=>{const b=e.target.closest('[data-fm]');if(!b)return;bg.remove();({vem:openVemPage,sy:openSyncPage})[b.dataset.fm]();});}
+function openSyncPage(){const bg=sheet(`<h2 class="st-h2"><button type="button" class="st-back" data-famback aria-label="Tillbaka">‹</button>Familjesynk</h2><div id="syBox"></div>`,'Familjesynk');
+  bg.addEventListener('click',e=>{if(e.target.closest('[data-famback]')){bg.remove();openFamPage();}});syBox(bg.querySelector('#syBox'));}
 function openThemePage(){
   let sea=themePref==='auto'?(document.body.dataset.season||'jul'):themePref;if(!VARIANTS[sea])sea='jul';
   const bg=sheet(`${stBack('Tema')}<div id="thBody"></div>`,'Tema');stBind(bg);
   const save=()=>{try{localStorage.setItem('matsedel-varianter',JSON.stringify(variantPref));localStorage.setItem('matsedel-tema',themePref)}catch(e){}applyTheme();render();draw();};
   const draw=()=>{const auto=themePref==='auto';const body=bg.querySelector('#thBody');
     body.innerHTML=`<div class="st-list"><div class="st-row st-sw"><span class="st-ic">🗓️</span><span class="st-t"><b>Följ årstiden</b><small>Byts automatiskt. Högtider går alltid före.</small></span><button type="button" class="st-tog${auto?' on':''}" role="switch" aria-checked="${auto}" aria-label="Följ årstiden" id="thAuto"></button></div></div>
-    ${auto?'':`<div class="st-g">Välj själv</div><div class="st-list"><div class="st-chips">${Object.entries(THEMES).map(([k,[e,n]])=>`<button type="button" class="${k===sea?'on':''}" data-se="${k}">${e} ${n.replace(/tema$/,'')}</button>`).join('')}</div><div class="st-vars">${(VARIANTS[sea]||[]).map(([vid,vn,col])=>`<button type="button" class="st-v${themePref===sea&&(variantPref[sea]||(VARIANTS[sea][0]||[])[0])===vid?' on':''}" data-pickv="${vid}"><i style="background:${col}">${VEMO[vid]||''}</i>${esc(vn.replace(/ \(.*\)$/,''))}</button>`).join('')}</div></div>`}
-    <div class="st-prev"><div class="st-ph">${esc(((Object.values(VARIANTS).flat().find(v=>v[0]===document.body.dataset.theme)||[])[1]||'Tema').replace(/ \(.*\)$/,''))}</div><div class="st-pc">Så här ser rubriken ut med temat.</div></div>
-    ${auto?'<div class="st-hint">Med Följ årstiden på växlar appen mellan varianterna varje vecka. Stäng av om du vill välja själv.</div>':''}`;
+    ${auto?'':`<div class="st-g">Välj själv</div><div class="st-list"><div class="st-chips">${Object.entries(THEMES).map(([k,[e,n]])=>`<button type="button" class="${k===themePref?'on':''}" data-se="${k}">${e} ${n.replace(/tema$/,'')}</button>`).join('')}</div></div>`}
+    <div class="st-prev st-prev2"><div class="st-pd">${typeof HD_SYM!=='undefined'?`<svg class="st-psym" viewBox="0 0 120 120" aria-hidden="true"><path d="${HD_SYM[hdSymKey()]}"/></svg>`:''}<div class="st-phi">Hej!</div><div class="st-pt">Matsedel</div></div><div class="st-pc">Så här ser sidhuvudet ut med temat.</div></div>
+    ${auto?'<div class="st-hint">Stäng av om du vill välja årstid själv.</div>':''}`;
     body.querySelector('#thAuto').onclick=()=>{if(themePref==='auto'){themePref=sea;variantPref[sea]=variantPref[sea]||VARIANTS[sea][0][0];}else themePref='auto';save();};
-    body.querySelectorAll('[data-se]').forEach(b=>b.onclick=()=>{sea=b.dataset.se;draw();});
+    body.querySelectorAll('[data-se]').forEach(b=>b.onclick=()=>{sea=b.dataset.se;themePref=sea;save();});
     body.querySelectorAll('[data-pickv]').forEach(b=>b.onclick=()=>{variantPref[sea]=b.dataset.pickv;themePref=sea;save();});};
   draw();
 }
 function openVemPage(){
-  const bg=sheet(`${stBack('Vem är du?')}<div id="vemBox"></div>`,'Vem är du?');stBind(bg);vemBox(bg.querySelector('#vemBox'));
+  const bg=sheet(`${stBack('Vem är du?')}<div id="vemBox"></div>`,'Vem är du?');bg.addEventListener('click',e=>{if(e.target.closest('[data-stback]')){bg.remove();openFamPage();}});vemBox(bg.querySelector('#vemBox'));
 }
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();if(g.hasAttribute('data-rep'))goReplace(g.dataset.go);else go(g.dataset.go);}});
 document.querySelectorAll('.tabbar button[data-tab]').forEach(b=>b.onclick=()=>{histDrop();editing=null;document.querySelectorAll('.sheetbg').forEach(x=>{x._popped=true;x.remove();});if(b.dataset.tab==='vecka'){try{calMode='v';homeWeek={...NOW};wkSel=(today.getDay()+6)%7;wkSelKey=NOW.y+'-'+NOW.w;calPick=null;}catch(e){}}go(b.dataset.tab==='hogtid'&&typeof holTabHash==='function'?holTabHash():b.dataset.tab);});

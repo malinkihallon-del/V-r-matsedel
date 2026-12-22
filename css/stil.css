@@ -3266,3 +3266,11 @@ body.hm-none #hdrMore{display:none!important}
 /* Kokboken: Inte testad än som det ursprungliga halvgenomskinliga bandet nere på bilden (.rk-strip) */
 .rk-gc.rk-gc2 .rk-th{position:relative}
 
+
+/* ===== Inställningar: Familj och enhet undanstoppat, förhandsvisning av det ljusa sidhuvudet ===== */
+.st-more{display:block;margin:18px auto 4px;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--muted);padding:10px 14px}
+.st-prev2 .st-pd{position:relative;overflow:hidden;padding:18px 16px 14px;background:radial-gradient(ellipse 220px 110px at 96% 0,var(--hd-tint) 0,var(--hd-tint) 22%,color-mix(in srgb,var(--hd-tint) 55%,transparent) 55%,transparent 100%),var(--bg)}
+.st-psym{position:absolute;right:-10px;top:-18px;width:84px;height:84px;fill:none;stroke:var(--head);stroke-width:1.4;stroke-linecap:round;opacity:.55}
+.st-phi{font-family:'Caveat',cursive;font-size:20px;line-height:1;color:var(--head)}
+.st-pt{font:600 26px/1.1 'Fraunces',Georgia,serif;color:var(--ink);margin-top:2px}
+.st-pp{display:inline-block;margin-top:8px;background:var(--head);color:var(--head-ink);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700}

@@ -364,7 +364,7 @@ function holidayTheme(dt){
   for(let n=1;n<=4;n++){const sun=new Date(x);sun.setDate(x.getDate()-7*(4-n));const mon=new Date(sun);mon.setDate(sun.getDate()-1);const en=new Date(sun);const t0=new Date(Y,m-1,d);if(t0>=mon&&t0<=en)return 'advent-'+n;}
   return '';
 }
-function pickVariant(base){if(themePref==='auto'&&base==='sommar'&&midsommarWeek(today))return 'sommar-midsommar';const p=variantPref[base];if(p&&p!=='rotate'&&DECO[p]&&(VARIANTS[base]||[]).some(v=>v[0]===p))return p;return dailyVariant(base);}
+function pickVariant(base){if(themePref==='auto'&&base==='sommar'&&midsommarWeek(today))return 'sommar-midsommar';return ((VARIANTS[base]||[[base]])[0]||[base])[0];} // ett tema per årstid: varianterna (Stugmys, Fågelkvitter …) syntes bara i det gamla sidhuvudet
 // Sidhuvudets dekoration: några få små partiklar som glider ner, olika per tema (snö, kronblad, gnistor, löv). Slumpas en gång per start så att de inte ser symmetriska ut.
 function hdrParticles(th){const k=/^(jul|vinter|advent)/.test(th)?'snow':/^(var|pask)/.test(th)?'petal':/^host/.test(th)?'leaf':'glint';let h='';
   for(let i=0;i<9;i++){const r=Math.random,sz=k==='snow'?3+r()*4:k==='glint'?3+r()*3:6+r()*4,x=6+r()*72,du=k==='glint'?2.4+r()*3.6:5+r()*6,de=-r()*10,dx=(r()*40-14).toFixed(0),y=k==='glint'?(8+r()*60).toFixed(0):-12;

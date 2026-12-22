@@ -17,14 +17,14 @@ async function exportBackup(){
 }
 function openBackup(){
   const draw=()=>{const S=bkSummary();return `${stBack('Säkerhetskopia')}<p class="hint" style="margin:0 2px 6px">Allt ni lagt in sparas i en enda fil som går att flytta mellan enheter eller återställa när som helst.</p>
-  <div id="syBox"></div>
+
   <p class="small" id="bkLast" style="margin:4px 2px 8px"><b>Senaste säkerhetskopian:</b> ${esc(bkWhen(bkTs()))}</p>
-  <button class="btn primary" id="bkExp2" style="width:100%">⬇️ Spara säkerhetskopia nu</button>
+  <button class="btn primary" id="bkExp2" style="width:100%">Spara säkerhetskopia nu</button>
   <div class="card" style="margin-top:10px"><div class="small muted">Det här ingår</div><div class="bk-sum"><div><b>${S.weeks}</b>veckomatsedlar</div><div><b>${S.rec}</b>egna recept</div><div><b>${S.rate}</b>betygsatta rätter</div><div><b>${S.hol}</b>högtider · ${S.occ} tillfällen</div></div><div class="small muted">Dessutom önskelista (${S.soon}), hemmalager (${S.inv}), inköpslistor, receptbilder, färgtema och inställningar.</div></div>
 
-  <button class="btn" id="bkImp2" style="width:100%;margin-top:8px"${canWrite?'':' disabled'}>⬆️ Återställ från fil</button><input type="file" id="bkFile2" accept="application/json,.json" hidden>
+  <button class="btn" id="bkImp2" style="width:100%;margin-top:8px"${canWrite?'':' disabled'}>Återställ från fil</button><input type="file" id="bkFile2" accept="application/json,.json" hidden>
   <div id="bkMsg2" class="small" style="margin:8px 2px;min-height:18px"></div><div class="tagbtns"></div>`;};
-  const bg=sheet(draw(),'Säkerhetskopia');stBind(bg);syBox(bg.querySelector('#syBox'));
+  const bg=sheet(draw(),'Säkerhetskopia');stBind(bg);
   const bind=()=>{const msg=bg.querySelector('#bkMsg2');
     bg.querySelector('#bkExp2').onclick=async()=>{const b=bg.querySelector('#bkExp2');b.disabled=true;msg.textContent='Samlar ihop allt…';await exportBackup();b.disabled=false;msg.textContent='';};
     const fi=bg.querySelector('#bkFile2');bg.querySelector('#bkImp2').onclick=()=>fi.click();
@@ -41,7 +41,7 @@ function importBackup(data){
   const diff=[];for(const raw of data.weeks){const W=cleanWeek(raw);if(!W)continue;const cur=getWeek(W.y,W.w);if(!cur&&!W.m.length)continue;if(!cur||norm(cur)!==norm(W))diff.push(W);}
   const hm=data.home?cleanHome(data.home):null;
   const dd=String(data.exported||'').slice(0,10);
-  const bg=sheet(`<h2>⬆️ Återställ säkerhetskopia</h2><p>Hittade en säkerhetskopia från <b>${esc(dd||'okänt datum')}</b>: ${data.weeks.length} veckor${hm?`, ${hm.rate.length} betygsatta rätter, ${hm.rec.length+hm.extra.length} egna recept och ${hm.hol.length} högtider`:''}.</p><p><b>Vill du ersätta nuvarande data?</b></p><p class="small muted">${diff.length} ${diff.length===1?'vecka skiljer':'veckor skiljer'} sig från det som finns nu och skrivs över${hm?'. Recept, betyg, önskelista, hemmalager, inköpslistor, högtider och inställningar ersätts av säkerhetskopians':''}. Veckor som bara finns här lämnas orörda.${data.bilder?` Bilder: ${Object.keys(data.bilder).length}.`:''}</p><div class="tagbtns"><button class="btn" data-close>Avbryt</button><button class="btn primary" id="impGo">Ja, återställ</button></div><div id="impMsg" class="small muted"></div>`,'Återställ');
+  const bg=sheet(`<h2>Återställ säkerhetskopia</h2><p>Hittade en säkerhetskopia från <b>${esc(dd||'okänt datum')}</b>: ${data.weeks.length} veckor${hm?`, ${hm.rate.length} betygsatta rätter, ${hm.rec.length+hm.extra.length} egna recept och ${hm.hol.length} högtider`:''}.</p><p><b>Vill du ersätta nuvarande data?</b></p><p class="small muted">${diff.length} ${diff.length===1?'vecka skiljer':'veckor skiljer'} sig från det som finns nu och skrivs över${hm?'. Recept, betyg, önskelista, hemmalager, inköpslistor, högtider och inställningar ersätts av säkerhetskopians':''}. Veckor som bara finns här lämnas orörda.${data.bilder?` Bilder: ${Object.keys(data.bilder).length}.`:''}</p><div class="tagbtns"><button class="btn" data-close>Avbryt</button><button class="btn primary" id="impGo">Ja, återställ</button></div><div id="impMsg" class="small muted"></div>`,'Återställ');
   bg.querySelector('#impGo').onclick=async()=>{const b=bg.querySelector('#impGo');b.disabled=true;const msg=bg.querySelector('#impMsg');let i=0;
     try{for(const W of diff){await writeWeek(W.y,W.w,W.m,W.n,W.tag,W.f);i++;msg.textContent=`Sparar ${i} av ${diff.length}…`;}
       if(hm){mergeExtras(hm);home=hm;invIdx=null;for(const p of ['inv','soon','fest','shop','rate','rec','extra','hid','hol','hcat','lists','tk','tg','ai','fb','wfb'])saveHome(p,true);rateMap=null;}
