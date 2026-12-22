@@ -3390,3 +3390,6 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 
 /* ===== Årskrönikan, Jämfört med förra året: neutral färg, + och − visar riktningen (mer fläsk är inte "bra") ===== */
 .pct.up,.pct.down{color:var(--ink)}
+
+/* ===== Att prova: Planera in är en ljus knapp med kant, inte elva mörka knappar under varandra ===== */
+.wc-ny .wr-plan{background:var(--card);color:var(--head);border:1px solid var(--line)}
