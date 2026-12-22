@@ -899,9 +899,14 @@ function holAddInline(hid,mid,gid,re,anchor,noScroll){
   const lv=()=>{const H=holById(hid);const M=H&&H.meals.find(x=>x.id===mid);return {H,M,G:M&&gid?M.groups.find(x=>x.id===gid):null};};
   const {H:H0,M:M0,G:G0}=lv();if(!M0||(gid&&!G0))return;const L=(holCatList().find(c=>c.L.includes(H0))||{L:[H0]}).L;
   const nm=x=>String(x).toLowerCase().trim();const akt=!!G0&&G0.k==='a';const cats=G0?holHeadCats(G0.t,G0.k):null;
-  const d=holPop(`<div class="hl-ppk">${G0?'Lägg till i '+esc(G0.t):'Ny rätt'}</div><form class="hl-aform"><input class="hl-ain" placeholder="${akt?'Skriv en aktivitet…':'Skriv en rätt…'}" aria-label="${G0?'Lägg till i '+esc(G0.t):'Lägg till rätt'}" autocomplete="off" enterkeyhint="done">${G0?'':'<div class="hl-chs" role="group" aria-label="Rubrik"></div><input class="hl-own" placeholder="Namn på rubriken" aria-label="Namn på rubriken" hidden>'}<div class="hl-chs hl-sugs"></div><div class="hl-edf"><button type="button" class="hl-lnk" data-adall>Alla idéer</button><button type="submit" class="hl-lnk">Lägg till</button><button type="button" class="hl-ok" data-close>Klar</button></div></form>${G0?'':'<div class="hl-ppn">Sorteras in automatiskt. Byt rubrik här ovanför om det blir fel.</div>'}`,'Lägg till rätt');
+  const svgX='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const svgV='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const svgI='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>';
+  const svgR='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  const svgOk='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const d=holPop(`<div class="hl-nrh"><div class="hl-ppk">${G0?'Lägg till i '+esc(G0.t):(akt?'Ny aktivitet':'Ny rätt')}</div><button type="button" class="hl-nrx" data-close aria-label="Stäng">${svgX}</button></div><form class="hl-aform hl-nr"><input class="hl-ain" placeholder="${akt?'Skriv en aktivitet…':'Skriv en rätt…'}" aria-label="${G0?'Lägg till i '+esc(G0.t):'Lägg till rätt'}" autocomplete="off" enterkeyhint="done">${G0?'':`<div class="hl-nrrow"><span class="hl-nrl"></span><button type="button" class="hl-nrcur" data-adtog aria-expanded="false"><span></span>${svgV}</button><span class="hl-nrmine" hidden>ditt val</span></div><div class="hl-nrhs" role="group" aria-label="Rubrik" hidden></div><input class="hl-own" placeholder="Namn på rubriken" aria-label="Namn på rubriken" hidden>`}<div class="hl-nrsl"></div><div class="hl-chs hl-sugs"></div><button type="button" class="hl-nrall" data-adall><i>${svgI}</i><span><b>Bläddra bland idéer</b><small>Tidigare år och förslag, sorterat per rubrik</small></span>${svgR}</button><div class="hl-nrok" aria-live="polite"></div><button type="submit" class="hl-nradd" disabled>Lägg till</button></form>`,'Lägg till rätt');
   const q=s=>d.querySelector(s);const inp=q('.hl-ain');
-  let pick=null,allHeads=false; // pick: vald rubrik i det generella pluset, annars gissas den
+  let pick=null,allHeads=false,open=false,done=''; // pick: vald rubrik i det generella pluset, annars gissas den. Valet ligger kvar mellan tilläggen och styr förslagen
   let P=holPastItems(H0,L,M0);
   const auto=(M,t)=>{const hit=P.items.find(x=>nm(x.t)===nm(t));const cat=(hit&&hit.cat)||holDishCat(t,null);const g=holTargetGroup(M,cat,false);if(g)return {t:g.t,k:g.k};const [n,k]=HOL_CANON[cat];return {t:n,k};};
   const heads=M=>{const t=inp.value.trim();const cur=pick||(t?auto(M,t):null);const own=M.groups.filter(g=>g.k!=='g'&&g.k!=='a').map(g=>({t:g.t,k:g.k}));
@@ -909,23 +914,32 @@ function holAddInline(hid,mid,gid,re,anchor,noScroll){
     if(cur&&!own.some(o=>nm(o.t)===nm(cur.t)))own.push(cur);
     return {cur,list:allHeads?[...own,...rest.filter(r=>!own.some(o=>nm(o.t)===nm(r.t)))]:own};};
   let shown=[];
-  const drawHeads=()=>{if(G0)return;const {M}=lv();if(!M)return;const {cur,list}=heads(M);shown=list;q('.hl-chs').innerHTML=list.map((o,i)=>`<button type="button" data-adh="${i}" aria-pressed="${!!cur&&nm(cur.t)===nm(o.t)}">${esc(o.t)}</button>`).join('')+(allHeads?'<button type="button" data-adown>Egen…</button>':'<button type="button" data-admore>Fler…</button>');};
+  const drawHeads=()=>{if(G0)return;const {M}=lv();if(!M)return;const t=!!inp.value.trim();const {cur,list}=heads(M);shown=list;
+    q('.hl-nrl').textContent=t?'Hamnar under':'Visa förslag för';
+    const cb=q('.hl-nrcur');cb.firstElementChild.textContent=cur?cur.t:'Alla rubriker';cb.setAttribute('aria-expanded',open);
+    q('.hl-nrmine').hidden=!(t&&pick);
+    const hs=q('.hl-nrhs');hs.hidden=!open;if(!open)return;
+    const on=o=>t?!!cur&&nm(cur.t)===nm(o.t):!!pick&&nm(pick.t)===nm(o.t);
+    hs.innerHTML=(t?'':`<button type="button" data-adh="-1" aria-pressed="${!pick}">Alla rubriker</button>`)+list.map((o,i)=>`<button type="button" data-adh="${i}" aria-pressed="${on(o)}">${esc(o.t)}</button>`).join('')+(allHeads?'':'<button type="button" class="hl-nrmore" data-admore>Fler…</button>')+'<button type="button" class="hl-nrmore" data-adown>+ Egen rubrik</button>';};
   let sugs=[];
-  const drawSugs=()=>{const {M}=lv();if(!M)return;const s=nm(inp.value);const seen=new Set();
-    sugs=P.items.filter(x=>{const k=nm(x.t);if(seen.has(k)||holHas(M,x.t))return false;if(akt?x.cat!=='akt':(x.cat==='gor'||x.cat==='akt'))return false;if(s?!k.includes(s):(cats&&(x.cat==='ovr'||!cats.includes(x.cat))))return false;seen.add(k);return true;}).slice(0,6);
+  const drawSugs=()=>{const {M}=lv();if(!M)return;const s=nm(inp.value);const seen=new Set();const pc=pick?holHeadCats(pick.t,pick.k):(s?null:cats);
+    sugs=P.items.filter(x=>{const k=nm(x.t);if(seen.has(k)||holHas(M,x.t))return false;if(akt?x.cat!=='akt':(x.cat==='gor'||x.cat==='akt'))return false;if(s&&(!k.includes(s)||k===s))return false;if(pc&&(x.cat==='ovr'||!pc.includes(x.cat)))return false;seen.add(k);return true;}).slice(0,6);
+    q('.hl-nrsl').textContent=sugs.length?(s?'Förslag som passar':'Förslag från tidigare år')+(pick?' · '+pick.t:''):'';
     q('.hl-sugs').innerHTML=sugs.map((x,i)=>`<button type="button" data-adsug="${i}">+ ${esc(x.t)}</button>`).join('');};
-  const draw=()=>{drawHeads();drawSugs();};
+  const sync=()=>{const t=!!inp.value.trim();q('.hl-nradd').disabled=!t;const ok=q('.hl-nrok');ok.innerHTML=done&&!t?svgOk+'<span>'+esc(done)+'</span>':'';};
+  const draw=()=>{drawHeads();drawSugs();sync();};
   const add=(t,link)=>{t=String(t).trim();if(!t)return;const {M,G}=lv();if(!M)return;let g=G;
-    if(!g){const own=q('.hl-own');const o=!own.hidden&&own.value.trim()?{t:own.value.trim().slice(0,40),k:holHeadKind(own.value)}:(pick||auto(M,t));g=M.groups.find(x=>nm(x.t)===nm(o.t));if(!g){g={id:uid(),t:o.t,k:o.k,items:[]};M.groups.push(g);}own.value='';own.hidden=true;}
-    holPutDish(g,t,link);holSave();inp.value='';pick=null;allHeads=false;P=holPastItems(holById(hid),L,M);draw();re();inp.focus({preventScroll:true});};
+    if(!g){const own=q('.hl-own');const o=!own.hidden&&own.value.trim()?{t:own.value.trim().slice(0,40),k:holHeadKind(own.value)}:(pick||auto(M,t));g=M.groups.find(x=>nm(x.t)===nm(o.t));if(!g){g={id:uid(),t:o.t,k:o.k,items:[]};M.groups.push(g);}if(!own.hidden){pick={t:g.t,k:g.k};own.value='';own.hidden=true;}}
+    holPutDish(g,t,link);holSave();done=t+' lades till'+(G?'':' under '+g.t);inp.value='';open=false;allHeads=false;P=holPastItems(holById(hid),L,M);draw();re();inp.focus({preventScroll:true});};
   draw();inp.focus({preventScroll:true});
-  inp.oninput=draw;
+  inp.oninput=()=>{done='';draw();};
   q('form').onsubmit=e=>{e.preventDefault();e.stopPropagation();const hit=P.items.find(x=>nm(x.t)===nm(inp.value));add(inp.value,hit&&hit.link);};
   d.addEventListener('click',e=>{const t=e.target;
     const s=t.closest('[data-adsug]');if(s){const x=sugs[+s.dataset.adsug];if(x)add(x.t,x.link);return;}
-    const hb=t.closest('[data-adh]');if(hb){pick=shown[+hb.dataset.adh];q('.hl-own').hidden=true;drawHeads();return;}
+    if(t.closest('[data-adtog]')){open=!open;drawHeads();return;}
+    const hb=t.closest('[data-adh]');if(hb){const i=+hb.dataset.adh;pick=i<0?null:shown[i];open=false;q('.hl-own').hidden=true;draw();return;}
     if(t.closest('[data-admore]')){allHeads=true;drawHeads();return;}
-    if(t.closest('[data-adown]')){const own=q('.hl-own');own.hidden=false;own.focus();return;}
+    if(t.closest('[data-adown]')){open=false;drawHeads();const own=q('.hl-own');own.hidden=false;own.focus();return;}
     if(t.closest('[data-adall]')){holAddSheet(hid,mid,gid,re);}});
 }
 function holMealSheet(h,m,re){const bg=sheet(`<h2>${m?'Ändra måltid':'Ny måltid'}</h2><label class="fl">Namn<input id="hnm" value="${esc(m?m.t:'')}" placeholder="t.ex. Julafton"></label><label class="fl">Datum <span class="flh">valfritt</span><input id="hdt" type="date" value="${m&&m.d||''}"></label><div class="tagbtns"><button class="btn" data-close>Avbryt</button>${m?'<button class="btn" id="hdel">Ta bort</button>':''}<button class="btn primary" id="hok">Spara</button></div>`,'Måltid');
