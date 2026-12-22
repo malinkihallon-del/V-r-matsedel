@@ -387,7 +387,7 @@ function back(){if(editing&&editing.only===null&&editing.fromDay!=null){editing.
   if(route&&route.view==='hogtid'&&route.id&&route.sub!=='i'){const h0=typeof holById==='function'?holById(route.id):null;if(h0&&!h0.bd){const C0=holCatList().find(c=>c.L.includes(h0));const L0=C0?C0.L:[h0];const cur0=L0.find(x=>x.y===holTarget(L0));if(cur0&&h0.y<cur0.y){while(navStack.length&&/^hogtid/.test(navStack[navStack.length-1].h))navStack.pop();goReplace('hogtid-'+cur0.id);return;}}while(navStack.length&&/^hogtid/.test(navStack[navStack.length-1].h))navStack.pop();goReplace('hogtid');return;}const p=navStack.pop();if(!p)return;arkBack=true;pendingScroll=p.y;internalNav=true;if(curHash()===p.h){internalNav=false;render();window.scrollTo(0,pendingScroll||0);pendingScroll=null;}else location.hash=p.h;updateBack();}
 function goReplace(h){histDrop();internalNav=true;editing=null;if(location.hash==='#'+h){internalNav=false;render();}else location.replace('#'+h);window.scrollTo(0,0);updateBack();}
 /* Inre vyer utan historik (öppnade direkt eller efter omladdning) får en förälder att gå tillbaka till */
-function backParent(){const h=curHash();if(/^(hemma|onska|onskelista|arkiv)$/.test(h))return 'vecka';if(/^(sok$|betyg$|aw-|kronika-)/.test(h))return 'arkiv';if(/^(prova|ideer)$/.test(h))return 'recept';return null;}
+function backParent(){const h=curHash();if(/^(hemma|onska|onskelista|arkiv)$/.test(h))return 'vecka';if(/^(betyg$|aw-|kronika-)/.test(h))return 'arkiv';if(/^(prova|ideer)$/.test(h))return 'recept';return null;}
 function updateBack(){const b=$('#backBtn');if(b)b.hidden=!(navStack.length||editing||/^(lista|hogtid)-/.test(curHash())||backParent()!=null)||(!editing&&/^(recept|vecka|listor|hogtid(er)?)?$/.test(curHash()));}
 function parseHash(){
   if(!internalNav&&navStack.length&&navStack[navStack.length-1].h===curHash()){pendingScroll=navStack.pop().y;arkBack=true;}
@@ -395,7 +395,7 @@ function parseHash(){
   const h=location.hash.slice(1);let m;
   if(h==='arkiv'&&!arkBack)arkMode='stat';
   if((m=h.match(/^v-(\d{4})-(\d{1,2})$/)))route={tab:'vecka',y:+m[1],w:+m[2]};
-  else if(['arkiv','sok','ideer','hemma'].includes(h))route={tab:h};
+  else if(['arkiv','ideer','hemma'].includes(h))route={tab:h};
   else if(h==='listor')route={tab:'listor',view:'listor'};
   else if((m=h.match(/^lista-([A-Za-z0-9]+)$/)))route={tab:'listor',view:'lista',id:m[1]};
   else if(h==='prova')route={tab:'recept',view:'prova'};
@@ -405,7 +405,7 @@ function parseHash(){
   else if((m=h.match(/^extra-(.+)$/)))route={tab:'recept',view:'extra',id:m[1]};
   else if((m=h.match(/^aw-(\d{4})-(\d{1,2})$/)))route={tab:'arkiv',view:'aweek',y:+m[1],w:+m[2]};
   else if((m=h.match(/^kronika-(\d{4})$/)))route={tab:'arkiv',view:'kronika',y:+m[1]};
-  else if(h.startsWith('ratt-'))route={tab:forceRec||(route&&route.tab==='recept')?'recept':route&&route.tab==='sok'?'sok':'ideer',view:'ratt',slug:h};
+  else if(h.startsWith('ratt-'))route={tab:forceRec||(route&&route.tab==='recept')?'recept':'ideer',view:'ratt',slug:h};
   else if((m=h.match(/^manad-(\d{4})-(\d{1,2})$/)))route={tab:'vecka',view:'month',y:+m[1],m:Math.min(11,Math.max(0,+m[2]-1))};
   else{route={tab:'vecka',view:'month',y:today.getFullYear(),m:today.getMonth()};homeWeek=null;}
   if(route.tab!=='ideer'&&route.view!=='ratt')planTarget=null;
@@ -419,11 +419,11 @@ function render0(){const r=drawView();runHooks(AFTER_VIEW);return r;}
 function drawView(){
   if(typeof hdrMenuClear==='function')hdrMenuClear();
   document.body.classList.remove('hmv'); // Hemma är nu Frysinventering, en inre vy (lv)
-  document.body.classList.toggle('lv',!!editing||route.view==='lista'||route.view==='onska'||route.view==='prova'||route.view==='betyg'||route.view==='extra'||route.tab==='ideer'||route.tab==='arkiv'||route.tab==='sok'||(route.tab==='hemma'&&!route.view)); // inre vyer: ljust sidhuvud med bakåtpil (även veckoredigeringen, Sök och Betygsätt)
+  document.body.classList.toggle('lv',!!editing||route.view==='lista'||route.view==='onska'||route.view==='prova'||route.view==='betyg'||route.view==='extra'||route.tab==='ideer'||route.tab==='arkiv'||(route.tab==='hemma'&&!route.view)); // inre vyer: ljust sidhuvud med bakåtpil (även veckoredigeringen och Betygsätt)
   document.body.classList.toggle('ved',!!editing); // veckoredigeringen: Avbryt och Spara ersätter bakåtpilen och ⋯
   document.body.classList.toggle('hdr-ren',!editing&&((route.tab==='vecka'&&route.view==='month')||(route.tab==='recept'&&route.view==='recept')||route.view==='listor'||(route.view==='hogtid'&&!route.id))); // smalt sidhuvud utan rubrik
   if(typeof lkSigAll==='function'&&(route.view==='listor'||route.view==='lista'))lkSigAll();
-  document.querySelectorAll('.tabbar button[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===({ideer:'recept',arkiv:'vecka',sok:'vecka'}[route.tab]||route.tab)));{const th=$('#tabHemma');if(th)th.hidden=!homeOn;}{const tl=$('#tabListor');if(tl){const T=typeof lkTodayShown==='function'?lkTodayShown():[];let seen='';try{seen=localStorage.getItem('matsedel-lk-seen')||''}catch(e){}const sig=lkTd()+'|'+T.map(x=>x.id).join(',');const n=route.tab==='listor'||seen===sig?0:T.length;const b=tl.querySelector('.tb-n');b.hidden=!n;b.textContent=n;}}
+  document.querySelectorAll('.tabbar button[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===({ideer:'recept',arkiv:'vecka'}[route.tab]||route.tab)));{const th=$('#tabHemma');if(th)th.hidden=!homeOn;}{const tl=$('#tabListor');if(tl){const T=typeof lkTodayShown==='function'?lkTodayShown():[];let seen='';try{seen=localStorage.getItem('matsedel-lk-seen')||''}catch(e){}const sig=lkTd()+'|'+T.map(x=>x.id).join(',');const n=route.tab==='listor'||seen===sig?0:T.length;const b=tl.querySelector('.tb-n');b.hidden=!n;b.textContent=n;}}
   if(!window._arcOk&&dbState!=='fel-arkiv'){return;}
   const v=$('#view');
   if(editing)return renderEdit(v);
@@ -439,7 +439,7 @@ function drawView(){
   if(route.view==='betyg')return renderBetyg(v);
   if(route.view==='extra')return renderExtra(v);
   if(route.view==='month')return renderMonth(v);
-  ({vecka:renderWeek,arkiv:renderArkiv,sok:renderSok,ideer:renderIdeer,hemma:renderFrys})[route.tab](v);
+  ({vecka:renderWeek,arkiv:renderArkiv,ideer:renderIdeer,hemma:renderFrys})[route.tab](v);
 }
 setInterval(()=>{try{{const ids=new Set();for(const e of home.wfb||[]){for(const m of e.msgs)ids.add(m.u);for(const o of Object.values(e.days))ids.add(o.u);}for(const id of ids)if(id&&id!==meId&&fbNames[id]===undefined){fbNames[id]='';fbName(id).then(n=>{fbNames[id]=n;if(n&&route.tab==='vecka'&&!editing&&!inputFocused()&&!document.querySelector('.sheetbg,.rfinline,.ie-card'))keepScroll(()=>render0());});}}wfbDot();fbDot();const v=$('#view');if(v&&v.querySelector('.fb-card')&&!v.querySelector('.fb-card').dataset.b){v.querySelector('.fb-card').dataset.b=1;fbBind(v,()=>keepScroll(()=>render0()));}}catch(e){}},700);
 

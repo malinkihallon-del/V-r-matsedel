@@ -223,11 +223,6 @@ function recentSearches(){try{return JSON.parse(localStorage.getItem('matsedel-s
 function pushRecent(q){q=q.trim();if(q.length<2)return;const l=recentSearches().filter(s=>s.toLowerCase()!==q.toLowerCase());l.unshift(q);try{localStorage.setItem('matsedel-sok',JSON.stringify(l.slice(0,8)))}catch(e){}}
 function sokPh(){const nx=nextWeeks(2)[1];const top=groupDishes(allMeals().filter(x=>x.s==='m'&&x.y>=NOW.y-1)).filter(okSuggest)[0];const ings=ING.map(([n,rx])=>[n,allMeals().filter(x=>rx.test(x.t.toLowerCase())).length]).sort((a,b)=>b[1]-a[1]);
   return `T.ex. v. ${nx.w}, ${top?top.t.toLowerCase():'tacos'} eller ${ings[0]?ings[0][0].toLowerCase():'kyckling'}`;}
-function renderSok(v){
-  setHeader('Sök','Vecka, rätt eller ingrediens');
-  v.innerHTML=`<div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m21 21-6-6"/></svg><input id="q" type="search" placeholder="${sokPh()}" autocomplete="off" value="${esc(searchQ)}"></div><div id="sres"></div>`;
-  const q=$('#q');q.oninput=()=>{searchQ=q.value;drawSok();clearTimeout(sokTimer);sokTimer=setTimeout(()=>{if(searchQ.trim()&&$('#sres .res, #sres .yearblock'))pushRecent(searchQ);},1500);};drawSok();
-}
 function drawSok(){
   const out=$('#sres');const q=searchQ.trim().toLowerCase();
   const setQ=s=>{searchQ=s;$('#q').value=s;pushRecent(s);drawSok();const sc=document.querySelector('.sokcard');if(sc)sc.scrollIntoView({block:'start'});};
