@@ -35,7 +35,7 @@ function hdHello(tab,nx){
 function hdHTML(){const tab=route.tab;const nx=hdNext();
   const title={vecka:'Matsedel',recept:'Kokboken',hogtid:'Högtider',listor:'Listor'}[tab]||'';
   const wd=['Sön','Mån','Tis','Ons','Tors','Fre','Lör'][today.getDay()],mo=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'][today.getMonth()];
-  const pills=[nx?`<span class="hd-pill on">${esc(nx.n===0?'Idag: '+nx.t:nx.n===1?nx.t+' i morgon':nx.t+' om '+nx.n+' dagar')}</span>`:''].join('');
+  const pills=[nx&&tab!=='hogtid'?`<span class="hd-pill on">${esc(nx.n===0?'Idag: '+nx.t:nx.n===1?nx.t+' i morgon':nx.t+' om '+nx.n+' dagar')}</span>`:''].join('');
   return `<svg class="hd-sym" viewBox="0 0 120 120" aria-hidden="true"><path d="${HD_SYM[hdSymKey()]}"/></svg><div class="hd-hi">${esc(hdHello(tab,nx))}</div><h1 class="hd-t">${title}</h1>${pills?`<div class="hd-pills">${pills}</div>`:''}`;}
 AFTER_VIEW.push(()=>{const on=!editing&&!!route&&((route.tab==='vecka'&&route.view==='month')||(route.tab==='recept'&&route.view==='recept')||route.view==='listor'||(route.view==='hogtid'&&!route.id));
   document.body.classList.toggle('hd-d',on);if(!on)return;const el=document.getElementById('hdD');if(!el)return;const h=hdHTML();if(el._h!==h){el._h=h;el.innerHTML=h;}});

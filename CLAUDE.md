@@ -62,9 +62,9 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 - Julen räknar ner till julafton (24 december).
 - **Matsedel** har inga dagcirklar. Veckovyns stora kort visar alltid idag i den aktuella veckan ("Ikväll · tisdag 22 dec" handskrivet) med den runda pilen uppe till höger som går till receptet (eller menyn på högtider, eller frågar om recept saknas). Andra veckor visar bara listan. Önska middag nås via +.
 - **Julveckan** (dagen efter 4:e advent t.o.m. juldagen) har adventens mörkblå färger. Det gamla röda jultemat och granbilden som sidhuvud är borttagna och ska inte tillbaka. Granbilden (`bilder/hogtid/jul.jpg`) används bara på högtidssidorna.
-- **Sidhuvudet på översikterna** (Matsedel, Kokboken, Högtider, Listor) är ljust och luftigt (`sidhuvud.js`, `body.hd-d`): inget färgfält och inga partiklar, bara en svag ton i temats färg uppe till höger, en tunn linjesymbol i hörnet som följer säsong och högtid (snöflinga, kvist, ägg, sol, löv även i november, ljus, hjärta …), en handskriven hälsning (Caveat) som roterar per flik (Matsedel följer tiden på dygnet, högtidsdagar får "God jul!" osv.), rubriken i Fraunces och ett litet piller med nedräkning till nästa helgdag bara när det är högst två veckor kvar (inget datum, det står vid kvällens rätt). Stilrent snarare än gulligt. Inne i vyer gäller det vanliga sidhuvudet; partiklarna (`hdrParticles`) syns bara där.
-- Inget får blinka till vid ändringar: behåll öppna kort och scrollläge vid omritning (keepScroll).
-- **Inga egna färger för status**, inte heller i Klappar: idé, köpt och inslagen visas med --line, ring i --head och fylld --head. Överstrykning används inte för klart, eftersom det läses som borttaget.
+- **Sidhuvudet på översikterna** (Matsedel, Kokboken, Högtider, Listor) är ljust och luftigt (`sidhuvud.js`, `body.hd-d`): inget färgfält och inga partiklar, bara en svag ton i temats färg uppe till höger, en tunn linjesymbol i hörnet som följer säsong och högtid (snöflinga, kvist, ägg, sol, löv även i november, ljus, hjärta …), en handskriven hälsning (Caveat) som roterar per flik (Matsedel följer tiden på dygnet, högtidsdagar får "God jul!" osv.), rubriken i Fraunces och ett litet piller med nedräkning till nästa helgdag bara när det är högst två veckor kvar (inget datum, det står vid kvällens rätt). Högtider visar inget piller, eftersom sidan själv visar nedräkningen i Härnäst-kortet och cirklarna. Stilrent snarare än gulligt. Inne i vyer gäller det vanliga sidhuvudet; partiklarna (`hdrParticles`) syns bara där.
+- Inget får blinka till vid ändringar: behåll öppna kort och scrollläge vid omritning (`keepScroll`).
+- **Inga egna färger för status**, inte heller i Klappar: idé, köpt och inslagen visas med `--line`, ring i `--head` och fylld `--head`. Överstrykning används inte för klart, eftersom det läses som borttaget.
 - Siffrorna på flikarna (nya kommentarer och önskningar) räknar ingenting förrän man valt Vem är du?, så en ny enhet börjar på noll.
 
 ## Rubrikmeny (⋯)
@@ -74,15 +74,15 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 - **⋯-menyn** ersätter kugghjulet (`#bkBtn`, som nu är dolt med `body.hm`). Inställningar ligger alltid sist i menyn och öppnar samma blad som kugghjulet gjorde. Menyn (`#hdrMore`) sätts med `hdrMenu(items)` i vyns render-funktion, `[{t:'Text',fn:()=>{},danger:1}]`. Falska värden hoppas över, så villkorliga val skrivs `cond?{…}:null`.
 - **Ofta på sidan, sällan i ⋯.** Max 4–5 val. Inställningar ligger alltid sist och läggs till automatiskt av `hdrMenu`. Destruktiva val (Ta bort, Rensa) har `danger:1` och ska fråga "Är du säker?" innan om de tar bort något som inte går att ångra direkt.
 - Inne i en vy (lista, högtid, recept) försvinner den stora headern och bara bakåtpil och ⋯ ligger kvar som runda knappar (`body.lv`, `body.hh`, `body.rp`). Översikterna (Matsedel, Kokboken, Högtider, Listor) har det ljusa sidhuvudet (se Designregler).
-- Vyer utan eget hdrMenu()-anrop får automatiskt en meny med bara Inställningar (start.js).
-- **Bakåtpilen syns även efter omladdning.** Är historiken tom går den till vyns förälder enligt ackParent() i grund.js (Frysen, Önska och Arkiv till Matsedel, Prova och Idéer till Kokboken, Betyg och krönikor till Arkiv). En ny inre vy läggs till där, och dess flik markeras i drawView.
+- Vyer utan eget `hdrMenu()`-anrop får automatiskt en meny med bara Inställningar (`start.js`).
+- **Bakåtpilen syns även efter omladdning.** Är historiken tom går den till vyns förälder enligt `backParent()` i grund.js (Frysen, Önska och Arkiv till Matsedel, Prova och Idéer till Kokboken, Betyg och krönikor till Arkiv). En ny inre vy läggs till där, och dess flik markeras i `drawView`.
 - Receptsidan har en egen meny (`abarHTML` i `rattsida.js`): Planera in är en rund ikon vid titeln, och menyn har Redigera, Lagade idag, Ny variant, Tillbehör med recept och Ta bort receptet (`rfDelSheet`).
 
 ## Kokbokens avgränsning
 
 - **Kokboken ser framåt** och handlar om det användaren lagt in själv. Historik hör hemma i Matsedel → Arkiv: inga lagningsräknare (”9×”, ”senast v. …”) på raderna i Kokbokens lista, och inga ”Tidigare rätter” eller ”Hantera rätter”. Receptsidan får behålla sin egen historik (fliken Historik).
 - Betygsätt gamla rätter nås bara från ⋯ i Arkiv.
-- Kategorinamnen är korta: Sötsaker, Plock, Frukost och Såser (samma i RF_MEAL, RK_IC och EXTRA_CATS).
+- Kategorinamnen är korta: Sötsaker, Plock, Frukost och Såser (samma i `RF_MEAL`, `RK_IC` och `EXTRA_CATS`).
 - Det finns ingen egen receptlista per kapitel och ingen separat Sök-vy; de är borttagna. Sökning i historiken görs i Arkiv.
 
 ## Frysen
