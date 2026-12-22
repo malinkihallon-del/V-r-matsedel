@@ -3407,3 +3407,15 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 .cf-in{border:0;background:none;padding:2px 0;font:600 15px 'Nunito',sans-serif;color:var(--ink);width:100%;border-bottom:1px dashed var(--line);border-radius:0}
 .cf-b small{color:var(--muted);font-size:12px;text-decoration:none}
 .cf-go{width:100%;justify-content:center;text-align:center}
+
+/* ===== Kokboken: ett samlat frågekort (Spara recept, Granska säsongsmat) i stället för två kort ===== */
+.card.rk-ask{padding:2px 16px;margin:0 0 12px}
+.rk-ask-r{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:11px 0;border:0;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.rk-ask-r+.rk-ask-r{border-top:1px solid var(--line)}
+.rk-ask-r .ikon{width:22px;height:22px;color:var(--head);flex:none}
+.rk-ask-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.rk-ask-b b{font-size:15px;font-weight:700}
+.rk-ask-b small{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-ask-n{background:var(--soft);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800;flex:none}
+.rk-ask-ch{color:var(--muted);flex:none}
+.rk-sl .rk-br{padding:8px 0;border-bottom:1px solid var(--line)}.rk-sl .rk-br:last-child{border-bottom:0}

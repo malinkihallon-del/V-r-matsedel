@@ -38,8 +38,8 @@ function szPillSm(name){try{return szPill(szMap().get(famOf(name).key),true);}ca
 const szCore=it=>it.kind==='rec'&&(it.hol||(it.rec&&it.rec.own)||it.has||it.rate==='fav'||it.rate==='ok'||it.kid||(it.n||0)>=2);
 /* tips-ruta överst i Kokboken tills man har tittat på gissningarna */
 const szSeen=()=>{try{return localStorage.getItem('matsedel-sz-granskad')==='1';}catch(e){return true;}};
-function szBanner(){if(!canWrite||szSeen())return '';let n=0;try{n=recItems().filter(it=>szCore(it)&&it.sz&&it.sz.length).length;}catch(e){}if(!n)return '';
-  return `<div class="card sz-ban"><div><b>Säsongsmat</b><div class="small muted">Jag har gissat vilka av era rätter som är säsongsmat. Titta igenom och ändra.</div></div><button type="button" class="btn small" data-szrev>Granska</button><button type="button" class="sz-x" data-szx aria-label="Dölj">×</button></div>`;}
+// antal gissade rätter att granska (0 = visa ingen rad), raden ligger i Kokbokens samlade kort (rkAskHTML)
+function szAskN(){if(!canWrite||szSeen())return 0;try{return recItems().filter(it=>szCore(it)&&it.sz&&it.sz.length).length;}catch(e){return 0;}}
 function szSheet(){try{localStorage.setItem('matsedel-sz-granskad','1');}catch(e){}
   let all=false;const bg=sheet(`<h2>Säsongsmat</h2><p class="hint" style="margin-top:0">Tryck för att slå på eller av. Pillen visas bara när säsongen gäller, och högtider visas några veckor före.</p><div id="szL"></div><div class="tagbtns"><button class="btn" id="szAll">Visa alla rätter</button><button class="btn primary" data-close>Klar</button></div>`,'Säsongsmat');
   const draw=()=>{const L=recItems().filter(it=>szCore(it)&&(all||(it.sz&&it.sz.length))).sort((a,b)=>String(a.t).localeCompare(String(b.t),'sv'));
