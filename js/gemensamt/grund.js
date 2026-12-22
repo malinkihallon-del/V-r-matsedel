@@ -398,7 +398,6 @@ function parseHash(){
   else if(h==='prova')route={tab:'recept',view:'prova'};
   else if(h==='onska')route={tab:'vecka',view:'onska'};else if(h==='onskelista')route={tab:'vecka',view:'onska',sub:'lista'};
   else if(h==='recept'||h==='betyg'){route={tab:'recept',view:h};if(h==='betyg')betygList=null;}
-  else if((m=h.match(/^recept-(.+)$/)))route={tab:'recept',view:'rlist',list:m[1]};
   else if((m=h.match(/^hogtid(?:er)?(?:-([A-Za-z0-9]+)(?:-(m|f|i|y))?)?$/)))route={tab:'hogtid',view:'hogtid',id:m[1]||'',sub:m[2]||''};
   else if((m=h.match(/^extra-(.+)$/)))route={tab:'recept',view:'extra',id:m[1]};
   else if((m=h.match(/^aw-(\d{4})-(\d{1,2})$/)))route={tab:'arkiv',view:'aweek',y:+m[1],w:+m[2]};
@@ -417,7 +416,7 @@ function render0(){const r=drawView();runHooks(AFTER_VIEW);return r;}
 function drawView(){
   if(typeof hdrMenuClear==='function')hdrMenuClear();
   document.body.classList.remove('hmv'); // Hemma är nu Frysinventering, en inre vy (lv)
-  document.body.classList.toggle('lv',!!editing||route.view==='lista'||route.view==='onska'||route.view==='prova'||route.view==='betyg'||route.view==='rlist'||route.view==='extra'||route.tab==='ideer'||route.tab==='arkiv'||route.tab==='sok'||(route.tab==='hemma'&&!route.view)); // inre vyer: ljust sidhuvud med bakåtpil (även veckoredigeringen, Sök, Betygsätt och receptlistorna)
+  document.body.classList.toggle('lv',!!editing||route.view==='lista'||route.view==='onska'||route.view==='prova'||route.view==='betyg'||route.view==='extra'||route.tab==='ideer'||route.tab==='arkiv'||route.tab==='sok'||(route.tab==='hemma'&&!route.view)); // inre vyer: ljust sidhuvud med bakåtpil (även veckoredigeringen, Sök och Betygsätt)
   document.body.classList.toggle('hdr-ren',!editing&&((route.tab==='vecka'&&route.view==='month')||(route.tab==='recept'&&route.view==='recept')||route.view==='listor'||(route.view==='hogtid'&&!route.id))); // smalt sidhuvud utan rubrik
   if(typeof lkSigAll==='function'&&(route.view==='listor'||route.view==='lista'))lkSigAll();
   document.querySelectorAll('.tabbar button[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===(route.tab==='ideer'?'recept':route.tab)));{const th=$('#tabHemma');if(th)th.hidden=!homeOn;}{const tl=$('#tabListor');if(tl){const T=typeof lkTodayShown==='function'?lkTodayShown():[];let seen='';try{seen=localStorage.getItem('matsedel-lk-seen')||''}catch(e){}const sig=lkTd()+'|'+T.map(x=>x.id).join(',');const n=route.tab==='listor'||seen===sig?0:T.length;const b=tl.querySelector('.tb-n');b.hidden=!n;b.textContent=n;}}
@@ -434,7 +433,6 @@ function drawView(){
   if(route.view==='onska')return renderOnska(v);
   if(route.view==='recept')return renderRecept(v);
   if(route.view==='betyg')return renderBetyg(v);
-  if(route.view==='rlist')return renderReceptList(v);
   if(route.view==='extra')return renderExtra(v);
   if(route.view==='month')return renderMonth(v);
   ({vecka:renderWeek,arkiv:renderArkiv,sok:renderSok,ideer:renderIdeer,hemma:renderFrys})[route.tab](v);

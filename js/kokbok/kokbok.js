@@ -155,31 +155,6 @@ if(!sg.length)return '';return `<div class="rk-ban"><div class="rk-bt">Spara rec
     const mo=$('#rkMore');if(mo)mo.onclick=()=>{rk.lim+=40;keepScroll(list);};};
   list();
 }
-function renderReceptList(v){const k=route.list;const [bg,fg]=CH_COL[k]||['#F1EFE8','#444441'];
-  if(k==='snart'||k.startsWith('w-')){setHeader('💭 Önskelistan',home.soon.length?home.soon.length+(home.soon.length===1?' idé':' idéer'):'');v.innerHTML=soonHTML();bindSoon(v,()=>keepScroll(()=>renderReceptList(v)));return;}
-  const {L}=chapterLists();const ch=L[k]||L.fav;setHeader(`${ch[0]} ${ch[1]}`,`${ch[2].length} rätter`);
-  const list=ch[2].slice().sort((a,b)=>a.t.localeCompare(b.t,'sv'));
-  const row=g=>{const r=recOf(g.key);const img=r&&r.img&&r.img[0];const rc=r&&(r.ing||r.steps)?'eget recept':r&&(r.link||r.book)?'recept':'';return `<button class="chrow c2" data-go="${slug(g.key)}">${img?imgTag(img,'chr-img sm'):''}<span class="chr-b"><b>${esc(g.t)}</b>${rc?`<span>${rc}</span>`:''}</span><span class="chr-n">${g.n?g.n+'×':''}</span><i>›</i></button>`;};
-  let body='';if(!list.length)body='<div class="card muted">Inga rätter här än.</div>';
-  else if(k==='egna')body='<div id="tin"></div>';
-  else if(k.startsWith('c-')||list.length<8)body=`<div class="chlist card">${list.map(row).join('')}</div>`;
-  else{body='<div class="chx" id="chx"></div>';}
-  v.innerHTML=(k==='egna'&&canWrite?'<button class="btn primary" id="recAdd" style="width:100%;justify-content:center;margin-bottom:12px">+ Spara recept</button>':'')+body;
-  const ra=$('#recAdd');if(ra)ra.onclick=()=>openRecPick(()=>renderReceptList(v));
-  const tn=$('#tin');if(tn){let cur='';const catOf=g=>(g.c&&CAT_ORDER.includes(g.c)&&g.c!=='ö')?g.c:'';
-    const catsOf=g=>{const l=dishCats(g).filter(c=>c&&c!=='ö'&&CAT_ORDER.includes(c));return l.length?l:[''];};const cs=CAT_ORDER.filter(c=>c&&c!=='ö'&&list.some(g=>catsOf(g).includes(c)));if(list.some(g=>catsOf(g).includes('')))cs.push('');
-    const drawT=()=>{const shown=list.filter(g=>!cur||catsOf(g).includes(cur==='-'?'':cur));const [cb,cf]=CH_COL['c-'+cur]||['#F1EFE8','#444441'];
-      tn.innerHTML=`<div class="tin" style="--cb:${cb};--cf:${cf}"><div class="tin-tabs"><button class="tin-tab${!cur?' on':''}" data-tt="" style="--tb:#F1EFE8;--tf:#444441">Alla</button>${cs.map(c=>{const [b2,f2]=CH_COL['c-'+c]||['#F1EFE8','#444441'];return `<button class="tin-tab${cur===c&&c!==''||(c===''&&cur==='-')?' on':''}" data-tt="${c||'-'}" style="--tb:${b2};--tf:${f2}">${c?CATS[c]:'Övrigt'}</button>`;}).join('')}</div><div class="tin-card">${shown.map(row).join('')||'<div class="muted small" style="padding:10px">Inga recept här än.</div>'}</div></div>`;
-      tn.querySelectorAll('[data-tt]').forEach(b=>b.onclick=()=>{cur=b.dataset.tt==='-'?'-':b.dataset.tt;keepScroll(drawT);});};
-    drawT();}
-  const hx=$('#chx');if(hx){const grp=[];for(const c of [...CAT_ORDER.filter(c=>c&&c!=='ö'),'ö']){const l=list.filter(g=>{const d=dishCats(g);return c==='ö'?d.every(x=>!x||x==='ö'||!CAT_ORDER.includes(x)):d.includes(c);});if(l.length)grp.push([c,l]);}
-    let open=null;
-    const draw=()=>{const card=([c,l])=>{const [cb,cf]=CH_COL['c-'+c]||['#F1EFE8','#444441'];const o=open===c;const rows=(o?l:l.slice(0,3)).map(g=>`<button class="ccrow" data-go="${slug(g.key)}"><span>${esc(g.t)}</span></button>`).join('');
-      return `<div class="chxc${o?' open':''}" data-cx="${c}" style="--cb:${cb};--cf:${cf}"><div class="chgh"><span class="chgi">${c!=='ö'?CAT_ICON[c]:'🍽️'}</span><span class="chgt">${c!=='ö'?CATS[c]:'Övrigt'}</span><i>${l.length}</i><span class="chev">${o?'⌃':'⌄'}</span></div><div class="chgl">${rows}</div>${!o&&l.length>3?`<div class="chmore">+${l.length-3} till</div>`:''}</div>`;};
-      hx.innerHTML=[0,1].map(i=>`<div class="chxcol">${grp.filter((_,j)=>j%2===i).map(card).join('')}</div>`).join('');};
-    draw();
-    hx.onclick=e=>{if(e.target.closest('.ccrow'))return;const cd=e.target.closest('.chxc');const c=cd?cd.dataset.cx:null;open=(c&&open!==c)?c:null;keepScroll(draw);};
-    v.onclick=e=>{if(open&&!e.target.closest('.chxc')){open=null;keepScroll(draw);}};}}
 function renderExtra(v){const r0=home.rec.find(z=>z.fromExtra===route.id);if(r0){goReplace(slug(r0.k));return;}setHeader('Hittades inte','');v.innerHTML='<div class="card">Det här finns inte längre.</div>';}
 // ----- snabbgenomgång -----
 let betygList=null,betygPos=0,betygVk='';
