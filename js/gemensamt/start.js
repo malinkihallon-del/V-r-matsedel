@@ -28,7 +28,7 @@ async function initDb(){
     const soft=()=>{pending=!!(editing||inputFocused()||document.querySelector('.sheetbg,.rfinline,.ie-card'));if(!pending)keepScroll(render);};
     setInterval(()=>{if(pending)soft();},1500);
     db.collection('weeks').onSnapshot(snap=>{
-      if(!snap.metadata.fromCache){clearTimeout(timer);dbState='ok';sunKick();fbKick();setTimeout(()=>{try{prepSweep();}catch(e){}},2500);}
+      if(!snap.metadata.fromCache){clearTimeout(timer);dbState='ok';sunKick();fbKick();setTimeout(()=>{try{prepSweep();}catch(e){}try{dataFix();}catch(e){}},2500);}
       const nm=new Map();
       for(const doc of snap.docs){const c=cleanWeek(doc.data());if(c)nm.set(key(c.y,c.w),c);}
       overrides=nm;cache=null;mirror();soft();

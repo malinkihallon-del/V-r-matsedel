@@ -440,3 +440,9 @@ function synkStart(){if(!db||!db.local||(window.claude&&window.claude.use))retur
 addEventListener('online',()=>{if(syOn()&&!syRef&&!window.firebase)toast('Täckningen är tillbaka. Ladda om för att synka.');});
 // appen ska gå att öppna utan täckning
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!(window.claude&&window.claude.use))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* Engångsrättelser i familjens sparade data (körs när datan hämtats, en gång per enhet; gör inget om det redan är rättat) */
+async function dataFix(){if(!canWrite||!homeOn||localStorage.getItem('matsedel-fix-2612'))return;
+  const r=home.rec.find(x=>x.k==='rebellpasta');if(r&&!r.rv){r.rv='v';r.rvs=['v','f'];saveHome('rec');}
+  for(const W of overrides.values()){if(!W.m.some(x=>/skpaghetti/i.test(x[2])))continue;
+    try{await writeWeek(W.y,W.w,W.m.map(x=>{const y=x.slice();y[2]=y[2].replace(/skpaghetti/gi,s=>s[0]==='S'?'Spaghetti':'spaghetti');return y;}),W.n,W.tag,W.f);}catch(e){return;}}
+  try{localStorage.setItem('matsedel-fix-2612','1');}catch(e){}}
