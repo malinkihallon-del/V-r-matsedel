@@ -3387,3 +3387,6 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 .gk-bar .w{background:var(--head)}.gk-bar .b{background:color-mix(in srgb,var(--head) 35%,var(--soft))}
 .gk-nan em,.gk-tag{background:var(--soft);color:var(--muted)}
 .gk-it.s2 .gk-mid b{text-decoration:none;color:var(--muted)}
+
+/* ===== Årskrönikan, Jämfört med förra året: neutral färg, + och − visar riktningen (mer fläsk är inte "bra") ===== */
+.pct.up,.pct.down{color:var(--ink)}
