@@ -61,7 +61,7 @@ function sheetRemove(){if(!this.isConnected)return;
 function keepScroll(fn){const sy=window.scrollY;fn();window.scrollTo(0,sy);}
 function inputFocused(){const a=document.activeElement;return a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&a.closest('#view');}
 
-let home={inv:[],soon:[],fest:[],shop:[],rate:[],rec:[],extra:[],hid:[],hol:[],hcat:[],lists:[],tk:[],tg:[],ai:[]};
+let home={inv:[],soon:[],fest:[],shop:[],rate:[],rec:[],extra:[],hid:[],hol:[],hcat:[],lists:[],tk:[],tg:[],ai:[],draft:[]};
 const hidNorm=t=>String(t).toLowerCase().replace(/\s+/g,' ').trim();
 const hidHas=t=>home.hid.some(x=>x.t===hidNorm(t));
 // ----- telefonens tillbakaknapp stänger ark och planering först -----
@@ -191,6 +191,7 @@ function cleanHome(h){const arr=a=>Array.isArray(a)?a.filter(x=>x&&typeof x==='o
     hid:arr(h.hid).filter(x=>typeof x.t==='string').map(x=>({t:hidNorm(x.t).slice(0,100)})),
     tk:(Array.isArray(h.tk)?h.tk:[]).filter(x=>typeof x==='string'&&x.length<120).slice(-3000),
     tg:(Array.isArray(h.tg)?h.tg:[]).filter(x=>typeof x==='string'&&/^(jul|fest|al|im|rn|pin|hu|ic|sz[+-]):/.test(x)&&x.length<200).slice(-3000),
+    draft:arr(h.draft).filter(x=>typeof x.id==='string'&&typeof x.t==='string'&&x.t.trim()).map(x=>({id:x.id.slice(0,40),t:x.t.slice(0,20000),ts:+x.ts||0})).slice(0,30),
     ai:arr(h.ai).filter(x=>x.k==='mode'||x.k==='fb').map(x=>x.k==='mode'?{id:String(x.id||uid()).slice(0,40),k:'mode',n:String(x.n||'').slice(0,24),d:String(x.d||'').slice(0,120)}:{id:String(x.id||uid()).slice(0,40),k:'fb',u:String(x.u||'').slice(0,120),at:String(x.at||'').slice(0,30),r:String(x.r||'').slice(0,40),t:String(x.t||'').slice(0,100),s:String(x.s||'').slice(0,8),m:String(x.m||'').slice(0,200),n:String(x.n||'').slice(0,200),i:String(x.i||'').slice(0,40)}).filter(x=>x.k==='fb'||x.n).slice(-600),
     hcat:arr(h.hcat).filter(x=>typeof x.t==='string'&&typeof x.c==='string').map(x=>({t:hidNorm(x.t).slice(0,100),c:x.c.slice(0,8),...(x.d?{d:String(x.d).slice(0,100)}:{}),...(x.u?{u:1}:{}),...(x.h?{h:1}:{})})),
     fest:arr(h.fest).filter(x=>typeof x.md==='string'&&typeof x.ic==='string').map(x=>({md:x.md,ic:x.ic,t:typeof x.t==='string'?x.t:'',from:+x.from||0})),

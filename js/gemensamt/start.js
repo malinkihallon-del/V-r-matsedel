@@ -35,7 +35,7 @@ async function initDb(){
     },err=>{clearTimeout(timer);dbState='ingen';if(!editing)render();});
     db.collection('home').onSnapshot(snap=>{let ch=false;
       if(!snap.metadata.fromCache){const d=snap.docs.find(z=>z.id==='dm');if(d){const b=d.data();if(b)dmLoad(b.items);}dmReady=true;}
-      for(const doc of snap.docs){const id=doc.id;if(!['inv','soon','fest','shop','rate','rec','extra','hid','hol','hcat','lists','tk','tg','ai','fb','wfb'].includes(id)||homeDirty[id])continue;const b=doc.data();if(!b||!Array.isArray(b.items))continue;if(homeAt[id]&&typeof b.at==='string'&&b.at<homeAt[id])continue;
+      for(const doc of snap.docs){const id=doc.id;if(!['inv','soon','fest','shop','rate','rec','extra','hid','hol','hcat','lists','tk','tg','ai','fb','wfb','draft'].includes(id)||homeDirty[id])continue;const b=doc.data();if(!b||!Array.isArray(b.items))continue;if(homeAt[id]&&typeof b.at==='string'&&b.at<homeAt[id])continue;
         const c=cleanHome({[id]:b.items})[id];if(JSON.stringify(c)!==JSON.stringify(home[id])){home[id]=syReconcile(home[id],c);ch=true;rkVer++;cache=null;holFC=null;if(id==='inv')invIdx=null;if(id==='rate')rateMap=null;}}
       if(mergeAfterLoad(!snap.metadata.fromCache&&!homeDirty.rec&&!homeDirty.rate&&snap.docs.some(d=>d.id==='extra')))ch=true;
       if(!snap.metadata.fromCache)dmSync();
