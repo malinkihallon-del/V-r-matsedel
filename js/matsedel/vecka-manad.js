@@ -319,9 +319,16 @@ function dayArtHTML(y,w,W,d,cls){const p=picOf(W,d);const dt=addDays(isoMonday(y
   const rc=p?todayRec(p):null;const pid=rc&&rc.img&&rc.img[0];const iso=dt.toISOString().slice(0,10),hmD=holMealOn(iso);const hmI=hmD&&!(p&&holFood(iso))&&holDayImg(iso,hmD.m.t);
   return hmI?`<span class="dart dart-hm"><img alt="" src="${hmI}"></span>`:p?(pid&&!artOv(p[2])?`<span class="dart dart-ph">${imgTag(pid)}</span>`:dartHTML(p[2],p[3],cls||'dart-m',artHint(p))):'<span class="dart dart-e"></span>';}
 // Kort rubrik till månadsrutan: huvudrätten utan tillbehör och inledande beskrivningar, med mjuk avstavning
-function mcalShort(t){const w=(String(t||'').split(/\s*\/\s*|\s+(?:med|och|&|\+|with)\s+|,/i)[0]||'').trim().split(/\s+/);
-  while(w.length>1&&/(isk|iska|ansk|anska|ensk|enska|ig|iga|rostad|bakad|grillad|stekt|friterad|panerad)$/i.test(w[0]))w.shift();
-  return cap1(w.join(' ')).replace(/([a-zåäö]{3})(?=(soppa|gryta|pasta|gratäng|sallad|biffar|bullar|filé|burgare|gratinerad|kakor|nara|noff))/gi,'$1­');}
+function mcalShort(t){const P=String(t||'').split(/\s*\/\s*|\s+(?:med|och|i|på|&|\+|with)\s+|,/i);const w=((/-$/.test((P[0]||'').trim())&&P[1]?P[1]:P[0])||'').trim().split(/\s+/); // "Potatis- och purjolökssoppa" visar Purjolökssoppa
+  while(w.length>1&&/(isk|iska|ansk|anska|ensk|enska|ig|iga|rostad|bakad|grillad|stekt|friterad|panerad|gratinerad|hemgjord|hemgjorda|hemlagad|bbq)$/i.test(w[0]))w.shift();
+  return cap1(w.join(' ')).replace(/([a-zåäö]{3})(?=(soppa|gryta|pasta|gratäng|sallad|biffar|bullar|filé|burgare|gratinerad|kakor|nara|noff))/gi,'$1\u00ad').split(' ').map(x=>x.split('\u00ad').map(mcalSyl).join('\u00ad')).join(' ');}
+/* Kalenderrutan är smal och webbläsaren kan inte avstava svenska själv: långa ord får mjuka bindestreck mellan stavelser
+   (en konsonant mellan vokaler går till nästa stavelse, i en grupp går den sista; ck, ng, sk, sch m.fl. hålls ihop) */
+function mcalSyl(w){if(w.length<6)return w;const V=/[aeiouyåäöéüAEIOUYÅÄÖÉÜ]/;
+  const U=[];for(let i=0;i<w.length;){const m=/^(sch|stj|skj|sj|tj|ch|ck|gh|ng|ph|th|sk)/i.exec(w.slice(i));const n=m&&!(i===0&&m[1].length<3&&!V.test(w[i+m[1].length]||''))?m[1].length:1;U.push(w.slice(i,i+n));i+=n;}
+  const isV=u=>V.test(u[0]);let out='',pos=0;const cut=new Set();
+  for(let i=1;i<U.length;i++){if(!isV(U[i])&&isV(U[i-1])){let j=i;while(j<U.length&&!isV(U[j]))j++;if(j<U.length){let k=j-i>1?j-1:i;if(/^(ck|ng|x)$/i.test(U[k]))k++;if(k<j)cut.add(k);}i=j;}}
+  U.forEach((u,i)=>{if(cut.has(i)&&pos>=2&&w.length-pos>=2)out+='\u00ad';out+=u;pos+=u.length;});return out;}
 // Dagens egna högtidsbild, eller tom sträng. Kalendern visar aldrig emojis.
 function calIcon(y,w,d,W,fest){const dt=addDays(isoMonday(y,w),d);const hm=holMealOn(dt.toISOString().slice(0,10));
   if(hm){const src=holDayImg(dt.toISOString().slice(0,10),hm.m.t)||holImgFor(hm.H.t);if(src)return src;}
