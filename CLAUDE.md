@@ -7,7 +7,7 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 
 - **Diskutera alltid planen och ställ motfrågor innan stora ändringar görs.** Vänta på klartecken. Små, tydliga fixar kan göras direkt.
 - **Gör alltid en klickbar skiss först när en vy ändras** (privat artifact i mobilbredd, med appens färger och typsnitt) och låt användaren godkänna den innan du bygger. En flik eller vy i taget.
-- **Testa med headless Edge** (inget node eller python finns). **Committa och pusha bara när användaren ber om det.**
+- **Testa med headless Edge** (inget node eller python finns). **Små ändringar committas och pushas direkt efter testet** (en commit per sak) utan att fråga. Stora förändringar stäms av först.
 - **All ny kod läggs i rätt del-fil** enligt strukturen nedan. Lägg inget i `index.html` utöver struktur och script-taggar.
 - En ny fil måste läggas till i `index.html`. Ordningen på script-taggarna spelar roll: `data/` först, sedan `ikoner.js` och `grund.js`, och `start.js` och `effekter.js` sist.
 
