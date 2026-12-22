@@ -260,10 +260,10 @@ function mainGroups(){const am=allMeals();if(mgC&&mgFor===am&&mgR===rateMap&&rat
 function holTag(x){let ic='',t='';try{const f=festFor(x.y,x.w,x.d);if(f&&f.t&&!(f.ic==='🎂')){ic=f.ic||'';t=f.t;}}catch(e){}if(!t&&x.hn){ic=x.hi||'🎄';t=x.hn;}return t?`<em class="htag"${ic&&ic!=='🎂'?` data-hgo="${esc(ic)}" data-hiso="${addDays(isoMonday(x.y,x.w),x.d).toISOString().slice(0,10)}"`:''}>${ic} ${esc(t)}</em>`:'';}
 function allMeals(){
   if(cache)return cache;const out=[];
-  for(const W of allWeeks())for(const [ix,x] of W.m.entries()){if(x[1]!=='p'&&x[2]&&x[2].trim())out.push({ix,y:W.y,w:W.w,d:x[0],s:x[1],t:x[2],c:x[3]||'',nt:x[5]||'',tb:x[6]||[],sa:x[7]||[],gr:x[8]||[],k:x[4]==='-'?'':(x[4]||guessKok(x[2]+' '+(x[5]||'')))});}
+  for(const W of allWeeks()){const mon=isoMonday(W.y,W.w);for(const [ix,x] of W.m.entries()){if(x[1]!=='p'&&x[2]&&x[2].trim()){const dt=addDays(mon,x[0]);out.push({ix,y:W.y,w:W.w,d:x[0],cy:dt.getUTCFullYear(),cm:dt.getUTCMonth(),s:x[1],t:x[2],c:x[3]||'',nt:x[5]||'',tb:x[6]||[],sa:x[7]||[],gr:x[8]||[],k:x[4]==='-'?'':(x[4]||guessKok(x[2]+' '+(x[5]||'')))});}}} /* cy/cm: kalenderår och månad (y är veckoåret, så 29–31 dec kan höra till nästa år) */
   try{const seen=new Set(out.map(x=>x.y+'-'+x.w+'-'+x.d+'|'+famOf(x.t).key));const ISO=/^\d{4}-\d{2}-\d{2}$/;
     for(const h of (home.hol||[])){if(h.bd&&h.bd.b)continue;for(const m of (h.meals||[])){const ds=ISO.test(m.d||'')?m.d:(ISO.test(h.dt||'')?h.dt:'');if(!ds)continue;const dt=new Date(+ds.slice(0,4),+ds.slice(5,7)-1,+ds.slice(8,10));const iw=isoWeek(dt);const d=(dt.getDay()+6)%7;
-      for(const g of (m.groups||[])){if(g.k!=='m'&&g.k!=='b')continue;for(const i of (g.items||[])){const t=String(i.t||'').trim();if(!t)continue;const key=iw.y+'-'+iw.w+'-'+d+'|'+famOf(t).key;if(seen.has(key))continue;seen.add(key);out.push({y:iw.y,w:iw.w,d,s:'m',t,c:'',nt:'',tb:[],sa:[],gr:[],k:guessKok(t),hol:1,hn:String(m.t||'').slice(0,40),hi:h.ic||'🎄'});}}}}}catch(e){}
+      for(const g of (m.groups||[])){if(g.k!=='m'&&g.k!=='b')continue;for(const i of (g.items||[])){const t=String(i.t||'').trim();if(!t)continue;const key=iw.y+'-'+iw.w+'-'+d+'|'+famOf(t).key;if(seen.has(key))continue;seen.add(key);out.push({y:iw.y,w:iw.w,d,cy:dt.getFullYear(),cm:dt.getMonth(),s:'m',t,c:'',nt:'',tb:[],sa:[],gr:[],k:guessKok(t),hol:1,hn:String(m.t||'').slice(0,40),hi:h.ic||'🎄'});}}}}}catch(e){}
   return cache=out;
 }
 // stor första bokstav

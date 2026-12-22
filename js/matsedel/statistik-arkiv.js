@@ -4,11 +4,11 @@ function arkWireTabs(v){v.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=
 function renderStat(v,years){
   const Y=arkivYear,all=statAll;const cap=cap1;
   let h=arkTabs()+`<div class="yearbar">${years.map(y=>`<button class="ychip${!all&&y===Y?' on':''}" data-syear="${y}">${y}</button>`).join('')}<button class="ychip${all?' on':''}" data-syear="all">Alla år</button></div>`;
-  const ym=allMeals().filter(x=>x.s==='m'&&(all||x.y===Y)&&!isOuting(x));
+  const ym=allMeals().filter(x=>x.s==='m'&&(all||x.cy===Y)&&!isOuting(x));
   if(!ym.length){h+='<div class="card muted small">Inga middagar sparade för det här året än.</div>';}
   else{
     const okG=g=>!['rest','hos','snabb'].includes(g.k)&&g.c!=='ö';
-    const G=groupDishes(ym);const first=new Map(mGroups().map(g=>[g.key,Math.min(...g.all.map(x=>x.y))]));
+    const G=groupDishes(ym);const first=new Map(mGroups().map(g=>[g.key,Math.min(...g.all.map(x=>x.cy))]));
     const nw=all?0:G.filter(g=>first.get(g.key)===Y).length;const favN=G.filter(g=>rateOf(g.key)==='fav').length;
     const mc=(n,l,k)=>`<button type="button" class="stc" data-stl="${k}"><b>${n}</b><small>${l}</small><span class="stc-go" aria-hidden="true">›</span></button>`;
     if(!all)h+=`<div class="st-pair"><button type="button" class="st-pc" id="kronBtn"><span>✨</span><b>Årskrönika ${Y}</b><small>Året i korthet</small></button><button type="button" class="st-pc" id="vsBtn"><span>⚖️</span><b>År mot år</b><small>Jämför två år</small></button></div>`;
@@ -57,15 +57,15 @@ function listPop(title,sub,body,Y,extra){
   if(extra)extra(bg);return bg;}
 function statListPop(kind,v,years){
   const Y=arkivYear,all=statAll;const yl=all?'alla år':String(Y);
-  const ym=allMeals().filter(x=>x.s==='m'&&(all||x.y===Y)&&!isOuting(x));const G=groupDishes(ym).filter(g=>!isOuting(g));
+  const ym=allMeals().filter(x=>x.s==='m'&&(all||x.cy===Y)&&!isOuting(x));const G=groupDishes(ym).filter(g=>!isOuting(g));
   let title='',sub='',body='';
   if(kind==='mid'){title=`${ym.length} middagar`;sub=`Det här åt ni ${yl} – mest först`;body=lpRank(G);}
   else if(kind==='uni'){title=`${G.length} unika rätter`;sub=`Varje rätt räknas en gång · ${yl}`;body=lpRank(G);}
-  else if(kind==='nya'){const first=new Map(mGroups().map(g=>[g.key,Math.min(...g.all.map(x=>x.y))]));const L=G.filter(g=>first.get(g.key)===Y&&realNew(g));
+  else if(kind==='nya'){const first=new Map(mGroups().map(g=>[g.key,Math.min(...g.all.map(x=>x.cy))]));const L=G.filter(g=>first.get(g.key)===Y&&realNew(g));
     title=`${L.length} nya rätter`;sub=`Lagade för första gången ${Y}`;body=L.length?lpRank(L):'<p class="hint">Inga nya rätter.</p>';}
   else if(kind==='fav'){const L=G.filter(g=>g.n>=TOP_MIN(all)&&topOk(g)).sort((a,b)=>b.n-a.n);title='Mest lagat';sub=`Rätter ni ätit minst ${TOP_MIN(all)} gånger · ${yl}`;body=L.length?lpRank(L):'<p class="hint">Ingen rätt har lagats så många gånger.</p>';}
   else if(kind==='yrs'){title=`${years.length} år i arkivet`;sub='Tryck på ett år för att se dess statistik';
-    body=`<div class="stl-grid">${years.map(y=>{const n=allMeals().filter(x=>x.s==='m'&&x.y===y&&!isOuting(x)).length;return `<button type="button" class="stlc" data-sy="${y}"><b>${y}</b><em>${n} middagar</em></button>`;}).join('')}</div>`;}
+    body=`<div class="stl-grid">${years.map(y=>{const n=allMeals().filter(x=>x.s==='m'&&x.cy===y&&!isOuting(x)).length;return `<button type="button" class="stlc" data-sy="${y}"><b>${y}</b><em>${n} middagar</em></button>`;}).join('')}</div>`;}
   else if(kind.startsWith('cat:')){const c=kind.slice(4);const L=G.filter(g=>(g.c||'')===c);const n=ym.filter(x=>(x.c||'')===c).length;
     title=`${CATS[c]||'Övrigt'}`;sub=`${n} middagar · ${L.length} unika rätter · ${yl}`;body=L.length?lpSec(`<span class="dot c-${c}"></span>${CATS[c]||'Övrigt'}`,`${L.length} rätter`,L.map(g=>lpDish(g)),true):'<p class="hint">Inga rätter.</p>';}
   listPop(title,sub,body,all?null:Y,bg=>bg.querySelectorAll('[data-sy]').forEach(b=>b.onclick=()=>{statAll=false;arkivYear=+b.dataset.sy;bg.remove();keepScroll(()=>renderArkiv(v));}));
@@ -107,8 +107,8 @@ function vsPop(){const years=[...new Set(allWeeks().map(o=>o.y))].sort((a,b)=>b-
   const a=bg.querySelector('#vsA'),b=bg.querySelector('#vsB');const dv=()=>{vsB=+b.value;bg.querySelector('#vsbody').innerHTML=yearVs(+a.value,+b.value);bg.querySelectorAll('[data-go]').forEach(x=>x.addEventListener('click',()=>{arkRestore=window.scrollY;bg.remove();},true));};a.onchange=b.onchange=dv;dv();}
 function yearVs(A,B){
   const all=allMeals().filter(x=>x.s==='m');const gm=groupDishes(all);const ok=g=>!['rest','hos','snabb'].includes(g.k)&&g.c!=='ö'&&okSuggest(g);
-  const cnt=(g,y)=>g.all.filter(x=>x.y===y).length;const first=g=>Math.min(...g.all.map(x=>x.y));
-  const st=y=>{const ms=all.filter(x=>x.y===y&&!isOuting(x));const gs=gm.filter(g=>cnt(g,y)>0);return {n:ms.length,d:gs.length,nw:gs.filter(g=>first(g)===y).length,top:gs.filter(ok).sort((p,q)=>cnt(q,y)-cnt(p,y))[0],cc:ms.reduce((o,x)=>(o[x.c]=(o[x.c]||0)+1,o),{})};};
+  const cnt=(g,y)=>g.all.filter(x=>x.cy===y).length;const first=g=>Math.min(...g.all.map(x=>x.cy));
+  const st=y=>{const ms=all.filter(x=>x.cy===y&&!isOuting(x));const gs=gm.filter(g=>cnt(g,y)>0);return {n:ms.length,d:gs.length,nw:gs.filter(g=>first(g)===y).length,top:gs.filter(ok).sort((p,q)=>cnt(q,y)-cnt(p,y))[0],cc:ms.reduce((o,x)=>(o[x.c]=(o[x.c]||0)+1,o),{})};};
   if(A===B)return '<p class="muted small">Välj två olika år.</p>';
   const a=st(A),b=st(B);
   const newA=gm.filter(g=>ok(g)&&first(g)===A&&cnt(g,A)>0).sort((p,q)=>cnt(q,A)-cnt(p,A)).slice(0,4);
@@ -300,24 +300,24 @@ function renderArkivWeek(v){
   v.innerHTML=h;
 }
 function kronBody(Y){
-  const all=allMeals().filter(x=>x.s==='m');const ym=all.filter(x=>x.y===Y);
+  const all=allMeals().filter(x=>x.s==='m');const ym=all.filter(x=>x.cy===Y); // kalenderår, inte veckoår
   if(!ym.length)return '';
   const groups=groupDishes(all);const yg=groupDishes(ym.filter(x=>!isOuting(x))).filter(g=>!isOuting(g));
-  const first=g=>g.all.reduce((m,x)=>Math.min(m,x.y*100+x.w),1e9);
-  const nykom=groups.filter(g=>realNew(g)&&Math.floor(first(g)/100)===Y).map(g=>({g,n:g.all.filter(x=>x.y===Y).length})).sort((a,b)=>b.n-a.n);
+  const first=g=>g.all.reduce((m,x)=>Math.min(m,x.cy),1e9);
+  const nykom=groups.filter(g=>realNew(g)&&first(g)===Y).map(g=>({g,n:g.all.filter(x=>x.cy===Y).length})).sort((a,b)=>b.n-a.n);
   let streak=null;
   for(const g of yg){if(g.c==='ö'||NOSUGGEST.test(g.t))continue;const wk=[...new Set(g.all.map(x=>x.w))].sort((a,b)=>a-b);let run=1,bs=wk[0],best=[1,wk[0],wk[0]];
     for(let i=1;i<wk.length;i++){if(wk[i]===wk[i-1]+1){run++;}else{run=1;bs=wk[i];}if(run>best[0])best=[run,bs,wk[i]];}
     if(!streak||best[0]>streak.n||(best[0]===streak.n&&g.n>streak.g.n))streak={g,n:best[0],a:best[1],b:best[2]};}
   const SEAS=[['❄️ Vinter',[0,1,11]],['🌷 Vår',[2,3,4]],['☀️ Sommar',[5,6,7]],['🍂 Höst',[8,9,10]]];
-  const perS=SEAS.map(([n,ms])=>{const gg=groupDishes(ym.filter(x=>ms.includes(weekMonth(x.y,x.w)))).filter(okSuggest);return [n,gg[0]];});
+  const perS=SEAS.map(([n,ms])=>{const gg=groupDishes(ym.filter(x=>ms.includes(x.cm))).filter(okSuggest);return [n,gg[0]];});
   const FRX=/födelsedag|fyller|kalas|årsdag|bröllop|julafton|nyårsafton|påskafton|midsommarafton|fest|jubileum|examen|student|dop/i;
-  const fests=[];for(const W of allWeeks().filter(o=>o.y===Y).sort((a,b)=>a.w-b.w))for(let d=0;d<7;d++){let f=festFor(W.y,W.w,d,W);if(f&&f.hol&&!f.major)f=null;if(f&&f.hol&&!W.m.some(x=>x[0]===d&&x[1]==='m'))f=null;const note=W.n&&W.n[d];
+  const fests=[];for(const W of allWeeks().filter(o=>Math.abs(o.y-Y)<=1).sort((a,b)=>a.y-b.y||a.w-b.w))for(let d=0;d<7;d++){if(addDays(isoMonday(W.y,W.w),d).getUTCFullYear()!==Y)continue;let f=festFor(W.y,W.w,d,W);if(f&&f.hol&&!f.major)f=null;if(f&&f.hol&&!W.m.some(x=>x[0]===d&&x[1]==='m'))f=null;const note=W.n&&W.n[d];
     if(f||(note&&FRX.test(note))){const ms=W.m.filter(x=>x[0]===d&&x[1]==='m');const dt=addDays(isoMonday(W.y,W.w),d);fests.push({ic:f?f.ic:'🎉',t:f?(f.t||FEST_NAME[f.ic]):note,dish:ms.map(mealHTML).join(' / '),dt,y:W.y,w:W.w});}}
   const wkCount=y=>allWeeks().filter(o=>o.y===y&&o.m.some(x=>x[1]==='m')).length;
-  const prev=all.filter(x=>x.y===Y-1);const wY=wkCount(Y)||1,wP=wkCount(Y-1)||1;
+  const prev=all.filter(x=>x.cy===Y-1);const wY=wkCount(Y)||1,wP=wkCount(Y-1)||1;
   const cnt=l=>{const o={};for(const x of l)o[x.c]=(o[x.c]||0)+1;return o;};const cY=cnt(ym),cP=cnt(prev);
-  const kys=[...new Set(all.map(x=>x.y))].sort((a,b)=>b-a);
+  const kys=[...new Set(all.map(x=>x.cy))].sort((a,b)=>b-a);
   let h=`<div class="card kronhero"><div class="kh-y">${Y}</div><div class="kh-stats"><button type="button" class="kh-b" data-kl="mid"><b>${ym.filter(x=>!isOuting(x)).length}</b><span>middagar ›</span></button><button type="button" class="kh-b" data-kl="uni"><b>${yg.length}</b><span>unika rätter ›</span></button><button type="button" class="kh-b" data-kl="nya"><b>${nykom.length}</b><span>nykomlingar ›</span></button></div></div>`;
   h+=`<h2 class="sectiontitle">🌟 Årets nykomlingar</h2><p class="hint" style="margin-top:-6px">Rätter ni lagade för första gången ${Y}</p>${nykom.length?`<div class="wrapchips knew">${nykom.map((o,i)=>`<button class="chip kchip${i>=8?' kx':''}" data-kd="${esc(o.g.t)}" data-c="${esc(o.g.c||'')}"><span class="dot c-${o.g.c||''}"></span>${esc(o.g.t)}${o.n>1?`<span class="n">${o.n}</span>`:''}</button>`).join('')}</div>${nykom.length>8?`<button type="button" class="stl-more" data-kmore>Visa alla ${nykom.length} ›</button>`:''}`:'<div class="card muted small">Inga nya rätter i år.</div>'}`;
   h+=`<h2 class="sectiontitle">🗓️ Mest lagat per säsong</h2><div class="kgrid">${perS.map(([n,g])=>`<${g?`button data-kd="${esc(g.t)}" data-c="${esc(g.c||'')}"`:'div'} class="kseas"><span class="small muted">${n}</span><b>${g?esc(g.t):'–'}</b>${g?`<span class="small muted">${g.n} gånger</span>`:''}</${g?'button':'div'}>`).join('')}</div>`;
@@ -328,12 +328,12 @@ function kronBody(Y){
     h+=`</div>`;}
   return h;
 }
-function kronYears(){return [...new Set(allMeals().filter(x=>x.s==='m').map(x=>x.y))].sort((a,b)=>b-a);}
-function kronLists(Y,kind){const all=allMeals().filter(x=>x.s==='m');const ym=all.filter(x=>x.y===Y&&!isOuting(x));
+function kronYears(){return [...new Set(allMeals().filter(x=>x.s==='m').map(x=>x.cy))].sort((a,b)=>b-a);}
+function kronLists(Y,kind){const all=allMeals().filter(x=>x.s==='m');const ym=all.filter(x=>x.cy===Y&&!isOuting(x));
   if(kind==='mid'){const G=groupDishes(ym).filter(g=>!isOuting(g));listPop(`${ym.length} middagar`,`Det här åt ni ${Y} – mest först`,lpRank(G),Y);return;}
   if(kind==='uni'){const G=groupDishes(ym).filter(g=>!isOuting(g));listPop(`${G.length} unika rätter`,`Varje rätt räknas en gång · ${Y}`,lpRank(G),Y);return;}
-  const groups=groupDishes(all);const first=g=>g.all.reduce((m,x)=>Math.min(m,x.y*100+x.w),1e9);
-  const L=groups.filter(g=>realNew(g)&&Math.floor(first(g)/100)===Y).map(g=>({...g,n:g.all.filter(x=>x.y===Y).length})).sort((a,b)=>b.n-a.n);
+  const groups=groupDishes(all);const first=g=>g.all.reduce((m,x)=>Math.min(m,x.cy),1e9);
+  const L=groups.filter(g=>realNew(g)&&first(g)===Y).map(g=>({...g,n:g.all.filter(x=>x.cy===Y).length})).sort((a,b)=>b.n-a.n);
   listPop(`${L.length} nykomlingar`,`Rätter ni lagade för första gången ${Y}`,L.length?lpRank(L):'<p class="hint">Inga nya rätter.</p>',Y);}
 function kronWire(el,Y,onLeave){
   el.querySelectorAll('[data-kd]').forEach(b=>b.onclick=()=>dishAct(b.dataset.kd,b.dataset.c||'',{y:Y}));
@@ -341,7 +341,7 @@ function kronWire(el,Y,onLeave){
   el.querySelectorAll('[data-kmore]').forEach(b=>b.onclick=()=>{const w=b.previousElementSibling;if(w)w.classList.add('open');b.remove();});
   el.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{if(onLeave)onLeave();},true));}
 function renderKronika(v){
-  const Y=route.y;const ym=allMeals().filter(x=>x.s==='m'&&x.y===Y&&!isOuting(x)); // restaurangbesök räknas inte, som i kortet och Statistik
+  const Y=route.y;const ym=allMeals().filter(x=>x.s==='m'&&x.cy===Y&&!isOuting(x)); // restaurangbesök räknas inte, som i kortet och Statistik
   setHeader(`✨ Årskrönika ${Y}`,`${ym.length} middagar`);
   const b=kronBody(Y);if(!b){v.innerHTML=`<div class="card">Inga middagar sparade för ${Y}.</div>`;return;}
   v.innerHTML=`<div class="yearbar">${kronYears().map(y=>`<button class="ychip${y===Y?' on':''}" data-go="kronika-${y}" data-rep>${y}</button>`).join('')}</div>`+b;
