@@ -49,7 +49,7 @@ function plusOpen(){
     bg.remove();const rer=()=>keepScroll(render);
     if(cur==='note'){const l={id:uid(),t:nz[0].slice(0,60),kind:'note',txt:nz.slice(1).join('\n').slice(0,20000),items:[]};home.lists.push(l);lkTodoEnsure().items.push({id:uid(),t:'',ln:l.id});saveHome('lists');go('lista-'+l.id);return;}
     smSave(nz.map(t=>({t,dest:cur})),rer,true);
-    if(nz.length>1){const x=T.find(z=>z.k===cur);const d=document.querySelector('.toast.act');if(d&&d.firstChild&&d.firstChild.nodeType===3)d.firstChild.textContent=nz.length+' saker i '+x.t;}};
+    if(nz.length>1){const x=T.find(z=>z.k===cur);const s=document.querySelector('.toast.act>span');if(s&&x)s.textContent=nz.length+' saker i '+x.t;}};
   bg.querySelector('#plGo').onclick=add;
   bg.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{bg.remove();more[+b.dataset.pm][2]();});
   {const k=bg.querySelector('#plBk');if(k)k.onclick=()=>{bg.remove();exportBackup();};}
