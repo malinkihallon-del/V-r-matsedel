@@ -3263,3 +3263,6 @@ body.hm-none #hdrMore{display:none!important}
 .rk-dt b{display:block;font-family:var(--serif);font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rk-dx{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:700;padding:8px}
 .rk-dg{border:0;background:var(--head);color:var(--head-ink);border-radius:999px;font:inherit;font-size:13px;font-weight:700;padding:9px 16px}
+/* Kokboken: Inte testad än som det ursprungliga halvgenomskinliga bandet nere på bilden (.rk-strip) */
+.rk-gc.rk-gc2 .rk-th{position:relative}
+
