@@ -112,7 +112,7 @@ function renderHand(v,l){if(lkOpenList!==l.id){lkOpen=null;lkAdd=null;lkMove=fal
   if(hasW)h+=`<div class="lk-chips" style="margin:0 0 10px">${[['','Alla'],['s','Skolan'],['f','Förskolan']].map(([k,n])=>`<button type="button" data-ef="${k}" class="${lkEvF===k?'on':''}">${n}</button>`).join('')}</div>`;
   if(canWrite)h+='<button type="button" class="lk-addrow" id="evAdd">+ Lägg till händelse</button>'; // på sidan i stället för en egen rund + (flikraden har redan en)
   h+=groups(up);
-  if(!up.length)h+=`<div class="card"><div class="small muted">Inget kommande. Tryck på <b>+ Lägg till händelse</b> och klistra in ett skolbrev eller en lista med datum.</div></div>`;
+  if(!up.length)h+=`<div class="card"><div class="small muted">Tryck på <b>+ Lägg till händelse</b> och klistra in ett skolbrev eller en lista med datum.</div></div>`;
   if(past.length)h+=`<details class="hw-oldwrap"${lkOldOpen?' open':''}><summary class="hw-l" style="margin:16px 4px 6px;cursor:pointer">Tidigare (${past.length})</summary>${groups(past)}</details>`;
   v.innerHTML=h;const rer=()=>keepScroll(()=>render0());
   const q=s=>v.querySelector(s);
