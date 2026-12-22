@@ -3013,3 +3013,9 @@ body:not(.lv):not(.hh):not(.rp):not(.hmv):not(.hd-slim) header.top #backBtn[hidd
 .rk2-bar{padding:0 2px 6px}
 /* Kokboken: sökrutan ligger högre så att den blå bakgrunden går längre ned bakom den (som i Matsedel) */
 .rk2-top:has(#rkQ){margin-top:-32px;position:relative}
+
+/* ===== Matsedel: smalt sidhuvud utan rubrik (bara ⋯ och uttoning, cirka 56 px) ===== */
+body.hdr-ren:not(.lv):not(.hh):not(.rp):not(.hmv):not(.hd-slim) header.top{padding:0 0 100px;margin-bottom:-44px}
+body.hdr-ren:not(.lv):not(.hh):not(.rp):not(.hmv):not(.hd-slim) header.top h1{display:none}
+body.hdr-ren #hdrMore{display:grid;width:36px;height:36px;top:calc(10px + env(safe-area-inset-top));right:12px}
+body.hdr-ren #hdrMore svg{width:18px;height:18px}
