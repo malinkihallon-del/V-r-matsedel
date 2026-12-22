@@ -3020,3 +3020,6 @@ body.hdr-ren:not(.lv):not(.hh):not(.rp):not(.hmv):not(.hd-slim) header.top h1{di
 body.hdr-ren #hdrMore{display:grid;width:36px;height:36px;top:calc(10px + env(safe-area-inset-top));right:12px}
 body.hdr-ren #hdrMore svg{width:18px;height:18px}
 body.hdr-ren .rk2-top:has(#rkQ){margin-top:-26px}
+/* Hemma: ingen rubrik, sök och + ligger till höger bredvid ⋯ i samma storlek */
+body.hdr-ren .hk-top{justify-content:flex-end;margin-top:-4px!important}
+body.hdr-ren .hk-top .hm-hb{display:flex;align-items:center}body.hdr-ren .hk-top .hm-ib{width:36px;height:36px;display:grid;place-items:center;margin:0;padding:0;vertical-align:top}

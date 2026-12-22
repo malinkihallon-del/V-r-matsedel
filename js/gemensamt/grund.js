@@ -418,7 +418,7 @@ function drawView(){
   if(typeof hdrMenuClear==='function')hdrMenuClear();
   document.body.classList.toggle('hmv',route.tab==='hemma'&&!route.view);
   document.body.classList.toggle('lv',(route.view==='lista'||route.view==='onska'||route.tab==='arkiv')&&!editing);
-  document.body.classList.toggle('hdr-ren',(route.tab==='vecka'&&route.view==='month')||(route.tab==='recept'&&route.view==='recept')||route.view==='listor'); // smalt sidhuvud utan rubrik
+  document.body.classList.toggle('hdr-ren',(route.tab==='vecka'&&route.view==='month')||(route.tab==='recept'&&route.view==='recept')||route.view==='listor'||(route.tab==='hemma'&&!route.view)||(route.view==='hogtid'&&!route.id)); // smalt sidhuvud utan rubrik
   if(typeof lkSigAll==='function'&&(route.view==='listor'||route.view==='lista'))lkSigAll();
   document.querySelectorAll('.tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===(route.tab==='ideer'?'recept':route.tab)));{const th=$('#tabHemma');if(th)th.hidden=!homeOn;}{const tl=$('#tabListor');if(tl){const T=typeof lkTodayShown==='function'?lkTodayShown():[];let seen='';try{seen=localStorage.getItem('matsedel-lk-seen')||''}catch(e){}const sig=lkTd()+'|'+T.map(x=>x.id).join(',');const n=route.tab==='listor'||seen===sig?0:T.length;const b=tl.querySelector('.tb-n');b.hidden=!n;b.textContent=n;}}
   if(!window._arcOk&&dbState!=='fel-arkiv'){return;}
