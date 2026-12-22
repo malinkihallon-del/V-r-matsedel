@@ -75,6 +75,7 @@ window.addEventListener('popstate',e=>{if(histSkip>0){histSkip--;e.stopImmediate
   if(layers>0){const sh=[...document.querySelectorAll('.sheetbg,.hl-serve')].filter(x=>x._layer).pop();
     if(sh){sh._popped=true;sh.remove();layers--;if(typeof sbDay!=='undefined')sbDay=null;}
     else if(editing&&editing.only===null&&editing.fromDay!=null){editing.only=editing.fromDay;editing.fromDay=null;renderEdit($('#view'));window.scrollTo(0,0);try{history.pushState({layer:1},'',location.href);}catch(x){}layers=Math.max(layers,1);return;}
+    else if(editing&&typeof edDirty==='function'&&edDirty()){try{history.pushState({layer:1},'',location.href);}catch(x){}e.stopImmediatePropagation();edAsk(()=>history.back(),()=>{render();updateBack();window.scrollTo(0,editScroll);});return;} // osparade ändringar: stanna kvar och fråga
     else if(editing){editing._popped=true;editing=null;layers--;render();updateBack();window.scrollTo(0,editScroll);}
     else layers=0;
     if(layers>0){try{history.pushState({layer:1},'',location.href);}catch(x){}}

@@ -380,7 +380,7 @@ let searchQ='',ideaCat=[],ideaKok=[],ideaIng=[],ideaSort='count',ideaText='',ark
 function setHeader(t,s){if(htBd)s='🎈 Grattis '+htBd+'!'+(s?' · '+s:'');t=String(t==null?'':t).replace(/^(?:[\p{Extended_Pictographic}\uFE0F\u200D]\s*)+/u,'');const te=$('#title');te.onclick=null;te.classList.remove('t-ed');te.textContent=t;$('#subtitle').textContent=s||'';}
 let navStack=[],pendingScroll=null,internalNav=false;
 function curHash(){return location.hash.slice(1)||'vecka';}
-function go(h){const dang=layers>0||pendingBack;histDrop();if(curHash()===h&&!editing){render();return;}navStack.push({h:curHash(),y:window.scrollY});internalNav=true;if(location.hash==='#'+h){editing=null;internalNav=false;render();}else if(dang)location.replace('#'+h);else location.hash=h;updateBack();}
+function go(h){if(typeof edDirty==='function'&&edDirty()){edAsk(()=>go(h));return;} /* osparad veckoplanering: fråga först */const dang=layers>0||pendingBack;histDrop();if(curHash()===h&&!editing){render();return;}navStack.push({h:curHash(),y:window.scrollY});internalNav=true;if(location.hash==='#'+h){editing=null;internalNav=false;render();}else if(dang)location.replace('#'+h);else location.hash=h;updateBack();}
 function back(){if(editing&&editing.only===null&&editing.fromDay!=null){editing.only=editing.fromDay;editing.fromDay=null;renderEdit($('#view'));window.scrollTo(0,0);return;}if(editing){endEdit();render();updateBack();window.scrollTo(0,editScroll);return;}
   if(/^lista-/.test(curHash())&&!navStack.length){goReplace('listor');return;}
   if(!navStack.length&&backParent()!=null){goReplace(backParent());return;} // öppnad direkt (t.ex. efter omladdning): till närmaste översikt

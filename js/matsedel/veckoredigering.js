@@ -19,6 +19,15 @@ function edOpenHol(d){const {y,w}=editing;const iso=addDays(isoMonday(y,w),d).to
   saveEdit(()=>{if(hm){holOccH=hm.H.id;holOcc=hm.m.id;holOccName=hm.m.t.toLowerCase();holDet=true;holMoveMode=false;holMemEdit=false;holFold.clear();holTab='food';go('hogtid-'+hm.H.id);return;}
     const c=big&&holCatList().find(c=>!c.L[0].bd&&(c.L[0].ic===big.ic||c.L[0].t.toLowerCase().includes(big.word)));if(c)holGoDay(c.L,iso,'- '+big.name);else go('hogtider');});}
 
+/* Osparade ändringar: veckan jämförs (som den skulle sparas) med hur den såg ut när planeringen öppnades.
+   Flikraden, go() och telefonens bakåtknapp frågar med edAsk innan ändringarna kastas. */
+function edSnap(){if(!editing)return '';const keep=editing.days;try{editing.days=JSON.parse(JSON.stringify(keep));for(const D of editing.days)D.rows=D.rows.filter(r=>!(r.s==='m'&&r.sug&&!r.sug.ok));return JSON.stringify(editingToWeek());}catch(e){return '';}finally{editing.days=keep;}}
+function edDirty(){return !!(editing&&editing.snap&&!editing._skip&&canWrite&&edSnap()!==editing.snap);}
+function edAsk(onDiscard,onSaved){if(document.querySelector('.ed-ask'))return;const day=editing&&editing.only!==null;
+  const bg=sheetModal(`<h2>Spara ändringarna?</h2><p class="hint">Du har ändrat i ${day?'dagen':'veckan'} men inte sparat.</p><div class="tagbtns"><button class="btn" id="edaNo">Släng</button><button class="btn" data-close>Fortsätt planera</button><button class="btn primary" id="edaYes">Spara</button></div>`,'Spara ändringarna?');bg.classList.add('ed-ask');
+  bg.querySelector('#edaNo').onclick=()=>{bg.remove();if(editing)editing._skip=true;onDiscard();};
+  bg.querySelector('#edaYes').onclick=()=>{bg.remove();const wasDay=day;saveEdit(()=>{toast(wasDay?'Dagen är sparad':'Veckan är sparad');(onSaved||onDiscard)();});};}
+
 function startEdit(y,w,only){
   const prevEd=editing;const W=getWeek(y,w);
   editScroll=window.scrollY;
@@ -29,6 +38,7 @@ function startEdit(y,w,only){
   for(const d of editing.days)if(!d.rows.some(r=>r.s==='m'))d.rows.unshift({s:'m',t:'',c:'',k:'',tb:[],sa:[],gr:[],auto:true});
   if(prevEd&&prevEd._layer&&!prevEd._popped)editing._layer=true;else{editing._layer=true;layerOpen();}
   if(editing.only===null&&canWrite&&!prevEd)autoSuggest();
+  editing.snap=edSnap();
   render();window.scrollTo(0,0);updateBack();
 }
 
@@ -418,7 +428,7 @@ function renderEdit(v){
   v.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{const t=b.previousElementSibling;if(t)t.classList.add('open');b.remove();});
   {const ds=v.querySelector('[data-dsugall]');if(ds)ds.onclick=()=>openSuggest(only,v);}
   const br=$('#browseIdeas');if(br)br.onclick=()=>{const d=only;saveEdit(()=>{planTarget={y,w,d};go('ideer');});};
-  $('#cancelEd').onclick=()=>{endEdit();render();updateBack();window.scrollTo(0,editScroll);};
+  $('#cancelEd').onclick=()=>{const back0=()=>{render();updateBack();window.scrollTo(0,editScroll);};if(edDirty())edAsk(()=>{endEdit();back0();},back0);else{endEdit();back0();}};
   $('#saveEd').onclick=()=>saveEdit();
   {const pb=$('#phBtn');if(pb)pb.onclick=()=>phMenu(v);}
   const fw=$('#fillWeek');if(fw)fw.onclick=()=>{const n=autoSuggest();rr();if(!n)toast('Inga tomma dagar att föreslå för');};
