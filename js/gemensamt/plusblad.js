@@ -58,5 +58,5 @@ function plSet(on){document.body.classList.toggle('pl-open',on);const b=document
   if(on){const t=document.querySelector('.tabbar');if(t)document.documentElement.style.setProperty('--tbh',(t.offsetHeight-(parseFloat(getComputedStyle(t).paddingBottom)||0))+'px');}}
 {const b=document.getElementById('tbPlus');if(b)b.onclick=()=>{const o=document.querySelector('.sheetbg.pl-bg');if(o){o.remove();return;}histDrop();document.querySelectorAll('.sheetbg').forEach(x=>{x._popped=true;x.remove();});plusOpen();};}
 // Översikter (inte inne i en lista, högtid eller ett recept): ⋯ döljs, valen nås via +.
-AFTER_VIEW.push(()=>{const B=document.body.classList;if(!document.querySelector('.sheetbg.pl-bg'))plSet(false);B.toggle('ovw',!editing&&!B.contains('lv')&&!B.contains('hh')&&!B.contains('rp'));B.toggle('lkin',!editing&&route.view==='lista');
+AFTER_VIEW.push(()=>{const B=document.body.classList;if(!document.querySelector('.sheetbg.pl-bg'))plSet(false);B.toggle('ovw',!editing&&!B.contains('lv')&&!B.contains('hh')&&!B.contains('rp'));B.toggle('lkin',!editing&&route.view==='lista');if(editing||route.view!=='hogtid'||!route.id)B.remove('hlin');
   const p=document.getElementById('tbPlus');if(p)p.classList.toggle('bk-due',!!(canWrite&&typeof bkDue==='function'&&bkDue()));});

@@ -3209,3 +3209,10 @@ body.lkin #hdrMore{display:none!important}
 .tabbar button.tb-plus:focus-visible span{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--head)}
 .rk-pl.rk-plm{background:transparent;border-style:dashed;color:var(--muted)}
 .rk-plw{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+
+/* ===== Högtider: lugnare Härnäst-kort, ingen ⋯ på högtidssidan, diskretare detaljer ===== */
+.hc2{background:var(--card)!important;border:0!important;box-shadow:0 1px 3px rgba(80,45,20,.10)!important;border-radius:22px!important}
+body.hlin #hdrMore{display:none!important}
+.hl-undo{background:none;color:var(--muted);padding:7px 8px;font-weight:600}
+.hl-ph .hl-phs{border:0;background:none;color:var(--muted);font-size:13px;font-weight:600;padding:6px 4px}
+.hl-foot .btn.small{background:transparent;border:1px solid var(--line);border-radius:999px;color:var(--ink);font-weight:700}
