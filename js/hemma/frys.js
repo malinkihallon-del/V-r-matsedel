@@ -2,15 +2,15 @@
 // Skrivrutan ÄR hela listan: man skriver slarvigt, en sak per rad eller med komma, och listan under sorteras efter nyckelord.
 // Varje sak sparas som en vanlig vara i home.inv (loc:'frys') så att planeringshjälp, Idéer m.m. fortfarande ser vad som finns.
 // raw = texten som skrevs, fl/fp = rad och plats på raden, så att rutan kan byggas upp igen. Kyl och skafferi ligger kvar orörda i home.inv.
-const FR_CATS=[
-  ['Kött & chark',/kött|färs|korv|bacon|skinka|fläsk|biff|kotlett|kyckl|kalkon|lamm|vilt|älg|hjort|rådjur|stek|filé|file|schnitzel|burgare|chorizo|salami|nugget|kebab|pulled/i],
-  ['Fisk & skaldjur',/fisk|lax|torsk|räk|sej|kolja|skaldjur|musslor|kräft|tonfisk|sill|rödspätt|pangasius|kummel/i],
-  ['Färdigmat & rester',/rest|soppa|gryta|lasagne|pizza(?!deg)|pannkak|köttbull|färdig|låda|lådor|pytt|pirog|dumpling|gyoza|vårrull|piroger|matlåda|chili|bolognese|köttfärssås|gratäng/i],
-  ['Grönsaker',/ärt|bön|majs|spenat|broccoli|grönsak|wok|lök|morot|potatis|pommes|blomkål|paprika|svamp|kantarell|sallad|purjo|zucchini|rotfrukt|klyftor|edamame|örter|persilja|dill|gräslök|basilika|ingefära|vitlök/i],
+const FR_CATS=[ // första träffen vinner: fisk före kött (laxfilé), färdigmat före grönsaker och bröd (kålpudding, kroppkakor)
+  ['Fisk & skaldjur',/fisk|lax|torsk|räk|sej|kolja|skaldjur|musslor|kräft|tonfisk|sill|rödspätt|pangasius|kummel|pollock|alaska|scampi|hummer|krabba|bläckfisk|calamari|salmon|shrimp|prawn/i],
+  ['Kött & chark',/kött|färs|korv|bacon|skinka|fläsk|biff|kotlett|kyckl|kalkon|lamm|vilt|älg|hjort|rådjur|stek|filé|file|schnitzel|burgare|chorizo|salami|nugget|kebab|pulled|späck|revben|spare|entrecote|högrev|lever|vingar|wings|chicken|tenders|beef|pork|bratwurst|prosciutto|pancetta/i],
+  ['Färdigmat & rester',/rest|soppa|gryta|lasagne|pizza(?!deg)|pannkak|köttbull|färdig|låda|lådor|pytt|pirog|dumpling|gyoza|vårrull|piroger|matlåda|chili|bolognese|köttfärssås|gratäng|sås|kålpudding|kåldolm|kroppkak|pölsa|tacos|burrito|enchilada|wrap|nudlar|noodles/i],
+  ['Grönsaker',/ärt|bön|majs|spenat|broccoli|grönsak|wok|lök|morot|potatis|pommes|blomkål|paprika|svamp|kantarell|sallad|purjo|zucchini|rotfrukt|klyftor|edamame|örter|persilja|dill|gräslök|basilika|ingefära|vitlök|krokett|rösti|hasselback|kål|squash|aubergine|tomat|sparris|fries|peas/i],
   ['Bär & frukt',/bär|lingon|jordgubb|hallon|mango|frukt|äpple|banan|ananas|persika|rabarber|smoothie|vindruv|körsbär|plommon/i],
-  ['Bröd & bak',/bröd|bulle|bullar|deg|kaka|kakor|tortilla|bagel|croissant|fralla|frallor|limpa|baguette|scones|muffin|semla|semlor|lussekatt|pepparkak|tårta|smördeg|wienerbröd|kanelbull/i],
-  ['Glass & dessert',/glass|sorbet|dessert|isglass|pinne|struts|cheesecake|paj/i],
-  ['Smör, ost & mejeri',/smör|ost|grädde|mjölk|yoghurt|keso|ägg/i]
+  ['Bröd & bak',/bröd|bulle|bullar|deg|kaka|kakor|tortilla|bagel|croissant|fralla|frallor|limpa|baguette|scones|muffin|semla|semlor|lussekatt|pepparkak|tårta|smördeg|wienerbröd|kanelbull|macka|mackor|naan|pita|tunnbröd|våffl/i],
+  ['Glass & dessert',/glass|sorbet|dessert|isglass|pinne|struts|cheesecake|paj|brûlée|brulee/i],
+  ['Smör, ost & mejeri',/smör|ost|grädde|mjölk|yoghurt|keso|ägg|cheddar|mozzarella|parmesan|halloumi|feta|riven|crème|creme|kvarg/i]
 ];
 const FR_OVR='Övrigt';
 function frCat(t){const s=String(t||'');for(const [n,rx] of FR_CATS)if(rx.test(s))return n;return FR_OVR;}
