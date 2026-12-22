@@ -63,9 +63,10 @@ function bkSub(){const w=bkWhen(bkTs());return w==='Ingen säkerhetskopia än'?w
 function openTheme(){
   const bg=sheet(`<h2>Inställningar</h2>
   <div class="st-g">Utseende</div><div class="st-list">${stRow('🎨','Tema',esc(themeLabel()),'data-st="tema"')}</div>
+  ${canWrite&&typeof rkCaseList==='function'&&rkCaseList().length?`<div class="st-g">Kokboken</div><div class="st-list">${stRow('📖','Rätta receptnamn',rkCaseList().length+' recept har Versaler Som På Engelska','data-st="cf"')}</div>`:''}
   <div class="st-g">Säkerhetskopia</div><div class="st-list">${stRow('💾','Säkerhetskopia',esc(bkSub()),'data-st="bk"')}</div>
   <button type="button" class="st-more" data-st="fam">Familj och enhet ›</button>`,'Inställningar');
-  bg.addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;bg.remove();({tema:openThemePage,bk:openBackup,fam:openFamPage})[b.dataset.st]();});
+  bg.addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;bg.remove();({tema:openThemePage,bk:openBackup,fam:openFamPage,cf:openCaseFix})[b.dataset.st]();});
 }
 // Familj och enhet: det man fyller i en gång (Vem är du?, Familjesynk), undanstoppat från Inställningar
 function openFamPage(){const sy=typeof syOn==='function'&&syOn();

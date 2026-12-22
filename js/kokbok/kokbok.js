@@ -206,3 +206,20 @@ function rkDraftHTML(){if(!canWrite||typeof raDrafts!=='function')return '';retu
 document.addEventListener('click',e=>{const dg=e.target.closest('[data-rkdg]');if(dg){openRecipeAdd({draftId:dg.dataset.rkdg});return;}const dx=e.target.closest('[data-rkdx]');
   if(dx){const id=dx.dataset.rkdx;const bg=sheetModal(`<h2>Släng utkastet?</h2><p class="muted" style="margin:0 0 14px">Texten du skrivit försvinner.</p><div class="tagbtns"><button class="btn" data-close>Avbryt</button><button class="btn danger" id="rkDxY">Släng</button></div>`,'Släng utkastet');
     bg.querySelector('#rkDxY').onclick=()=>{const was=raDraftGet(id);raDraftSet(id,'');bg.remove();render0();toastAct('Utkastet är slängt','↶ Ångra',()=>{raDraftSet(id,was);render0();});};}});
+
+/* ----- Rätta receptnamn: "Libanesisk Linssoppa" → "Libanesisk linssoppa" (nås från Inställningar när något behöver rättas) -----
+   Första ordet behåller sin stora bokstav. Ord i versaler (BBQ, KFC), ord med siffror eller versaler inuti (McDonalds) och kända namn behålls.
+   Bara skiftläget ändras, så receptets nyckel och kopplingen till matsedeln påverkas inte. */
+const RK_KEEPCAP=/^(Yorkshire|Jansson|Wallenberg|Rydberg|Lindström|Skagen|Toscana|Malin|Lee|Alfie|Millie|Nagi|Sussie)/;
+function rkCaseFix(t){let first=true;return String(t||'').replace(/[\p{L}\p{N}][\p{L}\p{N}'’]*/gu,w=>{if(first){first=false;return w;}
+  if(w.length<2||/\d/.test(w)||w===w.toUpperCase()||/\p{Lu}/u.test(w.slice(1))||RK_KEEPCAP.test(w)||!/^\p{Lu}/u.test(w))return w;return w.charAt(0).toLowerCase()+w.slice(1);});}
+const rkCaseList=()=>(home.rec||[]).filter(r=>r.t&&rkCaseFix(r.t)!==r.t);
+function openCaseFix(){const L=rkCaseList();
+  const bg=sheet(`${stBack('Rätta receptnamn')}<p class="hint" style="margin:-4px 2px 10px">På svenska skrivs bara första ordet med stor bokstav. Bocka ur det som ska vara kvar, eller ändra texten.</p><div class="cf-list">${L.map((r,i)=>`<label class="cf-row"><input type="checkbox" data-cfc="${i}" checked><span class="cf-b"><input class="cf-in" data-cfi="${i}" value="${esc(rkCaseFix(r.t))}" maxlength="100" autocomplete="off" aria-label="Nytt namn för ${esc(r.t)}"><small>${esc(r.t)}</small></span></label>`).join('')}</div><button type="button" class="btn primary cf-go" id="cfGo">Rätta ${L.length} recept</button>`,'Rätta receptnamn');
+  stBind(bg);const go=bg.querySelector('#cfGo');
+  const cnt=()=>{const n=bg.querySelectorAll('[data-cfc]:checked').length;go.textContent=n?`Rätta ${n} recept`:'Inget valt';go.disabled=!n;};
+  bg.querySelectorAll('[data-cfc]').forEach(c=>c.onchange=cnt);
+  bg.querySelectorAll('.cf-in').forEach(x=>x.addEventListener('click',e=>e.preventDefault())); // tryck i rutan ska inte bocka ur
+  go.onclick=()=>{const old=[];bg.querySelectorAll('[data-cfc]:checked').forEach(c=>{const i=+c.dataset.cfc,r=L[i];const v=bg.querySelector(`[data-cfi="${i}"]`).value.trim().replace(/\s+/g,' ');if(!v||v===r.t)return;old.push([r,r.t]);r.t=v.slice(0,100);r.mt=Date.now();});
+    if(!old.length){bg.remove();return;}saveHome('rec');rkVer++;bg.remove();if(typeof render==='function')keepScroll(render);
+    toastUndo(old.length+(old.length===1?' receptnamn rättat':' receptnamn rättade'),()=>{for(const [r,t0] of old){r.t=t0;r.mt=Date.now();}saveHome('rec');rkVer++;if(typeof render==='function')keepScroll(render);});};}
