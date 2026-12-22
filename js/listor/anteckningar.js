@@ -157,9 +157,7 @@ function renderNote(v,l){if(lkOpenList!==l.id){lkOpen=null;lkAdd=null;lkMove=fal
 function lkClearDone(l,rer){const rm=l.items.filter(i=>!i.hd&&i.done);if(!rm.length)return;l.items=l.items.filter(i=>i.hd||!i.done);saveHome('lists');rer();toastUndo(rm.length+' rensade',()=>{l.items.push(...rm);saveHome('lists');rer();});}
 function lkHdrOver(todo,rer){
   if(lkMove){hdrMenu([{t:'Klar med ordnandet',fn:()=>{lkMove=false;rer();}}]);return;}
-  const it=[{t:'Sök i listorna',fn:()=>lkSearchSheet()}];
-  if(canWrite){if(todo.items.length>1)it.push({t:'Ordna / ta bort listor',fn:()=>{lkMove=true;lkOpen=null;render0();}});}
-  hdrMenu(it);}
+  hdrMenu([]);} // Sök, Ny lista och Ordna ligger på sidan (lkSegHTML, lkActsHTML i listor.js)
 function lkHdrList(l,rer){if(!canWrite){hdrMenu([]);return;}
   if(l.kind!=='note'&&lkMove){hdrMenu([{t:'Klar med ordnandet',fn:()=>{lkMove=false;rer();}}]);return;}
   const it=[];const plain=!l.kind;const isShop=plain&&/^att köpa$/i.test(l.t);const todo=l.id==='todo';
@@ -194,3 +192,7 @@ const hmFresh=()=>isoDay(addDays(today,-14));
 const hmSetChk=loc=>{const c=hmChk();c[loc]=isoDay();try{localStorage.setItem('matsedel-inv-chk',JSON.stringify(c))}catch(e){}};
 function hmAgo(loc){const a=hmAsk();let d=hmChk()[loc]||'';for(const it of home.inv)if(it.loc===loc&&a[it.id]&&a[it.id]>d)d=a[it.id];if(!d)return null;const [y,m,dd]=d.split('-').map(Number);const n=Math.round((new Date(today).setHours(0,0,0,0)-new Date(y,m-1,dd))/864e5);return n<=0?'idag':n===1?'igår':n<14?'för '+n+' dagar sedan':'för '+Math.round(n/7)+' veckor sedan';}
 const HM_LN={frys:'frysen',kyl:'kylen',skafferi:'skafferiet'};
+
+// Anteckningarna som ark i ett rutnät (fliken Anteckningar i Listor); ett tryck öppnar hela arket
+function lkNotesHTML(links){const L=links.map(i=>lkById(i.ln)).filter(Boolean);
+  return `<div class="nt-grid">${L.map(n=>`<button type="button" class="nt-tile" data-lkgo="${n.id}"><b>${esc(n.nw&&!(n.txt||'').trim()?'Ny anteckning':n.t||'Anteckning')}</b><span>${esc((n.txt||'').slice(0,200))}</span></button>`).join('')}${canWrite?'<button type="button" class="nt-tile nt-new" data-lknote>+ Nytt ark</button>':''}</div>${!L.length&&!canWrite?'<p class="hint">Inga anteckningar än.</p>':''}`;}

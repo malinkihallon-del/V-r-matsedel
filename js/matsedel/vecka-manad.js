@@ -33,10 +33,12 @@ function renderMonth(v){
     
     const navH=`<div class="wc-top wc-nav"><button class="calarr" data-cnav="-1" aria-label="Föregående vecka">‹</button><button class="caltitle" id="calT" aria-expanded="${calPick?'true':'false'}"><span class="wc-lbl">Vecka ${w}${y!==today.getFullYear()?' · '+y:''}</span><span class="wc-rng">${fmtRange(y,w)}</span><span class="caret">▾</span></button><button class="calarr" data-cnav="1" aria-label="Nästa vecka">›</button></div>${calMode!=='m'?pickH:''}`;
     const planBtn=canWrite?`<button type="button" class="wc-plan" data-planweek="${y}-${w}" aria-label="Planera vecka ${w}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg></button>`:'';
+    // veckovyn: kortet visar alltid idag i den aktuella veckan (dagcirklarna är borttagna); andra veckor visar bara listan
+    if(wk&&cur){wkSelKey=y+'-'+w;wkSel=(today.getDay()+6)%7;}
     const WC=(has||canWrite)?wkCircles(y,w,W,cur,mon,qe,pd):null;
     // i veckovyn är veckoraden samtidigt rubriken för listan; i månadsvyn ligger den ensam ovanför kalendern
     const wkHead=`<div class="wc-hl wc-wkr"><button type="button" class="calarr" data-cnav="-1" aria-label="Föregående vecka">‹</button><button type="button" class="caltitle" id="calT" aria-expanded="${calPick?'true':'false'}"><span class="wc-wkn">Vecka ${w}${y!==today.getFullYear()?' · '+y:''}</span><span class="wc-rng">${fmtRange(y,w)}</span></button><button type="button" class="calarr" data-cnav="1" aria-label="Nästa vecka">›</button>${WC?`${planBtn}`:''}</div>${pickH}`;
-    h+=`<div class="card wcard${cur?' cur':''}">${WC?WC.card+WC.circ:''}${wk?wkHead:`<div class="wc-pillw">${navH}</div>`}${!cur&&wk?'<button type="button" class="wc-now" data-cptoday>↩ Till den här veckan</button>':''}`;
+    h+=`<div class="card wcard${cur?' cur':''}">${WC?(wk?(cur?WC.card:''):WC.card):''}${wk?wkHead:`<div class="wc-pillw">${navH}</div>`}${!cur&&wk?'<button type="button" class="wc-now" data-cptoday>↩ Till den här veckan</button>':''}`;
     
     if(!has)h+=`<div class="wc-emptynote">Ingen matsedel för vecka ${w} än</div>`;
     if(!wk)h+=monthCal();
@@ -80,11 +82,10 @@ function renderMonth(v){
   if(wk){
     let hn=0;try{hn=+localStorage.getItem('matsedel-qehint')||0;if(hn<6&&canWrite)localStorage.setItem('matsedel-qehint',String(hn+1));}catch(e){}
     if(canWrite&&hn<6)h+=`<p class="hint qehint">Tryck på en dag för att se eller ändra den.</p>`;}
-  h+=onskaCardHTML();
   slideDir='';
   v.innerHTML=h;{const oc=v.querySelector('[data-onska]');if(oc)oc.onclick=()=>{onReset();go('onska');};}
   const rer=()=>keepScroll(()=>renderMonth(v));
-  hdrMenu([{t:'Arkiv & statistik',fn:()=>go('arkiv')}]);
+  hdrMenu([]); // Arkiv nås via +
   setTimeout(()=>ieRestore(),0);{const sw=$('#wkswipe');if(sw&&canWrite)swapDrag(sw,async(a,b)=>{const y0=homeWeek.y,w0=homeWeek.w;if(await swapDays(y0,w0,a,b)){toastUndo(DAYN[a]+' och '+DAYN[b].toLowerCase()+' bytte plats',async()=>{await swapDays(y0,w0,a,b);rer();});}rer();});}
   const stepW=d=>{const n=d>0?nextWeeks(2,homeWeek)[1]:(homeWeek.w>1?{y:homeWeek.y,w:homeWeek.w-1}:{y:homeWeek.y-1,w:weeksInYear(homeWeek.y-1)});setHomeWeek(n.y,n.w,d>0?'r':'l');};
   const stepM=d=>{let mm=M+d,yy=Y;if(mm<0){mm=11;yy--;}if(mm>11){mm=0;yy++;}route.y=yy;route.m=mm;slideDir=d>0?'r':'l';};
@@ -374,6 +375,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   const c=e.target.closest&&e.target.closest('[data-cmw]');if(c){const [yy,ww]=c.dataset.cmw.split('-').map(Number);calMode='v';calPick=null;try{localStorage.setItem('matsedel-cal','v');}catch(x){}setHomeWeek(yy,ww,'');render0();window.scrollTo(0,0);return;}
 });
 // Pilen är en egen knapp: genväg till receptet eller menyn. Själva bilden öppnar dagens översiktskort.
+// pilen uppe till höger på dagens kort: till receptet (eller menyn/idén)
 const wkArr=(attr,lbl)=>`<button type="button" class="wbig-arr"${attr} aria-label="${lbl}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></button>`;
 function wkCircles(y,w,W,cur,mon,qe,pd){
   const key=y+'-'+w,td=(today.getDay()+6)%7;
@@ -386,6 +388,8 @@ function wkCircles(y,w,W,cur,mon,qe,pd){
     c+=`<button type="button" class="wcir${on?' sel':''}${isT?' today':''}" style="width:min(${Math.max(sz,38)}px,calc((min(100vw,520px) - 72px) * ${(Math.max(sz,38)/SUM*0.97).toFixed(4)}))" data-wsel="${d}" data-wday="${y}-${w}-${d}" aria-label="${DAYN[d]} ${dt.getUTCDate()}${ms.length?': '+esc(ms[0][2]):', inget planerat'}" aria-pressed="${on}"><span class="wcir-a" style="--s:min(${sz}px,calc((min(100vw,520px) - 72px) * ${(sz/SUM*0.97).toFixed(4)}))">${art}</span><span class="wcir-d">${DAYS3[d]}</span><b>${dt.getUTCDate()}</b><i></i></button>`;}
   const d=wkSel,ms=mealsOf(d),dt=addDays(mon,d);
   const lbl=cur&&d===td?`Idag, ${DAYN[d].toLowerCase()} ${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]}`:`${DAYN[d]} ${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]}`;
+  // rubrik på kortet: "Ikväll · tisdag 22 dec" för idag, annars dagens namn
+  const kv=`<div class="wbig-kv">${cur&&d===td?'Ikväll':DAYN[d]} <span>· ${cur&&d===td?DAYN[d].toLowerCase()+' ':''}${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]}</span></div>`;
   let card='';const hmS=holMealOn(dt.toISOString().slice(0,10));const hmo=hmS?`data-hmopen="${hmS.H.id}|${hmS.m.id}"`:'';
   const fest=festFor(y,w,d,W),fi=calIcon(y,w,d,W,fest);
   const food=ms.length&&holFood(dt.toISOString().slice(0,10));
@@ -396,8 +400,8 @@ function wkCircles(y,w,W,cur,mon,qe,pd){
     const sub=ms.length?ms.map(x=>x[2]).join(' / '):(hmS?holMealSum(hmS):'');
     const goA=hmS?` ${hmo}`:m?(has||!canWrite?` data-go="${slug(k)}"`:` data-todayadd="${esc(k)}" data-tn="${esc(famOf(m[2]).name||m[2])}" data-day="${y}-${w}-${d}"`):'';
     const fm=dishMinis([...ms,...(ms.length&&W?W.m.filter(x=>x[0]===d&&x[1]==='e'):[])],'wbig-mini');
-    card=`<div class="wbig wbig-ov wbig-fest${fm?' multi':''}" data-dsheet="${y}-${w}-${d}" role="button" tabindex="0" aria-label="Dagens översikt: ${esc(title)}"><span class="wbig-m"><img alt="" decoding="sync" src="${holHeroSrc(fi)}"></span><span class="wbig-sc"></span><span class="wbig-badge">${lbl}</span>${goA?wkArr(goA,hmS?'Öppna menyn':'Öppna receptet'):''}${fm?`<div class="wbig-minis">${fm}</div>`:''}<div class="wbig-ot"><h3>${esc(title)}</h3>${sub?`<p class="wbig-sub">${esc(sub)}</p>`:''}${hmS?'<div class="wbig-chips"><span>Öppna menyn ›</span></div>':m&&!has?'<div class="wbig-chips"><span>Inget recept än</span></div>':''}${!m&&!hmS&&canWrite?`<div class="wbig-b"><button type="button" class="wbtn p"${qe(y,w,d)}>Planera</button><button type="button" class="wbtn"${qe(y,w,d)} data-wqi="i">Idéer</button></div>`:''}</div></div>`;}
-  else if(hmS&&!food)card=`<div class="wbig wbig-e wbig-hm" data-dsheet="${y}-${w}-${d}" ${hmo} role="button" tabindex="0" aria-label="Öppna ${esc(hmS.m.t)}"><small>${lbl.toUpperCase()}</small><h3>${esc(hmS.m.t)}</h3><p>${esc(holMealSum(hmS))}</p><span class="wbig-hml">Öppna menyn ›</span></div>`;
+    card=`<div class="wbig wbig-ov wbig-fest${fm?' multi':''}" data-dsheet="${y}-${w}-${d}" role="button" tabindex="0" aria-label="Dagens översikt: ${esc(title)}"><span class="wbig-m"><img alt="" decoding="sync" src="${holHeroSrc(fi)}"></span><span class="wbig-sc"></span>${goA?wkArr(goA,hmS?'Öppna menyn':'Öppna receptet'):''}${fm?`<div class="wbig-minis">${fm}</div>`:''}<div class="wbig-ot">${kv}<h3>${esc(title)}</h3>${sub?`<p class="wbig-sub">${esc(sub)}</p>`:''}${hmS?'<div class="wbig-chips"><span>Öppna menyn ›</span></div>':m&&!has?'<div class="wbig-chips"><span>Inget recept än</span></div>':''}${!m&&!hmS&&canWrite?`<div class="wbig-b"><button type="button" class="wbtn p"${qe(y,w,d)}>Planera</button><button type="button" class="wbtn"${qe(y,w,d)} data-wqi="i">Idéer</button></div>`:''}</div></div>`;}
+  else if(hmS&&!food)card=`<div class="wbig wbig-e wbig-hm" data-dsheet="${y}-${w}-${d}" ${hmo} role="button" tabindex="0" aria-label="Öppna ${esc(hmS.m.t)}">${kv}<h3>${esc(hmS.m.t)}</h3><p>${esc(holMealSum(hmS))}</p><span class="wbig-hml">Öppna menyn ›</span></div>`;
   else if(ms.length){const m=ms[0],k=famOf(m[2]).key,has=recHas(recOf(k));
     const btn=has||!canWrite?`<button type="button" class="wbtn p" data-go="${slug(k)}">Öppna receptet</button>`:`<button type="button" class="wbtn p" data-todayadd="${esc(k)}" data-tn="${esc(famOf(m[2]).name||m[2])}">Lägg till recept</button>`;
     const p=picOf(W,d),rc0=todayRec(p),pid0=rc0&&rc0.img&&rc0.img[0],a0=dishArt(p[2],p[3],artHint(p)),isPh=!!(pid0||(a0&&DISH_PHOTO[a0[0]]));
@@ -405,8 +409,8 @@ function wkCircles(y,w,W,cur,mon,qe,pd){
     const goA=pgi?` data-pgopen="${esc(pgi.id)}"`:has||!canWrite?` data-go="${slug(k)}"`:` data-todayadd="${esc(k)}" data-tn="${esc(famOf(m[2]).name||m[2])}" data-day="${y}-${w}-${d}"`;
     const holMini=fi?`<${hmS?`button type="button" ${hmo}`:'span'} class="wbig-mini" aria-label="${esc(hmS?'Öppna menyn för '+hmS.m.t:fest&&fest.t||'Högtid')}"><span class="dart dart-hm"><img alt="" src="${fi}"></span></${hmS?'button':'span'}>`:'';
     const minis=holMini+dishMinis(dishesOf(W,d,ms).filter(x=>x!==m&&x!==p),'wbig-mini');
-    card=`<div class="wbig wbig-ov${isPh?'':' lt'}${minis?' multi':''}" data-dsheet="${y}-${w}-${d}" role="button" tabindex="0" aria-label="Dagens översikt: ${esc(m[2])}">${wkMedia(p)}<span class="wbig-sc"></span><span class="wbig-badge">${lbl}</span>${wkArr(goA,pgi?'Öppna idén':has||!canWrite?'Öppna receptet':'Lägg till recept')}${minis?`<div class="wbig-minis">${minis}</div>`:''}<div class="wbig-ot"><h3>${ms.map(mealHTML).join(' / ')}</h3><div class="wbig-chips">${wkCat(m)?`<span>${wkCat(m)}</span>`:''}${has?'':pgi?'<span>Idé på gång</span>':'<span>Inget recept än</span>'}</div></div></div>`;}
-  else card=`<div class="wbig wbig-e"><div class="wbig-plate">${WK_PLATE}</div><small>${lbl.toUpperCase()}</small><h3>Inget planerat än</h3>${canWrite?`<p>Skriv in något, få idéer eller låt appen slumpa fram ett förslag.</p><div class="wbig-b"><button type="button" class="wbtn p"${qe(y,w,d)}>Planera</button><button type="button" class="wbtn"${qe(y,w,d)} data-wqi="i">Idéer</button></div><button type="button" class="wbig-lk"${qe(y,w,d)} data-wqi="r">Slumpa något åt oss</button>`:''}</div>`;
+    card=`<div class="wbig wbig-ov${isPh?'':' lt'}${minis?' multi':''}" data-dsheet="${y}-${w}-${d}" role="button" tabindex="0" aria-label="Dagens översikt: ${esc(m[2])}">${wkMedia(p)}<span class="wbig-sc"></span>${wkArr(goA,pgi?'Öppna idén':has||!canWrite?'Öppna receptet':'Lägg till recept')}${minis?`<div class="wbig-minis">${minis}</div>`:''}<div class="wbig-ot">${kv}<h3>${ms.map(mealHTML).join(' / ')}</h3><div class="wbig-chips">${has?'':pgi?'<span>Idé på gång</span>':'<span>Inget recept än</span>'}</div></div></div>`;}
+  else card=`<div class="wbig wbig-e"><div class="wbig-plate">${WK_PLATE}</div>${kv}<h3>Inget planerat än</h3>${canWrite?`<p>Skriv in något, få idéer eller låt appen slumpa fram ett förslag.</p><div class="wbig-b"><button type="button" class="wbtn p"${qe(y,w,d)}>Planera</button><button type="button" class="wbtn"${qe(y,w,d)} data-wqi="i">Idéer</button></div><button type="button" class="wbig-lk"${qe(y,w,d)} data-wqi="r">Slumpa något åt oss</button>`:''}</div>`;
   const big=[0,1,2,3,4,5,6].reduce((a,i)=>a+(i===wkSel?78:46),0);
   return {card,circ:`<div class="wcirs" style="--wmax:min(78px,calc((min(100vw,520px) - 72px) * ${(78/big*0.97).toFixed(4)}))">${c}</div>`};}
 document.addEventListener('click',e=>{const ho=e.target.closest&&e.target.closest('[data-hmopen]');if(ho){const [hid,mid]=ho.dataset.hmopen.split('|');const H=home.hol.find(x=>x.id===hid),M=H&&H.meals.find(x=>x.id===mid);if(H){holOccH=H.id;holOcc=M?M.id:'';holOccName=M?M.t.toLowerCase():'';holDet=true;holMoveMode=false;holMemEdit=false;holFold.clear();holTab='food';go('hogtid-'+H.id);}return;}const b=e.target.closest&&e.target.closest('[data-wsel]');if(b){const [yy,ww,dd]=b.dataset.wday.split('-').map(Number);if(wkSel===dd&&b.classList.contains('sel')){openDay(yy,ww,dd);return;}wkSel=dd;keepScroll(()=>render0());return;}});

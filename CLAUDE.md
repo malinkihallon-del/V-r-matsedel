@@ -32,6 +32,8 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 | `grund.js` | Datum (`today`/`NOW`, enda källan för "idag"), listorna `AFTER_VIEW`/`AFTER_RENDER`, receptregister (`Recipes`), rättnamn och kopplingar, teman och dekorationer |
 | `lagring.js` | Sparning (localStorage och IndexedDB), datakontroll, ark/rutor, helgdagar, familjesynk mot Firebase |
 | `start.js` | Start av appen och databasen |
+| `sidhuvud.js` | Sidhuvudet på översikterna: hälsning, rubrik, nedräkningspiller och säsongssymbol i `#hdD` |
+| `plusblad.js` | +-knappen mitt i flikraden: skriv ner i en lista eller anteckning ("Läggs i …" visar alltid målet), genvägar till Frysen, Arkiv, Önska och Inställningar. Sätter `body.ovw` på översikter |
 | `hdrmeny.js` | ⋯-menyn i sidhuvudet (`hdrMenu(items)`), se Rubrikmeny nedan |
 | `sakerhetskopia.js` | Säkerhetskopia och återställning |
 | `forslag-tema.js` | Förslag, svepning (`onSwipe`), temaval |
@@ -45,8 +47,8 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 | `onska-middag.js` | Sidan Önska middag |
 | `sondag-omdomen.js`, `forberedelser.js`, `statistik-arkiv.js` | Omdömen, förberedelser, statistik och arkiv |
 | **`js/kokbok/`** | `kokbok.js` (listan), `sasong.js` (säsongsmat: gissning, pill och genomgång), `rattsida.js`, `receptkort.js` (även bilduppladdning), `omdomen.js` (gemensamt lager för betyg och kommentarer), `receptformular.js`, `receptimport.js`, `laga-mat.js`, `ideer.js`, `matt.js` (måttomvandling), `pa-gang.js` |
-| **`js/hemma/`** | `hemma.js`, `lager.js`, `hyllor.js` (skåpvyn med hyllor: ikontabellen `HM_IC`, nyckelorden `HM_AL`, hyllorna `HM_SH`), `korg.js` (matkorgen) |
-| **`js/listor/`** | `listor.js`, `anteckningar.js` |
+| **`js/hemma/`** | `frys.js` (Frysinventering, det som visas för `#hemma`: skrivrutan är hela listan, sorteras med `FR_CATS`, sparas som varor med `loc:'frys'` i `home.inv`; kyl och skafferi är dolda men sparade), `hemma.js` (gamla Hemma-vyn, används inte längre som vy), `lager.js`, `hyllor.js` (skåpvyn med hyllor: ikontabellen `HM_IC`, nyckelorden `HM_AL`, hyllorna `HM_SH`), `korg.js` (matkorgen) |
+| **`js/listor/`** | `listor.js` (översikten med växlaren Listor | Anteckningar, sökknapp, + Ny lista och Ordna listor på sidan; listorna), `anteckningar.js` (anteckningar som ark: rutnätet `lkNotesHTML` och arket med linjerat papper som sparas medan man skriver) |
 | **`js/hogtider/`** | `hogtider.js` (innehåller även inbyggda ikoner, så vissa rader är enormt långa), `planering.js` (fliken Planering: Förbereda med uppgifter per dag i tillfällenas "Att göra"-grupper, Tidsplan i `meal.plan` med middagstid `meal.dn`, receptpopup med avbockning sparad i `h.rt`; popuper med `holPop` i hogtider.js) |
 
 ## Designregler
@@ -57,13 +59,16 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 - **Färg betyder ”något att fira”**: högtider och helgdagar visas som emojis i färg, knappar och menyer som linjeikoner (`ikoner.js`). En ny plats som visar en högtids egen ikon läggs till i `IKON_FARG`.
 - Månadskalendern har **inga små matfoton**. Inga emojis i kalendern. Vanliga dagar visar bara en kort, centrerad rubrik på middagen (`mcalShort`). Högtidsdagar visar de uppladdade högtidsbilderna; nya bilder läggs i `data/hogtidsbilder.js` och kopplas i `occImg()`.
 - Julen räknar ner till julafton (24 december).
+- **Matsedel** har inga dagcirklar. Veckovyns stora kort visar alltid idag i den aktuella veckan ("Ikväll · tisdag 22 dec" handskrivet) med den runda pilen uppe till höger som går till receptet (eller menyn på högtider, eller frågar om recept saknas). Andra veckor visar bara listan. Önska middag nås via +.
 - **Julveckan** (dagen efter 4:e advent t.o.m. juldagen) har adventens mörkblå färger. Det gamla röda jultemat och granbilden som sidhuvud är borttagna och ska inte tillbaka. Granbilden (`bilder/hogtid/jul.jpg`) används bara på högtidssidorna.
-- **Sidhuvudet är rent**: lågt (cirka 116 px), bara rubrik och ⋯ (ingen underrad), lång mjuk uttoning i temats färg och en liten animerad dekoration. Dekorationen är några få slumpade partiklar från `hdrParticles` i `grund.js`: snö (jul, vinter, advent), kronblad (vår, påsk), löv (höst) och gnistor (övrigt). De gamla ritade dekorationerna (`DECO`) används inte längre.
+- **Sidhuvudet på översikterna** (Matsedel, Kokboken, Högtider, Listor) är ljust och luftigt (`sidhuvud.js`, `body.hd-d`): inget färgfält och inga partiklar, bara en svag ton i temats färg uppe till höger, en tunn linjesymbol i hörnet som följer säsong och högtid (snöflinga, kvist, ägg, sol, löv även i november, ljus, hjärta …), en handskriven hälsning (Caveat) som roterar per flik (Matsedel följer tiden på dygnet, högtidsdagar får "God jul!" osv.), rubriken i Fraunces och ett litet piller med nedräkning till nästa helgdag bara när det är högst två veckor kvar (inget datum, det står vid kvällens rätt). Stilrent snarare än gulligt. Inne i vyer gäller det vanliga sidhuvudet; partiklarna (`hdrParticles`) syns bara där.
 - Inget får blinka till vid ändringar: behåll öppna kort och scrollläge vid omritning (`keepScroll`).
 
 ## Rubrikmeny (⋯)
 
-- **⋯-menyn finns på alla vyer**, även förstasidan. Den ersätter kugghjulet (`#bkBtn`, som nu är dolt med `body.hm`). Inställningar ligger alltid sist i menyn och öppnar samma blad som kugghjulet gjorde. Menyn (`#hdrMore`) sätts med `hdrMenu(items)` i vyns render-funktion, `[{t:'Text',fn:()=>{},danger:1}]`. Falska värden hoppas över, så villkorliga val skrivs `cond?{…}:null`.
+- **Flikraden** är Högtider · Matsedel · **+** · Kokbok · Listor. Hemma är ingen egen flik längre (nås via +). Matsedel och Kokbok ligger närmast tummen.
+- **På översikterna är ⋯ dold** (`body.ovw`, satt i `plusblad.js`). Översikternas egna val ligger på sidan själv (t.ex. Inspiration bredvid Prova i Kokboken), inte i sidhuvudet och inte i +-bladet; sidhuvudet ska vara så rent som möjligt. Inställningar ligger bland genvägarna i +-bladet. Inne i en vy (`body.lv`, `body.hh`, `body.rp`) finns ⋯ kvar som förut.
+- **⋯-menyn** ersätter kugghjulet (`#bkBtn`, som nu är dolt med `body.hm`). Inställningar ligger alltid sist i menyn och öppnar samma blad som kugghjulet gjorde. Menyn (`#hdrMore`) sätts med `hdrMenu(items)` i vyns render-funktion, `[{t:'Text',fn:()=>{},danger:1}]`. Falska värden hoppas över, så villkorliga val skrivs `cond?{…}:null`.
 - **Ofta på sidan, sällan i ⋯.** Max 4–5 val. Inställningar ligger alltid sist och läggs till automatiskt av `hdrMenu`. Destruktiva val (Ta bort, Rensa) har `danger:1` och ska fråga "Är du säker?" innan om de tar bort något som inte går att ångra direkt.
 - Inne i en vy (lista, högtid, recept) försvinner den stora headern och bara bakåtpil och ⋯ ligger kvar som runda knappar (`body.lv`, `body.hh`, `body.rp`). Översikter (Hemma, Kokboken, Matsedel, Arkiv) behåller sin header.
 - Vyer utan eget `hdrMenu()`-anrop får automatiskt en meny med bara Inställningar (`start.js`).

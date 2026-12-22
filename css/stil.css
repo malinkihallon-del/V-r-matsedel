@@ -3023,3 +3023,151 @@ body.hdr-ren .rk2-top:has(#rkQ){margin-top:-26px}
 /* Hemma: ingen rubrik, sök och + ligger till höger bredvid ⋯ i samma storlek */
 body.hdr-ren .hk-top{justify-content:flex-end;margin-top:-4px!important}
 body.hdr-ren .hk-top .hm-hb{display:flex;align-items:center}body.hdr-ren .hk-top .hm-ib{width:36px;height:36px;display:grid;place-items:center;margin:0;padding:0;vertical-align:top}
+
+/* ===== Flikrad med +-knapp i mitten och +-bladet (plusblad.js) ===== */
+.tabbar button.tb-plus{flex:0 0 78px;padding:0;overflow:visible}
+.tabbar button.tb-plus span{display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:50%;background:var(--head);color:var(--head-ink);margin-top:-24px;border:4px solid var(--bg);box-shadow:0 6px 16px rgba(0,0,0,.16)}
+.tabbar button.tb-plus svg{width:26px;height:26px;background:none!important;padding:0!important;margin:0!important}
+.tabbar button.tb-plus:active span{transform:scale(.94)}
+.tabbar button.tb-plus.bk-due::after{content:'';position:absolute;top:-22px;left:calc(50% + 15px);width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid var(--card)}
+body.ovw #hdrMore{display:none!important}
+.pl-to{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);padding-right:40px}
+.pl-chip{border:0;background:var(--soft);color:var(--head);border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;font-size:14px}
+.pl-opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pl-opts[hidden]{display:none}
+.pl-opts button{border:0;border-radius:999px;padding:9px 14px;background:var(--bg);font:inherit;font-weight:700;font-size:14px;color:var(--ink)}
+.pl-opts button.on{background:var(--head);color:var(--head-ink)}
+.pl-row{margin-top:12px}
+.pl-row textarea{font-size:16px}
+.pl-hint{font-size:12px;color:var(--muted);margin:6px 4px 0}
+.pl-due{display:flex;align-items:center;gap:8px;width:100%;margin-top:14px;border:0;border-radius:14px;background:var(--soft);padding:12px 14px;font:inherit;font-weight:700;color:var(--ink)}
+.pl-due svg{width:20px;height:20px}
+.pl-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.pl-grid button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;font-size:12px;font-weight:700;color:var(--ink);padding:0;min-width:0}
+.pl-grid span{width:52px;height:52px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center}
+.pl-grid svg{width:24px;height:24px}
+.pl-sec{font-size:12px;font-weight:700;color:var(--muted);margin:18px 2px 8px}
+.pl-page{display:flex;flex-wrap:wrap;gap:8px}
+.pl-page button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 14px;font:inherit;font-size:14px;font-weight:600;color:var(--ink)}
+.pl-page button.dg{color:#b4503a}
+body.ovw .lk-fab{display:none}
+/* +-bladet glider upp nerifrån som i skissen, även med textruta (vanliga blad med text läggs överst) */
+.sheetbg.pl-bg,.sheetbg.pl-bg.top{align-items:flex-end;padding:0}
+.sheetbg.pl-bg .sheet{background:var(--card);border-radius:26px 26px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));max-height:calc(100% - 8px);animation:sbUp .3s cubic-bezier(.2,.8,.25,1) both}
+.sheetbg.pl-bg .sheet.kbpad{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+.pl-grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 14px}
+/* +-bladet dockat mot flikraden: bladet slutar ovanför flikraden, som ligger kvar ljus ovanpå, och den runda knappen blir övergången (+ vrids till ×) */
+body.pl-open .tabbar{z-index:360;border-top-color:transparent;box-shadow:none;border-radius:0}
+.sheetbg.pl-bg,.sheetbg.pl-bg.top{padding:0 0 calc(var(--tbh,62px) + env(safe-area-inset-bottom))}
+.sheetbg.pl-bg .sheet{border-radius:26px 26px 0 0;box-shadow:0 -10px 30px rgba(40,25,15,.16);padding-bottom:40px}
+.sheetbg.pl-bg .sheet.kbpad{padding-bottom:40px}
+.tabbar button.tb-plus svg{transition:transform .25s cubic-bezier(.2,.8,.25,1)}
+body.pl-open .tabbar button.tb-plus svg{transform:rotate(45deg)}
+body.pl-open .tabbar button.tb-plus span{border-color:var(--card)}
+@media (prefers-reduced-motion: reduce){.tabbar button.tb-plus svg{transition:none}}
+.pl-top{padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.pl-top .pl-sec{margin:0 2px 8px}
+
+/* ===== Sidhuvud på översikterna (sidhuvud.js): ljust, utan färgfält och partiklar ===== */
+#hdD{display:none}
+body.hd-d header.top{background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--head) 15%,transparent) 0,transparent 60%)!important;padding:calc(34px + env(safe-area-inset-top)) 0 16px!important;margin:0!important;min-height:0!important;height:auto!important;box-shadow:none!important;color:var(--ink)!important;overflow:hidden!important;position:relative}
+body.hd-d header.top::before,body.hd-d header.top::after{display:none!important}
+body.hd-d header.top>.deco,body.hd-d header.top>.wave,body.hd-d header.top>.wrap{display:none!important}
+body.hd-d #hdD{display:block;position:relative;max-width:560px;margin:0 auto;padding:0 22px}
+.hd-sym{position:absolute;right:-14px;top:calc(-30px - env(safe-area-inset-top));width:124px;height:124px;fill:none;stroke:var(--head);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;opacity:.45;pointer-events:none}
+.hd-hi{font-family:Caveat,cursive;font-size:26px;line-height:1;color:var(--head)}
+.hd-t{margin:3px 0 0;font-family:var(--serif);font-weight:600;font-size:38px;line-height:1.05;letter-spacing:-.01em;color:var(--ink)}
+.hd-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.hd-pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700;color:var(--muted)}
+.hd-pill.on{background:var(--head);border-color:var(--head);color:var(--head-ink)}
+body.hd-d .rk2-top:has(#rkQ){margin-top:0}
+/* +-bladets skrivdel: diskret rad tills man trycker i den */
+.pl-wr:not(.on) .pl-to,.pl-wr:not(.on) .pl-opts,.pl-wr:not(.on) .pl-hint,.pl-wr:not(.on) #plGo{display:none}
+.pl-wr:not(.on) .pl-row{margin-top:0}
+.pl-wr:not(.on) textarea{border-radius:999px;background:var(--bg);border-color:var(--line);padding:11px 18px;min-height:0;resize:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pl-wr.on textarea{min-height:64px}
+body.hd-d header.top h1.hd-t{display:block!important}
+body.hd-d header.top{background:radial-gradient(90% 100% at 100% 0,color-mix(in srgb,var(--head) 14%,transparent) 0,transparent 75%)!important}
+body.hd-d header.top h1.hd-t{font-family:var(--serif)!important;font-size:38px!important;font-weight:600!important;line-height:1.05!important;margin:3px 0 0!important;padding:0!important;color:var(--ink)!important;text-align:left!important;letter-spacing:-.01em!important;text-shadow:none!important}
+body.hd-d .rk2-top{margin-top:0!important}
+body.hd-d main#view{padding-top:6px!important}
+/* ljus ton bakom symbolen, som i skissen (temats färg blandad med vitt) */
+body.hd-d header.top{background:radial-gradient(ellipse 300px 150px at 92% 0,color-mix(in srgb,var(--head) 24%,#fff) 0,color-mix(in srgb,color-mix(in srgb,var(--head) 24%,#fff) 55%,transparent) 45%,transparent 100%)!important}
+.hd-sym{opacity:.55}
+body{--hd-tint:color-mix(in srgb,var(--head) 24%,#fff)}
+body[data-theme^=advent],body[data-theme^=jul],body[data-theme^=vinter],body[data-theme=lucia],body[data-theme=nyar]{--hd-tint:#d3dbee}
+body.hd-d header.top{background:radial-gradient(ellipse 320px 160px at 92% 0,var(--hd-tint) 0,color-mix(in srgb,var(--hd-tint) 60%,transparent) 45%,transparent 100%)!important}
+body.hd-d header.top{background:radial-gradient(ellipse 360px 170px at 94% 0,var(--hd-tint) 0,var(--hd-tint) 22%,color-mix(in srgb,var(--hd-tint) 55%,transparent) 55%,transparent 100%)!important}
+
+/* ===== Matsedel: dagens kort ("Ikväll · tisdag 22 dec") utan dagcirklar ===== */
+.wbig-kv{font-family:Caveat,cursive;font-size:25px;line-height:1;margin:0 0 4px;letter-spacing:0;text-transform:none}
+.wbig-kv span{font-family:Nunito,system-ui,sans-serif;font-size:13px;font-weight:700;opacity:.85}
+.wbig-e .wbig-kv,.wbig.lt .wbig-kv{color:var(--head)}
+/* Veckolistan: datumet i en rund cirkel som i skissen */
+.wc-days .wc-row .wd{width:auto!important;min-width:42px;display:flex!important;flex-direction:column;align-items:center;gap:2px;font-size:10.5px!important;letter-spacing:.04em;color:var(--muted);padding:0}
+.wc-days .wc-row .wd span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--ink);font-size:14px;font-weight:700;letter-spacing:0}
+.wc-days .wc-row .wd{width:42px!important;min-width:42px;height:42px;flex:none;border-radius:50%;background:var(--soft);justify-content:center;gap:0;font-size:9px!important;line-height:1.1;margin-right:4px}
+.wc-days .wc-row .wd span{display:block;width:auto;height:auto;background:none;font-size:14px;line-height:1.1}
+/* +-bladet lika brett som flikraden (även på breda skärmar), innehållet centrerat */
+.sheetbg.pl-bg .sheet{max-width:none;width:100%;margin:0}
+.sheetbg.pl-bg .sheet>*{max-width:528px;margin-left:auto;margin-right:auto}
+.rk2-prova.rk2-insp{width:46px;padding:0;justify-content:center}
+
+/* ===== Listor: växlaren Listor | Anteckningar, sök, Ny lista/Ordna och anteckningar som ark ===== */
+.lk-vx{display:flex;gap:10px;align-items:center;margin:0 0 14px}
+.lk-vxb{flex:1;display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:999px;padding:4px}
+.lk-vxb button{border:0;background:transparent;border-radius:999px;padding:10px;font:inherit;font-weight:700;font-size:14px;color:var(--muted)}
+.lk-vxb button.on{background:var(--card);color:var(--head);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.lk-vxs{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0}
+.lk-vxs svg{width:20px;height:20px}
+.lk-acts{display:flex;justify-content:center;gap:10px;margin:16px 0 4px;flex-wrap:wrap}
+.lk-acts button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:9px 16px;font:inherit;font-size:14px;font-weight:700;color:var(--ink)}
+.nt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.nt-tile{border:0;text-align:left;background:var(--card);border-radius:18px;padding:14px;height:150px;overflow:hidden;display:flex;flex-direction:column;gap:6px;box-shadow:0 1px 3px rgba(80,45,20,.10);font:inherit;color:var(--ink);min-width:0}
+.nt-tile b{font-family:var(--serif);font-weight:600;font-size:16px;line-height:1.15;overflow-wrap:anywhere}
+.nt-tile span{font-size:13px;line-height:1.4;color:var(--muted);white-space:pre-line;overflow:hidden}
+.nt-tile.nt-new{background:transparent;border:2px dashed var(--line);box-shadow:none;align-items:center;justify-content:center;color:var(--muted);font-weight:700;font-size:15px}
+/* anteckningsarket: linjerat papper */
+.nt-card .nt-tx{line-height:28px;background:repeating-linear-gradient(transparent 0 27px,var(--line) 27px 28px);background-attachment:local}
+.nt-card .nt-tx{padding-top:4px;background-position:0 4px}
+/* bladet Ny lista */
+.sheet #lkNew{box-sizing:border-box;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--soft);font:inherit;font-size:16px;color:var(--ink);outline:none}
+.sheet #lkNew:focus{border-color:var(--head)}
+.sheet #lkNewGo{background:var(--head);color:var(--head-ink);border:0;border-radius:999px;padding:12px;font-weight:700}
+
+/* ===== Frysinventering (frys.js): skrivrutan är hela listan, sorterad lista under ===== */
+.fr-lbl{display:block;font-size:13px;color:var(--muted);margin:10px 4px 6px}
+.fr-tx{width:100%;box-sizing:border-box;resize:none;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:14px;font:inherit;font-size:16px;line-height:1.5;color:var(--ink);outline:none;min-height:120px}
+.fr-tx:focus{border-color:var(--head)}
+.fr-head{display:flex;justify-content:space-between;align-items:baseline;margin:20px 4px 8px}
+.fr-head h2{margin:0;font-family:var(--serif);font-size:19px;font-weight:600}
+.fr-head span{font-size:13px;color:var(--muted)}
+.fr-g{background:var(--card);border-radius:18px;padding:12px 16px 4px;margin-bottom:10px;box-shadow:0 1px 3px rgba(80,45,20,.08)}
+.fr-gh{display:flex;justify-content:space-between;align-items:baseline}
+.fr-gh h3{margin:0;font-family:var(--serif);font-size:16px;font-weight:600;color:var(--head)}
+.fr-gh span{font-size:12px;color:var(--muted)}
+.fr-it{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:9px 0;text-align:left;font:inherit;font-size:15px;color:var(--ink);transition:opacity .25s}
+.fr-it+.fr-it{border-top:1px solid var(--line)}
+.fr-bx{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid var(--line);box-sizing:border-box;transition:background .2s,border-color .2s}
+.fr-it.out{opacity:.35;text-decoration:line-through}
+.fr-it.out .fr-bx{background:var(--head);border-color:var(--head)}
+.fr-hint{font-size:12px;color:var(--muted);margin:2px 4px 0}
+.fr-empty{background:var(--card);border-radius:18px;padding:18px;color:var(--muted);font-size:14px;text-align:center}
+/* Ordna listor på plats */
+.lk-mv .lk-sec{display:flex;flex-direction:column;gap:10px}
+.lk-mv .lk-i.lk-cdm{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:10px 8px 10px 4px;border:0;box-shadow:0 1px 3px rgba(80,45,20,.10);min-height:0;margin:0}
+.lk-cdm .lk-h{width:34px;align-self:stretch;display:grid;place-items:center;color:var(--muted);font-size:16px;letter-spacing:-2px;touch-action:none;cursor:grab}
+.lk-cdm .lk-ci{width:42px;height:42px;flex:none}
+.lk-cdm .lk-cb{flex:1;min-width:0}
+.lk-cdm .lk-cb b{font-family:var(--serif);font-weight:600;font-size:16.5px}
+.lk-cdm .lk-x{width:38px;height:38px;flex:none;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:20px;line-height:1;display:grid;place-items:center;padding:0}
+.lk-cdm.lk-drag{box-shadow:0 8px 24px rgba(80,45,20,.22);transform:scale(1.02)}
+.lk-acts.lk-mvb{align-items:center;justify-content:space-between;padding:0 4px}
+.lk-acts.lk-mvb .go{background:var(--head);color:var(--head-ink);border:0;padding:10px 22px}
+/* Frysen: rutan fälls ihop till en knapp när man skrivit klart */
+.fr-wr{display:none}
+.fr-wr.on{display:block}
+.fr-op{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:10px 0 0;border:1.5px dashed var(--line);background:transparent;border-radius:18px;padding:14px;font:inherit;font-weight:700;font-size:15px;color:var(--head)}
+.fr-op svg{width:18px;height:18px}
+.fr-op[hidden]{display:none}
+.fr-ok{display:block;margin:10px 0 0 auto;border:0;background:var(--head);color:var(--head-ink);border-radius:999px;padding:10px 22px;font:inherit;font-weight:700;font-size:14px}
