@@ -3393,3 +3393,8 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 
 /* ===== Att prova: Planera in är en ljus knapp med kant, inte elva mörka knappar under varandra ===== */
 .wc-ny .wr-plan{background:var(--card);color:var(--head);border:1px solid var(--line)}
+
+/* ===== Större tryckytor utan att utseendet ändras: en osynlig yta runt små knappar (Vecka | Månad, Meny · Planering · Klappar, Spara/Dölj/× i Kokbokens kort) ===== */
+.wk-seg .seg,.hl-tabs button,.rk-sv,.rk-sx,.sz-x{position:relative;z-index:1}
+.wk-seg .seg::after,.hl-tabs button::after,.rk-sv::after,.rk-sx::after,.sz-x::after{content:"";position:absolute;inset:-8px -3px}
+.sz-x::after{inset:-10px}
