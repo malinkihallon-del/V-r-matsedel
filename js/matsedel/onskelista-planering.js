@@ -109,7 +109,7 @@ function askWith(y,w,d,name,pw){
 function planDish(name,c,opts){
   if(!canWrite){toast('Du har inte behörighet att ändra matsedeln');return;}
   if(planTarget){const {y,w,d}=planTarget;
-    askPlaceMode(y,w,d,name).then(mode=>{if(!mode)return null;planTarget=null;return addMealTo(y,w,d,name,c,{mode});}).then(r=>{if(r===null)return;toast(`${name} lagd på ${DAYN[d].toLowerCase()}`);go('v-'+y+'-'+w);askUseInv([name]);if(opts&&opts.pw&&opts.pw.length)askWith(y,w,d,name,opts.pw);}).catch(e=>toast(errMsg(e),4000));return;}
+    askPlaceMode(y,w,d,name).then(mode=>{if(!mode)return null;planTarget=null;return addMealTo(y,w,d,name,c,{mode});}).then(r=>{if(r===null)return;toast(`${name} lagd på ${DAYN[d].toLowerCase()}`);go('v-'+y+'-'+w);if(opts&&opts.pw&&opts.pw.length)askWith(y,w,d,name,opts.pw);}).catch(e=>toast(errMsg(e),4000));return;}
   openPlanPicker(name,c,opts||{});}
 function weekPicker(ws,wi){return `<div class="segtabs wsel">${ws.map((o,i)=>`<button class="seg${i===wi?' on':''}" data-wi="${i}">v. ${o.w}${o.y===NOW.y&&o.w===NOW.w?' · nu':''}</button>`).join('')}</div>`;}
 function dayRows(y,w,skip){const W=getWeek(y,w);const mon=isoMonday(y,w);let h='';
@@ -125,7 +125,7 @@ function openPlanPicker(name,c,opts={}){
     bg.querySelectorAll('[data-pd]').forEach(b=>b.onclick=async()=>{const d=+b.dataset.pd;const mode=await askPlaceMode(y,w,d,name);if(!mode)return;bg.remove();if(opts.parent)opts.parent.remove();
       try{await addMealTo(y,w,d,name,c,{...opts,mode});toast(`${name} lagd på ${DAYN[d].toLowerCase()} v. ${w}`);
         if(opts.fromSoon){if(home.soon.some(s=>s.id===opts.fromSoon&&soonIsWish(s)))wishToRec(name,opts.ml,opts.mn);soonPlanned(new Set([opts.fromSoon]));}
-        if(!editing)keepScroll(render);askUseInv([name]);if(opts.pw&&opts.pw.length)askWith(y,w,d,name,opts.pw);}catch(e){toast(errMsg(e),4000);if(e&&e.code==='invalid_argument')canWrite=false;}});};
+        if(!editing)keepScroll(render);if(opts.pw&&opts.pw.length)askWith(y,w,d,name,opts.pw);}catch(e){toast(errMsg(e),4000);if(e&&e.code==='invalid_argument')canWrite=false;}});};
   draw();const sb=bg.querySelector('#ppSoon');if(sb)sb.onclick=()=>{bg.remove();if(soonAdd(name,c,{w:1}))toast(name+' sparad i önskelistan');if(!editing)keepScroll(render);};
 }
 document.addEventListener('click',e=>{const da=e.target.closest('[data-dact]');if(da){e.preventDefault();e.stopPropagation();dishAct(da.dataset.dact,da.dataset.c||'');return;}
@@ -158,7 +158,7 @@ function buildSeasonPicks(yw){const fc=(sbDay!==null&&typeof sugFilt!=='undefine
   for(const k of ['vfav','kfav',hasF?'frys':'fav','nw']){const it=pickSeason(k);if(it)seasonPicks.items.push(it);}}
 function pickSeason(kind,skip){const P=seasonPicks.pools;const used=new Set(seasonPicks.items.map(it=>it.key));if(skip)used.add(skip);
   const rnd=a=>a[Math.floor(Math.random()*a.length)];const si=SEASON_ICONS[seasonPicks.s]||SEASON_ICONS.host;
-  if(kind==='frys'){const l=invCookIdeas().filter(x=>!used.has(x.g.key));if(!l.length)return pickSeason('fav',skip);const x=rnd(l.slice(0,4));return {kind,key:x.g.key,g:x.g,why:'🧊 Från frysen',sub:'Ni har '+esc(invName(x.it.t).toLowerCase())+' hemma'};}
+  if(kind==='frys'){const l=invCookIdeas().filter(x=>!used.has(x.g.key));if(!l.length)return pickSeason('fav',skip);const x=rnd(l.slice(0,4));return {kind,key:x.g.key,g:x.g,why:'🧊 Från frysen',sub:'Ni har '+esc(invName(x.it.t).toLowerCase())+' i frysen'};}
   if(kind==='nw'){const l=P.nw.filter(n=>!used.has(n[0]));if(!l.length)return pickSeason('fav',skip);const n=rnd(l);return {kind,key:n[0],t:n[0],c:n[1],why:'✨ Nytt att testa',sub:'',isNew:true};}
   if(kind==='vfav'||kind==='kfav'){const pl=P[kind].filter(g=>!used.has(g.key));if(pl.length){const g=rnd(pl.slice(0,12));return {kind,key:g.key,g,why:kind==='vfav'?'❤️ Vuxna gillar':'😋 Barnens favoriter',sub:g.k?KOKN[g.k]:''};}
     const f=pickSeason('fav',skip);if(f){f.kind=kind;f.why=kind==='vfav'?'❤️ Vuxna gillar':'😋 Barnens favoriter';f.sub=kind==='kfav'?'Förslag tills barnen gett rätter 😋':'Förslag tills ni gett rätter ❤️';}return f;}

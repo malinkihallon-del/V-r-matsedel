@@ -251,7 +251,7 @@ function openDayEdit(y,w,d,back){const W=getWeek(y,w);const dt=addDays(isoMonday
       :`<div class="dagr many">
       <div class="dk-head"><span class="dk-th">${thumb(r)}</span><textarea id="dem" class="ie-big" rows="1" enterkeyhint="done" aria-label="Rätt" placeholder="${({f:'Vad blir det till frukost?',l:'Vad blir det till lunch?',e:'Vad mer blir det?'})[r[1]]||'Vad blir det?'}">${esc(r[2]||'')}</textarea></div>
       <div class="dslot" role="group" aria-label="Typ av måltid">${['f','l','m','e'].map(s=>`<button type="button" data-dslot="${s}"${s===r[1]?' class="on" aria-pressed="true"':' aria-pressed="false"'}>${SLOT_N[s]}</button>`).join('')}</div>
-      <div class="addbtns dsrc"><button type="button" class="wbtn" id="dekb">📖 Kokboken</button>${homeOn?'<button type="button" class="wbtn" id="dehem">🏠 Hemma</button>':''}<button type="button" class="wbtn" id="deidea">💡 Idéer</button></div>
+      <div class="addbtns dsrc"><button type="button" class="wbtn" id="dekb">📖 Kokboken</button>${homeOn?'<button type="button" class="wbtn" id="dehem">🧊 Frysen</button>':''}<button type="button" class="wbtn" id="deidea">💡 Idéer</button></div>
       <div class="dk-acts"><button type="button" id="dbyt">⇄ Byt rätt</button><button type="button" id="drec"></button><button type="button" id="dmoreb">+ länk & anteckning</button><button type="button" id="dbild">Byt bild</button></div>
       <details class="dmore2"${r[9]||r[10]?' open':''}><summary>Länk & anteckning</summary>
       <select id="dec" class="dec-q" aria-label="Kategori">${Object.entries(CATS).map(([k,v])=>`<option value="${k}"${(r[3]||'')===k?' selected':''}>${esc(v)}</option>`).join('')}</select>

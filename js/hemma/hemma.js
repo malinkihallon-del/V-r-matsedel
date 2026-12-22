@@ -154,14 +154,6 @@ function bindInv(v,rer){
   const inp=ic.querySelector('#invIn');if(inp)inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(invAdd(inp.value)){rer();const n=$('#invIn');if(n)n.focus();}}};
 }
 function invMatchAll(name){if(!homeOn||!home.inv.length||!name)return [];if(!invIdx)invIdx=home.inv.map(it=>[it,invKeys(it)]);const s=name.toLowerCase();return invIdx.filter(([it,ks])=>ks.some(r=>r.test(s))).map(([it])=>it);}
-const ASK_INV=false;
-function askUseInv(names){if(!ASK_INV)return;const rows=[];const seen=new Set();for(const n of names){for(const it of invMatchAll(n).slice(0,6)){if(!seen.has(it.id)){seen.add(it.id);rows.push([it,n]);}}}
-  if(!rows.length)return;
-  const bg=sheet(`<h2>🏠 Finns hemma</h2><p class="hint" style="margin-top:0">Ska vi ta det ur inventeringen?</p>${rows.map(([it,n])=>`<div class="invask"><div><b>${esc(it.t)}</b><div class="small muted">${fmtQty(it)} i ${INV_LOC[it.loc][1].toLowerCase()}en · till ${esc(n)}</div></div><button class="btn small primary" data-use="${it.id}">Ta ${it.u==='g'?'100 g':it.u==='kg'||it.u==='l'?'0,5':'1'}</button><button class="btn small" data-useall="${it.id}">Allt</button></div>`).join('')}<div style="text-align:center;margin-top:12px"><button class="btn" data-close>Nej tack</button></div>`,'Finns hemma');
-  const after=(b)=>{b.closest('.invask').remove();if(!bg.querySelector('.invask'))bg.remove();if(!editing&&route.view==='month')keepScroll(render);};
-  bg.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{invAdj(b.dataset.use,-1);after(b);});
-  bg.querySelectorAll('[data-useall]').forEach(b=>b.onclick=()=>{const it=home.inv.find(x=>x.id===b.dataset.useall);if(it){home.inv=home.inv.filter(x=>x!==it);saveHome('inv');outOf(it);}after(b);});
-}
 
 // Snabbval vid påfyllning: tryck på det ni ofta har i stället för att skriva
 const HD_QUICK={frys:['Köttfärs','Kyckling','Fiskpinnar','Lax','Korv','Pommes','Grönsaksblandning','Ärtor','Köttbullar','Pizza','Bröd','Bär'],

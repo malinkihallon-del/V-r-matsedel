@@ -64,15 +64,12 @@ function quickEdit(el,y,w,d){
     const newM=t?t.split(/\s*\/\s*/).filter(Boolean).map(s=>{const p=parseDish(s,hints)||{t:cap1(s),tb:[],sa:[],gr:[]};const old=mains.find(x=>x[2].toLowerCase()===p.t.toLowerCase());
       const oldF=mains.find(x=>x[11]&&famOf(x[2]).key===famOf(p.t).key);
       return [d,'m',p.t,old?old[3]:catFor(p.t),old?old[4]:'',old?old[5]:'',p.tb,p.sa,p.gr,old?old[9]||'':'',old?old[10]||'':'',oldF?oldF[11]:null];}):[];
-    const giveBack=mains.filter(x=>x[11]&&!newM.some(n=>n[11]===x[11]));
     for(const n of newM)if(mains.some(o=>o[12]&&o[2].toLowerCase()===n[2].toLowerCase()))n[12]=1;
     if(newM[0]){newM[0][9]=ql;newM[0][10]=qn;}
     const m=sortM([...others,...newM,...luNew,...exNew.map(z=>[d,'e',z,'','','',[],[],[]])]);const origM=W.m.map(a=>[...a]);
     qeBusy=true;bg.querySelector('#qeOk').disabled=true;
     try{await writeWeek(y,w,m,{...(W.n||{})});if(soonId&&t.toLowerCase().includes(soonName)){soonPlanned(new Set([soonId]));}bg.remove();
-      if(giveBack.length){for(const x of giveBack)invPut({t:x[11].t,q:1,u:x[11].u||''},x[11].loc);saveHome('inv');}
-      toastUndo((t?'Sparat':'Borttaget')+(giveBack.length?` · lade tillbaka ${joinSv(giveBack.map(x=>x[11].t.toLowerCase()))}`:''),async()=>{await writeWeek(y,w,origM,{...(W.n||{})});if(!editing)keepScroll(render);});
-      const fresh=newM.filter(x=>!mains.some(o=>o[2].toLowerCase()===x[2].toLowerCase())).map(x=>x[2]);if(fresh.length)setTimeout(()=>askUseInv(fresh),300);}
+      toastUndo(t?'Sparat':'Borttaget',async()=>{await writeWeek(y,w,origM,{...(W.n||{})});if(!editing)keepScroll(render);});}
     catch(e){toast(errMsg(e),4000);bg.querySelector('#qeOk').disabled=false;if(e&&e.code==='invalid_argument')canWrite=false;}
     finally{qeBusy=false;if(!editing)keepScroll(render);}};
   inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();commit();}};
