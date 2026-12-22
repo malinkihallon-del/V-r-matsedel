@@ -3380,3 +3380,6 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 
 /* ===== Spara receptet på det ni åt nyligen?: Dölj i samma storlek som Spara, bara dämpad ===== */
 .rk-sx{font-size:14px!important;font-weight:600!important;padding:4px 6px!important;margin-left:6px}
+
+/* ===== Betygsätt rätter: Klart för nu! med linjeikon i stället för emoji ===== */
+.bc-ok{display:flex;justify-content:center;color:var(--accent)}.bc-ok svg{width:52px;height:52px}
