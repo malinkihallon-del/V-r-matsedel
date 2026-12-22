@@ -23,10 +23,10 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 | `data/bilder.js` | Rätternas illustrationer (`DISH_ART`) och sökvägar till matfotona (`DISH_PHOTO`) |
 | `bilder/ratter/` | Matfotona som jpg. Laddas först när de visas och hämtas i bakgrunden av `sw.js` så att de finns utan täckning. Ett nytt foto läggs här och kopplas i `DISH_PHOTO` (aldrig som inbakad bilddata) |
 | `data/receptbibliotek.js` | Receptförslag med länkar |
-| `data/hogtidsbilder.js` | Uppladdade högtidsikoner (mycket stor fil, öppna inte i onödan) |
-| `data/kategoribilder.js` | Kategoribilderna i Kokbokens cirklar (`RK_CATIMG`, 240 px)  |
+| `data/hogtidsbilder.js` | Sökvägar till de uppladdade högtidsikonerna (`HOG_BILDER`), som ligger i `bilder/hogtid/ikon/` (360 px) |
+| `bilder/kategori/`, `bilder/inkop/` | Kokbokens gamla kategoricirklar och högtidernas gamla inköpskategorier. Används inte i appen men sparas |
 | `bilder/hemma/` | Utklippta varuikoner från den borttagna Hemma-vyns hyllor. Används inte i appen men sparas |
-| `bilder/hogtid/` | Samma högtidsbilder i större format (`nyckel.jpg`) till helbildskortet |
+| `bilder/hogtid/` | Samma högtidsbilder i större format (`nyckel.jpg`) till helbildskortet. Ikonerna ligger i `ikon/` och hämtas i bakgrunden av `sw.js`; bilder läggs aldrig in som inbakad bilddata i koden |
 | **`js/gemensamt/`** | |
 | `dagval.js` | Raden där man väljer dag |
 | `ikoner.js` | Linjeikoner som ersätter emojis i gränssnittet (läses in före `grund.js`) |
@@ -59,7 +59,7 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 - Typsnitt: Fraunces för rubriker, Nunito för brödtext, Caveat som handskriven accent.
 - **Färg betyder ”något att fira”**: högtider och helgdagar visas som emojis i färg, knappar och menyer som linjeikoner (`ikoner.js`). En ny plats som visar en högtids egen ikon läggs till i `IKON_FARG`.
 - **Veckolistan** har en enda lugn radstil: datum i en smal kolumn, högtiden som handskriven rad ovanför rätten, idag som ljust kort med "ikväll", passerade dagar nedtonade, tomma dagar "+ Planera". Inga kategoriprickar, märken eller receptikoner i raderna. Lunch och andra måltider än middag får bara en liten versal etikett framför rätten (`.wslot`). Vecka | Månad ligger uppe i rubrikraden. Matsedelns rätter läggs aldrig in i högtidernas menyer.
-- Månadskalendern har **inga små matfoton** och inga fyllda rutor (bara helgen har en svag ton, passerade dagar är nedtonade, idag har en ring). Inga emojis i kalendern. Vanliga dagar visar bara en kort, centrerad rubrik på middagen (`mcalShort`, som avstavar långa ord med mjuka bindestreck via `mcalSyl`). Högtidsdagar visar de uppladdade högtidsbilderna; nya bilder läggs i `data/hogtidsbilder.js` och kopplas i `occImg()`.
+- Månadskalendern har **inga små matfoton** och inga fyllda rutor (bara helgen har en svag ton, passerade dagar är nedtonade, idag har en ring). Inga emojis i kalendern. Vanliga dagar visar bara en kort, centrerad rubrik på middagen (`mcalShort`, som avstavar långa ord med mjuka bindestreck via `mcalSyl`). Högtidsdagar visar de uppladdade högtidsbilderna; nya bilder läggs i `bilder/hogtid/ikon/`, får en rad i `data/hogtidsbilder.js` och kopplas i `occImg()`.
 - Julen räknar ner till julafton (24 december).
 - **Matsedel** har inga dagcirklar. Veckovyns stora kort visar alltid idag i den aktuella veckan ("Ikväll · tisdag 22 dec" handskrivet) med den runda pilen uppe till höger som går till receptet (eller menyn på högtider, eller frågar om recept saknas). Andra veckor visar bara listan. Önska middag nås via +.
 - **Julveckan** (dagen efter 4:e advent t.o.m. juldagen) har adventens mörkblå färger. Det gamla röda jultemat och granbilden som sidhuvud är borttagna och ska inte tillbaka. Granbilden (`bilder/hogtid/jul.jpg`) används bara på högtidssidorna.
