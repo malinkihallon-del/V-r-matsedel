@@ -21,7 +21,7 @@ function renderMonth(v){
   const {y:Y,m:M}=route;const cap=cap1;
   const ws=monthWeeks(Y,M);const isNow=Y===today.getFullYear()&&M===today.getMonth();
   if(!homeWeek)homeWeek={...NOW};
-  {const th=thuDate(homeWeek.y,homeWeek.w);if(calMode==='m')setHeader(cap(MON[M]),String(Y));else setHeader(cap(MON[th.getMonth()]),`Vecka ${homeWeek.w} · ${homeWeek.y}`);}
+  {const th=thuDate(homeWeek.y,homeWeek.w);if(calMode==='m')setHeader(cap(MON[M]),String(Y));else setHeader('Matsedel',`Vecka ${homeWeek.w} · ${homeWeek.y}`);}
   const pm=M===0?[Y-1,11]:[Y,M-1],nm=M===11?[Y+1,0]:[Y,M+1];
   let h='';
   if(dbState==='ingen')h+=`<div class="banner">Ändringar kan inte sparas just nu, men hela arkivet går att läsa.</div>`;

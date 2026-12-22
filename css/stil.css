@@ -1486,7 +1486,7 @@ body[data-season=jul] .deco svg:not(.wide):not(.garland){right:46px;overflow:vis
 .hl-ytb{background:var(--head);color:var(--head-ink,#fff);border:1px solid rgba(255,255,255,.28)}
 
 /* Helbild på högtidsdagar och dagens översiktskort */
-.wbig-fest{height:290px}
+.wbig-fest{height:250px}
 .wbig-fest.still{cursor:default}
 .wbig-fest .wbig-sc{background:linear-gradient(180deg,rgba(0,0,0,.18) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,.76) 100%)}
 .wbig-sub{margin:4px 0 0;font-size:14px;line-height:1.3;text-shadow:0 1px 8px rgba(0,0,0,.5)}
