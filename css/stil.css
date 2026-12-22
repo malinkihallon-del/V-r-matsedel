@@ -279,7 +279,6 @@ main{padding-top:4px;position:relative}
 .note-in{width:100%;border:1px dashed var(--line);border-radius:10px;padding:6px 10px;background:transparent;font-size:13px;margin-bottom:6px}
 .addbtns{display:flex;gap:6px;flex-wrap:wrap}.addbtns button{}
 .addbtns button{font-size:12px;border:1px dashed var(--line);background:none;border-radius:9px;padding:5px 9px;color:var(--muted)}
-.stickybar{position:sticky;bottom:72px;display:flex;gap:8px;justify-content:flex-end;padding:10px 0}
 .banner{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px}
 .loading{padding:40px;text-align:center;color:var(--muted)}
 .sortrow{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 8px;font-size:13px;color:var(--muted)}
@@ -3359,3 +3358,10 @@ body.hall header.top #backBtn{display:none!important}
 .mcal-c.sel:not(.today){box-shadow:inset 0 0 0 1.5px var(--line)!important;background:var(--card)!important}
 .wc-wkr .wc-plan{position:static!important;transform:none!important;margin-left:4px;flex:none}
 .wr2 .wm .med{display:inline}
+
+/* ===== Veckoredigeringen: Avbryt och Spara uppe i sidhuvudet (body.ved) ===== */
+body.ved #backBtn,body.ved #hdrMore{display:none!important}
+.edbar{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px 10px;background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.edbar .btn{min-height:44px;padding:0 20px;border-radius:999px;font-size:15px;font-weight:700}
+.edbar .btn.primary{padding:0 24px}
+.edbar+.err:empty{display:none}
