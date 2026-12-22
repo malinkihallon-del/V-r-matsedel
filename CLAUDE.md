@@ -57,9 +57,9 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 - **Färg betyder ”något att fira”**: högtider och helgdagar visas som emojis i färg, knappar och menyer som linjeikoner (`ikoner.js`). En ny plats som visar en högtids egen ikon läggs till i `IKON_FARG`.
 - Månadskalendern har **inga små matfoton**. Inga emojis i kalendern. Vanliga dagar visar bara en kort, centrerad rubrik på middagen (`mcalShort`). Högtidsdagar visar de uppladdade högtidsbilderna; nya bilder läggs i `data/hogtidsbilder.js` och kopplas i `occImg()`.
 - Julen räknar ner till julafton (24 december).
-- **Julveckan** (dagen efter 4:e advent t.o.m. juldagen) har adventens mörkblå färger och granbilden (`bilder/hogtid/jul.jpg`) som sidhuvud på översikterna (`body.jfoto`, sätts i `applyTheme`). Det gamla röda jultemat är borttaget och ska inte tillbaka.
+- **Julveckan** (dagen efter 4:e advent t.o.m. juldagen) har adventens mörkblå färger. Det gamla röda jultemat och granbilden som sidhuvud är borttagna och ska inte tillbaka. Granbilden (`bilder/hogtid/jul.jpg`) används bara på högtidssidorna.
+- **Sidhuvudet är rent**: lågt (cirka 116 px), bara rubrik och ⋯ (ingen underrad), lång mjuk uttoning i temats färg och en liten animerad dekoration. Dekorationen är några få slumpade partiklar från `hdrParticles` i `grund.js`: snö (jul, vinter, advent), kronblad (vår, påsk), löv (höst) och gnistor (övrigt). De gamla ritade dekorationerna (`DECO`) används inte längre.
 - Inget får blinka till vid ändringar: behåll öppna kort och scrollläge vid omritning (`keepScroll`).
-- Dekorationer i sidhuvudet får inte krocka med ⋯-knappen uppe till höger. Julgranskulorna flyttas åt vänster och får inte klippas av (`overflow:visible`).
 
 ## Rubrikmeny (⋯)
 
