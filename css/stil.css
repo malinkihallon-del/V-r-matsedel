@@ -3171,3 +3171,8 @@ body.hd-d header.top{background:radial-gradient(ellipse 360px 170px at 94% 0,var
 .fr-op svg{width:18px;height:18px}
 .fr-op[hidden]{display:none}
 .fr-ok{display:block;margin:10px 0 0 auto;border:0;background:var(--head);color:var(--head-ink);border-radius:999px;padding:10px 22px;font:inherit;font-weight:700;font-size:14px}
+/* Inne i en lista: ingen ⋯, listans val ligger längst ner på sidan */
+body.lkin #hdrMore{display:none!important}
+.lk-pacts{margin:18px 0 8px;text-align:center}
+.lk-pacts .lk-acts{margin:0 0 6px}
+.lk-pdel{border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:#b4473a;padding:10px 14px}

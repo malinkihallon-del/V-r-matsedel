@@ -102,7 +102,8 @@ function lkTidyAll(){if(!canWrite)return;let k='';try{k=localStorage.getItem('ma
 const LK_PAL=['#FBEAF0','#EAF3DE','#E6F1FB','#FAEEDA','#EEEDFE','#E1F5EE','#FBF3D5','#F3E6DC'];
 function lkSubTx(t){const c=lkCount(t);return t.kind==='laxa'?esc((t.hw&&(t.hw.wk+(t.hw.p?' · '+(t.hw.p.length>30?t.hw.p.slice(0,30)+'…':t.hw.p):'')))||'Tom'):t.kind==='note'?'Anteckning':t.kind==='hand'?lkEvUp(t).length+' kommande':(c.all?(c.left?c.left+' kvar':'Allt klart ✓'):'Tom lista');}
 function lkListsHTML(links){
-  let its=[lkTodoList(),...links.map(i=>lkById(i.ln))].filter(Boolean);if(!its.length)return '';{const nw=its.filter(lkIsNew).sort((a,b)=>b.mt-a.mt);its=[...nw,...its.filter(x=>!nw.includes(x))];}
+  const T0=lkTodoList();// Att göra syns bara när den har något i sig (den är stammen som de andra listorna hänger i och kan inte tas bort)
+  let its=[T0&&T0.items.some(i=>!i.ln&&!i.hd)?T0:null,...links.map(i=>lkById(i.ln))].filter(Boolean);if(!its.length)return '';{const nw=its.filter(lkIsNew).sort((a,b)=>b.mt-a.mt);its=[...nw,...its.filter(x=>!nw.includes(x))];}
   const ic=t=>t.ic||(t.kind==='laxa'?'🎒':t.kind==='hand'?'📅':t.kind==='note'?'📝':'📋');
   const col=t=>LK_PAL[[...String(t.id)].reduce((a,ch)=>a+ch.charCodeAt(0),0)%LK_PAL.length];
   return `<div class="lk-cards">${its.map(t=>{const c=t.kind?{all:0,left:0}:lkCount(t);const pct=c.all?Math.round((c.all-c.left)/c.all*100):0;return `<button type="button" class="lk-cd${lkIsNew(t)?' nw':''}" data-lkgo="${t.id}"><span class="lk-ci" style="background:${col(t)}">${esc(ic(t))}</span><span class="lk-cb"><span class="lk-cr"><b>${esc(t.t)}</b>${c.all?`<em>${c.all-c.left} av ${c.all}</em>`:''}</span><small>${lkIsNew(t)?`<span class="lk-nw">NY</span> ${esc((typeof VEM!=='undefined'&&VEM[t.mb])||'Någon')} ändrade ${lkAgo(t.mt)}`:lkSubTx(t)}</small>${c.all?`<i class="lk-pb"><i style="width:${pct}%"></i></i>`:''}</span></button>`;}).join('')}</div>`;}

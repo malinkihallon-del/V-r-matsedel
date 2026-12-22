@@ -158,16 +158,21 @@ function lkClearDone(l,rer){const rm=l.items.filter(i=>!i.hd&&i.done);if(!rm.len
 function lkHdrOver(todo,rer){
   if(lkMove){hdrMenu([{t:'Klar med ordnandet',fn:()=>{lkMove=false;rer();}}]);return;}
   hdrMenu([]);} // Sök, Ny lista och Ordna ligger på sidan (lkSegHTML, lkActsHTML i listor.js)
-function lkHdrList(l,rer){if(!canWrite){hdrMenu([]);return;}
-  if(l.kind!=='note'&&lkMove){hdrMenu([{t:'Klar med ordnandet',fn:()=>{lkMove=false;rer();}}]);return;}
+// Inne i en lista är ⋯ dold (body.lkin, plusblad.js); listans val ligger som piller längst ner (lkPageActs)
+function lkHdrList(l,rer){hdrMenu([]);if(!canWrite)return;
+  if(l.kind!=='note'&&lkMove)return; // Klar finns på sidan
   const it=[];const plain=!l.kind;const isShop=plain&&/^att köpa$/i.test(l.t);const todo=l.id==='todo';
   if(plain){if(l.items.filter(i=>!i.hd&&!i.ln).length>1)it.push({t:'Ordna rader',fn:()=>{lkMove=true;lkOpen=null;rer();}});
     if(!isShop)it.push({t:'Ny rubrik',fn:()=>lkHeadSheet(l,null,rer)});}
   if(l.kind==='laxa'&&l.hw&&(l.hw.p||l.hw.s||l.hw.q))it.push({t:'Ny vecka',fn:()=>lkHwNewWeek(l,rer)});
   if(l.kind==='hand'&&lkSkTab==='l'){const X=lkLaxa();if(X&&X.hw&&(X.hw.p||X.hw.s||X.hw.q))it.push({t:'Ny vecka',fn:()=>lkHwNewWeek(X,rer)});}
   else if(l.kind==='hand'){const td=lkTd();const old=(l.ev||[]).filter(e=>e.d&&e.d<td);if(old.length)it.push({t:`Rensa gamla händelser (${old.length})`,fn:()=>{l.ev=l.ev.filter(e=>!old.some(o=>o.id===e.id));saveHome('lists');rer();toastUndo(old.length+' rensade',()=>{l.ev.push(...old);saveHome('lists');rer();});}});}
-  if(!todo)it.push('-',{t:l.kind==='note'?'Ta bort anteckningen':'Ta bort listan',danger:1,fn:()=>lkDelListSheet(l)});
-  hdrMenu(it);}
+  if(!todo)it.push({t:l.kind==='note'?'Ta bort anteckningen':'Ta bort listan',danger:1,fn:()=>lkDelListSheet(l)});
+  lkPageActs(it);}
+function lkPageActs(it){const v=$('#view');if(!v)return;v.querySelectorAll('.lk-pacts').forEach(x=>x.remove());if(!it.length)return;
+  const d=document.createElement('div');d.className='lk-pacts';const nd=it.filter(x=>!x.danger),dg=it.filter(x=>x.danger);
+  d.innerHTML=(nd.length?`<div class="lk-acts">${nd.map((x,i)=>`<button type="button" data-pa="${i}">${esc(x.t)}</button>`).join('')}</div>`:'')+dg.map((x,i)=>`<button type="button" class="lk-pdel" data-pd="${i}">${esc(x.t)}</button>`).join('');
+  d.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>nd[+b.dataset.pa].fn());d.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>dg[+b.dataset.pd].fn());v.appendChild(d);}
 function lkDelListSheet(l){const n=(l.items||[]).filter(i=>!i.hd).length;const X=l.kind==='hand'?lkLaxa():null;
   const bg=sheet(`<h2>Ta bort ${l.kind==='note'?'anteckningen':'listan'}?</h2><p style="margin:0 0 12px"><b>${esc(l.t)}</b>${X?' och läxorna med all information försvinner.':l.kind?' och all information i den försvinner.':n?` och ${n} ${n===1?'punkt':'punkter'} försvinner.`:' är tom.'}</p><div class="tagbtns"><button class="btn danger" id="lkYes">Ta bort</button><button class="btn" data-close>Avbryt</button></div>`,'Ta bort listan');
   bg.querySelector('#lkYes').onclick=()=>{const before=JSON.stringify(home.lists);const set=[l,...(X?[X]:[])];const T=lkTodoList();
