@@ -5,10 +5,6 @@
   --shadow:0 1px 2px rgba(80,45,20,.05),0 8px 22px rgba(80,45,20,.07);
   --pattern:none;--r:18px;
 }
-body[data-theme=jul]{--bg:#faf6f2;--card:#ffffff;--ink:#3a2326;--muted:#8c7478;--line:#f1e2e3;--head:#99343f;--head-ink:#fff6f4;--accent:#275f3c;--soft:#fdeaea;--gold:#d0af66;--tex:rgba(176,31,46,.05);
-  --shadow:0 1px 2px rgba(120,20,30,.05),0 8px 22px rgba(120,20,30,.07);
-  --pattern:none;}
-body[data-theme=jul] .sectiontitle{color:#9c1a28}
 body[data-theme^=jul] .wcard.cur{border-color:var(--head);box-shadow:0 0 0 2px var(--head),var(--shadow)}
 body[data-theme^=jul] .chip.on{background:var(--head);border-color:var(--head)}
 body[data-theme^=jul] .btn.primary{background:var(--head);border-color:var(--head)}
@@ -2980,3 +2976,11 @@ header.top h1{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 .hl-nrok{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--head);padding:0 4px}.hl-nrok:empty{display:none}.hl-nrok svg{flex:none}
 .hl-nradd{border:0;border-radius:999px;min-height:52px;background:var(--head);color:var(--head-ink,#fff);font:inherit;font-size:16.5px;font-weight:800;cursor:pointer;margin-top:4px}
 .hl-nradd:disabled{background:var(--soft);color:var(--muted);cursor:default}
+
+/* ===== Julveckan: granbilden som sidhuvud (body.jfoto, dagen efter 4:e advent t.o.m. juldagen) ===== */
+/* Samma form som vanliga sidhuvudet: bilden bleks ut neråt i bakgrundens beige och innehållet lägger sig över övergången */
+body.jfoto:not(.lv):not(.hh):not(.rp):not(.hmv) header.top{color:#fff;background:var(--bg)!important;background-image:linear-gradient(180deg,rgba(20,8,6,.38) 0%,rgba(20,8,6,.14) 24%,color-mix(in srgb,var(--bg) 0%,transparent) 30%,color-mix(in srgb,var(--bg) 35%,transparent) 39%,color-mix(in srgb,var(--bg) 72%,transparent) 47%,color-mix(in srgb,var(--bg) 93%,transparent) 54%,var(--bg) 60%,var(--bg) 100%),url("../bilder/hogtid/jul.jpg")!important;background-size:cover!important;background-position:60% 22%!important;background-repeat:no-repeat!important}
+body.jfoto:not(.lv):not(.hh):not(.rp):not(.hmv) header.top .deco,body.jfoto:not(.lv):not(.hh):not(.rp):not(.hmv) header.top .wave{display:none!important}
+body.jfoto:not(.lv):not(.hh):not(.rp):not(.hmv) header.top h1,body.jfoto:not(.lv):not(.hh):not(.rp):not(.hmv) header.top .sub{color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.55)}
+body.jfoto:not(.lv):not(.hh):not(.rp):not(.hmv) header.top h1#title{padding-right:56px}
+body.jfoto:not(.lv):not(.hh):not(.rp):not(.hmv) header.top .iconbtn{background:rgba(255,255,255,.78);color:#2a2320;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}

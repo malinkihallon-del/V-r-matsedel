@@ -471,7 +471,9 @@ function holBarHTML(h,ms,tb,hpast,noG,keepK){const tdy=isoNow();const sel=ms.len
   if(!chips)return '';
   return `<div class="hl-occrow">${chips}${k}</div>`;}
 // Helbild överst på högtidssidan (som receptvyn): följer valt tillfälle, titeln ligger på bilden
-function holHeroHTML(h,ms){const sel=ms.length?holSel(h,ms):null;const s=holTab==='gifts'&&!(h.bd&&h.bd.b&&false)&&(h.bd?HOL_IMG.bdg:OCC_IMG.gift)||(h.bd?bdImgFor(h.bd.n,h.bd.im):((sel&&occImg(sel.t))||holImgFor(h.t)||''));const big=s?holHeroSrc(s):'';
+function holHeroHTML(h,ms){const sel=ms.length?holSel(h,ms):null;let s=holTab==='gifts'&&!(h.bd&&h.bd.b&&false)&&(h.bd?HOL_IMG.bdg:OCC_IMG.gift)||(h.bd?bdImgFor(h.bd.n,h.bd.im):((sel&&occImg(sel.t))||holImgFor(h.t)||''));
+  // Juldagen får samma granbild som julafton i helbilden (kalendern behåller sin egen)
+  if(s===OCC_IMG.dag)s=OCC_IMG.jul;const big=s?holHeroSrc(s):'';
   const T=document.getElementById('title'),S=document.getElementById('subtitle');
   return `<div class="hh-hero">${s?`<img class="hh-img${s===OCC_IMG.dag?' z-dag':''}" alt="" src="${big}"${big!==s?` onerror="this.onerror=null;this.src='${s}'"`:''}>`:`<span class="hh-em">${esc(h.ic||'🎄')}</span>`}<div class="hh-tt"><h1>${esc(T?T.textContent:h.t)}</h1>${S&&S.textContent?`<small>${esc(S.textContent)}</small>`:''}</div></div>`;}
 function holLastSrc(h,L,sel){const key=holOccKey(sel.t);const prev=L.filter(x=>x.y<h.y).sort((a,b)=>b.y-a.y);
