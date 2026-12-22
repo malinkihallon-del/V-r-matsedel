@@ -20,7 +20,8 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 | `manifest.json`, `bilder/app/` | Namn och ikoner så att appen kan installeras på telefonen |
 | `css/stil.css` | All stil. Senare regler vinner, så nytt läggs sist med en rubrikkommentar |
 | `data/arkiv.js` | Gamla veckomatsedlar |
-| `data/bilder.js` | Inbyggda bilder (mycket stor fil, öppna inte i onödan) |
+| `data/bilder.js` | Rätternas illustrationer (`DISH_ART`) och sökvägar till matfotona (`DISH_PHOTO`) |
+| `bilder/ratter/` | Matfotona som jpg. Laddas först när de visas och hämtas i bakgrunden av `sw.js` så att de finns utan täckning. Ett nytt foto läggs här och kopplas i `DISH_PHOTO` (aldrig som inbakad bilddata) |
 | `data/receptbibliotek.js` | Receptförslag med länkar |
 | `data/hogtidsbilder.js` | Uppladdade högtidsikoner (mycket stor fil, öppna inte i onödan) |
 | `data/kategoribilder.js` | Kategoribilderna i Kokbokens cirklar (`RK_CATIMG`, 240 px)  |

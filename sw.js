@@ -14,6 +14,9 @@ self.addEventListener('install',e=>{e.waitUntil((async()=>{
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
   for(const k of await caches.keys())if(k!==CACHE)await caches.delete(k);
   await self.clients.claim();
+  // matfotona (bilder/ratter/, sökvägarna står i data/bilder.js) hämtas i bakgrunden så att de finns utan täckning; inte i waitUntil, så att appen inte väntar
+  caches.open(CACHE).then(async c=>{const t=await (await fetch('data/bilder.js')).text();
+    for(const f of new Set(t.match(/bilder\/ratter\/[a-z0-9-]+\.jpg/g)||[]))if(!await c.match(f))await c.add(f).catch(()=>{});}).catch(()=>{});
 })());});
 self.addEventListener('fetch',e=>{const req=e.request;if(req.method!=='GET')return;
   const own=new URL(req.url).origin===self.location.origin;
