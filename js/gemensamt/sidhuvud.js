@@ -19,7 +19,7 @@ const HD_HI={
   listor:['Allt på ett ställe','Inget glöms bort','Bocka av i lugn och ro','Ordning och reda']
 };
 function hdSymKey(){const th=document.body.dataset.theme||'',s=document.body.dataset.season||'';
-  if(th==='lucia')return 'candle';if(today.getMonth()===10&&!/^advent/.test(th))return 'leaf'; // november: löv (advent får snö)if(th==='nyar')return 'spark';if(th==='hjartan')return 'heart';if(th==='valborg')return 'flame';
+  if(th==='lucia')return 'candle';if(today.getMonth()===10&&!/^advent/.test(th))return 'leaf';if(th==='nyar')return 'spark';if(th==='hjartan')return 'heart';if(th==='valborg')return 'flame'; // november: löv (advent får snö)
   const b=/^(jul|vinter|advent)/.test(th)?'vinter':/^pask/.test(th)?'pask':/^var/.test(th)?'var':/^sommar/.test(th)?'sommar':/^host/.test(th)?'host':s;
   return {vinter:'snow',jul:'snow',pask:'egg',var:'sprout',sommar:'sun',host:'leaf'}[b]||'snow';}
 // närmaste helgdag inom två veckor: de stora först (julafton, påskafton, midsommar …), annars vilken som helst

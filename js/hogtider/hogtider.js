@@ -386,7 +386,7 @@ function renderHogtid(v){
     }
     out+=(()=>{const p=window.__phT||'';window.__phT='';return p;})()+`<div class="hl-foot">${canWrite&&!tb.g&&!bookV?'<button type="button" class="btn small" data-htab="g">Slå på klappar och planering</button>':''}${canWrite&&!hpast&&selM?`<button type="button" class="btn small" data-hmed="${selM.id}">Ändra tillfälle</button>`:''}${mem&&canWrite?`<button type="button" class="btn small" data-hmemedit>${holMemEdit?'Klar med redigering':'Redigera minne'}</button>`:''}${canWrite&&!hpast&&!mem?'<button type="button" class="btn small" data-himp>Klistra in anteckning</button>':''}${canWrite&&(!mem||holMemEdit)?'<button type="button" class="btn small" data-hedit>Ändra högtid</button>':''}${h.bd&&canWrite&&!hpast?'<button type="button" class="btn small" data-hbimg>Byt bild</button>':''}</div>`;
   }
-  if(sub!=='i'&&(!hpast||h.shop.length)){const nS=h.shop.filter(x=>!x.done).length;out+=`<div style="height:70px"></div><button type="button" class="hl-fab sm" data-hshopo="1" aria-label="Inköpslista${nS?', '+nS+' kvar':''}">🛒${nS?`<b>${nS}</b>`:''}</button>`;}
+  if(sub!=='i'&&holTab!=='gifts'&&(!hpast||h.shop.length)){const nS=h.shop.filter(x=>!x.done).length;out+=`<div style="height:70px"></div><button type="button" class="hl-fab sm" data-hshopo="1" aria-label="Inköpslista${nS?', '+nS+' kvar':''}">🛒${nS?`<b>${nS}</b>`:''}</button>`;}
   // ett öppet rättkort flyttas med till den nya sidan direkt, så att det inte blinkar till eller tappar det man skrivit
   const openCard=ieOpen&&(ieOpen.k==='hol'||ieOpen.k==='holadd')&&ieOpen.hid===h.id&&ieOpen.el.isConnected?ieOpen:null;
   const openFocus=openCard&&openCard.el.contains(document.activeElement)?document.activeElement:null;
