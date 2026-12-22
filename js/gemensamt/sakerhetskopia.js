@@ -1,4 +1,5 @@
 /* Säkerhetskopia */
+const BK_KEYS=['matsedel-aimodes','matsedel-tema','matsedel-varianter','matsedel-vy','matsedel-inv-open','matsedel-inv-tab'];
 function bkSettings(){const o={};for(const k of BK_KEYS){try{const v=localStorage.getItem(k);if(v!==null)o[k]=v;}catch(e){}}return o;}
 function bkSummary(){const hol=home.hol||[];return {weeks:allWeeks().length,rate:home.rate.length,rec:Recipes.count(),hol:hol.length,occ:hol.reduce((a,h)=>a+h.meals.length,0),inv:home.inv.length,soon:home.soon.length};}
 function bkTs(){try{return localStorage.getItem('matsedel-bk-ts')||'';}catch(e){return '';}}
