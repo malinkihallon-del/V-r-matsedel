@@ -3383,3 +3383,6 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 
 /* ===== Betygsätt rätter: Klart för nu! med linjeikon i stället för emoji ===== */
 .bc-ok{display:flex;justify-content:center;color:var(--accent)}.bc-ok svg{width:52px;height:52px}
+
+/* ===== Skola & förskola: Lägg till ligger på sidan (ingen egen rund + bredvid flikradens) ===== */
+.lk-addrow{display:block;width:100%;min-height:46px;margin:0 0 12px;border:1.5px dashed color-mix(in srgb,var(--muted) 45%,transparent);border-radius:16px;background:transparent;font:700 15px 'Nunito',sans-serif;color:var(--head);cursor:pointer}.lk-addrow:active{background:var(--soft)}

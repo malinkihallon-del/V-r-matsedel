@@ -110,8 +110,9 @@ function renderHand(v,l){if(lkOpenList!==l.id){lkOpen=null;lkAdd=null;lkMove=fal
   const view=null;
   let h=lkSkSeg();
   if(hasW)h+=`<div class="lk-chips" style="margin:0 0 10px">${[['','Alla'],['s','Skolan'],['f','Förskolan']].map(([k,n])=>`<button type="button" data-ef="${k}" class="${lkEvF===k?'on':''}">${n}</button>`).join('')}</div>`;
+  if(canWrite)h+='<button type="button" class="lk-addrow" id="evAdd">+ Lägg till händelse</button>'; // på sidan i stället för en egen rund + (flikraden har redan en)
   h+=groups(up);
-  if(!up.length)h+=`<div class="card"><div class="small muted">Inget kommande. Tryck på <b>+</b> och klistra in ett skolbrev eller en lista med datum.</div></div>`;
+  if(!up.length)h+=`<div class="card"><div class="small muted">Inget kommande. Tryck på <b>+ Lägg till händelse</b> och klistra in ett skolbrev eller en lista med datum.</div></div>`;
   if(past.length)h+=`<details class="hw-oldwrap"${lkOldOpen?' open':''}><summary class="hw-l" style="margin:16px 4px 6px;cursor:pointer">Tidigare (${past.length})</summary>${groups(past)}</details>`;
   v.innerHTML=h;const rer=()=>keepScroll(()=>render0());
   const q=s=>v.querySelector(s);
@@ -130,7 +131,7 @@ function renderHand(v,l){if(lkOpenList!==l.id){lkOpen=null;lkAdd=null;lkMove=fal
   v.querySelectorAll('[data-ef]').forEach(b=>b.onclick=()=>{lkEvF=b.dataset.ef;rer();});
   v.querySelectorAll('[data-evpen]').forEach(b=>b.onclick=()=>{if(lkEvEd===b.dataset.evpen){evClose();return;}evOpen(b.dataset.evpen);b.scrollIntoView({block:'nearest',behavior:'smooth'});});
   lkHdrList(l,rer);
-  lkFab(v,()=>lkSmartSheet(rer,{mode:'hand',target:l.id}));
+  if(q('#evAdd'))q('#evAdd').onclick=()=>lkSmartSheet(rer,{mode:'hand',target:l.id});
   if(lkEvEd)evOpen(lkEvEd);}
 let lkNoteFocus=false;const lkNoteHist={};const LK_NBK='matsedel-note-bk';
 function renderNote(v,l){if(lkOpenList!==l.id){lkOpen=null;lkAdd=null;lkMove=false;lkEdit=null;lkOpenList=l.id;}
