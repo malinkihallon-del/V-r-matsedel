@@ -435,7 +435,7 @@ function renderEdit(v){
    if(fg)fg.onclick=()=>{let txt=fp.value;const wantFill=FP_FILL.test(txt);txt=txt.replace(FP_FILL,' ');const wantClear=FP_CLEAR.test(txt);txt=txt.replace(FP_CLEAR,' ');
      if(wantClear)clearWeek();
      fpMsgs=[];const L=parseFreePlan(txt);if(!L.length&&!wantFill&&!wantClear){toast('Hittade ingen dag – skriv t.ex. ”tacos på måndag”');fp.focus();return;}
-     for(const it of L){const D=editing.days[it.d];if(it.s==='m'){let r=D.rows.find(r=>r.s==='m');if(!r){r={s:'m',t:'',c:'',k:'',tb:[],sa:[],gr:[],auto:true};D.rows.unshift(r);}Object.assign(r,{t:'',tb:[],sa:[],gr:[],c:'',k:'',ml:'',mn:''});delete r.full;delete r.invUse;r.full=it.t;r.auto=true;applyFull(r);if(!r.c)r.c=guessCat(r.t);if(it.use)fpUse(r,it);}
+     for(const it of L){const D=editing.days[it.d];if(it.s==='m'){let r=D.rows.find(r=>r.s==='m');if(!r){r={s:'m',t:'',c:'',k:'',tb:[],sa:[],gr:[],auto:true};D.rows.unshift(r);}Object.assign(r,{t:'',tb:[],sa:[],gr:[],c:'',k:'',ml:'',mn:''});delete r.full;delete r.invUse;delete r.sug;r.full=it.t;r.auto=true;applyFull(r);if(!r.c)r.c=guessCat(r.t);if(it.use)fpUse(r,it);}
        else{let r=D.rows.find(r=>r.s==='l'&&!r.t.trim());if(!r){r={s:'l',t:'',c:'',k:''};const mi=D.rows.findIndex(r=>r.s==='m');D.rows.splice(mi+1,0,r);}r.t=it.t;delete r.invUse;if(it.use)fpUse(r,it);}}
      editing.fp='';const days=[...new Set(L.map(x=>x.d))].map(d=>DAYN[d].toLowerCase());rr();if(L.length)toast(`Lade in ${L.length} ${L.length===1?'måltid':'måltider'} på ${days.join(', ')}`+(fpMsgs.length?' · '+fpMsgs.join(' · '):''));else if(wantClear)toast('Veckan är rensad');
      if(wantFill){autoSuggest();rr();}};}
