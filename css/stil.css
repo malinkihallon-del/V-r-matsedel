@@ -2984,3 +2984,6 @@ body.jfoto:not(.lv):not(.hh):not(.rp):not(.hmv) header.top .deco,body.jfoto:not(
 body.jfoto:not(.lv):not(.hh):not(.rp):not(.hmv) header.top h1,body.jfoto:not(.lv):not(.hh):not(.rp):not(.hmv) header.top .sub{color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.55)}
 body.jfoto:not(.lv):not(.hh):not(.rp):not(.hmv) header.top h1#title{padding-right:56px}
 body.jfoto:not(.lv):not(.hh):not(.rp):not(.hmv) header.top .iconbtn{background:rgba(255,255,255,.78);color:#2a2320;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+
+/* ===== Omdömeskortet: × ska ligga ovanför frågeknappen så att det går att trycka på ===== */
+.rprompt .rx{z-index:2}
