@@ -3374,3 +3374,6 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 @media (max-width:374px){.wc-wkr .calarr{width:26px}.wc-wkr .wk-seg .seg{padding-left:10px;padding-right:10px}.wc-wkr .wc-plan{width:30px;margin-left:2px}}
 .wn-l b{white-space:nowrap}
 @media (max-width:374px){.wn-l{font-size:13.5px;letter-spacing:-.005em}}
+
+/* ===== Att prova: länkikonen i temats färg i stället för webbläsarens blå ===== */
+.wr-l,.wr-l:visited{color:var(--muted)}.wr-l:active{color:var(--ink)}
