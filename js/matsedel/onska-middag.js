@@ -13,7 +13,7 @@ function wishDis(){try{return JSON.parse(localStorage.getItem('matsedel-wish-dis
 function wishDismiss(xs){try{localStorage.setItem('matsedel-wish-dis',JSON.stringify([...wishDis(),...xs.map(x=>x.id+'|'+x.at)].slice(-300)));}catch(e){}}
 // önskningar som redan var sedda i Kokbokens gamla notis ska inte dyka upp igen
 function wishBase(){try{let b=localStorage.getItem('matsedel-wish-base');if(b===null){b=[fbSeenTs(),wishSeenTs()].sort().pop();localStorage.setItem('matsedel-wish-base',b);}return b;}catch(e){return '';}}
-function wishNew(){if(!meOwner)return [];const b=wishBase(),dis=new Set(wishDis());
+function wishNew(){if(!meOwner||!meId)return []; /* innan Vem är du? vet vi inte vems önskningarna är */const b=wishBase(),dis=new Set(wishDis());
   let L=(home.soon||[]).filter(x=>x.by&&!fbMine(x.by)&&x.at>b&&!dis.has(x.id+'|'+x.at));if(!L.length)return L;
   const pm=onPlannedMap(),done=L.filter(x=>pm.has(famOf(x.t).key));
   if(done.length){wishDismiss(done);L=L.filter(x=>!done.includes(x));}

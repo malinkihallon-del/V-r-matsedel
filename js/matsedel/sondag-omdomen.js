@@ -41,7 +41,9 @@ try{const v=localStorage.getItem(VEM_K);if(VEM[v])meId=v;}catch(e){}
 function leeIds(){const S=new Set();for(const e of home.wfb||[])for(const o of Object.values(e.days))if(o.u&&!VEM[o.u])S.add(o.u);for(const x of home.soon||[])if(x.by&&!VEM[x.by])S.add(x.by);return S;}
 function fbWho(u){if(VEM[u])return u;if(!u||u==='me')return 'malin';const L=leeIds();return !L.size||L.has(u)?'lee':'malin';}
 function fbMine(u){if(!meId)return false;return u===meId||(VEM[meId]?fbWho(u)===meId:u==='me');}
-function vemSet(v){if(!VEM[v])return;meId=v;try{localStorage.setItem(VEM_K,v);}catch(e){}toast('Den här enheten är '+VEM[v]+'s');keepScroll(render);}
+function vemSet(v){if(!VEM[v])return;meId=v;try{localStorage.setItem(VEM_K,v);
+  // ny enhet (inget "senast sett" sparat): det som redan finns räknas som sett, bara nya kommentarer och önskningar ger siffror
+  if(localStorage.getItem('matsedel-fb-seen')===null){const now=new Date().toISOString();localStorage.setItem('matsedel-fb-seen',now);localStorage.setItem('matsedel-wish-base',now);}}catch(e){}try{fbDot();wfbDot();}catch(e){}toast('Den här enheten är '+VEM[v]+'s');keepScroll(render);}
 function vemHTML(){return `<div class="card vem-card"><b>Vem använder den här enheten?</b><p class="small muted">Så får ni var sin fråga om middagen och ser vem som har kommenterat.</p><div class="vem-b">${Object.entries(VEM).map(([k,n])=>`<button type="button" class="btn${meId===k?' primary':''}" data-vem="${k}">${n}</button>`).join('')}</div></div>`;}
 function vemBox(box){if(!box||fbUser)return;box.innerHTML=vemHTML();box.onclick=e=>{if(e.target.closest('[data-vem]'))setTimeout(()=>{box.innerHTML=vemHTML();},0);};}
 function vemMount(){if(fbUser||meId||!canWrite||!syOn()||editing||!(route.tab==='vecka'||route.tab==='hemma')||(route.view&&route.view!=='month'))return;const v=$('#view');if(!v||v.querySelector('.vem-card'))return;v.insertAdjacentHTML('afterbegin',vemHTML());}
@@ -103,7 +105,7 @@ let fbTries=0;function fbKick(){if(window._fbDone)return;const go=()=>{if(window
   if(!fbPending().length){window._fbDone=1;return;}if(editing||document.querySelector('.sheetbg,.ie-card')||inputFocused()){if(++fbTries<40)setTimeout(go,3000);return;}window._fbDone=1;fbOpen();};setTimeout(go,2600);}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window._fbDone&&!meOwner&&canWrite&&!document.querySelector('.sheetbg,.ie-card')&&fbPending().length){fbOpen();}});
 function fbSeenTs(){try{return localStorage.getItem('matsedel-fb-seen')||'';}catch(e){return '';}}
-function fbNew(){if(!meOwner)return [];const ts=fbSeenTs();return (home.fb||[]).filter(f=>!fbMine(f.u)&&(f.r||f.c)&&f.at>ts).map(f=>({...f,html:fbLine(f)})).sort((a,b)=>b.at.localeCompare(a.at));}
+function fbNew(){if(!meOwner||!meId)return []; /* innan Vem är du? vet vi inte vems kommentarerna är */const ts=fbSeenTs();return (home.fb||[]).filter(f=>!fbMine(f.u)&&(f.r||f.c)&&f.at>ts).map(f=>({...f,html:fbLine(f)})).sort((a,b)=>b.at.localeCompare(a.at));}
 function fbLine(f){return `${f.r?FB_RL[f.r][0]+' ':''}${f.c?'<span class="fb-q">”'+esc(f.c)+'”</span>':FB_RL[f.r]?esc(FB_RL[f.r][1]):''}`;}
 function fbCardHTML(){const N=fbNew();if(!N.length)return '';const who=fbNm(N[0].u);
   return `<div class="card fb-card"><div class="fb-ct">💬 Nytt från ${esc(who)}</div>${N.slice(0,6).map(f=>`<button type="button" class="fb-it" ${f.wid?`data-fbw="${f.wid}"`:`data-fbk="${esc(f.t)}"`}><b>${esc(f.t)}</b><span>${f.html}</span></button>`).join('')}<button type="button" class="sun-later" id="fbSeen" style="margin-top:4px">Okej, sett</button></div>`;}
