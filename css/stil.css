@@ -3381,3 +3381,9 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 
 /* ===== Skola & förskola: Lägg till ligger på sidan (ingen egen rund + bredvid flikradens) ===== */
 .lk-addrow{display:block;width:100%;min-height:46px;margin:0 0 12px;border:1.5px dashed color-mix(in srgb,var(--muted) 45%,transparent);border-radius:16px;background:transparent;font:700 15px 'Nunito',sans-serif;color:var(--head);cursor:pointer}.lk-addrow:active{background:var(--soft)}
+
+/* ===== Klappar: temats färger i stället för gult/grönt, ingen överstrykning på inslagna ===== */
+.gk-st{border-color:var(--line)}.gk-st.s1{background:var(--card);border-color:var(--head);color:var(--head)}.gk-st.s2{background:var(--head);border-color:var(--head);color:var(--head-ink,#fff)}
+.gk-bar .w{background:var(--head)}.gk-bar .b{background:color-mix(in srgb,var(--head) 35%,var(--soft))}
+.gk-nan em,.gk-tag{background:var(--soft);color:var(--muted)}
+.gk-it.s2 .gk-mid b{text-decoration:none;color:var(--muted)}
