@@ -98,7 +98,7 @@ function holPlRecPop(h,name,before){const key=famOf(name).key;const r=recOf(key)
   const ing=r?String(r.ing||'').split('\n').map(l=>l.trim()).filter(l=>l&&!/^#/.test(l)):[];
   const steps=r?rfDeg(r.steps||'').split(/\n+/).map(l=>l.trim().replace(/^\d+[.)]\s*/,'')).filter(l=>l&&!/^#/.test(l)):[];
   const p0=Math.max(1,parseInt(r&&r.port)||4);const tk=(h&&h.rt&&h.rt[key])||{i:[],s:[]};let p=tk.p||p0;/* h är null när rutan öppnas från Önskelistan: då utan avbockning */
-  const bg=holPop(`<div class="hl-ppk">Recept</div><div class="pl-rtt">${esc(name)}</div><div id="plb"></div><div class="hl-edf" style="margin-top:12px"><button type="button" class="hl-lnk" data-close>Stäng</button><button type="button" class="hl-ok" id="plgo">Öppna receptet</button></div>`,'Recept');
+  const bg=holPop(`<div class="hl-ppk">Recept</div><div class="pl-rtt">${esc(name)}</div><div id="plb"></div><div class="hl-edf" style="margin-top:12px"><button type="button" class="hl-lnk" data-close>Stäng</button><button type="button" class="hl-ok" id="plgo">${ing.length||steps.length?'Öppna receptet':'Skapa recept'}</button></div>`,'Recept');
   const body=bg.querySelector('#plb');
   if(!h)body.classList.add('pl-ro');
   const keep=()=>{if(!canWrite||!h)return;h.rt=h.rt||{};h.rt[key]={i:tk.i,s:tk.s,...(p!==p0?{p}:{})};holSave(true);};
@@ -113,7 +113,7 @@ function holPlRecPop(h,name,before){const key=famOf(name).key;const r=recOf(key)
     if(!h)return;
     const ri=t.closest('[data-ri]');if(ri){const i=+ri.dataset.ri;tk.i=tk.i.includes(i)?tk.i.filter(z=>z!==i):[...tk.i,i];keep();draw();if(sc())sc().scrollTop=st;return;}
     const rs=t.closest('[data-rs]');if(rs){const i=+rs.dataset.rs;tk.s=tk.s.includes(i)?tk.s.filter(z=>z!==i):[...tk.s,i];keep();draw();if(sc())sc().scrollTop=st;}});
-  bg.querySelector('#plgo').onclick=()=>{bg.remove();if(before)before();go(slug(key));};}
+  bg.querySelector('#plgo').onclick=()=>{bg.remove();if(before)before();if(!ing.length&&!steps.length&&canWrite){openRecipeAdd({title:famOf(name).name||name,forceKey:key,after:()=>render0()});return;}go(slug(key));};}
 function holPlClick(e,h,v){const t=e.target;const re=()=>keepScroll(()=>renderHogtid(v));
   let b=t.closest('[data-plmode]');if(b){holPlMode=b.dataset.plmode;re();return true;}
   b=t.closest('[data-plopen]');if(b){const k=b.dataset.plopen;holPlOpenD.has(k)?holPlOpenD.delete(k):holPlOpenD.add(k);re();return true;}

@@ -3196,7 +3196,7 @@ body.lkin #hdrMore{display:none!important}
 .rk-pl.on{background:var(--head);border-color:var(--head);color:var(--head-ink)}
 #rkCh[hidden]{display:none}
 .rk-gc.rk-gc2{background:var(--card);box-shadow:0 1px 3px rgba(80,45,20,.10);border-radius:18px;overflow:hidden}
-.rk-gc.rk-gc2 .rk-th{aspect-ratio:1/.85;border-radius:0}
+.rk-gc.rk-gc2 .rk-th{aspect-ratio:1/.7;border-radius:0}
 .rk-gc.rk-gc2 .rk-th::after{display:none}
 .rk-gc.rk-gc2 .rk-gt{position:static;padding:9px 12px 12px;color:var(--ink)}
 .rk-gc.rk-gc2 .rk-gt b{color:var(--ink);text-shadow:none;font-size:15.5px;font-weight:600}
@@ -3274,3 +3274,109 @@ body.hm-none #hdrMore{display:none!important}
 .st-phi{font-family:'Caveat',cursive;font-size:20px;line-height:1;color:var(--head)}
 .st-pt{font:600 26px/1.1 'Fraunces',Georgia,serif;color:var(--ink);margin-top:2px}
 .st-pp{display:inline-block;margin-top:8px;background:var(--head);color:var(--head-ink);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700}
+
+/* ===== Dagkortet: skriv rätten direkt, en rätt i taget överst ===== */
+.dk .dsh-t{flex:1;min-width:0}
+.dk-ti{display:flex;align-items:flex-start;gap:6px;margin-top:3px;padding-right:40px}
+.dk-ti textarea{flex:1;min-width:0;border:0;background:none;padding:2px 0;margin:0;font:600 21px/1.2 'Fraunces',serif;color:var(--ink);resize:none;overflow:hidden;outline:none;border-bottom:1.5px dashed transparent;border-radius:0}
+.dk-ti textarea:focus{border-bottom-color:var(--line)}
+.dk-ti textarea::placeholder{color:var(--muted);opacity:.7}
+.dk-clr{flex:none;width:30px;height:30px;margin-top:2px;border:0;border-radius:50%;background:var(--soft);color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.dk-clr[hidden]{display:none}
+.dk-pl{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.dk-pl:empty{display:none}
+.dk-pl button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font:700 13px 'Nunito',sans-serif;color:var(--muted);cursor:pointer}
+.dk-pl button.on{background:var(--soft);color:var(--ink)}
+.dk-note{width:100%;margin-top:8px;font:16px 'Nunito',sans-serif;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);resize:none}
+.dk-apk{margin-top:8px}
+.dk-sug{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.dk-sug small{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted);padding:9px 14px 2px}
+.dk-sug button{display:flex;align-items:center;gap:10px;width:100%;border:0;border-top:1px solid var(--line);background:none;font:inherit;text-align:left;padding:9px 14px;color:var(--ink);cursor:pointer}
+.dk-sug small+button{border-top:0}.dk-sug button:first-child{border-top:0}
+.dk-sug .dart{width:32px!important;height:32px!important;flex:none}
+.dk-sug b{font-weight:700;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dk-src{display:flex;gap:8px;margin:12px 0 0}.dk-src .wbtn{flex:1}
+.dk-src[hidden]{display:none}
+.sheet.dk-typ .dk-body,.sheet.dk-typ .dk-os,.sheet.dk-typ .dk-ft,.sheet.dk-typ .dk-pl,.sheet.dk-typ #dkMv,.sheet.dk-typ .dsh-n{display:none}
+.dk-body{margin-top:6px}
+.dk-os{margin-top:14px}
+.dk-o{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:8px 10px;margin-top:6px;font:inherit;text-align:left;color:var(--ink);cursor:pointer}
+.dk-o .dart{width:36px!important;height:36px!important;flex:none}
+.dk-o>span{flex:1;min-width:0;display:flex;flex-direction:column}
+.dk-o small{font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--muted)}
+.dk-o b{font-weight:700;font-size:15px;line-height:1.25}
+.dk-o i{font-style:normal;color:var(--muted);font-size:20px;padding:0 4px}
+.dk-ft{display:flex;justify-content:space-between;margin-top:10px}
+.dk-ft button{border:0;background:none;font:700 14px 'Nunito',sans-serif;color:var(--muted);padding:10px 4px;cursor:pointer}
+.dk-mv{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px;margin-top:4px}
+.dk-mv small{display:block;margin:6px 10px 4px;font-size:13px;color:var(--muted);font-weight:700}
+.dk-mv button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;font:inherit;text-align:left;padding:7px 8px;border-radius:12px;color:var(--ink);cursor:pointer}
+.dk-dc{width:38px;height:38px;flex:none;border-radius:50%;background:var(--soft);display:grid;place-items:center;align-content:center;font-size:9.5px;font-weight:800;color:var(--muted);line-height:1.05;text-transform:uppercase}.dk-dc b{display:block;font-size:13px;color:var(--ink)}
+.dk-mt{flex:1;min-width:0;font-weight:700;font-size:14px}.dk-mt i{font-style:normal;color:var(--muted);font-weight:600}
+.dk-mv em{font-style:normal;color:var(--muted);font-size:12.5px;flex:none}
+.dk .omp{display:none}
+.dk-om{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}
+.dk-om>summary{list-style:none;cursor:pointer;font-size:13px;font-weight:700;color:var(--muted);padding:8px 0}
+.dk-om>summary::-webkit-details-marker{display:none}
+.dk-om>summary::after{content:' ›';font-weight:800}
+.dk-om[open]>summary::after{content:' ‹';}
+
+/* Högtidssidan: bakåtpilen bara när man kommit från en annan flik, Alla högtider längst ner */
+body.hall header.top #backBtn{display:none!important}
+.hl-all{display:block;margin:6px auto 24px;border:0;background:none;font:700 14px 'Nunito',sans-serif;color:var(--muted);padding:10px 14px;cursor:pointer}
+/* Dagkortet hopfällt: middagen först och större, tryck för att öppna en rätt */
+.dk-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 48px 10px 2px}
+.dk-hd small{font-size:11px;letter-spacing:.07em;color:var(--muted);font-weight:700}
+.dk-hd .festtag{font-size:12px}
+.dk-list>.dk-o:first-child,.dk-list>.dk-x:first-child{margin-top:0}
+.dk-o.dk-big{padding:12px 12px;border-radius:20px}
+.dk-o.dk-big .dart{width:64px!important;height:64px!important}
+.dk-o.dk-big b{font:600 19px/1.2 'Fraunces',serif}
+.dk-x{position:relative;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:12px;margin-top:6px}
+.dk-x .dsh-top{margin:0}
+.dk-x .dsh-art .dart{width:52px!important;height:52px!important}
+.dk-x.dk-big .dsh-art .dart{width:72px!important;height:72px!important}
+.dk-x .dk-ti{padding-right:30px}
+.dk-x .dk-ti textarea{font-size:19px}
+.dk-fold{position:absolute;right:10px;top:10px;width:30px;height:30px;border:0;border-radius:50%;background:var(--soft);color:var(--muted);font:700 14px/1 'Nunito',sans-serif;cursor:pointer}
+.dk-x .dk-ti{padding-right:34px}
+.dk-x .dk-om{border-top:1px solid var(--line)}
+.dk-add{display:block;width:100%;margin-top:8px;border:1.5px dashed var(--line);background:none;border-radius:16px;padding:12px;font:700 14.5px 'Nunito',sans-serif;color:var(--ink);cursor:pointer}
+.dk-hol{margin-top:10px}.dk-hol .wbtn{flex:1}
+.sheet.dk-typ .dk-o,.sheet.dk-typ .dk-add,.sheet.dk-typ .dk-hol,.sheet.dk-typ .dk-fold{display:none}
+
+/* ===== Veckolistan: en lugn radstil för alla dagar, högtid som handskriven rad, idag som ljust kort ===== */
+.wc-days .wc-row.wr2{display:flex!important;align-items:center!important;gap:14px!important;padding:12px 10px!important;margin:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;border:0!important;border-bottom:1px solid var(--line)!important}
+.wc-days .wc-row.wr2:last-child{border-bottom:0!important}
+.wc-days .wc-row.wr2 .wd{width:38px!important;min-width:38px!important;height:auto!important;border-radius:0!important;background:none!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:0!important;padding:0!important;line-height:1.05}
+.wc-days .wc-row.wr2 .wd small{font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--muted);text-transform:uppercase}
+.wc-days .wc-row.wr2 .wd b{font:600 20px 'Fraunces',serif;color:var(--ink)}
+.wc-days .wc-row.wr2 .wt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+.wr2 .wfest{font:600 18px/1.05 'Caveat',cursive;color:color-mix(in srgb,var(--accent) 55%,#a0742a)}
+.wr2 .wm{font:600 17px/1.25 'Fraunces',serif;color:var(--ink)}
+.wr2 .wm .med{font-weight:400;font-style:italic;color:var(--muted)}
+.wr2 .wikv{font:600 17px 'Caveat',cursive;color:var(--accent);margin-left:6px}
+.wr2 .wplan{font-size:14px;font-weight:700;color:var(--muted);opacity:.65}
+.wr2 .exsm,.wr2 .wt>small{font-size:13px;color:var(--muted)}
+.wc-days .wc-row.wr2.today{background:var(--card)!important;border-radius:18px!important;border-bottom-color:transparent!important;box-shadow:0 1px 4px rgba(80,45,20,.08)!important;margin:2px 0!important}
+.wc-days .wc-row.wr2.today .wd b{color:var(--accent)}
+.wc-days .wc-row.wr2.past{opacity:.55}
+/* Vecka | Månad uppe i rubrikraden */
+.wk-seg{margin-left:auto;display:flex;background:var(--soft);border-radius:999px;padding:3px;gap:0;flex:none}
+.wk-seg .seg{border:0;background:none;border-radius:999px;padding:6px 11px;font:700 12.5px 'Nunito',sans-serif;color:var(--muted);min-height:0;flex:none}
+.wk-seg .seg.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(80,45,20,.12)}
+.wc-wkr{display:flex;align-items:center;gap:4px}
+.wc-wkr .wk-seg{margin-left:auto}
+.mcal-nav{display:flex;align-items:center;gap:4px}
+/* Månaden: inga fyllda rutor, svag ton på helgen, passerade dagar nedtonade, idag med ring */
+.mcal-c{background:none!important;box-shadow:none}
+.mcal-c.we{background:color-mix(in srgb,var(--soft) 55%,transparent)!important}
+.mcal-c.past{opacity:.45}
+.mcal-c.out{visibility:hidden}
+.mcal-c b{font:600 13px 'Fraunces',serif}
+.mcal-c img{width:28px!important;height:28px;box-shadow:0 0 0 2px var(--card)}
+.mcal-c.mark{background:none!important}
+.mcal-c.today{box-shadow:inset 0 0 0 2px var(--accent)!important;background:var(--card)!important;opacity:1}
+.mcal-c.sel:not(.today){box-shadow:inset 0 0 0 1.5px var(--line)!important;background:var(--card)!important}
+.wc-wkr .wc-plan{position:static!important;transform:none!important;margin-left:4px;flex:none}
+.wr2 .wm .med{display:inline}

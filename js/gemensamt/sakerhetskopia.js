@@ -55,4 +55,5 @@ function importBackup(data){
 
 
 let qeBusy=false;
-document.addEventListener('click',e=>{const t=e.target.closest('[data-hgo]');if(!t)return;let ic=t.dataset.hgo;if(/långfredag|skärtorsdag/i.test(t.textContent))ic='🐣';else if(/advent|lucia|trettondedag|uppesittar/i.test(t.textContent))ic='🎄';const c=holCatList().find(c=>c.L[0].ic===ic&&!c.L[0].bd);if(!c)return;e.stopImmediatePropagation();e.preventDefault();holGoDay(c.L,t.dataset.hiso||festIso(t),t.textContent);},true);
+document.addEventListener('click',e=>{const t=e.target.closest('[data-hgo]');if(!t)return;if(!t.closest('.sheetbg')&&/^(vecka)?$/.test(curHash()))return; // i Matsedel öppnar raden dagkortet (där finns Öppna menyn)
+  let ic=t.dataset.hgo;if(/långfredag|skärtorsdag/i.test(t.textContent))ic='🐣';else if(/advent|lucia|trettondedag|uppesittar/i.test(t.textContent))ic='🎄';const c=holCatList().find(c=>c.L[0].ic===ic&&!c.L[0].bd);if(!c)return;e.stopImmediatePropagation();e.preventDefault();holGoDay(c.L,t.dataset.hiso||festIso(t),t.textContent);},true);

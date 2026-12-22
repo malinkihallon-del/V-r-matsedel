@@ -226,8 +226,8 @@ function rkTitleFixOffer(){if(!canWrite||document.querySelector('.sheetbg'))retu
 /* pillen och remsan på bilden i rutnätet: säsongsmat uppe till vänster, Inte testad än längst ned */
 function rkOv(it,g){const r=it.rec;return szPill(it.sz)+(!g&&r&&(r.ing||r.steps||r.link||r.book)&&r.untested?'<span class="rk-strip">Inte testad än</span>':'');}
 // Utkastkortet överst i Kokboken (text som skrivits i Nytt recept men inte sparats)
-function rkDraftHTML(){if(!canWrite||typeof raDraft!=='function')return '';const d=raDraft().trim();if(!d)return '';const f=d.split('\n').map(x=>x.trim()).find(Boolean)||'';
-  return `<div class="card rk-draft"><div class="rk-dt"><small>Utkast</small><b>${esc(f.length>60?f.slice(0,60)+'…':f)}</b></div><button type="button" class="rk-dx" data-rkdx>Släng</button><button type="button" class="rk-dg" data-rkdg>Fortsätt</button></div>`;}
-document.addEventListener('click',e=>{if(e.target.closest('[data-rkdg]')){openRecipeAdd({});return;}
-  if(e.target.closest('[data-rkdx]')){const bg=sheetModal(`<h2>Släng utkastet?</h2><p class="muted" style="margin:0 0 14px">Texten du skrivit försvinner.</p><div class="tagbtns"><button class="btn" data-close>Avbryt</button><button class="btn danger" id="rkDxY">Släng</button></div>`,'Släng utkastet');
-    bg.querySelector('#rkDxY').onclick=()=>{const was=raDraft();raDraftSet('');bg.remove();render0();toastAct('Utkastet är slängt','↶ Ångra',()=>{raDraftSet(was);render0();});};}});
+function rkDraftHTML(){if(!canWrite||typeof raDrafts!=='function')return '';return raDrafts().map(x=>{const f=String(x.t).split('\n').map(z=>z.trim()).find(Boolean)||'';
+  return `<div class="card rk-draft"><div class="rk-dt"><small>Utkast</small><b>${esc(f.length>60?f.slice(0,60)+'…':f)}</b></div><button type="button" class="rk-dx" data-rkdx="${esc(x.id)}">Släng</button><button type="button" class="rk-dg" data-rkdg="${esc(x.id)}">Fortsätt</button></div>`;}).join('');}
+document.addEventListener('click',e=>{const dg=e.target.closest('[data-rkdg]');if(dg){openRecipeAdd({draftId:dg.dataset.rkdg});return;}const dx=e.target.closest('[data-rkdx]');
+  if(dx){const id=dx.dataset.rkdx;const bg=sheetModal(`<h2>Släng utkastet?</h2><p class="muted" style="margin:0 0 14px">Texten du skrivit försvinner.</p><div class="tagbtns"><button class="btn" data-close>Avbryt</button><button class="btn danger" id="rkDxY">Släng</button></div>`,'Släng utkastet');
+    bg.querySelector('#rkDxY').onclick=()=>{const was=raDraftGet(id);raDraftSet(id,'');bg.remove();render0();toastAct('Utkastet är slängt','↶ Ångra',()=>{raDraftSet(id,was);render0();});};}});
