@@ -99,13 +99,13 @@ function lkTidyAll(){if(!canWrite)return;let k='';try{k=localStorage.getItem('ma
   for(const l of home.lists){if(l.kind&&l.kind!=='hand')continue;for(const i of l.items||[]){if(i.hd||i.ln||!i.t)continue;const n=lkClean(i.t);if(n!==i.t){i.t=n.charAt(0).toUpperCase()+n.slice(1);ch=true;}}
     if(l.kind==='hand')for(const e of l.ev||[]){const n=lkClean(e.t||'');if(n&&n!==e.t){e.t=n.charAt(0).toUpperCase()+n.slice(1);ch=true;}}}
   try{localStorage.setItem('matsedel-tidy-3','1');}catch(e){}if(ch)saveHome('lists');}
-const LK_PAL=['#FBEAF0','#EAF3DE','#E6F1FB','#FAEEDA','#EEEDFE','#E1F5EE','#FBF3D5','#F3E6DC'];
+/* Listornas ikoncirklar är enfärgade i temats --soft (färg betyder något att fira) */
 function lkSubTx(t){const c=lkCount(t);return t.kind==='laxa'?esc((t.hw&&(t.hw.wk+(t.hw.p?' · '+(t.hw.p.length>30?t.hw.p.slice(0,30)+'…':t.hw.p):'')))||'Tom'):t.kind==='note'?'Anteckning':t.kind==='hand'?(lkEvUp(t).length?lkEvUp(t).length+' kommande':'Inget kommande'):(c.all?(c.left?c.left+' kvar':'Allt klart ✓'):'Tom lista');}
 function lkListsHTML(links){
   const T0=lkTodoList();// Att göra syns bara när den har något i sig (den är stammen som de andra listorna hänger i och kan inte tas bort)
   let its=[T0&&T0.items.some(i=>!i.ln&&!i.hd)?T0:null,...links.map(i=>lkById(i.ln))].filter(Boolean);if(!its.length)return '';{const nw=its.filter(lkIsNew).sort((a,b)=>b.mt-a.mt);its=[...nw,...its.filter(x=>!nw.includes(x))];}
   const ic=t=>t.ic||(t.kind==='laxa'?'🎒':t.kind==='hand'?'📅':t.kind==='note'?'📝':'📋');
-  const col=t=>LK_PAL[[...String(t.id)].reduce((a,ch)=>a+ch.charCodeAt(0),0)%LK_PAL.length];
+  const col=()=>'var(--soft)';
   return `<div class="lk-cards">${its.map(t=>{const c=t.kind?{all:0,left:0}:lkCount(t);const pct=c.all?Math.round((c.all-c.left)/c.all*100):0;return `<button type="button" class="lk-cd${lkIsNew(t)?' nw':''}" data-lkgo="${t.id}"><span class="lk-ci" style="background:${col(t)}">${esc(ic(t))}</span><span class="lk-cb"><span class="lk-cr"><b>${esc(t.t)}</b></span><small>${lkIsNew(t)?`<span class="lk-nw">NY</span> ${esc((typeof VEM!=='undefined'&&VEM[t.mb])||'Någon')} ändrade ${lkAgo(t.mt)}`:lkSubTx(t)}</small>${c.all?`<i class="lk-pb"><i style="width:${pct}%"></i></i>`:''}</span></button>`;}).join('')}</div>`;}
 function renderListor(v){lkSkOpen=false;lkTidyAll();setTimeout(hwFixMaybe,500);if(lkOpenList!=='todo'){lkOpen=null;lkAdd=null;lkMove=false;lkEdit=null;lkOpenList='todo';}
   const todo=lkLinks();const left=todo.items.filter(i=>!i.hd&&!i.ln&&!i.done).length;
@@ -431,5 +431,5 @@ function lkNewSheet(){const tpls=home.lists.filter(l=>l.tpl);
   bg.querySelectorAll('[data-lktpl]').forEach(b=>b.onclick=()=>{const t=lkById(b.dataset.lktpl);if(!t)return;const l=lkFromTpl(t);if(ni.value.trim())l.t=ni.value.trim().slice(0,60);saveHome('lists');bg.remove();go('lista-'+l.id);});
   setTimeout(()=>ni.focus(),60);}
 // Ordna listor sker på plats: samma kort, men med handtag (⋮⋮) och × i stället för att öppna listan. Att göra ligger alltid först.
-function lkListsMoveHTML(links){const ic=t=>t.ic||(t.kind==='laxa'?'🎒':t.kind==='hand'?'📅':'📋');const col=t=>LK_PAL[[...String(t.id)].reduce((a,ch)=>a+ch.charCodeAt(0),0)%LK_PAL.length];
+function lkListsMoveHTML(links){const ic=t=>t.ic||(t.kind==='laxa'?'🎒':t.kind==='hand'?'📅':'📋');const col=()=>'var(--soft)';
   return `<div class="lk-cards lk-mv"><div class="lk-sec">${links.map(i=>{const t=lkById(i.ln);if(!t)return '';return `<div class="lk-i lk-cdm" data-id="${i.id}"><span class="lk-h" aria-label="Flytta">⋮⋮</span><span class="lk-ci" style="background:${col(t)}">${esc(ic(t))}</span><span class="lk-cb"><b>${esc(t.t)}</b></span><button type="button" class="lk-x" data-lkrm="${i.id}" aria-label="Ta bort ${esc(t.t)}">×</button></div>`;}).join('')}</div></div>`;}
