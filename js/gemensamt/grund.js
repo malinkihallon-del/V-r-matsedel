@@ -383,9 +383,12 @@ function curHash(){return location.hash.slice(1)||'vecka';}
 function go(h){const dang=layers>0||pendingBack;histDrop();if(curHash()===h&&!editing){render();return;}navStack.push({h:curHash(),y:window.scrollY});internalNav=true;if(location.hash==='#'+h){editing=null;internalNav=false;render();}else if(dang)location.replace('#'+h);else location.hash=h;updateBack();}
 function back(){if(editing&&editing.only===null&&editing.fromDay!=null){editing.only=editing.fromDay;editing.fromDay=null;renderEdit($('#view'));window.scrollTo(0,0);return;}if(editing){endEdit();render();updateBack();window.scrollTo(0,editScroll);return;}
   if(/^lista-/.test(curHash())&&!navStack.length){goReplace('listor');return;}
+  if(!navStack.length&&backParent()!=null){goReplace(backParent());return;} // öppnad direkt (t.ex. efter omladdning): till närmaste översikt
   if(route&&route.view==='hogtid'&&route.id&&route.sub!=='i'){const h0=typeof holById==='function'?holById(route.id):null;if(h0&&!h0.bd){const C0=holCatList().find(c=>c.L.includes(h0));const L0=C0?C0.L:[h0];const cur0=L0.find(x=>x.y===holTarget(L0));if(cur0&&h0.y<cur0.y){while(navStack.length&&/^hogtid/.test(navStack[navStack.length-1].h))navStack.pop();goReplace('hogtid-'+cur0.id);return;}}while(navStack.length&&/^hogtid/.test(navStack[navStack.length-1].h))navStack.pop();goReplace('hogtid');return;}const p=navStack.pop();if(!p)return;arkBack=true;pendingScroll=p.y;internalNav=true;if(curHash()===p.h){internalNav=false;render();window.scrollTo(0,pendingScroll||0);pendingScroll=null;}else location.hash=p.h;updateBack();}
 function goReplace(h){histDrop();internalNav=true;editing=null;if(location.hash==='#'+h){internalNav=false;render();}else location.replace('#'+h);window.scrollTo(0,0);updateBack();}
-function updateBack(){const b=$('#backBtn');if(b)b.hidden=!(navStack.length||editing||/^(lista|hogtid)-/.test(curHash()))||(!editing&&/^(recept|vecka|listor|hogtid(er)?)?$/.test(curHash()));}
+/* Inre vyer utan historik (öppnade direkt eller efter omladdning) får en förälder att gå tillbaka till */
+function backParent(){const h=curHash();if(/^(hemma|onska|onskelista|arkiv)$/.test(h))return 'vecka';if(/^(sok$|betyg$|aw-|kronika-)/.test(h))return 'arkiv';if(/^(prova|ideer)$/.test(h))return 'recept';return null;}
+function updateBack(){const b=$('#backBtn');if(b)b.hidden=!(navStack.length||editing||/^(lista|hogtid)-/.test(curHash())||backParent()!=null)||(!editing&&/^(recept|vecka|listor|hogtid(er)?)?$/.test(curHash()));}
 function parseHash(){
   if(!internalNav&&navStack.length&&navStack[navStack.length-1].h===curHash()){pendingScroll=navStack.pop().y;arkBack=true;}
   internalNav=false;
@@ -420,7 +423,7 @@ function drawView(){
   document.body.classList.toggle('ved',!!editing); // veckoredigeringen: Avbryt och Spara ersätter bakåtpilen och ⋯
   document.body.classList.toggle('hdr-ren',!editing&&((route.tab==='vecka'&&route.view==='month')||(route.tab==='recept'&&route.view==='recept')||route.view==='listor'||(route.view==='hogtid'&&!route.id))); // smalt sidhuvud utan rubrik
   if(typeof lkSigAll==='function'&&(route.view==='listor'||route.view==='lista'))lkSigAll();
-  document.querySelectorAll('.tabbar button[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===(route.tab==='ideer'?'recept':route.tab)));{const th=$('#tabHemma');if(th)th.hidden=!homeOn;}{const tl=$('#tabListor');if(tl){const T=typeof lkTodayShown==='function'?lkTodayShown():[];let seen='';try{seen=localStorage.getItem('matsedel-lk-seen')||''}catch(e){}const sig=lkTd()+'|'+T.map(x=>x.id).join(',');const n=route.tab==='listor'||seen===sig?0:T.length;const b=tl.querySelector('.tb-n');b.hidden=!n;b.textContent=n;}}
+  document.querySelectorAll('.tabbar button[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===({ideer:'recept',arkiv:'vecka',sok:'vecka'}[route.tab]||route.tab)));{const th=$('#tabHemma');if(th)th.hidden=!homeOn;}{const tl=$('#tabListor');if(tl){const T=typeof lkTodayShown==='function'?lkTodayShown():[];let seen='';try{seen=localStorage.getItem('matsedel-lk-seen')||''}catch(e){}const sig=lkTd()+'|'+T.map(x=>x.id).join(',');const n=route.tab==='listor'||seen===sig?0:T.length;const b=tl.querySelector('.tb-n');b.hidden=!n;b.textContent=n;}}
   if(!window._arcOk&&dbState!=='fel-arkiv'){return;}
   const v=$('#view');
   if(editing)return renderEdit(v);
