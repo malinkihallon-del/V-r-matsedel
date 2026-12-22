@@ -313,7 +313,7 @@ function kronBody(Y){
   const perS=SEAS.map(([n,ms])=>{const gg=groupDishes(ym.filter(x=>ms.includes(x.cm))).filter(okSuggest);return [n,gg[0]];});
   const FRX=/födelsedag|fyller|kalas|årsdag|bröllop|julafton|nyårsafton|påskafton|midsommarafton|fest|jubileum|examen|student|dop/i;
   const fests=[];for(const W of allWeeks().filter(o=>Math.abs(o.y-Y)<=1).sort((a,b)=>a.y-b.y||a.w-b.w))for(let d=0;d<7;d++){if(addDays(isoMonday(W.y,W.w),d).getUTCFullYear()!==Y)continue;let f=festFor(W.y,W.w,d,W);if(f&&f.hol&&!f.major)f=null;if(f&&f.hol&&!W.m.some(x=>x[0]===d&&x[1]==='m'))f=null;const note=W.n&&W.n[d];
-    if(f||(note&&FRX.test(note))){const ms=W.m.filter(x=>x[0]===d&&x[1]==='m');const dt=addDays(isoMonday(W.y,W.w),d);fests.push({ic:f?f.ic:'🎉',t:f?(f.t||FEST_NAME[f.ic]):note,dish:ms.map(mealHTML).join(' / '),dt,y:W.y,w:W.w});}}
+    if(f||(note&&FRX.test(note))){const ms=W.m.filter(x=>x[0]===d&&x[1]==='m');const dt=addDays(isoMonday(W.y,W.w),d);fests.push({ic:f?f.ic:'🎉',t:f?(f.t||FEST_NAME[f.ic]):note,dish:ms.length?ms.map(mealHTML).join(' / '):(()=>{const hm=holMealOn(dt.toISOString().slice(0,10));return hm?esc(hm.dn.slice(0,3).join(', '))+(hm.dn.length>3?' …':''):'';})(),dt,y:W.y,w:W.w});}}
   const wkCount=y=>allWeeks().filter(o=>o.y===y&&o.m.some(x=>x[1]==='m')).length;
   const prev=all.filter(x=>x.cy===Y-1);const wY=wkCount(Y)||1,wP=wkCount(Y-1)||1;
   const cnt=l=>{const o={};for(const x of l)o[x.c]=(o[x.c]||0)+1;return o;};const cY=cnt(ym),cP=cnt(prev);
