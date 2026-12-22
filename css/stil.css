@@ -3216,3 +3216,50 @@ body.hlin #hdrMore{display:none!important}
 .hl-undo{background:none;color:var(--muted);padding:7px 8px;font-weight:600}
 .hl-ph .hl-phs{border:0;background:none;color:var(--muted);font-size:13px;font-weight:600;padding:6px 4px}
 .hl-foot .btn.small{background:transparent;border:1px solid var(--line);border-radius:999px;color:var(--ink);font-weight:700}
+
+/* ⋯ utan egna val döljs (hdrmeny.js) */
+body.hm-none #hdrMore{display:none!important}
+/* Frysen: tryck på en rad = ändra (frEdit) */
+.fr-it{justify-content:space-between}
+.fr-tt{flex:1;min-width:0}
+.fr-ch{color:var(--muted);font-size:18px;opacity:.6}
+.fr-qr{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+.fr-qr span{flex:1;font-size:13px;font-weight:700;color:var(--muted)}
+.fr-qr b{min-width:76px;text-align:center;font-size:17px}
+.fr-qb{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font:inherit;font-size:22px;line-height:1;color:var(--ink);display:grid;place-items:center;padding:0}
+.fr-eb{display:flex;gap:8px;margin-top:16px}
+.fr-eb .btn{flex:1;border-radius:999px;padding:12px}
+.fr-eb .fr-out{background:transparent;border:1px solid var(--line);color:#b4473a;font-weight:700}
+.fr-eb .go{background:var(--head);color:var(--head-ink);border:0;font-weight:700}
+/* Kokboken: bladet Nytt recept med tre val */
+.rk-nw{display:flex;flex-direction:column;margin:4px 0 6px}
+.rk-nwi{display:flex;align-items:center;gap:14px;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:15px 4px;font:inherit;font-size:16px;font-weight:600;color:var(--ink);text-align:left}
+.rk-nwi:first-child{border-top:0}
+.rk-nwi svg{width:22px;height:22px;flex:none;color:var(--head)}
+.rk-nwi span{flex:1}
+.rk-nwi i{font-style:normal;color:var(--muted)}
+.ra-in.ra-url{width:100%;box-sizing:border-box;min-height:0;height:48px}
+/* Högtidsplaneringen: framåtfokus – avbockade rader smala och ljusa, klara dagar ihopfällda */
+.pl-it.d{padding-top:4px!important;padding-bottom:4px!important;min-height:0!important;opacity:.6}
+.pl-it.d .pl-nm{font-size:13.5px}
+.pl-it.d .pl-ck{width:22px!important;height:22px!important;font-size:12px}
+.pl-it.d .pl-rc{transform:scale(.8)}
+.pl-day.pl-dd{margin:0 0 6px}
+.pl-dhc{display:flex;align-items:baseline;gap:10px;width:100%;border:0;background:none;padding:6px 2px;font:inherit;color:var(--muted);text-align:left}
+.pl-dhc b{font-family:var(--serif);font-weight:600;font-size:15px;color:var(--muted)}
+.pl-dhc span{flex:1;font-size:13px}
+.pl-dhc i{font-style:normal;transition:transform .2s}
+.pl-dhc.on i{transform:rotate(90deg)}
+.sheet #frEc{display:block;width:100%;box-sizing:border-box;margin-top:4px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:11px 12px;font:inherit;font-size:15px;color:var(--ink)}
+/* Frysen: snyggare rader – namn till vänster, mängd i grått till höger */
+.fr-g .fr-it{padding:10px 0;gap:12px;font-size:15.5px}
+.fr-g .fr-tt{font-weight:600}
+.fr-am{flex:none;font-size:13px;color:var(--muted);background:var(--soft);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.fr-ch{display:none}
+.pl-klh{margin:18px 2px 2px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+/* Kokboken: utkast till nytt recept */
+.rk-draft{display:flex;align-items:center;gap:8px;padding:12px 14px!important;margin:0 0 12px;border-left:4px solid var(--head)}
+.rk-dt{flex:1;min-width:0}.rk-dt small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.rk-dt b{display:block;font-family:var(--serif);font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-dx{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:700;padding:8px}
+.rk-dg{border:0;background:var(--head);color:var(--head-ink);border-radius:999px;font:inherit;font-size:13px;font-weight:700;padding:9px 16px}

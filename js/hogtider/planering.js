@@ -1,3 +1,4 @@
+const holPlOpenD=new Set(); // ihopfällda klara dagar som användaren öppnat
 /* Högtider: Planering (förbereda inför högtiden och tidsplan för den stora dagen) */
 // Förberedelser är uppgifterna i tillfällenas "Att göra"-grupper (k 'g'), datumet ligger i due (tomt = ej planerat). En uppgift kan ha ett recept (i.rec = rättens namn).
 // Tidsplanen ligger i meal.plan (tm, t, done, rec) och middagstiden i meal.dn. Bockade ingredienser och steg sparas per recept i h.rt.
@@ -26,9 +27,12 @@ function holPlanTabHTML(h,ms,ro,barFn){const W=canWrite&&!ro;
   return `<div class="pl">${seg}${holPlMode==='day'?(barFn?barFn():'')+holPlDayHTML(h,ms,W):holPlPrepHTML(h,W)}</div>`;}
 function holPlRc(name){return `<button type="button" class="pl-rc" data-plrc="${esc(name)}" aria-label="Öppna receptet ${esc(name)}"><i>${PL_BOOK}</i></button>`;}
 function holPlPrepHTML(h,W){const t0=isoNow();const all=holPlTasks(h);const by=new Map();for(const i of all){const k=i.due||'';if(!by.has(k))by.set(k,[]);by.get(k).push(i);}const days=[...by.keys()].sort((a,b)=>(a||'9').localeCompare(b||'9')).map(d=>({d,items:by.get(d)}));
+  {const dn=x=>x.items.every(i=>i.done);days.sort((a,b)=>dn(a)-dn(b));} // klara dagar hamnar under det som ska göras
   let o=all.length?`<div class="pl-sum">${all.filter(i=>i.done).length} av ${all.length} förberedelser klara</div>`:`<div class="hl-mempty">Inga förberedelser än</div>`;
-  for(const d of days){const [ti,su]=holPlDay(d.d);const late=d.d&&d.d<t0&&d.items.some(i=>!i.done);
-    o+=`<div class="pl-day"><div class="pl-dh"><b>${ti}</b>${su?`<span>${su}</span>`:''}${late?'<em class="pl-late">Försenad</em>':''}</div><div class="pl-card">${d.items.map(i=>`<div class="pl-it${i.done?' d':''}"><button type="button" class="pl-ck${i.done?' on':''}"${W?` data-pltg="${i.id}"`:' disabled'} aria-label="Bocka av ${esc(i.t)}">${i.done?'✓':''}</button>${W?`<button type="button" class="pl-nm" data-pled="${i.id}">${esc(i.t)}</button>`:`<span class="pl-nm">${esc(i.t)}</span>`}${i.rec?holPlRc(i.rec):''}</div>`).join('')}</div></div>`;}
+  let kl=0;for(const d of days){const [ti,su]=holPlDay(d.d);if(!kl&&d.items.every(i=>i.done)&&days.some(x=>!x.items.every(i=>i.done))){kl=1;o+='<div class="pl-klh">Klart</div>';}const late=d.d&&d.d<t0&&d.items.some(i=>!i.done);const dk=d.d||'-';
+    // Framåtfokus: dagar där allt är klart fälls ihop till en rad (tryck för att öppna)
+    if(d.items.every(i=>i.done)&&!holPlOpenD.has(dk)){o+=`<div class="pl-day pl-dd"><button type="button" class="pl-dhc" data-plopen="${esc(dk)}" aria-expanded="false"><b>${ti}</b><span>${d.items.length} klar${d.items.length===1?'':'a'}</span><i>›</i></button></div>`;continue;}
+    o+=`<div class="pl-day">${d.items.every(i=>i.done)?`<button type="button" class="pl-dhc on" data-plopen="${esc(dk)}" aria-expanded="true"><b>${ti}</b><span>${d.items.length} klar${d.items.length===1?'':'a'}</span><i>›</i></button>`:`<div class="pl-dh"><b>${ti}</b>${su?`<span>${su}</span>`:''}${late?'<em class="pl-late">Försenad</em>':''}</div>`}<div class="pl-card">${d.items.map(i=>`<div class="pl-it${i.done?' d':''}"><button type="button" class="pl-ck${i.done?' on':''}"${W?` data-pltg="${i.id}"`:' disabled'} aria-label="Bocka av ${esc(i.t)}">${i.done?'✓':''}</button>${W?`<button type="button" class="pl-nm" data-pled="${i.id}">${esc(i.t)}</button>`:`<span class="pl-nm">${esc(i.t)}</span>`}${i.rec?holPlRc(i.rec):''}</div>`).join('')}</div></div>`;}
   if(W){o+=`<div class="hl-genw"><button type="button" data-plnew>+ Lägg till uppgift</button></div>`;
     const used=holPlPlanned(h);const gs=[];
     for(const m of h.meals){if(m.d&&m.d<t0)continue;const seen=new Set(),ch=[];for(const g of m.groups){if(g.k==='g'||g.k==='a')continue;for(const i of g.items){const k=String(i.t||'').toLowerCase().trim();if(k&&!seen.has(k)&&!used.has(k)){seen.add(k);ch.push(i.t);}}}if(ch.length)gs.push([m,ch]);}
@@ -112,6 +116,7 @@ function holPlRecPop(h,name,before){const key=famOf(name).key;const r=recOf(key)
   bg.querySelector('#plgo').onclick=()=>{bg.remove();if(before)before();go(slug(key));};}
 function holPlClick(e,h,v){const t=e.target;const re=()=>keepScroll(()=>renderHogtid(v));
   let b=t.closest('[data-plmode]');if(b){holPlMode=b.dataset.plmode;re();return true;}
+  b=t.closest('[data-plopen]');if(b){const k=b.dataset.plopen;holPlOpenD.has(k)?holPlOpenD.delete(k):holPlOpenD.add(k);re();return true;}
   b=t.closest('[data-plrc]');if(b){holPlRecPop(h,b.dataset.plrc);return true;}
   if(!canWrite)return false;
   b=t.closest('[data-pltg]');if(b){const f=holFind(h,b.dataset.pltg);if(f)holPlToggle(h,f.it,re);return true;}

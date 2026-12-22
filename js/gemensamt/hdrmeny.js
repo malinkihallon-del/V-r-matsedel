@@ -4,9 +4,10 @@
    Inställningar ligger alltid sist och öppnar samma blad som kugghjulet. */
 let hdrItems=null;
 function hdrMenuClose(){const m=document.getElementById('hdrMenu');if(m)m.remove();const b=document.getElementById('hdrMore');if(b)b.setAttribute('aria-expanded','false');}
-function hdrMenuClear(){hdrItems=null;document.body.classList.remove('hm');hdrMenuClose();}
+function hdrMenuClear(){hdrItems=null;document.body.classList.remove('hm','hm-none');hdrMenuClose();}
 // items: [{t:'Text',fn:()=>{},danger:1}, '-' (avdelare)]. Falska värden hoppas över.
-function hdrMenu(items){hdrItems=(items||[]).filter(Boolean);document.body.classList.add('hm');hdrMenuClose();updateBkDot();}
+// Utan egna val (bara Inställningar) döljs ⋯ helt (body.hm-none); Inställningar och säkerhetskopian nås via +.
+function hdrMenu(items){hdrItems=(items||[]).filter(Boolean);document.body.classList.add('hm');document.body.classList.toggle('hm-none',!hdrItems.some(x=>x!=='-'));hdrMenuClose();updateBkDot();}
 function hdrMenuOpen(){hdrMenuClose();const b=document.getElementById('hdrMore');if(!b||!hdrItems)return;
   const due=canWrite&&bkDue();const all=[due?{t:'Säkerhetskopiera nu',fn:()=>exportBackup(),due:1}:null,...hdrItems].filter(Boolean);if(all.length&&all[all.length-1]!=='-')all.push('-');all.push({t:'Inställningar',fn:()=>openTheme()});
   const m=document.createElement('div');m.id='hdrMenu';m.className='hdr-menu';m.setAttribute('role','menu');

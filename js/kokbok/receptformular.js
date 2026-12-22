@@ -1,11 +1,19 @@
 /* Kokboken: lägg till och redigera recept */
-function openRecipeAdd(o){o=o||{};const bg=sheet('','Nytt recept');const sh=bg.querySelector('.sheet');sh.classList.add('tall','ra-sheet');
+// Nytt recept öppnas alltid som blad nerifrån med × (inte som ruta överst på sidan). o.link: bara en rad för en länk.
+// Utkast: det som skrivs i rutan Nytt recept sparas medan man skriver (bara på den här telefonen) och visas som kort i Kokboken tills receptet sparas eller slängs.
+const RA_DK='matsedel-recept-utkast';
+function raDraft(){try{return localStorage.getItem(RA_DK)||'';}catch(e){return '';}}
+function raDraftSet(t){try{if(t&&t.trim())localStorage.setItem(RA_DK,t);else localStorage.removeItem(RA_DK);}catch(e){}}
+const RA_X='<button type="button" class="sh-x" data-close aria-label="Stäng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+function openRecipeAdd(o){o=o||{};const bg=sheetModal('','Nytt recept');{const r0=bg.remove;bg.remove=function(){const x=r0.call(this);if(route.view==='recept'&&!editing)setTimeout(()=>keepScroll(()=>render0()),0);return x;};}/* Kokboken ritas om så att utkastkortet syns */const sh=bg.querySelector('.sheet');sh.classList.add('tall','ra-sheet');
   let P=null,conn=true,unt=true;
   const EN_RX=/\b(the|and|cups?|tbsp|tsp|large|chopped|minced|into|with|until|heat|add)\b/gi;
   const allTx=()=>P?[P.title,...P.ing,P.steps].join('\n'):'';
   const matchG=()=>{const k=o.forceKey||famOf(P.title||o.title||'').key;const g=mGroups().find(x=>x.key===k);return g?{k,t:g.t,n:g.n}:o.forceKey?{k,t:o.title,n:0}:null;};
-  const step1=()=>{sh.innerHTML=`<h2>${o.title?'Recept till '+esc(o.title):'Nytt recept'}</h2><textarea id="raT" rows="6" class="ra-in" placeholder="Håll in här och välj Klistra in …"></textarea><div class="ra-hint">Öppna receptet, markera all text och kopiera. Klistra sedan in här.</div><div id="raMsg" class="ra-err"></div><button type="button" class="btn primary ra-go" id="raGo" disabled>Läs in receptet</button><button type="button" class="ra-own" id="raOwn">eller skriv eget ›</button>`;
-    const T=sh.querySelector('#raT'),G=sh.querySelector('#raGo'),M=sh.querySelector('#raMsg');T.oninput=()=>{G.disabled=!T.value.trim();};
+  const step1=()=>{sh.classList.add('has-x');sh.innerHTML=RA_X+`<h2>${o.title?'Recept till '+esc(o.title):o.link?'Recept från en länk':'Nytt recept'}</h2>${o.link?'<input id="raT" type="url" class="ra-in ra-url" placeholder="https://…" autocomplete="off" enterkeyhint="go"><div class="ra-hint">Klistra in adressen till receptet.</div>':'<textarea id="raT" rows="6" class="ra-in" placeholder="Klistra in en länk eller receptets text …"></textarea><div class="ra-hint">Kopiera hela receptet (eller länken) och klistra in här.</div>'}<div id="raMsg" class="ra-err"></div><button type="button" class="btn primary ra-go" id="raGo" disabled>Läs in receptet</button><button type="button" class="ra-own" id="raOwn">eller skriv eget ›</button>`;
+    const T=sh.querySelector('#raT'),G=sh.querySelector('#raGo'),M=sh.querySelector('#raMsg');const own=!o.title&&!o.link&&!o.forceKey; // bara vanliga Nytt recept har utkast
+    if(own){const d=raDraft();if(d){T.value=d;G.disabled=false;}}
+    T.oninput=()=>{G.disabled=!T.value.trim();if(own)raDraftSet(T.value);};
     sh.querySelector('#raOwn').onclick=()=>{bg.remove();openRecipeForm({src:null,kind:'rec',title:o.title,forceKey:o.forceKey,after:o.after});};
     G.onclick=async()=>{const txt=T.value.trim();if(!txt)return;M.textContent='';
       if(/^https?:\/\/\S+$/i.test(txt)){G.disabled=true;G.textContent='Hämtar receptet…';const p=await rfFetchRecipe(txt);G.disabled=false;G.textContent='Läs in receptet';
@@ -31,7 +39,7 @@ function openRecipeAdd(o){o=o||{};const bg=sheet('','Nytt recept');const sh=bg.q
     sh.querySelector('#raSave').onclick=()=>{const t0=cap1(String(P.title||'').trim()).slice(0,100);if(!t0){toast('Skriv vad receptet heter');ti.focus();return;}const g2=matchG();const k=conn&&g2?g2.k:famOf(t0).key;
       const prev=home.rec.find(x=>x.k===k&&!(x.ing||x.steps))||null;const meal=g2&&conn?'middag':rkGuessMeal(t0);
       const n={...(prev||{}),k,t:t0,tags:(prev&&prev.tags)||[],own:true,meal,rv:(prev&&prev.rv)||catFor(t0)||'',kok:(prev&&prev.kok)||KOK_MAP[guessKok(t0)]||'',port:String(P.port||'4').slice(0,10),time:rfTimeFromMin(P.min),ing:P.ing.join('\n').slice(0,3000),steps:P.steps.slice(0,5000),link:okLink(P.link||'')||(prev&&prev.link)||'',note:(prev&&prev.note)||''};if(unt)n.untested=true;else delete n.untested;
-      if(!n.at)n.at=Date.now();home.rec=home.rec.filter(x=>x!==prev);home.rec.push(n);saveHome('rec');try{rkVer++;}catch(e){}
+      if(!n.at)n.at=Date.now();home.rec=home.rec.filter(x=>x!==prev);home.rec.push(n);saveHome('rec');try{rkVer++;}catch(e){}if(!o.title&&!o.link&&!o.forceKey)raDraftSet('');
       sh.innerHTML=`<div class="ra-done"><div class="ra-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>Sparat i Kokboken</h2><p>${g2&&conn&&g2.n?`Receptet ligger nu på ${esc(g2.t)}, bredvid de ${g2.n} gånger ni lagat den.`:'Receptet finns nu i Kokboken.'}</p><button type="button" class="btn primary" id="raOpen" style="width:100%">Öppna receptet</button></div>`;
       sh.querySelector('#raOpen').onclick=()=>{bg.remove();if(o.after&&o.forceKey)o.after();else go(slug(k));};};};
   step1();}
