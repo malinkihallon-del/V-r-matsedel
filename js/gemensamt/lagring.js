@@ -164,7 +164,7 @@ function rateVars(x){const vars=Object.fromEntries(Object.entries(x.vars&&typeof
   return Object.keys(vars).length?{vars,r0:RATE[x.r0]?x.r0:'',kid0:KID[x.kid0]?x.kid0:''}:{};}
 // flera huvudråvaror: rvs gäller bara så länge den första är samma som rv
 function rvsOf(r){if(!r||!r.rv)return [];return Array.isArray(r.rvs)&&r.rvs[0]===r.rv?r.rvs:[r.rv];}
-const RF_MEAL=[['middag','🍽️','Middag'],['bak','🥐','Bröd & bak'],['sott','🍰','Sötsaker & Dessert'],['plock','🧀','Plock & Tilltugg'],['frukost','🥞','Frukost & Mellis'],['till','🥔','Tillbehör'],['sos','🥣','Sås'],['dryck','🍹','Drycker'],['ovr','📌','Övrigt']];
+const RF_MEAL=[['middag','🍽️','Middag'],['bak','🥐','Bröd & bak'],['sott','🍰','Sötsaker'],['plock','🧀','Plock'],['frukost','🥞','Frukost'],['till','🥔','Tillbehör'],['sos','🥣','Såser'],['dryck','🍹','Drycker'],['ovr','📌','Övrigt']];
 /* flera måltidstyper: meals gäller bara så länge den första är samma som meal. middag ligger först i RF_MEAL och blir därför huvudtypen */
 function mealsOf(r){if(!r||!r.meal)return [];return Array.isArray(r.meals)&&r.meals[0]===r.meal?r.meals:[r.meal];}
 const mealList=l=>RF_MEAL.map(z=>z[0]).filter(k=>l.includes(k));

@@ -180,7 +180,7 @@ function recBody(r,editable,label,o){const has=recHas(r);if(r&&(r.ing||r.steps))
   if(r.note)h+=`<div class="rc-sec">Anteckningar</div><div class="rc-note">${esc(r.note).replace(/\n/g,'<br>')}</div>`;
   return h+`</div>`;}
 // ----- receptboken -----
-const EXTRA_CATS=[['sott','🍰','Sötsaker'],['bak','🥐','Bröd & bak'],['plock','🧀','Plock & tilltugg'],['frukost','🥞','Frukost & mellis'],['till','🥔','Tillbehör'],['sos','🥣','Sås'],['dryck','🍹','Drycker'],['ovr','📌','Övrigt']];
+const EXTRA_CATS=[['sott','🍰','Sötsaker'],['bak','🥐','Bröd & bak'],['plock','🧀','Plock'],['frukost','🥞','Frukost'],['till','🥔','Tillbehör'],['sos','🥣','Såser'],['dryck','🍹','Drycker'],['ovr','📌','Övrigt']];
 let recCats=new Set(),recRates=new Set(),recAll=false;
 function dishCats(g){const l=[...new Set(recsOf(g.key).flatMap(rvsOf))];return l.length?l:[g.c];}
 function favGroups(){const groups=mGroups();const gm=new Map(groups.map(g=>[g.key,g]));const G=r=>gm.get(r.k)||{key:r.k,t:r.t,c:catFor(r.t),n:0,last:null,nv:1};
