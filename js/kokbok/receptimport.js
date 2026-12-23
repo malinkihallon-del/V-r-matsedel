@@ -99,15 +99,37 @@ function parseRecipeText(text){const rIngH=/^(ingredienser|ingredients|du behöv
   ing=ing.map(rfClean).filter(Boolean);steps=steps.map(rfClean).filter(Boolean);
   return {title:title.slice(0,100),port,min,ing,steps:steps.join('\n'),temp:rfTemp(all),drop:drop.map(rfClean).filter(x=>x&&x.length>=3).slice(0,8)};}
 /* Receptsidor tillåter inte att appen hämtar dem direkt. Familjens egen mellanhand (Google Apps Script, koden ligger i verktyg/recepthamtare.gs)
-   hämtar sidan och skickar tillbaka receptdelen (ld+json) och rubriken. Gratistjänsten allorigins provas sist. */
-const RF_HAMTARE='';
+   hämtar sidan och skickar tillbaka receptdelen (ld+json), rubriken och sidans text. Gratistjänsten allorigins provas bara om mellanhanden inte svarar. */
+const RF_HAMTARE='https://script.google.com/macros/s/AKfycbyBZqC4k8YyLALsPKde-d2DgZrbwUIbbiEB51MZx43B6H-4KCFXI8QtRTQaXscOD2Or/exec';
 async function rfGet(u,ms){const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),ms);
   try{const rs=await fetch(u,{signal:ctl.signal});return rs.ok?await rs.text():null;}catch(e){return null;}finally{clearTimeout(to);}}
 function rfFromLDList(list){for(const s of list){try{const f=rfFindRecipe(JSON.parse(String(s).trim()));if(f)return rfFromLD(f);}catch(e){}}return null;}
 const rfLdBlocks=html=>[...String(html).matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]);
+/* Sidor som inte märker upp receptet: leta upp där ingredienserna börjar (minst tre mängdrader nära varandra) och tolka texten därifrån
+   som inklistrad text. Används bara om resultatet ser ut som ett recept. */
+function rfFromPageText(text,title){
+  let L=String(text||'').split('\n').map(s=>s.trim()).filter(Boolean);
+  const q=l=>l.length<=120&&/^[\d½¼¾⅓⅔⅛]/.test(l)&&!/^\d+\s*[.)]\s+\p{L}{3,}/u.test(l)&&!/^\d{4}\b/.test(l);
+  let s=-1;for(let i=0;i<L.length&&s<0;i++){if(!q(L[i]))continue;let n=0;for(let j=i;j<Math.min(L.length,i+6);j++)if(q(L[j]))n++;if(n>=3)s=i;}
+  if(s<0)return null;
+  // rubriker strax ovanför hör till receptet ("Ingredienser", "6 portioner", "Lammet:")
+  const hd=l=>l.length<=40&&!/[@/]/.test(l)&&(/:$/.test(l)||/ingrediens|du behöver|portion|personer|ingredients|serves/i.test(l)||/^[A-ZÅÄÖ][a-zåäö ]{2,24}$/.test(l));
+  for(let k=0;k<3&&s>0&&hd(L[s-1]);k++)s--;
+  // slutet: kommentarer, delningsknappar, liknande recept och reklam hör inte till receptet
+  let B=L.slice(s);const end=B.findIndex((l,k)=>k>3&&l.length<=80&&(/^(kommentarer|\d+\s+(kommentarer|comments)|lämna en kommentar|skriv en kommentar|relaterade|liknande recept|fler recept|upptäck fler|du kanske också gillar|dela|skriv ut|print|share|taggar|kategorier|publicerad|prenumerera|logga in|markera receptet|jag har lagat|frågor och svar|näringsvärde|säg hej|comments|leave a (comment|reply)|related|you may also like|nutrition|a post shared by|view this post)\b/i.test(l)||/^\d{1,2}\s+[a-zåäö]+,?\s+\d{4}$/i.test(l)||/\b(köp|beställ)\b.*\b(bok|kokbok|kakbok)\b/i.test(l)));if(end>0)B=B.slice(0,end);
+  // tolkaren tar allt under "Ingredienser" som ingredienser fram till "Gör så här", även grupper som "Tomatsås:"
+  const SH=/^(gör så här|så här gör du|så gör du|gör såhär|tillagning|instruktioner|instructions|directions|method)\s*[.:]?\s*$/i;
+  const IH=/^(ingredienser|ingredients|du behöver|(det|detta|det här|vad)\s+(du\s+)?behöver)\b[^.!?]{0,40}$/i;
+  B=B.map((l,k)=>SH.test(l)?'Gör så här':k<5&&IH.test(l)?'Ingredienser':l);
+  if(!B.slice(0,5).includes('Ingredienser'))B.unshift('Ingredienser');
+  const p=parseRecipeText([title||'Recept',...B].join('\n'));
+  if(!p||p.ing.filter(x=>!/^#/.test(x)).length<3)return null;
+  const st=(p.steps||'').split('\n').filter(Boolean);if(!st.length||st.length>30)return null;
+  return p;}
 // {p: receptet eller null, title: sidans rubrik om den gick att läsa}
 async function rfFetchPage(url){let title='';
-  if(RF_HAMTARE){const t=await rfGet(RF_HAMTARE+'?url='+encodeURIComponent(url),15000);if(t){try{const j=JSON.parse(t);title=typeof j.title==='string'?j.title:'';const p=Array.isArray(j.ld)?rfFromLDList(j.ld):null;if(p)return {p,title};}catch(e){}}}
+  if(RF_HAMTARE){const t=await rfGet(RF_HAMTARE+'?url='+encodeURIComponent(url),20000);if(t){try{const j=JSON.parse(t);title=typeof j.title==='string'?rfDecode(j.title):'';
+    const p=(Array.isArray(j.ld)?rfFromLDList(j.ld):null)||(typeof j.text==='string'?rfFromPageText(j.text,title):null);return {p,title};}catch(e){}}}
   const html=await rfGet('https://api.allorigins.win/raw?url='+encodeURIComponent(url),9000);
   return {p:html?rfFromLDList(rfLdBlocks(html)):null,title};}
 async function rfFetchRecipe(url){return (await rfFetchPage(url)).p;}
