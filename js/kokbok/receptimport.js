@@ -98,8 +98,17 @@ function parseRecipeText(text){const rIngH=/^(ingredienser|ingredients|du behöv
   {const nk=x=>String(x).toLowerCase().replace(/[^\p{L}\d]/gu,'');const ik=new Set(ing.map(nk));steps=steps.filter(l=>l&&!rSt.test(l)&&!ik.has(nk(l)));}
   ing=ing.map(rfClean).filter(Boolean);steps=steps.map(rfClean).filter(Boolean);
   return {title:title.slice(0,100),port,min,ing,steps:steps.join('\n'),temp:rfTemp(all),drop:drop.map(rfClean).filter(x=>x&&x.length>=3).slice(0,8)};}
-async function rfFetchRecipe(url){const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),9000);
-  try{const rs=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(url),{signal:ctl.signal});if(!rs.ok)throw new Error('http');const html=await rs.text();
-    const re=/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi;let m;while((m=re.exec(html))){try{const f=rfFindRecipe(JSON.parse(m[1].trim()));if(f)return rfFromLD(f);}catch(e){}}return null;}
-  catch(e){return null;}finally{clearTimeout(to);}}
+/* Receptsidor tillåter inte att appen hämtar dem direkt. Familjens egen mellanhand (Google Apps Script, koden ligger i verktyg/recepthamtare.gs)
+   hämtar sidan och skickar tillbaka receptdelen (ld+json) och rubriken. Gratistjänsten allorigins provas sist. */
+const RF_HAMTARE='';
+async function rfGet(u,ms){const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),ms);
+  try{const rs=await fetch(u,{signal:ctl.signal});return rs.ok?await rs.text():null;}catch(e){return null;}finally{clearTimeout(to);}}
+function rfFromLDList(list){for(const s of list){try{const f=rfFindRecipe(JSON.parse(String(s).trim()));if(f)return rfFromLD(f);}catch(e){}}return null;}
+const rfLdBlocks=html=>[...String(html).matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]);
+// {p: receptet eller null, title: sidans rubrik om den gick att läsa}
+async function rfFetchPage(url){let title='';
+  if(RF_HAMTARE){const t=await rfGet(RF_HAMTARE+'?url='+encodeURIComponent(url),15000);if(t){try{const j=JSON.parse(t);title=typeof j.title==='string'?j.title:'';const p=Array.isArray(j.ld)?rfFromLDList(j.ld):null;if(p)return {p,title};}catch(e){}}}
+  const html=await rfGet('https://api.allorigins.win/raw?url='+encodeURIComponent(url),9000);
+  return {p:html?rfFromLDList(rfLdBlocks(html)):null,title};}
+async function rfFetchRecipe(url){return (await rfFetchPage(url)).p;}
 (function(){const upd=()=>{const b=document.querySelector('.rfinline .rfbar');if(b)b.classList.toggle('top',window.scrollY<=40);};addEventListener('scroll',upd,{passive:true});try{new MutationObserver(upd).observe(document.body,{childList:true,subtree:true});}catch(e){}})();
