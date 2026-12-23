@@ -3467,3 +3467,6 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 
 /* ===== Veckolistan: lång undertext radbryts i stället för att gå utanför kortet ===== */
 .wr2 .wt>.wm{max-width:100%}.wr2 .wt .med{white-space:normal}
+
+/* ===== Vecka | Månad: större tryckyta ===== */
+.wk-seg .seg{min-height:34px}
