@@ -3477,3 +3477,9 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 
 /* ===== Arkivets veckovy: större tryckyta på rätterna utan att raderna flyttar sig ===== */
 .pdish{padding-block:7px;margin-block:-7px}
+
+/* ===== Rätt utan recept: texten på egen rad ovanför Klistra in · Skriv eget · Koppla till recept ===== */
+.rt-none{flex-wrap:wrap;row-gap:0}.rt-none span{flex-basis:100%}
+
+/* ===== Receptets fot: länken på samma rad som "Lagad … · senast …" (ingen punkt som hänger kvar) ===== */
+.cv-hist .rc-link{display:inline;margin:0}
