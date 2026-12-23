@@ -367,7 +367,7 @@ function renderEdit(v){
 
   // Avbryt och Spara ligger fast uppe i sidhuvudet (i stället för bakåtpilen och ⋯, se body.ved); Rensa veckan ligger i foten
   h+=`<div class="edbar"><button type="button" class="btn" id="cancelEd">Avbryt</button><button type="button" class="btn primary" id="saveEd">Spara</button></div><div id="edErr" class="err"></div>`;
-  if(only===null&&canWrite)h+=`<div class="lk-pacts"><button type="button" class="lk-pdel" id="clrWk">Rensa veckan</button></div>`;
+  if(only===null&&canWrite)h+=`<div class="lk-pacts"><div class="lk-acts"><button type="button" id="cwFrom">Hämta från en tidigare vecka</button></div><button type="button" class="lk-pdel" id="clrWk">Rensa veckan</button></div>`;
   v.innerHTML=h;
   v.querySelectorAll('details[data-pf]').forEach(el=>el.addEventListener('toggle',()=>{planFold[el.dataset.pf]=el.open;}));
   {const f1=$('#fpFold'),f2=$('#sbFold');if(f1)f1.addEventListener('toggle',()=>{planFold.fp=f1.open;});if(f2)f2.addEventListener('toggle',()=>{planFold.sb=f2.open;});}
@@ -443,7 +443,7 @@ function renderEdit(v){
      toastUndo('Veckan är rensad',()=>{JSON.parse(snap).forEach((x,i)=>{editing.days[i].rows=x.rows;editing.days[i].note=x.note;});rr();});};
    const askClear=()=>{if(!editing.days.some(D=>D.note||D.rows.some(r=>r.s==='m'&&(r.full??r.t).trim())||D.rows.some(r=>r.s!=='m'))){toast('Veckan är redan tom');return;}
      const bg=sheetModal(`<h2>Rensa veckan?</h2><p class="hint">Allt ni planerat i vecka ${w} tas bort ur planeringen. Du kan ångra direkt efteråt, och Avbryt kastar alla ändringar.</p><div class="tagbtns"><button class="btn" data-close>Avbryt</button><button class="btn primary" id="clrOk">Rensa veckan</button></div>`,'Rensa veckan');bg.querySelector('#clrOk').onclick=()=>{bg.remove();doClear();};};
-   hdrMenu([]);{const cw=$('#clrWk');if(cw)cw.onclick=askClear;}
+   hdrMenu([]);{const cw=$('#clrWk');if(cw)cw.onclick=askClear;const cf=$('#cwFrom');if(cf)cf.onclick=cwPickSource;}
    if(fg)fg.onclick=()=>{let txt=fp.value;const wantFill=FP_FILL.test(txt);txt=txt.replace(FP_FILL,' ');const wantClear=FP_CLEAR.test(txt);txt=txt.replace(FP_CLEAR,' ');
      if(wantClear)clearWeek();
      fpMsgs=[];const L=parseFreePlan(txt);if(!L.length&&!wantFill&&!wantClear){toast('Hittade ingen dag – skriv t.ex. ”tacos på måndag”');fp.focus();return;}

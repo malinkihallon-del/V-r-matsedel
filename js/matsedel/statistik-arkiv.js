@@ -296,7 +296,8 @@ function renderArkivWeek(v){
     h+=`</div>`;}
   h+=`</div>`;
   if(!W||!W.m.length)h+=`<p class="hint">Ingen matsedel sparad för den här veckan.</p>`;
-  else if(canWrite)h+=`<p class="hint">Tryck på en rätt för att lägga den i er planering.</p>`;
+  else if(canWrite){if(W.m.some(x=>x[1]==='m'))h+=`<button type="button" class="btn primary cw-open" data-cwsrc="${y}-${w}">Planera en vecka så här</button>`; /* kopiera-vecka.js */
+    h+=`<p class="hint">Tryck på en rätt för att lägga den i er planering.</p>`;}
   v.innerHTML=h;
 }
 function kronBody(Y){
