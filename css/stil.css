@@ -3512,3 +3512,9 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 /* ===== Högtider: större tryckytor utan synlig ändring (rubriker i menyn, + Ny rubrik, Lägg till bilder, Kopiera menyn) ===== */
 .hl-gt2,.hl-newg,.hl-phs,.hl-cp2{position:relative}
 .hl-gt2::after,.hl-newg::after,.hl-phs::after,.hl-cp2::after{content:'';position:absolute;inset:-6px -2px}
+
+/* ===== Större tryckytor: rutorna i Rätta receptnamn, × och Rensa bland senaste sökningar ===== */
+.cf-in{padding:8px 0 4px;margin-top:-6px}
+.rdel,.rclear{position:relative}
+.rdel::after{content:'';position:absolute;inset:-6px 0}
+.rclear::after{content:'';position:absolute;inset:-8px -4px}
