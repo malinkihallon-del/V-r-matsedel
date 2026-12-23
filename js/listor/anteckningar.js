@@ -192,5 +192,7 @@ function lkHeadSheet(l,hd,rer){const bg=sheet(`<h2>${hd?'Rubrik':'Ny rubrik'}</h
   {const sy=window.scrollY,fix=()=>window.scrollTo(0,sy);setTimeout(()=>{bg.querySelector('#lkH').focus({preventScroll:true});fix();},60);[150,350,700].forEach(t=>setTimeout(fix,t));}}
 
 // Anteckningarna som ark i ett rutnät (fliken Anteckningar i Listor); ett tryck öppnar hela arket
+// Texten under rubriken på arket: första raden hoppas över när den redan är rubriken
+function lkNoteBody(n){const L=(n.txt||'').split('\n');if(L[0]&&L[0].trim().slice(0,60)===(n.t||'').trim())L.shift();return L.join('\n').trim();}
 function lkNotesHTML(links){const L=links.map(i=>lkById(i.ln)).filter(Boolean);
-  return `<div class="nt-grid">${L.map(n=>`<button type="button" class="nt-tile" data-lkgo="${n.id}"><b>${esc(n.nw&&!(n.txt||'').trim()?'Ny anteckning':n.t||'Anteckning')}</b><span>${esc((n.txt||'').slice(0,200))}</span></button>`).join('')}${canWrite?'<button type="button" class="nt-tile nt-new" data-lknote>+ Nytt ark</button>':''}</div>${!L.length&&!canWrite?'<p class="hint">Inga anteckningar än.</p>':''}`;}
+  return `<div class="nt-grid">${L.map(n=>`<button type="button" class="nt-tile" data-lkgo="${n.id}"><b>${esc(n.nw&&!(n.txt||'').trim()?'Ny anteckning':n.t||'Anteckning')}</b><span>${esc(lkNoteBody(n).slice(0,200))}</span></button>`).join('')}${canWrite?'<button type="button" class="nt-tile nt-new" data-lknote>+ Nytt ark</button>':''}</div>${!L.length&&!canWrite?'<p class="hint">Inga anteckningar än.</p>':''}`;}
