@@ -3508,3 +3508,7 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 
 /* ===== Högtider: tom text i Planering och menyn (Inga förberedelser än, Ingen tidsplan än, Inget planerat än) ===== */
 .hl-mempty{color:var(--muted);font-size:14px;text-align:center;padding:14px 8px 8px}
+
+/* ===== Högtider: större tryckytor utan synlig ändring (rubriker i menyn, + Ny rubrik, Lägg till bilder, Kopiera menyn) ===== */
+.hl-gt2,.hl-newg,.hl-phs,.hl-cp2{position:relative}
+.hl-gt2::after,.hl-newg::after,.hl-phs::after,.hl-cp2::after{content:'';position:absolute;inset:-6px -2px}
