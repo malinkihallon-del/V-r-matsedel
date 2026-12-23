@@ -3483,3 +3483,6 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 
 /* ===== Receptets fot: länken på samma rad som "Lagad … · senast …" (ingen punkt som hänger kvar) ===== */
 .cv-hist .rc-link{display:inline;margin:0}
+
+/* ===== Kokboken: tom sökning ===== */
+.rk-none-b{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
