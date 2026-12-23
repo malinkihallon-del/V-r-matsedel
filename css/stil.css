@@ -3470,3 +3470,10 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 
 /* ===== Vecka | Månad: större tryckyta ===== */
 .wk-seg .seg{min-height:34px}
+
+/* ===== Planera veckan: förslagsraden i grått (inga egna färger för status) och större ✓ ↻ ✕ ===== */
+.sw.k-fav,.sw.k-new,.sw.k-old,.sw.k-fest,.sw.k-sun,.sw.k-hol{color:var(--muted)}
+.sugr{width:38px;height:38px;margin:-5px -2px}
+
+/* ===== Arkivets veckovy: större tryckyta på rätterna utan att raderna flyttar sig ===== */
+.pdish{padding-block:7px;margin-block:-7px}
