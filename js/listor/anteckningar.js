@@ -164,7 +164,7 @@ function lkHdrList(l,rer){hdrMenu([]);if(!canWrite)return;
   if(l.kind!=='note'&&lkMove)return; // Klar finns på sidan
   const it=[];const plain=!l.kind;const isShop=plain&&/^att köpa$/i.test(l.t);const todo=l.id==='todo';
   if(plain){if(l.items.filter(i=>!i.hd&&!i.ln).length>1)it.push({t:'Ordna rader',fn:()=>{lkMove=true;lkOpen=null;rer();}});
-    if(!isShop)it.push({t:'Ny rubrik',fn:()=>lkHeadSheet(l,null,rer)});}
+    if(!isShop&&!document.getElementById('lkHead'))it.push({t:'Ny rubrik',fn:()=>lkHeadSheet(l,null,rer)});}
   if(l.kind==='laxa'&&l.hw&&(l.hw.p||l.hw.s||l.hw.q))it.push({t:'Ny vecka',fn:()=>lkHwNewWeek(l,rer)});
   if(l.kind==='hand'&&lkSkTab==='l'){const X=lkLaxa();if(X&&X.hw&&(X.hw.p||X.hw.s||X.hw.q))it.push({t:'Ny vecka',fn:()=>lkHwNewWeek(X,rer)});}
   else if(l.kind==='hand'){const td=lkTd();const old=(l.ev||[]).filter(e=>e.d&&e.d<td);if(old.length)it.push({t:`Rensa gamla händelser (${old.length})`,fn:()=>{l.ev=l.ev.filter(e=>!old.some(o=>o.id===e.id));saveHome('lists');rer();toastUndo(old.length+' rensade',()=>{l.ev.push(...old);saveHome('lists');rer();});}});}
