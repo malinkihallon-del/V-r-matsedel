@@ -3486,3 +3486,9 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 
 /* ===== Kokboken: tom sökning ===== */
 .rk-none-b{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+
+/* ===== Större tryckytor utan att något syns större (Idéer, Historik, Att prova) ===== */
+.sc-add{padding-block:12px;margin-block:-10px}
+.wchip,.sx{position:relative}
+.wchip::after,.sx::after{content:'';position:absolute;inset:-3px -3px}
+.sx::after{inset:-8px}
