@@ -4,7 +4,7 @@
 // raw = texten som skrevs, fl/fp = rad och plats på raden, så att rutan kan byggas upp igen. Kyl och skafferi ligger kvar orörda i home.inv.
 const FR_CATS=[ // första träffen vinner: fisk före kött (laxfilé), färdigmat före grönsaker och bröd (kålpudding, kroppkakor)
   ['Fisk & skaldjur',/fisk|lax|torsk|räk|sej|kolja|skaldjur|musslor|kräft|tonfisk|sill|rödspätt|pangasius|kummel|pollock|alaska|scampi|hummer|krabba|bläckfisk|calamari|salmon|shrimp|prawn/i],
-  ['Kött & chark',/kött|färs|korv|bacon|skinka|fläsk|biff|kotlett|kyckl|kalkon|lamm|vilt|älg|hjort|rådjur|stek|filé|file|schnitzel|burgare|chorizo|salami|nugget|kebab|pulled|späck|revben|spare|entrecote|högrev|lever|vingar|wings|chicken|tenders|beef|pork|bratwurst|prosciutto|pancetta/i],
+  ['Kött & chark',/kött(?!färssås)|färs(?!sås)|korv|bacon|skinka|fläsk|biff|kotlett|kyckl|kalkon|lamm|vilt|älg|hjort|rådjur|stek|filé|file|schnitzel|burgare|chorizo|salami|nugget|kebab|pulled|späck|revben|spare|entrecote|högrev|lever|vingar|wings|chicken|tenders|beef|pork|bratwurst|prosciutto|pancetta/i],
   ['Färdigmat & rester',/rest|soppa|gryta|lasagne|pizza(?!deg)|pannkak|köttbull|färdig|låda|lådor|pytt|pirog|dumpling|gyoza|vårrull|piroger|matlåda|chili|bolognese|köttfärssås|gratäng|sås|kålpudding|kåldolm|kroppkak|pölsa|tacos|burrito|enchilada|wrap|nudlar|noodles/i],
   ['Grönsaker',/ärt|bön|majs|spenat|broccoli|grönsak|wok|lök|morot|potatis|pommes|blomkål|paprika|svamp|kantarell|sallad|purjo|zucchini|rotfrukt|klyftor|edamame|örter|persilja|dill|gräslök|basilika|ingefära|vitlök|krokett|rösti|hasselback|kål|squash|aubergine|tomat|sparris|fries|peas/i],
   ['Bär & frukt',/bär|lingon|jordgubb|hallon|mango|frukt|äpple|banan|ananas|persika|rabarber|smoothie|vindruv|körsbär|plommon/i],

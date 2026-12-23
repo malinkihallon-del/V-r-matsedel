@@ -3036,3 +3036,34 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 
 /* ===== Familjesynk: länkrutan ser ut som appens andra rutor ===== */
 #syPaste{box-sizing:border-box;border:0;border-radius:999px;background:color-mix(in srgb,var(--muted,#8a7a60) 13%,transparent);padding:12px 16px;font:inherit;font-size:16px;color:var(--ink)}
+
+/* ===== Plusbladet: Frysen, Matsedeln och länkar ===== */
+.pl-wr:not(.on) #plX{display:none}
+.pl-fr{display:flex;align-items:center;gap:10px;margin-top:8px;background:var(--bg);border-radius:16px;padding:9px 14px}
+.pl-fr b{font-family:'Fraunces',Georgia,serif;font-size:19px;font-weight:600;color:var(--head);flex:none}
+.pl-fr span{flex:1;min-width:0;font-weight:700;font-size:16px;overflow-wrap:anywhere}
+.pl-fr em{flex:none;font-style:normal;font-size:12.5px;font-weight:700;color:var(--muted);background:var(--card);border-radius:999px;padding:4px 10px}
+.pl-sug{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.pl-sug small{font-size:12.5px;font-weight:700;color:var(--muted)}
+.pl-sug button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px;min-height:38px;font:700 14px 'Nunito',sans-serif}
+.pl-days{display:flex;gap:6px;margin-top:12px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.pl-days button{flex:1 0 44px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:6px 0 5px;line-height:1.15;display:flex;flex-direction:column;align-items:center;font-family:'Nunito',sans-serif}
+.pl-days small{font-size:12px;font-weight:800}
+.pl-days b{font:500 18px 'Fraunces',Georgia,serif}
+.pl-days i{width:6px;height:6px;border-radius:50%;margin-top:3px}
+.pl-days .has i{background:color-mix(in srgb,var(--muted) 55%,var(--line))}
+.pl-days .on{background:var(--head);border-color:var(--head);color:var(--head-ink)}
+.pl-days .on.has i{background:var(--head-ink)}
+.pl-taken{margin-top:10px;font-size:14px;color:var(--muted)}
+.pl-mseg{display:flex;background:var(--soft);border-radius:999px;padding:3px;margin-top:6px}
+.pl-mseg button{flex:1;border:0;background:none;border-radius:999px;padding:8px 6px;min-height:40px;font:700 14px 'Nunito',sans-serif;color:var(--ink)}
+.pl-mseg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.pl-sw{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-top:10px;border:1px dashed color-mix(in srgb,var(--muted) 40%,var(--line));background:none;border-radius:16px;padding:10px 14px;min-height:46px;font:15px 'Nunito',sans-serif;color:var(--ink)}
+.pl-sw svg{width:20px;height:20px;flex:none;color:var(--head)}
+.pl-lk{margin-top:12px;background:var(--bg);border-radius:18px;padding:14px}
+.pl-lkh{font-size:12.5px;font-weight:700;color:var(--muted);overflow-wrap:anywhere}
+.pl-lkt{font:600 21px/1.2 'Fraunces',Georgia,serif;margin:3px 0 12px;overflow-wrap:anywhere}
+.pl-lkr{width:100%;border:0;border-radius:999px;background:var(--head);color:var(--head-ink);font:800 15px 'Nunito',sans-serif;padding:12px;min-height:46px}
+.pl-lkb{display:flex;gap:8px;margin-top:8px}
+.pl-lkb button{flex:1;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:700 14px 'Nunito',sans-serif;padding:10px 8px;min-height:44px}
+.pl-lkb .pl-lktx{border:0;background:none;color:var(--muted);font-size:13.5px}

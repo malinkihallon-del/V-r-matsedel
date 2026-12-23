@@ -35,7 +35,7 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 | `lagring.js` | Sparning (localStorage och IndexedDB), datakontroll, ark/rutor, helgdagar, familjesynk mot Firebase |
 | `start.js` | Start av appen och databasen |
 | `sidhuvud.js` | Sidhuvudet på översikterna: hälsning, rubrik, nedräkningspiller och säsongssymbol i `#hdD` |
-| `plusblad.js` | +-knappen mitt i flikraden: skriv ner i en lista eller anteckning ("Läggs i …" visar alltid målet), genvägar till Frysen, Arkiv, Önska och Inställningar. Sätter `body.ovw` på översikter |
+| `plusblad.js` | +-knappen mitt i flikraden: skriv ner i en lista, en anteckning, Frysen (antal och kategori visas innan) eller Matsedeln (dagen läses ur "Tacos fredag" eller väljs i en dagrad, förslag ur Kokboken, Byt ut eller Lägg till som andra rätt, läggs in direkt med Ångra) ("Läggs i …" visar alltid målet). En klistrad länk ger Spara som recept eller Lägg i Att prova, och "Tacos fredag" i en lista ger knappen Planera … i stället?, genvägar till Frysen, Arkiv, Önska och Inställningar. Sätter `body.ovw` på översikter |
 | `hdrmeny.js` | ⋯-menyn i sidhuvudet (`hdrMenu(items)`), se Rubrikmeny nedan |
 | `sakerhetskopia.js` | Säkerhetskopia och återställning (inställningarna som följer med står i `BK_KEYS`) |
 | `forslag-tema.js` | Förslag, svepning (`onSwipe`), temaval |
