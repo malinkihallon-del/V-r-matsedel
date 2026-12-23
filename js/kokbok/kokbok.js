@@ -143,6 +143,7 @@ if(!sg.length)return '';return `<div class="rk-ban"><div class="rk-bt">Spara rec
     const L=items.filter(ok);const lw=it=>it.last?(it.last.v||((it.last.y*1000+it.last.w*10+it.last.d)*1000)):0;
     {const OM=rkOpenMap();var opnd=it=>OM[it.key]||0;}
     L.sort(rk.sort===5?(a,b)=>(b.made||0)-(a.made||0)||(b.ai??-1)-(a.ai??-1)||a.t.localeCompare(b.t,'sv'):rk.sort===4?(a,b)=>opnd(b)-opnd(a)||lw(b)-lw(a)||a.t.localeCompare(b.t,'sv'):rk.sort===3?(a,b)=>(b.add||0)-(a.add||0)||(b.ai||-1)-(a.ai||-1)||a.t.localeCompare(b.t,'sv'):rk.sort===2?(a,b)=>a.t.localeCompare(b.t,'sv'):rk.sort===1?(a,b)=>lw(b)-lw(a)||(b.n||0)-(a.n||0):(a,b)=>(b.n||0)-(a.n||0)||a.t.localeCompare(b.t,'sv'));
+    if(q)L.sort((a,b)=>(String(a.t).toLowerCase().includes(q)?0:1)-(String(b.t).toLowerCase().includes(q)?0:1));
     const ch=$('#rkCh');const sl=ch.scrollLeft;
     const flab=k=>k==='rare'?'Sällan lagade':((RK_CH.find(c=>c[0]===k)||[k,k])[1]).replace('♥ ','');
     const nOn=[...on].filter(k=>k!=='rec');
