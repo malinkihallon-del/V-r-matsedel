@@ -152,7 +152,7 @@ function renderLista(v){let l=lkById(route.id);if(!l){setHeader('Hittades inte',
   const V=l.id==='todo'?{...l,items:l.items.filter(i=>!i.ln)}:l;
   const empty=!V.items.length;
   const nd=canWrite&&!lkMove?V.items.filter(i=>!i.hd&&i.done).length:0;
-  let h=nd?`<div class="lk-ctop" style="margin:0 0 10px"><div class="small muted" style="flex:1">${nd} avbockade</div><button type="button" class="btn small" id="lkClr">Rensa klara</button></div>`:'';
+  let h=nd?`<div class="lk-ctop" style="margin:0 0 10px"><div class="small muted" style="flex:1">${nd} avbockad${nd===1?'':'e'}</div><button type="button" class="btn small" id="lkClr">Rensa klara</button></div>`:'';
   h+=`<div class="card lk-card2">`;
   if(canWrite)h+=lkMove?`<div class="lk-ctop"><div class="small muted" style="flex:1">Dra i handtagen för att flytta, × tar bort</div><button type="button" class="btn small go" id="lkMoveOff">Klar</button></div>`:'';
   const isShop=!l.kind&&/^att köpa$/i.test(l.t);
