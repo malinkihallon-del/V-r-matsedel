@@ -22,10 +22,10 @@ function suggPick(ctx,d,kind,T,cats){
     const n=pick1(md.news.filter(n=>{const k=famOf(n[0]).key;return !gm.has(k)&&!T.has(k)&&fo({t:n[0],c:n[1]});}));
     if(n)return mk({t:n[0],c:n[1]},'new',{lbl:'✨ Ny '+(kind==='fest'?'festrätt':kind==='hol'?'högtidsrätt':'söndagsrätt')+' · aldrig lagat',link:true});}
   if(kind==='new'){const n=pick1(newIdeaPool().filter(x=>!T.has(famOf(x.t).key)&&fo(x)));if(n)return mk(n,'new',{lbl:'✨ Ny · aldrig lagat',link:true});}
-  if(kind==='old'){const g=pick1(groups.filter(g=>base(g)&&liked(g)&&fo(g)&&!T.has(g.key)&&weekAge(g.last)>52));if(g)return mk(g,'old',{lbl:'🕰️ Bortglömd · senast för '+Math.round(weekAge(g.last)/4.33)+' mån sedan'});}
+  if(kind==='old'){const g=pick1(groups.filter(g=>base(g)&&liked(g)&&fo(g)&&!T.has(g.key)&&weekAge(g.last)>52));if(g)return mk(g,'old',{lbl:'🕰️ Bortglömd · senast '+agoTxt(weekAge(g.last))});}
   const M=thuDate(y,w).getMonth();
   const favs=groups.filter(g=>base(g)&&rateOf(g.key)==='fav'&&fo(g)&&!T.has(g.key)&&!(g.last&&weekAge(g.last)<3)).map(g=>({g,s:(kidOf(g.key)==='yum'?1.5:0)+Math.min(g.all.filter(x=>Math.abs(weekMonth(x.y,x.w)-M)%11<=1).length,4)+Math.min(weekAge(g.last),30)/10-(cats[g.c]||0)*2.5+Math.random()*4})).sort((a,b)=>b.s-a.s);
-  if(favs.length){const f=favs[Math.floor(Math.random()*Math.min(3,favs.length))].g;return mk(f,'fav',{lbl:'❤️ Favorit'+(f.last?' · senast för '+Math.max(1,weekAge(f.last))+' v sedan':'')});}
+  if(favs.length){const f=favs[Math.floor(Math.random()*Math.min(3,favs.length))].g;return mk(f,'fav',{lbl:'❤️ Favorit'+(f.last?' · senast '+agoTxt(weekAge(f.last)):'')});}
   return mk(pick1(groups.filter(g=>base(g)&&liked(g)&&fo(g)&&!T.has(g.key)&&!(g.last&&weekAge(g.last)<3))),'fav',{lbl:'👍 Bra'});
 }
 // fyller tomma dagar (eller byter förslag) i pågående veckoplanering
