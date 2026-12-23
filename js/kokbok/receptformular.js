@@ -28,7 +28,7 @@ function openRecipeAdd(o){o=o||{};const bg=sheetModal('','Nytt recept');{const r
         if(p&&(p.ing.length||p.steps)){P={title:o.title||rfTitleName(p.title||''),ing:p.ing.map(rfClean).filter(Boolean),steps:(p.steps||'').split('\n').map(x=>rfStripNum(rfClean(x))).filter(Boolean).join('\n'),port:p.port||'',min:p.min||0,link:txt,drop:[]};}
         else{M.textContent='Länkar kan inte hämtas härifrån. Kopiera texten på receptsidan och klistra in den här i stället.';return;}}
       else{const p=parseRecipeText(txt);if(!p||(!p.ing.length&&!p.steps)){M.textContent='Jag hittade inget recept i texten. Ta med ingredienser och instruktioner.';return;}
-        P={title:o.title||rfTitleName(p.title||''),ing:p.ing.map(rfClean).filter(Boolean),steps:(p.steps||'').split('\n').map(x=>rfStripNum(rfClean(x))).filter(Boolean).join('\n'),port:p.port||'',min:p.min||0,link:p.link||'',drop:p.drop||[]};}
+        P={title:o.title||rfTitleName(p.title||''),ing:p.ing.map(rfClean).filter(Boolean),steps:(p.steps||'').split('\n').map(x=>rfStripNum(rfClean(x))).filter(Boolean).join('\n'),port:p.port||'',min:p.min||0,link:p.link||o.srcLink||'',drop:p.drop||[]};}
             P.did=did;{const en=(allTx().match(EN_RX)||[]).length;if(en<8){bg.remove();openRecipeForm({src:null,kind:'rec',title:o.title||P.title,forceKey:o.forceKey,after:o.after,prefill:P,draft:did});return;}}
       step2();};
     setTimeout(()=>T.focus(),80);};
@@ -50,7 +50,10 @@ function openRecipeAdd(o){o=o||{};const bg=sheetModal('','Nytt recept');{const r
       if(!n.at)n.at=Date.now();home.rec=home.rec.filter(x=>x!==prev);home.rec.push(n);saveHome('rec');try{rkVer++;}catch(e){}if(P&&P.did)raDraftSet(P.did,'');
       sh.innerHTML=`<div class="ra-done"><div class="ra-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>Sparat i Kokboken</h2><p>${g2&&conn&&g2.n?`Receptet ligger nu på ${esc(g2.t)}, bredvid de ${g2.n} gånger ni lagat den.`:'Receptet finns nu i Kokboken.'}</p><button type="button" class="btn primary" id="raOpen" style="width:100%">Öppna receptet</button></div>`;
       sh.querySelector('#raOpen').onclick=()=>{bg.remove();if(o.after&&o.forceKey)o.after();else go(slug(k));};};};
-  step1();}
+  /* Dela till appen (dela.js): receptet är redan hämtat, så Granska visas direkt */
+  if(o.pre){const p=o.pre;P={keepT:!!o.name,title:o.name?cap1(o.name):rfTitleName(p.title||''),ing:p.ing.map(rfClean).filter(Boolean),steps:(p.steps||'').split('\n').map(x=>rfStripNum(rfClean(x))).filter(Boolean).join('\n'),port:p.port||'',min:p.min||0,link:o.url||'',drop:p.drop||[]};
+    if((allTx().match(EN_RX)||[]).length<8){bg.remove();openRecipeForm({src:null,kind:'rec',title:P.title,after:o.after,prefill:P});return;}step2();}
+  else step1();}
 function openRecipeImport(onApply){const bg=sheet(`<h2>✨ Importera recept</h2><p class="hint" style="margin-top:0">Klistra in en webbadress eller hela receptet som text, så fyller jag i formuläret åt dig.</p><textarea id="riT" rows="10" class="qeinput" placeholder="https://…  eller klistra in hela recepttexten här" style="width:100%;box-sizing:border-box"></textarea><div id="riMsg" class="hint"></div><div class="tagbtns"><button class="btn" data-close>Avbryt</button><button class="btn primary" id="riGo">Tolka recept</button></div>`,'Importera recept');
   bg.querySelector('.sheet').classList.add('tall');const T=bg.querySelector('#riT'),M=bg.querySelector('#riMsg'),B=bg.querySelector('#riGo');setTimeout(()=>T.focus(),60);
   B.onclick=async()=>{const txt=T.value.trim();if(!txt){T.focus();return;}
@@ -189,7 +192,7 @@ function openRecipeForm(o){o=o||{};const src=o.src||null;const kind=o.kind||'rec
   const ingMenu=()=>{const b1=sheet(`<h2>Ingredienser</h2><div class="rf-mm"><button data-mm="paste">Klistra in lista</button><button data-mm="par">Ta bort parenteser</button></div>`,'Ingredienser');b1.querySelectorAll('[data-mm]').forEach(x=>x.onclick=()=>{const k=x.dataset.mm;b1.remove();const h=sh.querySelector(k==='paste'?'[data-rfpaste]':'[data-rfpar]');if(h)h.click();});};
   sh.addEventListener('change',async e=>{if(e.target.id!=='rfFile')return;const f=e.target.files&&e.target.files[0];if(!f)return;collect();const lab=e.target.closest('.rc-add');lab.classList.add('busy');lab.querySelector('span').textContent='Sparar…';
     try{S.img.push(await storeImg(f,famOf(S.title||'recept').key));}catch(er){toast('Bilden kunde inte sparas. Prova en mindre bild.');}paint();});
-  const apply=(p,tip)=>{collect();if(!cur)S.untested=true;if(p.title)S.title=rfTitleName(p.title);if(p.port)S.port=String(p.port);if(p.min)S.time=rfTimeFromMin(p.min);if(p.ing&&p.ing.length)S.ing=p.ing.map(rfClean).map(rfParen).filter(Boolean);if(p.steps){const full=p.steps.split('\n').map(rfClean).filter(Boolean).join('\n');S.steps=full;S.stepsFull='';}if(p.temp)S.temp=p.temp;if(p.link)S.link=p.link;S.tip=tip||'';
+  const apply=(p,tip)=>{collect();if(!cur)S.untested=true;if(p.title)S.title=p.keepT?p.title:rfTitleName(p.title);if(p.port)S.port=String(p.port);if(p.min)S.time=rfTimeFromMin(p.min);if(p.ing&&p.ing.length)S.ing=p.ing.map(rfClean).map(rfParen).filter(Boolean);if(p.steps){const full=p.steps.split('\n').map(rfClean).filter(Boolean).join('\n');S.steps=full;S.stepsFull='';}if(p.temp)S.temp=p.temp;if(p.link)S.link=p.link;S.tip=tip||'';
     S.open.ing=S.open.steps=undefined;autoFill(true);paint();};
   const save=()=>{collect();const t=cap1(S.title.replace(/\s+[–—-]*\s*$/,'')).slice(0,100);if(!t){toast('Skriv vad receptet heter');q('#rfT').focus();return;}if(o.draft)raDraftSet(o.draft,''); /* utkastet i Kokboken är klart */
     let link=S.link.trim();if(link&&!/^https?:\/\//i.test(link))link='https://'+link;

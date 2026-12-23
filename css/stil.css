@@ -3419,3 +3419,21 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 .rk-ask-n{background:var(--soft);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800;flex:none}
 .rk-ask-ch{color:var(--muted);flex:none}
 .rk-sl .rk-br{padding:8px 0;border-bottom:1px solid var(--line)}.rk-sl .rk-br:last-child{border-bottom:0}
+
+/* ===== Dela till Vår matsedel (dela.js) ===== */
+.dl-kick{font-family:'Caveat',cursive;font-size:21px;color:var(--head);line-height:1.2}
+.dl-name{width:calc(100% - 44px);box-sizing:border-box;font:600 21px/1.2 'Fraunces',Georgia,serif;color:var(--ink);border:0;border-bottom:1px dashed var(--line);background:none;padding:4px 0 6px;margin:0 0 6px}
+.dl-name:focus{outline:none;border-bottom-color:var(--muted)}
+.dl-src{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-bottom:14px}.dl-src svg{width:14px;height:14px;flex:none}
+.dl-stat{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:14px;font-size:14px}
+.dl-spin{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);box-sizing:border-box;flex:none;animation:dlSp .8s linear infinite}@keyframes dlSp{to{transform:rotate(360deg)}}
+.dl-ok{width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:13px;flex:none}
+.dl-warn{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--muted);color:var(--muted);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none;box-sizing:border-box}
+.dl-ch{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 10px;min-height:64px;color:var(--ink)}
+.dl-ch.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.dl-ci{width:38px;height:38px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}.dl-ci svg{width:20px;height:20px}
+.dl-ch.pri .dl-ci{background:rgba(255,255,255,.16)}
+.dl-ch b{display:block;font-size:16px}.dl-ch small{display:block;font-size:13px;opacity:.85}
+.dl-wish{display:block;margin:4px auto 0;border:0;background:none;color:var(--muted);font-size:14px;min-height:44px;padding:0 10px}
+.dl-dup{background:var(--soft);border-radius:16px;padding:12px 14px;font-size:14px;margin-bottom:14px}.dl-dup b{display:block}
+@media (prefers-reduced-motion:reduce){.dl-spin{animation:none}}
