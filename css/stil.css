@@ -3505,3 +3505,6 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 
 /* ===== Listor: avbockat tonas ner i stället för att strykas över (överstrykning läses som borttaget) ===== */
 .lk-i.d .lk-t,.lk-ln.d .lk-t{text-decoration:none}
+
+/* ===== Högtider: tom text i Planering och menyn (Inga förberedelser än, Ingen tidsplan än, Inget planerat än) ===== */
+.hl-mempty{color:var(--muted);font-size:14px;text-align:center;padding:14px 8px 8px}
