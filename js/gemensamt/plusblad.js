@@ -37,7 +37,7 @@ function plusOpen(){
   const draw=()=>{const x=T.find(z=>z.k===cur);chip.innerHTML=esc(x.t)+' <span aria-hidden="true">▾</span>';
     opts.querySelectorAll('[data-pk]').forEach(b=>b.classList.toggle('on',T[+b.dataset.pk].k===cur));
     // ihopfälld: en diskret rad som ändå säger vart det hamnar; utfälld när man trycker i den
-    ta.placeholder=!wr.classList.contains('on')?'Vad vill du skriva ner?':cur==='note'?'Rubrik på första raden, sedan fri text …':cur==='kop'?'T.ex. grädde':'Skriv här …';
+    ta.placeholder=!wr.classList.contains('on')?(cur==='note'?'Skriv en ny anteckning …':'Skriv ner i '+x.t+' …'):cur==='note'?'Rubrik på första raden, sedan fri text …':cur==='kop'?'T.ex. grädde':'Skriv här …';
     bg.querySelector('#plHint').textContent=cur==='note'?'Arket öppnas så att du kan skriva vidare.':'En sak per rad blir flera punkter.';};
   draw();
   chip.onclick=()=>{opts.hidden=!opts.hidden;chip.setAttribute('aria-expanded',String(!opts.hidden));};
