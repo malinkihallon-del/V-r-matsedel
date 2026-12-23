@@ -423,7 +423,7 @@ function drawView(){
   document.body.classList.toggle('ved',!!editing); // veckoredigeringen: Avbryt och Spara ersätter bakåtpilen och ⋯
   document.body.classList.toggle('hdr-ren',!editing&&((route.tab==='vecka'&&route.view==='month')||(route.tab==='recept'&&route.view==='recept')||route.view==='listor'||(route.view==='hogtid'&&!route.id))); // smalt sidhuvud utan rubrik
   if(typeof lkSigAll==='function'&&(route.view==='listor'||route.view==='lista'))lkSigAll();
-  document.querySelectorAll('.tabbar button[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===({ideer:'recept',arkiv:'vecka'}[route.tab]||route.tab)));{const th=$('#tabHemma');if(th)th.hidden=!homeOn;}{const tl=$('#tabListor');if(tl){const T=typeof lkTodayShown==='function'?lkTodayShown():[];let seen='';try{seen=localStorage.getItem('matsedel-lk-seen')||''}catch(e){}const sig=lkTd()+'|'+T.map(x=>x.id).join(',');const n=route.tab==='listor'||seen===sig?0:T.length;const b=tl.querySelector('.tb-n');b.hidden=!n;b.textContent=n;}}
+  document.querySelectorAll('.tabbar button[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===(route.view==='betyg'?'vecka':{ideer:'recept',arkiv:'vecka'}[route.tab]||route.tab)));{const th=$('#tabHemma');if(th)th.hidden=!homeOn;}{const tl=$('#tabListor');if(tl){const T=typeof lkTodayShown==='function'?lkTodayShown():[];let seen='';try{seen=localStorage.getItem('matsedel-lk-seen')||''}catch(e){}const sig=lkTd()+'|'+T.map(x=>x.id).join(',');const n=route.tab==='listor'||seen===sig?0:T.length;const b=tl.querySelector('.tb-n');b.hidden=!n;b.textContent=n;}}
   if(!window._arcOk&&dbState!=='fel-arkiv'){return;}
   const v=$('#view');
   if(editing)return renderEdit(v);
