@@ -183,7 +183,7 @@ function renderRatt(v){
     h+=vsVis.slice(0,6).map(vcard).join('');if(vsVis.length>6)h+=`<details class="morevars"><summary class="btn small">Visa alla ${vsVis.length} varianter</summary><div class="vgrid" style="margin-top:8px">${vsVis.slice(6).map(vcard).join('')}</div><button class="btn small morefewer" type="button" style="margin-top:8px">Visa färre</button></details>`;
     h+=`</div>`;}h+=`</div></details>`;}
   h+=`<details class="rt-fold alldates"><summary>Alla datum · ${list.length}<i>▾</i></summary><div class="dlist">${list.map(x=>{const dt=addDays(isoMonday(x.y,x.w),x.d);return `<button class="drow" data-go="v-${x.y}-${x.w}" data-hd="${x.d}"><span class="dd">${DAYS3[x.d].toLowerCase()} ${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]} ${x.y}</span><span class="dt">${esc(x.t)}${holTag(x)}</span></button>`;}).join('')}</div></details>`;
-  v.innerHTML=rpShell(g.key,P1,P2,rpFactsHTML(recOf(g.key),sub)+h);rpMount(v,g.key,g.t);
+  v.innerHTML=rpShell(g.key,P1,P2,rpFactsHTML(recOf(g.key),kidOf(g.key)==='yum'||kidLiked(g.key)?'Barnen gillar den':'')+h);rpMount(v,g.key,g.t);
   {const fd=v.querySelector('#vFold');if(fd)fd.addEventListener('toggle',()=>{fd.open?vFold.add(g.key):vFold.delete(g.key);});}
   v.querySelectorAll('[data-vc]').forEach(d=>d.addEventListener('toggle',()=>{const id=g.key+'|'+d.dataset.vc;d.open?vOpen.add(id):vOpen.delete(id);}));
   v.querySelectorAll('[data-vcf]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const c=f.querySelector('input').value.trim();if(!c)return;(home.fb=home.fb||[]).push({id:uid(),u:meId||'me',y:0,w:0,d:0,t:f.dataset.vt.slice(0,100),k:g.key,r:0,c:c.slice(0,500),v:f.dataset.vcf,at:new Date().toISOString()});saveHome('fb',true);toast('Kommentaren är sparad');keepScroll(()=>renderRatt(v));});
