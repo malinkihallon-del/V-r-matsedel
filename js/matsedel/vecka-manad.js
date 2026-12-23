@@ -16,7 +16,7 @@ function swapDrag(root,done){if(root._sd)return;root._sd=true;dragGuard(root);ro
   if(hd){e0.preventDefault();begin(e0);return;}longPress(e0,400,begin);});}
 // Raden i veckolistan: första rättens namn, övriga som +2 och tillbehören på en egen liten rad
 function rowMealHTML(ms){const h=mealHTML(ms[0]),i=h.search(/ <span class="med">|<span class="mnote">/),c=i<0?h.length:i;
-  return h.slice(0,c)+(ms.length>1?`<span class="wt-more">+${ms.length-1}</span>`:'')+szPillSm(ms[0][2])+h.slice(c);}
+  return h.slice(0,c)+szPillSm(ms[0][2])+h.slice(c);}
 function renderMonth(v){
   const {y:Y,m:M}=route;const cap=cap1;
   const ws=monthWeeks(Y,M);const isNow=Y===today.getFullYear()&&M===today.getMonth();
