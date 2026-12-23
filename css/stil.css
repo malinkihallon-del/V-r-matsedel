@@ -3497,3 +3497,8 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 .lk-srow{position:relative;margin:4px 0 10px}
 .ie-card .lk-srow input{padding-right:44px}
 .lk-srow .sx{position:absolute;right:8px;top:50%;transform:translateY(-50%);margin:0}
+
+/* ===== Listor: större tryckytor utan synlig ändring (bockrutan och stängkrysset) ===== */
+.lk-box{position:relative}
+.lk-box::after{content:'';position:absolute;inset:-9px}
+.ie-x{padding:9px 11px;right:4px;top:3px}
