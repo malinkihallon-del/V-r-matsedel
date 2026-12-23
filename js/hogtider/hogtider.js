@@ -838,7 +838,7 @@ function holClick(e,h,v){const t=e.target;const re=()=>keepScroll(()=>renderHogt
     if(!m.ord){const food=[...m.groups].filter(x=>x.k!=='g').sort((a,b)=>'mbag'.indexOf(a.k)-'mbag'.indexOf(b.k));m.groups=[...food,...m.groups.filter(x=>x.k==='g')];m.ord=1;}
     const i=m.groups.indexOf(g);let j=i+dv;while(j>=0&&j<m.groups.length&&m.groups[j].k==='g')j+=dv;if(j<0||j>=m.groups.length)break;[m.groups[i],m.groups[j]]=[m.groups[j],m.groups[i]];holSave(true);re();break;}return;}
   const gx=t.closest('[data-hgdel]');if(gx){const id=gx.dataset.hgdel;for(const m of h.meals){const k=m.groups.findIndex(x=>x.id===id);if(k>=0){const g=m.groups[k];m.groups.splice(k,1);holSave(true);re();toastUndo('Rubriken ”'+g.t+'” borttagen',()=>{m.groups.splice(Math.min(k,m.groups.length),0,g);holSave(true);re();});break;}}return;}
-  const ge=t.closest('[data-hged]');if(ge){const id=ge.dataset.hged;for(const m of h.meals){const g=m.groups.find(x=>x.id===id);if(g){holNameSheet('Ändra grupp',g.t,nm=>{g.t=nm;holSave();re();},()=>{m.groups=m.groups.filter(x=>x!==g);holSave();re();});}}return;}
+  const ge=t.closest('[data-hged]');if(ge){const id=ge.dataset.hged;for(const m of h.meals){const g=m.groups.find(x=>x.id===id);if(g){holNameSheet('Ändra rubrik',g.t,nm=>{g.t=nm;holSave();re();},()=>{m.groups=m.groups.filter(x=>x!==g);holSave();re();});}}return;}
   if(t.closest('[data-hnewd]')){holDaySheet(h,null,re);return;}
   const de=t.closest('[data-hded]');if(de){holDaySheet(h,h.prep.find(d=>d.id===de.dataset.hded),re);return;}
   if(t.closest('[data-hclear]')){const gone=h.shop.filter(x=>x.done);h.shop=h.shop.filter(x=>!x.done);holSave();toastUndo(gone.length+' köpta varor borttagna',()=>{h.shop.push(...gone);holSave();re();});re();return;}
