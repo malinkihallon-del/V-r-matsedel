@@ -107,7 +107,7 @@ function rfFromLDList(list){for(const s of list){try{const f=rfFindRecipe(JSON.p
 const rfLdBlocks=html=>[...String(html).matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]);
 /* Sidor som inte märker upp receptet: leta upp där ingredienserna börjar (minst tre mängdrader nära varandra) och tolka texten därifrån
    som inklistrad text. Används bara om resultatet ser ut som ett recept. */
-function rfFromPageText(text,title){
+function rfFromPageText(text,title,url){if(typeof delTitle==='function')title=delTitle(title,url); // utan sajtens namn (dela.js)
   let L=String(text||'').split('\n').map(s=>s.trim()).filter(Boolean);
   const q=l=>l.length<=120&&/^[\d½¼¾⅓⅔⅛]/.test(l)&&!/^\d+\s*[.)]\s+\p{L}{3,}/u.test(l)&&!/^\d{4}\b/.test(l);
   let s=-1;for(let i=0;i<L.length&&s<0;i++){if(!q(L[i]))continue;let n=0;for(let j=i;j<Math.min(L.length,i+6);j++)if(q(L[j]))n++;if(n>=3)s=i;}
@@ -129,7 +129,7 @@ function rfFromPageText(text,title){
 // {p: receptet eller null, title: sidans rubrik om den gick att läsa}
 async function rfFetchPage(url){let title='';
   if(RF_HAMTARE){const t=await rfGet(RF_HAMTARE+'?url='+encodeURIComponent(url),20000);if(t){try{const j=JSON.parse(t);title=typeof j.title==='string'?rfDecode(j.title):'';
-    const p=(Array.isArray(j.ld)?rfFromLDList(j.ld):null)||(typeof j.text==='string'?rfFromPageText(j.text,title):null);return {p,title};}catch(e){}}}
+    const p=(Array.isArray(j.ld)?rfFromLDList(j.ld):null)||(typeof j.text==='string'?rfFromPageText(j.text,title,url):null);return {p,title};}catch(e){}}}
   const html=await rfGet('https://api.allorigins.win/raw?url='+encodeURIComponent(url),9000);
   return {p:html?rfFromLDList(rfLdBlocks(html)):null,title};}
 async function rfFetchRecipe(url){return (await rfFetchPage(url)).p;}
