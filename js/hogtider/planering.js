@@ -9,7 +9,7 @@ const holPlClamp=n=>Math.max(0,Math.min(23*60+59,n));
 const holPlWd=['sön','mån','tis','ons','tors','fre','lör'];
 const PL_BOOK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v17H8a2 2 0 01-2-2z"/><path d="M10 8h5M10 12h5"/></svg>';
 function holPlDate(iso){const [y,m,d]=iso.split('-').map(Number);return holPlWd[new Date(Date.UTC(y,m-1,d)).getUTCDay()]+' '+d+' '+HM[m-1];}
-function holPlDay(iso){if(!iso)return ['Ej planerat',''];const n=isoDiff(iso,isoNow());const t=n===0?'Idag':n===1?'Imorgon':n===-1?'Igår':holPlDate(iso);return [t,n>=-1&&n<=1?holPlDate(iso):''];}
+function holPlDay(iso){if(!iso)return ['Ej planerat',''];const n=isoDiff(iso,isoNow());const t=n===0?'Idag':n===1?'I morgon':n===-1?'Igår':holPlDate(iso);return [t,n>=-1&&n<=1?holPlDate(iso):''];}
 function holPlOffTxt(off){if(off===0)return 'Samtidigt som middagen';const a=Math.abs(off),h=Math.floor(a/60),m=a%60;return (h?h+' h':'')+(h&&m?' ':'')+(m?m+' min':'')+(off>0?' före middagen':' efter middagen');}
 // Rätterna i högtiden (utan uppgiftsrubriker och aktiviteter), utan dubbletter
 function holPlDishes(h){const seen=new Set(),out=[];for(const m of h.meals)for(const g of m.groups){if(g.k==='g'||g.k==='a')continue;for(const i of g.items){const k=String(i.t||'').toLowerCase().trim();if(k&&!seen.has(k)){seen.add(k);out.push(i.t);}}}return out;}
@@ -58,7 +58,7 @@ function holPlTaskPop(h,it,re,pre){pre=pre||{};
   const S={t:it?it.t:(pre.t||''),d:it?(it.due||''):(pre.d!==undefined?pre.d:isoNow()),rec:it?(it.rec||''):(pre.rec||'')};
   const bg=holPop(`<div class="hl-ppk">${it?'Ändra uppgift':'Ny uppgift'}</div><input id="plt" value="${esc(S.t)}" placeholder="Vad ska förberedas?" aria-label="Vad ska förberedas?" autocomplete="off" enterkeyhint="done" maxlength="100"><div class="pl-lb">Vilken dag?</div><div class="pl-chs" id="pld"></div><div class="pl-lbr"><div class="pl-lb">Recept</div><span id="plri"></span></div><div class="pl-chs" id="plr"></div><div class="hl-edf"><button type="button" class="hl-lnk" id="${it?'pldel':'plcan'}" style="${it?'color:#b0434a':''}">${it?'Ta bort':'Avbryt'}</button><button type="button" class="hl-ok" id="plok">Klar</button></div>`,'Uppgift');
   const q=s=>bg.querySelector(s);const t0=isoNow();
-  const draw=()=>{q('#pld').innerHTML=['',...holPlDays(h,S.d)].map(d=>{const n=d?isoDiff(d,t0):0;const lb=!d?'Ej planerat':n===0?'Idag':n===1?'Imorgon':holPlDate(d).replace(/ [a-zåäö]+$/,'');return `<button type="button" class="pl-ch${S.d===d?' on':''}" data-d="${d}">${lb}</button>`;}).join('');
+  const draw=()=>{q('#pld').innerHTML=['',...holPlDays(h,S.d)].map(d=>{const n=d?isoDiff(d,t0):0;const lb=!d?'Ej planerat':n===0?'Idag':n===1?'I morgon':holPlDate(d).replace(/ [a-zåäö]+$/,'');return `<button type="button" class="pl-ch${S.d===d?' on':''}" data-d="${d}">${lb}</button>`;}).join('');
 
     q('#plri').innerHTML=it&&S.rec?holPlRc(S.rec):'';
     q('#plr').innerHTML=holPlRecChips(h,S.auto?{...S,t:''}:S,holPlPlanned(h));};

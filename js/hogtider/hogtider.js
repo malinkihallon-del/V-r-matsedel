@@ -993,10 +993,10 @@ function renderHogtiderList(v){holOccH='';holDet=true;holSub='todo';setHeader('H
      if(inst&&nd===td&&!holIsJul(c)){const nm=(inst.meals||[]).filter(z=>z.d&&z.d>td).sort((p,q)=>p.d.localeCompare(q.d))[0];if(nm){nd=nm.d;t=nm.t;}}
      if(nd)rows.push({nd,ic:(f.ic==='🦃'?'🍂':f.ic)||'🍽️',a:`data-hcat="${holCatId(f)}"`,t});}
    rows.sort((p,q)=>p.nd.localeCompare(q.nd));
-   if(rows.length){const dl=nd=>Math.round((new Date(nd+'T12:00:00')-new Date(td+'T12:00:00'))/864e5);const dtx=nd=>{const x=new Date(nd+'T12:00:00');return x.getDate()+' '+MONS[x.getMonth()];};const pl=nd=>{const n=dl(nd);return n<=0?'idag':n===1?'imorgon':n+' dagar';};
+   if(rows.length){const dl=nd=>Math.round((new Date(nd+'T12:00:00')-new Date(td+'T12:00:00'))/864e5);const dtx=nd=>{const x=new Date(nd+'T12:00:00');return x.getDate()+' '+MONS[x.getMonth()];};const pl=nd=>{const n=dl(nd);return n<=0?'idag':n===1?'i morgon':n+' dagar';};
      const hcol=ic=>({'🎄':'#FAECE7','🕯️':'#FAECE7','🐣':'#FAEEDA','🎃':'#FAEEDA','🎆':'#E6F1FB','🥂':'#E6F1FB','❤️':'#FBEAF0'}[ic]||'var(--soft)');
      const hr=rows.filter(r=>!r.bd),br=rows.filter(r=>r.bd);
-     const nmn=n=>n<=0?'idag':n===1?'imorgon':'om '+n+' dagar';
+     const nmn=n=>n<=0?'idag':n===1?'i morgon':'om '+n+' dagar';
      const bcol=['#F6D9B8','#D9E3F3','#E3EED5','#EAD9F0','#FBEAF0'];
      const tile=r=>{if(r.bd){const [nm,ag]=r.t.split(' fyller ');const co=bcol[[...nm].reduce((x,ch)=>x+ch.charCodeAt(0),0)%bcol.length];return `<button type="button" class="hol-ci" ${r.a}><span class="hol-cc hol-cci" style="background:${co}"><img alt="" src="${bdImgFor(nm,r.im)}"></span><b>${esc(nm)}</b><small>fyller ${esc(ag||'')}<br>${nmn(dl(r.nd))}</small></button>`;}
        return `<button type="button" class="hol-ci" ${r.a}><span class="hol-cc${holImgFor(r.t)?' hol-cci':''}" style="background:${hcol(r.ic)}">${holImgFor(r.t)?`<img alt="" src="${holImgFor(r.t)}">`:r.ic}</span><b>${esc(r.t)}</b><small>${nmn(dl(r.nd))}</small></button>`;};
