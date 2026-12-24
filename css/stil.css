@@ -3208,3 +3208,15 @@ button.on-more{display:block;margin:10px auto 0;border:0;background:none;font:in
 .on-fl .on-row.tap{cursor:pointer}
 .on-fpl{font-style:normal;font-weight:800;color:var(--head)}
 .on-fmv{font-size:13px;color:var(--muted);margin:0 0 8px}
+
+/* ===== Listor: ikonerna får varsin ton ur temat (efter listans plats): huvudfärgen, guld och huvudfärgen vriden runt färgcirkeln ===== */
+.lk-ci.lc0{--lc:var(--head)}
+.lk-ci.lc1{--lc:var(--accent)}
+.lk-ci.lc2{--lc:color-mix(in srgb,var(--gold) 70%,var(--ink))}
+.lk-ci.lc3{--lc:color-mix(in srgb,var(--head) 50%,var(--accent))}
+.lk-ci.lc4{--lc:color-mix(in srgb,var(--head) 55%,var(--card))}
+@supports (color:oklch(from red l c h)){
+.lk-ci.lc1{--lc:oklch(from var(--head) .56 max(c,.08) calc(h + 150))}
+.lk-ci.lc3{--lc:oklch(from var(--head) .55 max(c,.07) calc(h + 230))}
+.lk-ci.lc4{--lc:oklch(from var(--head) .52 max(c,.07) calc(h + 70))}}
+.lk-ci[class*=" lc"]{background:color-mix(in srgb,var(--lc) 16%,var(--card));color:var(--lc)}
