@@ -23,7 +23,7 @@ const plSvg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 function plTargets(){return [{k:'kop',t:'Att köpa'},{k:'onska',t:'Önska'},{k:'note',t:'Anteckning'},{k:'mat',t:'Matsedeln',hide:1}];}
 // Tips i den tomma rutan: [ikon, text, exempel som fylls i]
 const PL_TIPS={kop:[['lista','<b>grädde, mjölk</b> blir två saker','grädde, mjölk']],
-  onska:[['lank','<b>Klistra in en receptlänk</b> så kan den sparas eller önskas','']],
+  onska:[['lank','<b>Klistra in en receptlänk</b> så hamnar den i Prova eller önskas','']],
   note:[['ark','<b>Första raden</b> blir rubriken, sedan fri text','']]};
 // Matsedeln: idag och sex dagar framåt, med det som redan är planerat till middag
 const PL_DS=['mån','tis','ons','tor','fre','lör','sön'];
