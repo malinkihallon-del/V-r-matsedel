@@ -3281,3 +3281,7 @@ body.lkin #lkIc .ikon{width:24px;height:24px}
 .lk-icg button{aspect-ratio:1;border-radius:50%;border:0;background:none;color:var(--muted);display:grid;place-items:center;font-size:22px;padding:0;cursor:pointer}
 .lk-icg button .ikon{width:24px;height:24px}
 .lk-icok{display:block;width:100%;margin-top:18px}
+
+/* ===== Prova: kategoripiller och kort som i Kokboken ===== */
+.pv-ch{margin:0 0 8px}
+.pv-bar{margin:2px 0 4px}
