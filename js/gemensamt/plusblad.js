@@ -5,7 +5,6 @@
    En klistrad länk ger förslaget Spara som recept, Lägg i Att prova eller som text/önskan.
    Under rutan ligger cirklarna Frysen, Inköp och Önska; Arkiv och Inställningar är små ikoner uppe till höger.
    På översikterna är ⋯ dold (body.ovw); sidornas egna val ligger på sidorna själva. */
-const PL_LAST='matsedel-plus-mal';
 const PL_IC={
   kop:'M3 4h2.500l2.200 11h10.300l2-8H6.200 M9 20h.010 M17 20h.010',
   frys:'M6 3h12v18H6z M6 10h12 M9 6v1.5 M9 13v3',
@@ -36,11 +35,10 @@ function plDayWord(s){const low=s.toLowerCase(),wd=(today.getDay()+6)%7;
 // rubrik ur adressen tills sidan är inläst: …/kramig-kycklinggryta-med-curry-723456/ → "Kramig kycklinggryta med curry"
 function plSlugTitle(url){const p=url.replace(/[?#].*$/,'').split('/').filter(Boolean).pop()||'';const t=decodeURIComponent(p).replace(/\.\w{2,5}$/,'').replace(/[-_]+/g,' ').replace(/\b\d+\b/g,'').replace(/\s+/g,' ').trim();return t&&!/^https?:$/.test(t)&&!/\./.test(t)?cap1(t):'';}
 function plusOpen(){
-  const T=plTargets();let cur='';try{cur=localStorage.getItem(PL_LAST)||'';}catch(e){}if(!T.some(x=>x.k===cur&&!x.hide))cur='kop';
+  const T=plTargets();let cur='kop';// Att köpa är alltid förvalt
   // inne i Att köpa eller på Önska: det valet är förvalt
-  {const L=route&&route.view==='lista'?lkById(route.id):null;if(L&&!L.kind&&!L.tpl&&/^att köpa$/i.test(L.t))cur='kop';else if(route&&route.view==='onska')cur='onska';}
   const due=canWrite&&typeof bkDue==='function'&&bkDue();
-  const more=[['frys','Frysen',()=>go('hemma')],['kop','Inköp',()=>go('lista-'+lkShopList().id)],['onska','Önska',()=>go('onska')]];
+  const more=[['frys','Frysen',()=>go('hemma')],['kop','Inköp',()=>go('lista-'+lkShopList().id)],['onska','Önskelistan',()=>go('onska')]];
   const bg=sheetModal(`<div class="pl-grab" aria-hidden="true"></div>
     <div class="pl-cor"><button type="button" data-pc="arkiv" aria-label="Arkiv">${plSvg(PL_IC.arkiv)}</button><button type="button" data-pc="inst" aria-label="Inställningar">${plSvg(PL_IC.inst)}</button></div>
     <div class="pl-wr" id="plWr"><div class="pl-pk" id="plPk" role="group" aria-label="Vart det hamnar"></div>
@@ -98,7 +96,7 @@ function plusOpen(){
   draw();
   // pillren tar inte fokus från rutan, så tangentbordet ligger kvar
   pk.addEventListener('pointerdown',e=>{if(e.target.closest('[data-pk]'))e.preventDefault();});
-  pk.addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;cur=b.dataset.pk;day=null;if(cur!=='mat')try{localStorage.setItem(PL_LAST,cur);}catch(e){}draw();ta.focus();});
+  pk.addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;cur=b.dataset.pk;day=null;draw();ta.focus();});
   const grow=()=>{ta.style.height='auto';ta.style.height=Math.min(220,ta.scrollHeight+2)+'px';};
   ta.addEventListener('input',()=>{draw();grow();});
   ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&cur!=='note'&&!ta.value.includes('\n')){e.preventDefault();add(false,cur!=='mat'&&!parse().url);}};
