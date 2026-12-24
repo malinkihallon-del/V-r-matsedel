@@ -3331,3 +3331,6 @@ button.rpe-imc{color:var(--head);text-decoration:underline;text-underline-offset
 .rpe-cadd{margin-top:8px}
 .rc-edimgs[hidden],.rfk-w[hidden]{display:none!important}
 .rfin #rfLinkInfo{display:none}
+
+/* ===== Ljust sidhuvud redan innan appen ritat (body har hd-d från start i index.html) ===== */
+body.hd-d #hdD:empty{min-height:69px}
