@@ -24,7 +24,7 @@ function plTargets(){return [{k:'kop',t:'Att köpa'},{k:'onska',t:'Önska'},{k:'
 // Tips i den tomma rutan: [ikon, text, exempel som fylls i]
 const PL_TIPS={kop:[['lista','<b>grädde, mjölk</b> blir två saker','grädde, mjölk'],['kop','<b>Enter</b> lägger till, sedan kan du skriva nästa','']],
   onska:[['onska','<b>Lasagne, pannkakor</b> blir två önskningar','Lasagne, pannkakor'],['lank','<b>Klistra in en receptlänk</b> så kan den sparas eller önskas','']],
-  note:[['ark','<b>Första raden</b> blir rubriken, sedan fri text',''],['lista','<b>↑</b> sparar, <b>Öppna arket</b> för att skriva mer','']]};
+  note:[['ark','<b>Första raden</b> blir rubriken, sedan fri text','']]};
 // Matsedeln: idag och sex dagar framåt, med det som redan är planerat till middag
 const PL_DS=['mån','tis','ons','tor','fre','lör','sön'];
 function plDays(){const out=[];for(let i=0;i<7;i++){const dt=new Date(today);dt.setDate(today.getDate()+i);const {y,w}=isoWeek(dt),d=(dt.getDay()+6)%7,W=getWeek(y,w);
