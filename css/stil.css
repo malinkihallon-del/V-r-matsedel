@@ -3350,3 +3350,14 @@ body.hd-d #hdD:empty{min-height:69px}
 /* ===== Matsedel: Önskningar som en diskret länk under veckan ===== */
 .wk-onl{display:block;margin:14px auto 0;border:0;background:none;font:inherit;color:var(--head);font-weight:800;font-size:14px;padding:6px 12px;cursor:pointer}
 .wk-onl span{color:var(--muted);font-weight:700}
+
+/* ===== Frysen: kort i Listor, hopfällda kategorier och sökning i rutan ===== */
+.lk-fzw{margin-bottom:8px}
+.fr-g{padding:0 16px}
+.fr-g.op{padding-bottom:4px}
+.fr-gh{width:100%;border:0;background:none;font:inherit;color:inherit;padding:14px 0;gap:10px;align-items:center;cursor:pointer;text-align:left}
+.fr-gh h3{flex:1}
+.fr-gh span{font-size:13px;font-weight:700}
+.fr-cv{font-style:normal;color:var(--muted);font-size:18px;line-height:1;transition:transform .2s}
+.fr-g.op .fr-cv{transform:rotate(90deg)}
+.fr-g.op .fr-gh{padding-bottom:6px}

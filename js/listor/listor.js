@@ -121,7 +121,7 @@ function renderListor(v){lkSkOpen=false;lkTidyAll();setTimeout(hwFixMaybe,500);i
   {for(const x of home.lists)if(x.kind==='hand'&&x.t==='Händelser')x.t='Skola & förskola';
    {const em=home.lists.filter(x=>x.kind==='note'&&x.nw&&!(x.txt||'').trim());if(em.length&&canWrite){home.lists=home.lists.filter(x=>!em.includes(x));const ids=new Set(em.map(x=>x.id));todo.items=todo.items.filter(i=>!(i.ln&&ids.has(i.ln)));saveHome('lists');}}
    const plain=todo.items.filter(i=>!i.ln),links=todo.items.filter(i=>{if(!i.ln)return false;const t=lkById(i.ln);return !!t&&!(t.kind==='laxa'&&lkHandTarget());});
-   h+=(LT==='a'?lkNotesHTML(links.filter(i=>lkById(i.ln).kind==='note')):`<div class="lk-nl">${lkMove?lkListsMoveHTML(links.filter(i=>lkById(i.ln).kind!=='note')):lkListsHTML(links.filter(i=>lkById(i.ln).kind!=='note'))}</div>${lkActsHTML(links)}`);
+   h+=(LT==='a'?lkNotesHTML(links.filter(i=>lkById(i.ln).kind==='note')):`<div class="lk-nl">${lkMove?'':frCardHTML()}${lkMove?lkListsMoveHTML(links.filter(i=>lkById(i.ln).kind!=='note')):lkListsHTML(links.filter(i=>lkById(i.ln).kind!=='note'))}</div>${lkActsHTML(links)}`);
    }
   v.innerHTML=h;const rer=()=>keepScroll(()=>render0());
   lkBind(v,todo,rer);lkSegBind(v,rer);
