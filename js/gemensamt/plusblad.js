@@ -39,7 +39,7 @@ function plusOpen(){
   const T=plTargets();let cur='kop';// Att köpa är alltid förvalt
   // inne i Att köpa eller på Önska: det valet är förvalt
   const due=canWrite&&typeof bkDue==='function'&&bkDue();
-  const more=[['frys','Frysen',()=>go('hemma')],['kop','Inköp',()=>go('lista-'+lkShopList().id)],['onska','Önskelistan',()=>go('onska')],['prova','Prova',()=>go('prova')]];
+  const more=[['frys','Frysen',()=>plGo('listor','hemma')],['kop','Inköp',()=>plGo('listor','lista-'+lkShopList().id)],['onska','Önskelistan',()=>plGo('vecka','onska')],['prova','Prova',()=>plGo('recept','prova')]];
   const bg=sheetModal(`<div class="pl-grab" aria-hidden="true"></div>
     <div class="pl-cor"><button type="button" data-pc="arkiv" aria-label="Arkiv">${plSvg(PL_IC.arkiv)}</button><button type="button" data-pc="inst" aria-label="Inställningar">${plSvg(PL_IC.inst)}</button></div>
     <div class="pl-wr" id="plWr"><div class="pl-pk" id="plPk" role="group" aria-label="Vart det hamnar"></div>
@@ -165,3 +165,8 @@ function plSet(on){document.body.classList.toggle('pl-open',on);const b=document
 // Översikter (inte inne i en lista, högtid eller ett recept): ⋯ döljs, valen nås via +.
 AFTER_VIEW.push(()=>{const B=document.body.classList;if(!document.querySelector('.sheetbg.pl-bg'))plSet(false);B.toggle('ovw',!editing&&!B.contains('lv')&&!B.contains('hh')&&!B.contains('rp'));B.toggle('lkin',!editing&&route.view==='lista');if(editing||route.view!=='hogtid'||!route.id)B.remove('hlin');
   const p=document.getElementById('tbPlus');if(p)p.classList.toggle('bk-due',!!(canWrite&&typeof bkDue==='function'&&bkDue()));});
+// Genvägarna under rutan: bakåt hamnar på fliken de hör till (Prova → Kokboken, Inköp och Frysen → Listor, Önskelistan → Matsedel),
+// inte på sidan man råkade stå på. Historiken blir … → fliken → sidan (bladets eget historiksteg återanvänds om det finns).
+function plGo(parent,h){const c=curHash();if(c===parent||c===h){go(h);return;}
+  histDrop();try{history.replaceState(history.state,'','#'+parent);}catch(e){go(h);return;}
+  go(h);const t=navStack[navStack.length-1];if(t&&t.h===parent)t.y=0;}
