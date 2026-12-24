@@ -21,8 +21,8 @@ const plSvg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 // Matsedeln är dold (hide): den nås bara via Planera … i stället? och visas då som ett fjärde piller
 function plTargets(){return [{k:'kop',t:'Att köpa'},{k:'onska',t:'Önska'},{k:'note',t:'Anteckning'},{k:'mat',t:'Matsedeln',hide:1}];}
 // Tips i den tomma rutan: [ikon, text, exempel som fylls i]
-const PL_TIPS={kop:[['lista','<b>grädde, mjölk</b> blir två saker','grädde, mjölk'],['kop','<b>Enter</b> lägger till, sedan kan du skriva nästa','']],
-  onska:[['onska','<b>Lasagne, pannkakor</b> blir två önskningar','Lasagne, pannkakor'],['lank','<b>Klistra in en receptlänk</b> så kan den sparas eller önskas','']],
+const PL_TIPS={kop:[['lista','<b>grädde, mjölk</b> blir två saker','grädde, mjölk']],
+  onska:[['lank','<b>Klistra in en receptlänk</b> så kan den sparas eller önskas','']],
   note:[['ark','<b>Första raden</b> blir rubriken, sedan fri text','']]};
 // Matsedeln: idag och sex dagar framåt, med det som redan är planerat till middag
 const PL_DS=['mån','tis','ons','tor','fre','lör','sön'];
