@@ -24,7 +24,7 @@ function plTargets(){return [{k:'kop',t:'Att köpa'},{k:'onska',t:'Önska'},{k:'
 // Tips i den tomma rutan: [ikon, text, exempel som fylls i]
 const PL_TIPS={kop:[['lista','<b>grädde, mjölk</b> blir två saker','grädde, mjölk'],['kop','<b>Enter</b> lägger till, sedan kan du skriva nästa','']],
   onska:[['onska','<b>Lasagne, pannkakor</b> blir två önskningar','Lasagne, pannkakor'],['lank','<b>Klistra in en receptlänk</b> så kan den sparas eller önskas','']],
-  note:[['ark','<b>Första raden</b> blir rubriken, sedan fri text',''],['lista','<b>↑</b> sparar anteckningen, <b>Öppna arket</b> om du vill skriva mer','']]};
+  note:[['ark','<b>Första raden</b> blir rubriken, sedan fri text',''],['lista','<b>↑</b> sparar anteckningen. Vill du skriva mer finns <b>Öppna arket</b> i rutan','']]};
 // Matsedeln: idag och sex dagar framåt, med det som redan är planerat till middag
 const PL_DS=['mån','tis','ons','tor','fre','lör','sön'];
 function plDays(){const out=[];for(let i=0;i<7;i++){const dt=new Date(today);dt.setDate(today.getDate()+i);const {y,w}=isoWeek(dt),d=(dt.getDay()+6)%7,W=getWeek(y,w);
@@ -44,7 +44,7 @@ function plusOpen(){
   const bg=sheetModal(`<div class="pl-grab" aria-hidden="true"></div>
     <div class="pl-cor"><button type="button" data-pc="arkiv" aria-label="Arkiv">${plSvg(PL_IC.arkiv)}</button><button type="button" data-pc="inst" aria-label="Inställningar">${plSvg(PL_IC.inst)}</button></div>
     <div class="pl-wr" id="plWr"><div class="pl-pk" id="plPk" role="group" aria-label="Vart det hamnar"></div>
-    <div class="sm-row pl-row"><label for="plT" class="sr">Vad vill du skriva ner?</label><textarea id="plT" rows="1"></textarea><button type="button" class="sm-send" id="plGo" aria-label="Lägg till">↑</button></div>
+    <div class="sm-row pl-row"><label for="plT" class="sr">Vad vill du skriva ner?</label><textarea id="plT" rows="1"></textarea><button type="button" class="pl-ark" id="plArk" hidden>${plSvg(PL_IC.ark)}Öppna arket</button><button type="button" class="sm-send" id="plGo" aria-label="Lägg till">↑</button></div>
     <div id="plX"></div><div class="pl-hint" id="plHint"></div></div>
     ${due?`<button type="button" class="pl-due" id="plBk">${plSvg(PL_IC.kopia)}Dags att säkerhetskopiera</button>`:''}
     <div class="pl-grid">${more.map(([k,t],i)=>`<button type="button" data-pm="${i}"><span>${plSvg(PL_IC[k])}</span>${t}</button>`).join('')}</div>`,'Skriv ner');
@@ -93,14 +93,14 @@ function plusOpen(){
       if(cur==='note'){const L=S.v.split('\n'),r=L.slice(1).filter(l=>l.trim()).length;h=`<div class="pl-pv"><small>Ny anteckning</small><div><span>${esc(L[0].trim().slice(0,60))}</span>${r?`<span class="pl-pvm">+ ${r} rad${r>1?'er':''} text</span>`:''}</div></div>`;}
       else h=`<div class="pl-pv"><small>${cur==='onska'?(nz.length>1?'Blir '+nz.length+' önskningar':'Hamnar i Önskelistan'):'Blir '+nz.length+(nz.length===1?' sak':' saker')+' i '+esc(x.t)}</small><div>${nz.slice(0,8).map(t=>`<span>${esc(cap1(t))}</span>`).join('')}${more(nz.length)}</div></div>`;
       if(S.dw&&S.dish&&cur!=='note')h+=`<button type="button" class="pl-sw" data-plsw>${plSvg(PL_IC.dag)}<span>Planera <b>${esc(S.dish)}</b> på ${esc(DAYN[days[S.dw.i].d].toLowerCase())} i stället?</span></button>`;}
-    if(cur==='note'&&open)h+=`<button type="button" class="pl-ark" data-plark>${plSvg(PL_IC.ark)}Öppna arket<span aria-hidden="true">›</span></button>`;
+    {const k=bg.querySelector('#plArk'),on=cur==='note'&&open&&!!S.v;k.hidden=!on;ta.classList.toggle('pl-tark',on);}
     X.innerHTML=h;};
   draw();
   // pillren tar inte fokus från rutan, så tangentbordet ligger kvar
   pk.addEventListener('pointerdown',e=>{if(e.target.closest('[data-pk]'))e.preventDefault();});
   pk.addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;cur=b.dataset.pk;day=null;if(cur!=='mat')try{localStorage.setItem(PL_LAST,cur);}catch(e){}draw();ta.focus();});
   const grow=()=>{ta.style.height='auto';ta.style.height=Math.min(220,ta.scrollHeight+2)+'px';};
-  ta.addEventListener('input',()=>{grow();draw();});
+  ta.addEventListener('input',()=>{draw();grow();});
   ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&cur!=='note'&&!ta.value.includes('\n')){e.preventDefault();add(false,cur!=='mat'&&!parse().url);}};
   // knapparna under rutan tar inte fokus från den, så tangentbordet ligger kvar
   X.addEventListener('pointerdown',e=>{if(e.target.closest('[data-plday],[data-plsug],[data-plmode],[data-plsw],[data-pltip]'))e.preventDefault();});
@@ -111,7 +111,6 @@ function plusOpen(){
     else if(b.dataset.plmode){mode=b.dataset.plmode;draw();}
     else if(b.dataset.plsw!==undefined){cur='mat';day=null;draw();ta.focus();}
     else if(b.dataset.pltxt!==undefined)add(true);
-    else if(b.dataset.plark!==undefined)add(false,false,true);
     else if(b.dataset.plopen!==undefined){const k=soonLinkKey(lk.url),dr=(home.rec||[]).find(r=>r.link&&soonLinkKey(r.link)===k);bg.remove();if(dr)go(slug(dr.k));}
     else if(b.dataset.plprova!==undefined){if(!canWrite){toast('Du kan bara läsa här');return;}const L=lk,t=cap1(L.t||L.host).slice(0,100);if(!soonAdd(t,'',{link:L.url}))return;const id=home.soon[home.soon.length-1].id;saveHome('soon');bg.remove();
       toastUndo(t+' lagd i Att prova',()=>{home.soon=home.soon.filter(x=>x.id!==id);saveHome('soon');keepScroll(render);});}
@@ -147,6 +146,7 @@ function plusOpen(){
     smSave(nz.map(t=>({t,dest})),rer,true);
     if(nz.length>1){const x=T.find(z=>z.k===dest);const s=document.querySelector('.toast.act>span');if(s&&x)s.textContent=nz.length+' saker i '+x.t;}};
   bg.querySelector('#plGo').onclick=()=>add();
+  {const k=bg.querySelector('#plArk');k.onpointerdown=e=>e.preventDefault();k.onclick=()=>add(false,false,true);}
   bg.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{bg.remove();more[+b.dataset.pm][2]();});
   bg.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{bg.remove();if(b.dataset.pc==='arkiv')go('arkiv');else openTheme();});
   {const k=bg.querySelector('#plBk');if(k)k.onclick=()=>{bg.remove();exportBackup();};}

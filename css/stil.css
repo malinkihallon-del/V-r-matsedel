@@ -3109,3 +3109,10 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 .pl-cor{top:2px;right:12px;gap:2px}
 .pl-cor button{width:36px;height:34px}
 .sheetbg.pl-bg .pl-grab{margin-bottom:12px}
+
+/* +-bladet: Öppna arket ligger nere till höger i rutan, bara när något är skrivet */
+.pl-row{position:relative}
+.pl-row .pl-ark{position:absolute;right:68px;bottom:8px;margin:0;padding:5px 11px 5px 9px;font-size:13px;gap:5px;background:var(--soft);border:0}
+.pl-row .pl-ark svg{width:15px;height:15px}
+.pl-row .pl-ark[hidden]{display:none}
+.sm-row textarea.pl-tark{padding-bottom:44px}
