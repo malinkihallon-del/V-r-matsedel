@@ -3142,12 +3142,15 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 .on-pln em{font-style:normal;font-weight:800;color:var(--head);margin-left:2px}
 .segtabs.on-seg{margin-top:26px;margin-bottom:12px}
 
-/* ===== Knappen i flikraden: hjärta (mellan) som blir × (mjuk) när bladet är öppet ===== */
-.tabbar button.tb-plus span{position:relative;background:color-mix(in srgb,var(--head) 72%,var(--card));color:#fff;box-shadow:0 5px 14px rgba(40,25,15,.13);transition:transform .15s ease,background .25s,color .25s,box-shadow .25s,border-color .25s}
-body.pl-open .tabbar button.tb-plus span{background:var(--soft);color:var(--head);box-shadow:0 4px 12px rgba(40,25,15,.12),inset 0 0 0 1.5px color-mix(in srgb,var(--head) 18%,transparent)}
+/* ===== Knappen i flikraden: hjärta (mjuk) som blir × (mörk) när bladet är öppet ===== */
+.tabbar button.tb-plus span{position:relative;margin-top:-14px;background:var(--soft);color:var(--head);box-shadow:0 4px 12px rgba(40,25,15,.12),inset 0 0 0 1.5px color-mix(in srgb,var(--head) 18%,transparent);transition:transform .15s ease,background .25s,color .25s,box-shadow .25s,border-color .25s}
+body.pl-open .tabbar button.tb-plus span{background:var(--head);color:var(--head-ink);box-shadow:0 5px 14px rgba(40,25,15,.16)}
 .tabbar button.tb-plus svg{position:absolute;inset:0;margin:auto!important;transition:transform .32s cubic-bezier(.2,.8,.25,1),opacity .22s}
 .tabbar button.tb-plus svg.tp-hj{width:25px;height:25px}
 .tabbar button.tb-plus svg.tp-kr{width:24px;height:24px;opacity:0;transform:rotate(-90deg) scale(.5)}
 body.pl-open .tabbar button.tb-plus svg.tp-hj{opacity:0;transform:rotate(90deg) scale(.4)}
 body.pl-open .tabbar button.tb-plus svg.tp-kr{opacity:1;transform:none}
+.tabbar button.tb-plus.bk-due::after{top:-12px}
+body.pl-open .tabbar button.on:not(.tb-plus){color:var(--muted)}
+body.pl-open .tabbar button.on:not(.tb-plus) svg{background:none}
 @media (prefers-reduced-motion: reduce){.tabbar button.tb-plus svg,.tabbar button.tb-plus span{transition:none}}
