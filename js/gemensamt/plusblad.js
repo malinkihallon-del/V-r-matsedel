@@ -79,7 +79,7 @@ function plusOpen(){
         L.p=rfFetchPage(L.url).then(r=>{if(r.p&&(r.p.ing.length||r.p.steps)){L.res=r.p;L.st='ok';}else L.st='fail';const t=delTitle((r.p&&r.p.title)||r.title,L.url);if(t)L.t=t;}).catch(()=>{L.st='fail';}).then(()=>{if(lk===L&&bg.isConnected)draw();});}
       const k=soonLinkKey(lk.url),dr=(home.rec||[]).find(r=>r.link&&soonLinkKey(r.link)===k);
       h=`<div class="pl-lk"><div class="pl-lkh">${dr?'Finns redan i Kokboken':lk.st==='load'?'Läser in receptet …':lk.st==='ok'?'Receptet hittades':'Länk'} · ${esc(lk.host)}</div><div class="pl-lkt">${esc(dr?dr.t:lk.t||lk.host)}</div>
-        ${dr?`<button type="button" class="pl-lkr" data-plopen>Öppna receptet</button>`:`<button type="button" class="pl-lkr" data-plrec>Spara som recept</button><div class="pl-lkb"><button type="button" data-plprova>Lägg i Att prova</button><button type="button" class="pl-lktx" data-pltxt>${cur==='onska'?'Önska med länken':'Som text i '+esc(cur==='mat'?'Att köpa':x.t)}</button></div>`}</div>`;}
+        ${dr?`<button type="button" class="pl-lkr" data-plopen>Öppna receptet</button>${cur==='onska'?'<div class="pl-lkb"><button type="button" data-plwish>Önska den</button></div>':''}`:`<button type="button" class="pl-lkr" ${cur==='onska'?'data-plwish>Önska den':'data-plprova>Lägg i Prova'}</button><div class="pl-lkb"><button type="button" ${cur==='onska'?'data-plprova>Lägg i Prova':'data-plwish>Önska den'}</button><button type="button" data-plrec>Spara i Kokboken</button>${cur!=='onska'?`<button type="button" class="pl-lktx" data-pltxt>Som text i ${esc(cur==='mat'?'Att köpa':x.t)}</button>`:''}</div>`}</div>`;}
     else if(cur==='mat'){const lo=S.dish.toLowerCase();sugs=lo.length>1?pool().filter(r=>String(r.t).toLowerCase().includes(lo)&&String(r.t).trim().toLowerCase()!==lo).sort((a,b)=>String(a.t).toLowerCase().indexOf(lo)-String(b.t).toLowerCase().indexOf(lo)).slice(0,3):[];
       if(sugs.length)h+=`<div class="pl-sug"><small>Ur Kokboken</small>${sugs.map((r,i)=>`<button type="button" data-plsug="${i}">${esc(r.t)}</button>`).join('')}</div>`;
       h+=`<div class="pl-days">${days.map((D,i)=>`<button type="button" data-plday="${i}" class="${i===S.di?'on':''}${D.mains.length?' has':''}" aria-pressed="${i===S.di}" aria-label="${esc(D.long+(D.mains.length?', '+D.mains.join(' / '):''))}"><small>${PL_DS[D.d]}</small><b>${D.n}</b><i></i></button>`).join('')}</div>`;
@@ -110,10 +110,16 @@ function plusOpen(){
     else if(b.dataset.plsw!==undefined){cur='mat';day=null;draw();ta.focus();}
     else if(b.dataset.pltxt!==undefined)add(true);
     else if(b.dataset.plopen!==undefined){const k=soonLinkKey(lk.url),dr=(home.rec||[]).find(r=>r.link&&soonLinkKey(r.link)===k);bg.remove();if(dr)go(slug(dr.k));}
-    else if(b.dataset.plprova!==undefined){if(!canWrite){toast('Du kan bara läsa här');return;}const L=lk,t=cap1(L.t||L.host).slice(0,100);if(!soonAdd(t,'',{link:L.url}))return;const id=home.soon[home.soon.length-1].id;saveHome('soon');bg.remove();
-      toastUndo(t+' lagd i Att prova',()=>{home.soon=home.soon.filter(x=>x.id!==id);saveHome('soon');keepScroll(render);});}
+    else if(b.dataset.plprova!==undefined||b.dataset.plwish!==undefined){if(!canWrite){toast('Du kan bara läsa här');return;}const L=lk,wish=b.dataset.plwish!==undefined;bg.remove();
+      // länken blir ett recept i Prova (eller i Kokboken om rätten redan ätits); Önska den önskar också receptet
+      const done=()=>{const snapS=JSON.stringify(home.soon);const o=provaAddLink(L.url,provaTitle(L.t,L.url));let w=false;
+        if(wish){w=onWishAdd(o.r.t,{link:L.url});if(w)saveHome('soon',true);}
+        keepScroll(render);
+        if(o.dup&&!w){toast(o.r.t+(provaUntried(o.r,rateOf(o.r.k))?' ligger redan i Prova':' finns redan i Kokboken'));return;}
+        toastUndo(o.r.t+(wish?' önskad':'')+(o.dup?'':o.r.untested?(wish?' och lagd i Prova':' lagd i Prova'):(wish?' och sparad i Kokboken':' sparad i Kokboken')),()=>{if(!o.dup){home.rec=home.rec.filter(z=>z!==o.r);saveHome('rec');try{rkVer++;}catch(e){}}if(w){home.soon=JSON.parse(snapS);saveHome('soon',true);}keepScroll(render);});};
+      if(L.st==='load'){toast('Läser in …');L.p.then(done);}else done();}
     else if(b.dataset.plrec!==undefined){if(!canWrite){toast('Du kan bara läsa här');return;}const L=lk;bg.remove();
-      const open=()=>{if(L.st==='ok')openRecipeAdd({pre:L.res,url:L.url,name:cap1(L.t||'')});else openRecipeAdd({srcLink:L.url});};
+      const open=()=>{if(L.st==='ok')openRecipeAdd({pre:L.res,url:L.url,name:cap1(L.t||''),kok:true});else openRecipeAdd({srcLink:L.url,kok:true});};
       if(L.st==='load'){toast('Läser in receptet …');L.p.then(open);}else open();}});
   // Matsedeln: rätten läggs in direkt på dagen, med Ångra
   const plan=async S=>{const D=days[S.di];if(!S.dish){toast('Skriv vad ni ska äta');ta.focus();return;}
@@ -128,6 +134,7 @@ function plusOpen(){
     if(!nz.length){ta.focus();return;}
     if(!canWrite){toast('Du kan bara läsa här');return;}
     const S=parse();if(cur==='mat'&&!asText){if(S.di==null){toast('Välj en dag');return;}plan(S);return;}
+    if(S.url&&!asText){const p=bg.querySelector('.pl-lkr');if(p){p.click();return;}} // en länk: ↑ och Enter gör det förvalda (Lägg i Prova eller Önska den)
     const dest=cur==='mat'?'kop':cur; // en länk "som text" när Matsedeln är vald hamnar i Att köpa
     if(dest!=='note'&&!S.url)nz=plSplit(ta.value);
     // Enter: saken sparas och rutan töms, så att man kan skriva nästa

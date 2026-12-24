@@ -14,7 +14,7 @@ function raDraftSet(id,t,lazy){if(!id)return;raDrafts();const L=home.draft.filte
 function raDraftFlush(){if(raDT){clearTimeout(raDT);raDT=0;saveHome('draft');}}
 addEventListener('pagehide',raDraftFlush);document.addEventListener('visibilitychange',()=>{if(document.hidden)raDraftFlush();});const RA_X='<button type="button" class="sh-x" data-close aria-label="Stäng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
 function openRecipeAdd(o){o=o||{};const bg=sheetModal('','Nytt recept');{const r0=bg.remove;bg.remove=function(){raDraftFlush();const x=r0.call(this);if(route.view==='recept'&&!editing)setTimeout(()=>{if(!document.querySelector('.sheetbg:not(.sheetbg-g),.ie-card,.rfinline'))keepScroll(()=>render0());},0);return x;};}/* Kokboken ritas om så att utkastkortet syns */const sh=bg.querySelector('.sheet');sh.classList.add('tall','ra-sheet');
-  let P=null,conn=true,unt=true;
+  let P=null,conn=true,unt=!o.kok;// Spara i Kokboken: receptet är inte märkt Inte provat
   const EN_RX=/\b(the|and|cups?|tbsp|tsp|large|chopped|minced|into|with|until|heat|add)\b/gi;
   const allTx=()=>P?[P.title,...P.ing,P.steps].join('\n'):'';
   const matchG=()=>{const k=o.forceKey||famOf(P.title||o.title||'').key;const g=mGroups().find(x=>x.key===k);return g?{k,t:g.t,n:g.n}:o.forceKey?{k,t:o.title,n:0}:null;};

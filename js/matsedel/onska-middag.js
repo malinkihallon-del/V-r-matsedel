@@ -64,6 +64,7 @@ const ON_STAR='<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"
 const ON_BOOK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>',ON_LNK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>';
 function onRecBtn(o){const x=(home.soon||[]).find(z=>z.id===o.id);const r=recOf(famOf(o.t).key);
   if(r&&(r.ing||r.steps))return `<button type="button" class="on-rc" data-onrec="${esc(o.t)}" aria-label="Visa receptet ${esc(o.t)}">${ON_BOOK}</button>`;
+  if(r&&r.untested&&recHas(r))return `<button type="button" class="on-rc" data-onrgo="${esc(r.k)}" aria-label="Öppna receptet ${esc(o.t)} i Prova">${ON_BOOK}</button>`;// ett recept i Prova (bara länk än): boken öppnar receptsidan
   const l=okLink((x&&x.link)||(r&&r.link)||'');if(l)return `<a class="on-rc" data-onlnk href="${esc(l)}" target="_blank" rel="noopener" aria-label="Öppna länken till ${esc(o.t)}">${ON_LNK}</a>`;return '';}
 // vem som önskat och när: "Elsa · igår" (egna önskningar: "Du")
 function onWho(x){return x.by?(fbMine(x.by)?'Du':fbNm(x.by)||''):'';}
@@ -210,7 +211,7 @@ function renderOnska(v){
   const pool=()=>{if(P)return P;const seen=new Set();return P=recPool().filter(x=>{if(!x.t||!recHas(x))return false;const id=String(x.t).trim().toLowerCase();return !seen.has(id)&&seen.add(id);});};
   const addX=()=>{const inp=v.querySelector('#onAdd'),X=v.querySelector('#onAddX');if(!inp||!X)return;const s=inp.value.trim();const um=s.match(/https?:\/\/\S+/i);const url=um?okLink(um[0].replace(/[)\].,!?»"']+$/,'')):'';let h='';
     if(url){if(!lk||lk.url!==url){const L=lk={url,host:url.replace(/^https?:\/\/(www\.)?/i,'').split(/[/?#]/)[0],t:plSlugTitle(url),st:'load'};
-        rfFetchPage(url).then(r=>{L.st='ok';const t=delTitle((r.p&&r.p.title)||r.title,url);if(t)L.t=t;}).catch(()=>{L.st='fail';}).then(()=>{if(lk===L&&v.isConnected)addX();});}
+        L.p=rfFetchPage(url).then(r=>{L.st='ok';const t=delTitle((r.p&&r.p.title)||r.title,url);if(t)L.t=t;}).catch(()=>{L.st='fail';}).then(()=>{if(lk===L&&v.isConnected)addX();});}
       h=`<div class="pl-lk"><div class="pl-lkh">${lk.st==='load'?'Läser in …':'Länk'} · ${esc(lk.host)}</div><div class="pl-lkt">${esc(lk.t||lk.host)}</div><button type="button" class="pl-lkr" data-onaddlink>Önska den här</button></div>`;}
     else if(s.length>1&&!s.includes(',')){const lo=s.toLowerCase();const sg=pool().filter(r=>String(r.t).toLowerCase().includes(lo)&&String(r.t).trim().toLowerCase()!==lo&&!wishOn(r.t)).sort((a,b)=>String(a.t).toLowerCase().indexOf(lo)-String(b.t).toLowerCase().indexOf(lo)).slice(0,4);
       if(sg.length)h=`<div class="pl-sug on-sug"><small>Ur Kokboken</small>${sg.map(r=>`<button type="button" data-onsug="${esc(String(r.t).trim())}">${esc(String(r.t).trim())}</button>`).join('')}</div>`;}
@@ -251,7 +252,9 @@ function renderOnska(v){
       return;}
     if(t.closest('#onAddGo')){addTyped();return;}
     if(b=t.closest('[data-onsug]')){addFrom([b.dataset.onsug]);return;}
-    if(t.closest('[data-onaddlink]')){if(lk)addFrom([cap1(lk.t||lk.host)],{link:lk.url});return;}
+    if(t.closest('[data-onaddlink]')){if(!lk||!canWrite)return;const L=lk;const go2=()=>{const snapR=JSON.stringify(home.rec),snap=JSON.stringify(home.soon);const o=provaAddLink(L.url,provaTitle(L.t,L.url));if(onWishAdd(o.r.t,{link:L.url})){saveHome('soon',true);draw();const inp=v.querySelector('#onAdd');if(inp){inp.value='';addX();}
+        toastUndo(o.r.t+' önskad'+(o.dup?'':o.r.untested?' och lagd i Prova':''),()=>{home.soon=JSON.parse(snap);if(!o.dup){home.rec=JSON.parse(snapR);saveHome('rec');try{rkVer++;}catch(e){}}saveHome('soon',true);if(v.querySelector('#onWish'))draw();});}};
+      if(L.st==='load'&&L.p){toast('Läser in …');L.p.then(go2);}else go2();return;}
     if(t.closest('[data-onrevdone]')){onRev=false;onRevOrder.length=0;draw();return;}
     if(b=t.closest('[data-onrate]')){if(canWrite){onGroupRate(b.dataset.k,b.dataset.t,b.dataset.onrate);draw();}return;}
     if(b=t.closest('[data-ontab]')){onRev=false;onRevOrder.length=0;onTab=b.dataset.ontab;onMore=6;onPMReset();draw();return;}
@@ -260,6 +263,7 @@ function renderOnska(v){
     if(t.closest('[data-onavb]')){onPMReset();draw();return;}
     if(b=t.closest('[data-ondel]')){removeWish(b.dataset.ondel);return;}
     if(t.closest('[data-onlnk]'))return;
+    if(b=t.closest('[data-onrgo]')){go(slug(b.dataset.onrgo));return;}
     if(b=t.closest('[data-onrec]')){holPlRecPop(null,b.dataset.onrec);return;}
     if(b=t.closest('[data-ontap]')){if(!canWrite)return;const x=home.soon.find(z=>z.id===b.dataset.ontap);if(!x)return;
       if(onOp&&onOp.id===x.id){onOp=null;draw();return;}

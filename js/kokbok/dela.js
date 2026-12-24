@@ -35,22 +35,24 @@ function openDela(d){
   const draw=()=>{
     const dr=dupRec(),ds=!dr&&dupSoon();let body='';
     if(dr)body=`<div class="dl-dup"><b>Finns redan i Kokboken</b>${esc(dr.t)}</div>${ch('dlOpenR','book','Öppna receptet','',1)}`;
-    else if(ds)body=`<div class="dl-dup"><b>Finns redan i ${esc(soonWhere(ds))}</b>${esc(ds.t)}</div>${ch('dlOpenS','flag','Öppna '+esc(soonWhere(ds)),'',1)}${ch('dlRec','book','Spara som recept ändå',state==='ok'?'':'Klistra in receptets text')}`;
-    else if(state==='load')body=`<div class="dl-stat"><span class="dl-spin"></span>Läser in receptet …</div>${ch('dlProva','flag','Lägg i Att prova','Bara namnet och länken')}`;
+    else if(ds)body=`<div class="dl-dup"><b>Finns redan i ${esc(soonWhere(ds))}</b>${esc(ds.t)}</div>${ch('dlOpenS','flag','Öppna '+esc(soonWhere(ds)),'',1)}${ch('dlRec','book','Spara i Kokboken ändå',state==='ok'?'':'Klistra in receptets text')}`;
+    else if(state==='load')body=`<div class="dl-stat"><span class="dl-spin"></span>Läser in receptet …</div>${ch('dlProva','flag','Lägg i Prova','Receptet hämtas när ni vill')}`;
     else if(state==='ok')body=`<div class="dl-stat"><span class="dl-ok">✓</span>Receptet hittades: ${res.ing.length} ingredienser, ${res.steps.split('\n').filter(Boolean).length} steg</div>
-      ${ch('dlRec','book','Spara som recept','Öppnas ifyllt så att du kan kolla det',1)}${ch('dlProva','flag','Lägg i Att prova','Bara namnet och länken, receptet sparas sen')}
+      ${ch('dlProva','flag','Lägg i Prova','Ett recept att prova, inte i Kokboken än',1)}${ch('dlRec','book','Spara i Kokboken','Öppnas ifyllt så att du kan kolla det')}
       <button type="button" class="dl-wish" id="dlWish"${wished?' disabled':''}>${wished?'✓ Lagd på önskelistan':'eller önska den till middag ›'}</button>`;
     else body=`<div class="dl-stat"><span class="dl-warn">!</span>${d.url?'Sidan gick inte att läsa in automatiskt':'Det som delades hade ingen länk'}</div>
-      ${ch('dlProva','flag','Lägg i Att prova',d.url?'Namnet och länken sparas, receptet kan läggas in sen':'Namnet sparas',1)}${ch('dlRec','paste','Klistra in receptets text','Kopiera texten på sidan, så delar appen upp den')}`;
+      ${ch('dlProva','flag','Lägg i Prova',d.url?'Namnet och länken sparas, receptet kan hämtas sen':'Namnet sparas',1)}${ch('dlRec','paste','Klistra in receptets text','Kopiera texten på sidan, så delar appen upp den')}`;
     sh.innerHTML=X+`<div class="dl-kick">Delat till appen</div><input class="dl-name" id="dlName" value="${esc(name)}" placeholder="Vad heter rätten?" aria-label="Namn på rätten" autocomplete="off" data-notop>
       ${host?`<div class="dl-src">${IC.link}<span>${esc(host)}</span></div>`:''}${body}`;
     const ni=sh.querySelector('#dlName');ni.oninput=()=>{name=ni.value;};ni.onchange=()=>{name=ni.value.trim();draw();};
     const on=(id,fn)=>{const b=sh.querySelector('#'+id);if(b)b.onclick=fn;};
     const nm=()=>{const t=cap1(String(name||'').trim()).slice(0,100);if(!t){toast('Skriv vad rätten heter');ni.focus();}return t;};
-    on('dlProva',()=>{const t=nm();if(!t)return;if(!soonAdd(t,'',{link:d.url}))return;const id=home.soon[home.soon.length-1].id;saveHome('soon');bg.remove();go('prova');
-      toastUndo(t+' lagd i Att prova',()=>{home.soon=home.soon.filter(x=>x.id!==id);saveHome('soon');keepScroll(render);});});
-    on('dlWish',()=>{const t=nm();if(!t)return;if(soonAdd(t,'',{w:1,link:d.url})){mine.add(home.soon[home.soon.length-1].id);saveHome('soon');wished=true;draw();}});
-    on('dlRec',()=>{const t=nm();if(!t)return;bg.remove();if(state==='ok')openRecipeAdd({pre:res,url:d.url,name:t});else openRecipeAdd({srcLink:d.url});});
+    on('dlProva',()=>{const t=nm();if(!t)return;
+      if(d.url){const o=provaAddLink(d.url,t);bg.remove();go(o.r.untested?'prova':slug(o.r.k));if(o.dup){toast(o.r.t+' finns redan');return;}toastUndo(o.r.t+(o.r.untested?' lagd i Prova':' sparad i Kokboken'),()=>{home.rec=home.rec.filter(z=>z!==o.r);saveHome('rec');try{rkVer++;}catch(e){}keepScroll(render);});return;}
+      if(!soonAdd(t,'',{kind:'ny'}))return;const id=home.soon[home.soon.length-1].id;saveHome('soon');bg.remove();go('prova');
+      toastUndo(t+' lagd i Prova',()=>{home.soon=home.soon.filter(x=>x.id!==id);saveHome('soon');keepScroll(render);});});
+    on('dlWish',()=>{let t=nm();if(!t)return;if(d.url)t=provaAddLink(d.url,t).r.t;if(soonAdd(t,'',{w:1,link:d.url})){mine.add(home.soon[home.soon.length-1].id);saveHome('soon');wished=true;draw();}});
+    on('dlRec',()=>{const t=nm();if(!t)return;bg.remove();if(state==='ok')openRecipeAdd({pre:res,url:d.url,name:t,kok:true});else openRecipeAdd({srcLink:d.url,kok:true});});
     on('dlOpenR',()=>{bg.remove();go(slug(dr.k));});
     on('dlOpenS',()=>{bg.remove();go(soonIsWish(ds)?'onskelista':'prova');});};
   draw();

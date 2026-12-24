@@ -20,9 +20,11 @@ function provaAddLink(url,t,extra){extra=extra||{};const lk=soonLinkKey(url);
   if(extra.img&&extra.img.length)r.img=[...extra.img];
   if(extra.kok===true||provaLastIso(t))delete r.untested;else r.untested=true;
   if(!ex)home.rec.push(r);saveHome('rec');try{rkVer++;}catch(e){}return {r};}
+// namnet från sidan, eller från adressen om sidan inte gav något vettigt
+function provaTitle(t,url){t=String(t||'').trim();return cap1(t&&!PROVA_BAD.test(t)&&!/^https?:/i.test(t)?t:plSlugTitle(url)||'Nytt recept').slice(0,100);}
 // hämtar rättens namn från sidan innan receptet sparas (faller tillbaka på adressen)
 async function provaLinkTitle(url){try{const p=await rfFetchPage(url);const t=delTitle((p.p&&p.p.title)||p.title,url);return t&&!PROVA_BAD.test(t)?t:plSlugTitle(url);}catch(e){return plSlugTitle(url);}}
-const PROVA_BAD=/kunde inte hittas|hittades inte|not found|\b404\b|page not|error|access denied|forbidden|just a moment|attention required/i;// felsidor ger inget namn
+const PROVA_BAD=/^[^a-zåäöéèü0-9]|matinspiration|startsida|kunde inte hittas|hittades inte|not found|\b404\b|page not|error|access denied|forbidden|just a moment|attention required/i;// felsidor ger inget namn
 // Att prova med länk och allt under På gång blir recept, en gång
 function provaMigrate(){if(!canWrite||!home||!home.soon)return;let ch=false;
   for(const x of [...home.soon]){if(soonIsWish(x)||!(x.pg||x.link))continue;const k=famOf(x.t).key;const r0=provaRec(x)||recOf(k);
