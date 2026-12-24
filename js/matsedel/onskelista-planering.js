@@ -16,7 +16,7 @@ function wishToRec(name,link,note){link=(link||'').trim();note=(note||'').trim()
 function wishSeenTs(){try{return localStorage.getItem('matsedel-wish-seen')||'';}catch(e){return '';}}
 
 
-document.addEventListener('click',e=>{if(e.target.closest('[data-wishpop]')){e.preventDefault();go('prova');}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-wishpop]')){e.preventDefault();go('onska');}});// 💭 Önska (söndagens omdömen) och Önskelistan (Idéer)
 function provaRec(x){if(x.rk==='-')return null;if(x.rk){const r=recOf(x.rk);if(r)return r;}
   const r0=recOf(famOf(x.t).key);if(r0)return r0;
   const tk=s=>String(s||'').toLowerCase().replace(/[^a-zåäöéè0-9 ]+/g,' ').split(/\s+/).filter(Boolean),a=tk(x.t);if(a.length<2&&!a.length)return null;
