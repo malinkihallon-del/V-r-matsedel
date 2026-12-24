@@ -56,7 +56,7 @@ function renderProva(v){provaMigrate();
     v.innerHTML=`${canWrite?`<div class="sm-row pv-add"><label for="pvIn" class="sr">Lägg till något att prova</label><input id="pvIn" placeholder="Klistra in en länk eller skriv en rätt" autocomplete="off" enterkeyhint="done" maxlength="400"><button type="button" class="sm-send" id="pvGo" aria-label="Lägg till">↑</button></div>`:''}
     ${pills}${R.length?`<div class="rk-grid pv-grid">${R.map(card).join('')}</div>`:''}
     ${N.length?`<div class="pv-h"><b>Utan länk</b><span>blir recept när de får en länk</span></div><div class="pv-list">${N.map(idea).join('')}</div>`:''}
-    ${!R.length&&!N.length?'<p class="hint pv-em">Klistra in en länk till ett recept ni vill prova, eller skriv namnet på en rätt.</p>':`<p class="pv-tip">Ett recept flyttar in i Kokboken när ni ätit det och gett det Bra eller Jättegott.</p>`}`;
+    ${!R.length&&!N.length?'<p class="hint pv-em">Klistra in en länk till ett recept ni vill prova, eller skriv namnet på en rätt.</p>':`<p class="pv-tip">Flytta ett recept till Kokboken från receptsidan när ni har provat det.</p>`}`;
     bindSoon(v,draw);{const ch=v.querySelector('.pv-ch');if(ch)ch.scrollLeft=chX;}window.scrollTo(0,y0);};
   let busy=false;
   const add=async()=>{const inp=v.querySelector('#pvIn');if(!inp||busy)return;const s=inp.value.trim();if(!s){inp.focus();return;}
@@ -81,11 +81,11 @@ function renderProva(v){provaMigrate();
       const c=bg.querySelector('[data-close]');if(c)c.onclick=()=>bg.remove();return;}};
   v.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='pvIn'){e.preventDefault();add();}};
   draw();}
-// betyget på ett recept i Prova: Bra eller Jättegott flyttar det till Kokboken, Inte igen frågar om receptet ska bort.
+// betyget på ett recept i Prova: ingenting flyttas av sig självt. Bra eller Jättegott frågar om det ska flyttas till Kokboken (provaAskMove), Inte igen om det ska bort.
 // Bara receptet som fick betyget (samma namn, eller receptsidan man står på) räknas, inte andra recept i samma rätt
 function provaRated(k,r,t){if(!canWrite||!r)return;const lc=s=>String(s||'').trim().toLowerCase(),pg=(location.hash||'').slice(1);
   const L=(typeof recsOf==='function'?recsOf(k):[recOf(k)]).filter(x=>x&&x.untested&&(lc(x.t)===lc(t)||pg==='ratt-'+slug(x.k)));if(!L.length)return;
-  if(r!=='no'){L.forEach(x=>{delete x.untested;x.tried=1;});saveHome('rec');try{rkVer++;}catch(e){}return;}
+  if(r!=='no'){provaAskMove(L[0]);return;}
   const R=L[0];const bg=sheetModal(`<h2>Ta bort ${esc(R.t)}?</h2><p class="hint">Ni ville inte laga den igen. Receptet ligger kvar i Prova om ni behåller det.</p><div class="tagbtns"><button class="btn" data-close>Behåll</button><button class="btn primary" id="pvDelOk">Ta bort receptet</button></div>`);
   bg.querySelector('#pvDelOk').onclick=()=>{bg.remove();const onIt=(location.hash||'').slice(1)==='ratt-'+slug(R.k);for(const x of L)Recipes.remove(x);toast(R.t+' är borttaget');if(onIt)go('prova');else keepScroll(render);};}
 // Hämta receptet: ett recept som bara är en länk får ingredienser och steg från sidan
@@ -97,3 +97,12 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   r.ing=p.ing.map(rfClean).filter(Boolean).join('\n');r.steps=(p.steps||'').split('\n').map(x=>rfStripNum(rfClean(x))).filter(Boolean).join('\n');
   if(p.port&&!r.port)r.port=String(p.port);if(p.min&&!r.time)r.time=p.min+' min';saveHome('rec');try{rkVer++;}catch(err){}keepScroll(render);
   toastUndo('Receptet är hämtat',()=>{Object.assign(r,old);for(const x in old)if(old[x]===undefined)delete r[x];saveHome('rec');keepScroll(render);});});
+// Flytta till Kokboken: det enda som tar ett recept ur Prova (knappen överst på receptkortet och frågan efter Bra eller Jättegott)
+function provaMove(r){if(!canWrite||!r||!r.untested)return;delete r.untested;r.tried=1;saveHome('rec');try{rkVer++;}catch(e){}keepScroll(render);
+  toastUndo(r.t+' finns nu i Kokboken',()=>{r.untested=true;delete r.tried;saveHome('rec');try{rkVer++;}catch(e){}keepScroll(render);});}
+function provaAskMove(r){if(!r)return;const d=document.createElement('div');d.className='toast act';d.innerHTML='<span></span><button type="button">Flytta</button>';
+  d.firstChild.textContent='Flytta '+r.t+' till Kokboken?';document.querySelectorAll('.toast').forEach(x=>x.remove());document.body.appendChild(d);
+  const t=setTimeout(()=>d.remove(),7000);d.querySelector('button').onclick=()=>{clearTimeout(t);d.remove();provaMove(r);};}
+function provaStripHTML(r){if(!r||!r.untested)return '';return `<div class="pv-strip"><span>${esc(r.t)} ligger i Prova</span>${canWrite?`<button type="button" data-pvmove="${esc(r.k)}" data-pvmt="${esc(r.t)}">Flytta till Kokboken</button>`:''}</div>`;}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pvmove]');if(!b)return;e.preventDefault();
+  provaMove(home.rec.find(x=>x.k===b.dataset.pvmove&&x.t===b.dataset.pvmt&&x.untested));});

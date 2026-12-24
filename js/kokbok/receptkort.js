@@ -97,20 +97,25 @@ document.addEventListener('click',e=>{const na=e.target.closest&&e.target.closes
 function imgGal(ids){if(!ids||!ids.length)return '';if(ids.length===1)return `<div class="rc-imgs">${imgTag(ids[0],'rc-hero')}</div>`;
   return `<div class="rc-imgs rc-galw"><div class="rc-gal">${ids.map(id=>imgTag(id,'rc-hero')).join('')}</div><span class="rc-cnt">1 / ${ids.length}</span></div>`;}
 document.addEventListener('scroll',e=>{const g=e.target;if(!g||!g.classList||!g.classList.contains('rc-gal'))return;const n=g.children.length;const i=Math.min(n-1,Math.max(0,Math.round(g.scrollLeft/Math.max(1,g.clientWidth+8))));const c=g.parentNode.querySelector('.rc-cnt');if(c)c.textContent=(i+1)+' / '+n;},true);
-function imgTag(id,cls){const src=imgCache.get(id);if(!src)loadImg(id);return `<img class="${cls||''}" data-img="${esc(id)}" alt=""${src?` src="${src}"`:''}>`;}
+// Utsnittet som valts med Justera (r.ipos) visas med object-view-box: bilden själv ändras aldrig
+let ipMap=null,ipCk='';
+function imgPos(id){const ck=home.rec.length+'|'+rkVer;if(!ipMap||ipCk!==ck){ipMap=new Map();ipCk=ck;for(const r of home.rec||[])if(r.ipos)for(const [k,p] of Object.entries(r.ipos))ipMap.set(k,p);}return ipMap.get(id)||null;}
+const ipStyle=p=>p?` style="object-view-box:inset(${p[0]}% ${p[1]}% ${p[2]}% ${p[3]}%)"`:'';
+function imgTag(id,cls,pos){const src=imgCache.get(id);if(!src)loadImg(id);return `<img class="${cls||''}" data-img="${esc(id)}" alt=""${src?` src="${src}"`:''}${ipStyle(pos===undefined?imgPos(id):pos)}>`;}
 function loadImg(id){if(imgCache.has(id)||imgWait.has(id)||!db)return;imgWait.set(id,1);
   db.doc('bilder/'+id).get().then(sn=>{const d=sn&&typeof sn.data==='function'?sn.data():sn;if(d&&typeof d.data==='string'&&d.data.startsWith('data:image/')){imgCache.set(id,d.data);document.querySelectorAll(`img[data-img="${CSS.escape(id)}"]`).forEach(i=>i.src=d.data);}}).catch(()=>{}).finally(()=>imgWait.delete(id));}
 function resizeImg(file,max,q){return new Promise((res,rej)=>{const url=URL.createObjectURL(file);const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',q));};im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('bild'));};im.src=url;});}
 // Alla uppladdade foton komprimeras hårt (de synkas mellan telefonerna): längsta sidan högst 1000 px, mindre om filen ändå blir stor
 async function storeImg(file,k){let d=await resizeImg(file,1000,0.72);if(d.length>250000)d=await resizeImg(file,900,0.62);if(d.length>350000)d=await resizeImg(file,760,0.55);if(d.length>700000)throw new Error('för stor');const id=uid();await db.doc('bilder/'+id).set({data:d,k,at:new Date().toISOString()});imgCache.set(id,d);return id;}
-function openCrop(id,done){const src=imgCache.get(id);if(!src){loadImg(id);toast('Bilden laddas, försök igen strax');return;}
-  const bg=sheet(`<h2>Justera bilden</h2><div class="cr-fr" id="crFr"><img id="crIm" alt="" draggable="false"></div><div class="cr-zr"><span aria-hidden="true">−</span><input type="range" id="crZ" min="100" max="400" value="100" step="1" aria-label="Zoom"><span aria-hidden="true">+</span></div><p class="hint" style="margin:6px 0 0">Ramen visar hur bilden syns i receptet. Dra för att flytta, nyp eller använd reglaget för att zooma.</p><div class="tagbtns"><button class="btn" id="crReset" type="button">Återställ</button><button class="btn" data-close>Avbryt</button><button class="btn primary" id="crOk">Klar</button></div>`,'Justera bilden');
+// Justera bilden: dra och zooma i en ram med Kokbokens form. Ger utsnittet [topp,höger,botten,vänster] i procent (null = hela bilden)
+function openCrop(id,pos,done){const src=imgCache.get(id);if(!src){loadImg(id);toast('Bilden laddas, försök igen strax');return;}
+  const bg=sheet(`<h2>Justera bilden</h2><div class="cr-fr" id="crFr"><img id="crIm" alt="" draggable="false"></div><div class="cr-zr"><span aria-hidden="true">−</span><input type="range" id="crZ" min="100" max="400" value="100" step="1" aria-label="Zoom"><span aria-hidden="true">+</span></div><p class="hint" style="margin:6px 0 0">Dra för att flytta och nyp eller dra i reglaget för att zooma. Så här syns bilden i Kokboken och överst i receptet. Bilden själv ändras inte, så du kan alltid justera om.</p><div class="tagbtns"><button class="btn" id="crReset" type="button">Hela bilden</button><button class="btn" data-close>Avbryt</button><button class="btn primary" id="crOk">Klar</button></div>`,'Justera bilden');
   const fr=bg.querySelector('#crFr'),im=bg.querySelector('#crIm'),zs=bg.querySelector('#crZ');let nw=0,nh=0,z=1,cx=.5,cy=.5;
-  /* ramen får samma form som bilden överst på receptsidan (240 px hög, se .rp-hero) */
-  const hero=document.querySelector('.rp-hero');fr.style.aspectRatio=((hero&&hero.clientWidth)||Math.min(innerWidth,560))+' / 240';
+  fr.style.aspectRatio='10 / 7';/* samma form som korten i Kokboken (.rk-gc .rk-th) */
   const FW=()=>fr.clientWidth||1,FH=()=>fr.clientHeight||1,base=()=>Math.max(FW()/nw,FH()/nh);
   const paint=()=>{if(!nw)return;const s0=base();z=Math.min(4,Math.max(1,z));const s=s0*z;const vw=FW()/s/nw,vh=FH()/s/nh;cx=Math.min(1-vw/2,Math.max(vw/2,cx));cy=Math.min(1-vh/2,Math.max(vh/2,cy));im.style.width=nw*s+'px';im.style.height=nh*s+'px';im.style.left=(FW()/2-cx*nw*s)+'px';im.style.top=(FH()/2-cy*nh*s)+'px';zs.value=Math.round(z*100);};
-  im.onload=()=>{nw=im.naturalWidth;nh=im.naturalHeight;paint();};im.src=src;
+  im.onload=()=>{nw=im.naturalWidth;nh=im.naturalHeight;
+    if(pos){const w=1-(pos[1]+pos[3])/100,h=1-(pos[0]+pos[2])/100;cx=pos[3]/100+w/2;cy=pos[0]/100+h/2;z=Math.max(FW()/(w*nw),FH()/(h*nh))/base();}paint();};im.src=src;
   zs.oninput=()=>{z=zs.value/100;paint();};bg.querySelector('#crReset').onclick=()=>{z=1;cx=.5;cy=.5;paint();};
   const P=new Map();let ld=0;
   fr.addEventListener('pointerdown',e=>{fr.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);ld=0;});
@@ -119,8 +124,9 @@ function openCrop(id,done){const src=imgCache.get(id);if(!src){loadImg(id);toast
     else if(P.size===2){P.set(e.pointerId,n);const q=[...P.values()];const dd=Math.hypot(q[0][0]-q[1][0],q[0][1]-q[1][1]);if(ld)z*=dd/ld;ld=dd;paint();}});
   const up=e=>{P.delete(e.pointerId);ld=0;};fr.addEventListener('pointerup',up);fr.addEventListener('pointercancel',up);
   fr.addEventListener('wheel',e=>{e.preventDefault();z*=e.deltaY<0?1.08:1/1.08;paint();},{passive:false});
-  bg.querySelector('#crOk').onclick=async()=>{if(!nw)return;const ok=bg.querySelector('#crOk');ok.disabled=true;try{const s=base()*z;const sw=FW()/s,sh=FH()/s;const sx=cx*nw-sw/2,sy=cy*nh-sh/2;const W=Math.max(200,Math.min(1000,Math.round(sw))),H=Math.round(W*FH()/FW());const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,sx,sy,sw,sh,0,0,W,H);let d=c.toDataURL('image/jpeg',.8);if(d.length>700000)d=c.toDataURL('image/jpeg',.62);
-      const nid=uid();await db.doc('bilder/'+nid).set({data:d,k:(typeof famOf==='function'?famOf(document.querySelector('#rfT')&&document.querySelector('#rfT').value||'recept').key:'recept'),at:new Date().toISOString()});imgCache.set(nid,d);bg.remove();done(nid);}catch(er){ok.disabled=false;toast('Bilden kunde inte sparas. Försök igen.');}};}
+  bg.querySelector('#crOk').onclick=()=>{if(!nw)return;const s=base()*z,vw=Math.min(1,FW()/s/nw),vh=Math.min(1,FH()/s/nh);
+    const r=n=>Math.round(Math.max(0,n)*1000)/10;const p=[r(cy-vh/2),r(1-cx-vw/2),r(1-cy-vh/2),r(cx-vw/2)];
+    bg.remove();done(z<1.01&&Math.abs(cx-.5)<.01&&Math.abs(cy-.5)<.01?null:p);};}
 function recHas(r){return r&&(r.link||r.book||r.note||r.ing||r.steps||(r.img||[]).length);}
 const compNorm=t=>String(t||'').toLowerCase().replace(/[\u{1F000}-\u{1FAFF}☀-➿️]/gu,'').replace(/[^a-zåäöéè0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
 let compC=null,compCk='',compFC=new Map();
@@ -159,7 +165,7 @@ function recPaneHTML(g){const rs=recsOf(g.key);const cp=compOf(g);const tot=rs.l
   if(sel>=rs.length&&cp[sel-rs.length]){const c=cp[sel-rs.length];const cr=c.rec;
     return recBody(cr,false,undefined,{act:1,gk:g.key,chips})+`<div class="comp-foot"><button type="button" class="qelink" data-compgo="${slug(cr.k)}">Öppna ${esc(c.t)} ›</button>${canWrite?`<button type="button" class="qelink" data-compx="${esc(c.id)}">Ta bort koppling</button>`:''}</div>`;}
   const r0=rs[sel]||null;
-  return (r0&&(r0.ing||r0.steps)?'':chips)+recBody(r0,canWrite,undefined,{act:1,c:g.c||'',chips,gk:g.key,variants:canWrite,multi:rs.length>1});}
+  return provaStripHTML(r0)+(r0&&(r0.ing||r0.steps)?'':chips)+recBody(r0,canWrite,undefined,{act:1,c:g.c||'',chips,gk:g.key,variants:canWrite,multi:rs.length>1});}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-recdone]');if(!b||!canWrite)return;const nm=b.dataset.recdone;const nd=today;const iw=isoWeek(nd);const d=(nd.getDay()+6)%7;const W=getWeek(iw.y,iw.w)||{m:[],n:{}};const key=famOf(nm).key;
   if(W.m.some(x=>x[0]===d&&x[1]!=='p'&&famOf(x[2]).key===key)){toast('Det är redan loggat idag');return;}
   const m=W.m.map(a=>[...a]);m.push([d,'e',nm,'','','',[],[],[]]);sortM(m);
