@@ -3290,3 +3290,44 @@ body.lkin #lkIc .ikon{width:24px;height:24px}
 .pv-strip{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:16px;padding:10px 10px 10px 14px;margin:0 0 10px;font-size:14px;color:var(--ink)}
 .pv-strip span{flex:1;font-weight:700}
 .pv-strip button{flex:none;border:0;border-radius:999px;padding:8px 14px;background:var(--head);color:var(--head-ink);font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+
+/* ===== Redigera recept på receptsidan: bilder överst, + Bild och Justera, rutan för versaler, Varianter och Passar med ===== */
+.rpe-hb .rpe-addb{width:auto;height:auto;border:0;border-radius:18px;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;background:rgba(255,255,255,.9);color:#2a2320;box-shadow:0 2px 10px rgba(0,0,0,.16);display:inline-flex;flex-direction:row;gap:0}
+.rpe-hb .rpe-addb span{font-size:13px}
+.rpe-imgs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 14px;padding-top:2px}
+.rpe-im{position:relative;flex:none;width:92px;display:flex;flex-direction:column;gap:4px;align-items:center}
+.rpe-im img{width:92px;height:64px;object-fit:cover;border-radius:12px;display:block;background:var(--soft)}
+.rpe-im.cov img{box-shadow:0 0 0 2px var(--head)}
+.rpe-imc{border:0;background:none;padding:0;font:inherit;font-size:12px;font-weight:700;color:var(--muted)}
+button.rpe-imc{color:var(--head);text-decoration:underline;text-underline-offset:2px}
+.rpe-im.cov .rpe-imc{color:var(--head)}
+.rpe-imx{position:absolute;top:-4px;right:-4px;width:24px;height:24px;border-radius:50%;border:0;background:var(--card);color:var(--ink);font-size:16px;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.rf-fix{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:14px;padding:8px 10px 8px 14px;margin:8px 0 4px;font-size:14px}
+.rf-fix span{flex:1}
+.rf-fix button{border:0;background:var(--head);color:var(--head-ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;font-weight:800}
+.rf-fix:empty,#rfFix:empty{display:none}
+.rfin .rf-d{padding:12px 14px}
+.rfin .rf-d>summary{list-style:none;display:flex;align-items:baseline;gap:8px;font-size:15.5px}
+.rfin .rf-d>summary::-webkit-details-marker{display:none}
+.rfin .rf-d>summary::after{content:'+';margin-left:auto;color:var(--head);font-weight:800}
+.rfin .rf-d[open]>summary::after{content:'Klar';font-size:13.5px}
+.rfin .rf-d>summary .rf-s2{display:inline;margin:0;flex:1;min-width:0;text-align:right}
+.rpe-sec{margin-top:22px}
+.rpe-sec h3{font:600 19px 'Fraunces',Georgia,serif;margin:0 0 2px}
+.rpe-sec .hint{margin:0 0 10px;font-size:13.5px}
+.rpe-vl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rpe-addv{border:1.5px dashed var(--line);background:none;border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;font-weight:800;color:var(--head)}
+.rpe-vin{display:flex;gap:6px;margin:10px 0 6px}
+.rpe-vin input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;font:inherit;font-size:16px}
+.rpe-vin button{border:0;background:var(--head);color:var(--head-ink);border-radius:999px;padding:0 16px;font:inherit;font-weight:800}
+.rpe-pm{border-top:1px solid var(--line)}
+.rpe-pr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.rpe-pr b{flex:1;min-width:0;font-weight:700}
+.rpe-pr.sg b{color:var(--muted)}
+.rpe-pr small{font-size:12px;font-weight:700}
+.rpe-ci{width:36px;height:36px;flex:none;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:800;color:var(--head)}
+.rpe-x{border:0;background:none;color:var(--muted);font-size:20px;width:36px;height:36px;flex:none}
+.rpe-keep{border:0;background:var(--head);color:var(--head-ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:800}
+.rpe-cadd{margin-top:8px}
+.rc-edimgs[hidden],.rfk-w[hidden]{display:none!important}
+.rfin #rfLinkInfo{display:none}

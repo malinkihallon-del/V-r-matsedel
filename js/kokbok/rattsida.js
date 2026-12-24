@@ -118,7 +118,7 @@ function renderRecOnly(v,r){const key=r.k;const rsAll=recsOf(key);if(rsAll.lengt
   if(canWrite&&recsOf(key).some(recOwnText))h+=`<div class="rt-none"><span>Finns en annan variant som eget kort?</span><button type="button" id="rtMerge">Slå ihop med annat recept</button></div>`;
   const P2=`<div class="card"><div class="rt-h">Betyg</div><div class="rbox om-blk">${rateBtns(key,r.t)}${kidBtns(key,r.t)}</div></div>`;
   v.innerHTML=rpShell(key,h,P2,rpFactsHTML(r,'')+compStatsHTML('k:'+key,key));rpMount(v,key,r.t);
-  const doEdit=()=>openRecipeForm({src:r,kind:'rec',mount:v,after:()=>{const r2=home.rec.find(x=>x.k===key)||r;if(slug(r2.k)===route.slug)renderRatt(v);else go('recept');}});window.__abarEdit=doEdit;window.__abarDel=()=>rfDelSheet(r,()=>goReplace('recept'));
+  const doEdit=()=>openRecipeForm({src:r,kind:'rec',mount:v,g:{key,t:r.t,c:r.rv||'',all:[]},newVar:rpNewVar(v,key),after:()=>{const r2=home.rec.find(x=>x.k===key)||r;if(slug(r2.k)===route.slug)renderRatt(v);else go('recept');}});window.__abarEdit=doEdit;window.__abarDel=()=>rfDelSheet(r,()=>goReplace('recept'));
   abarDraw(v,{rs:rsAll,sel:rsAll.length>1?Math.min(rvSel[key]||0,rsAll.length-1):0,nv:canWrite&&rsAll.length>0,tr:r,name:r.t,c:r.rv||'',cook:!!(r.ing||r.steps),edit:canWrite,done:canWrite,del:canWrite&&home.rec.includes(r),variants:canWrite&&recOwnText(r),merge:canWrite&&recOwnText(r)});
   {const mg=v.querySelector('[data-rvmerge]');if(mg)mg.onclick=()=>recMergeSheet(key,r.t);}
   v.querySelectorAll('[data-rvi]').forEach(b=>b.onclick=()=>{rvSel[key]=+b.dataset.rvi;keepScroll(()=>renderRecOnly(v,r));});
@@ -193,7 +193,7 @@ function renderRatt(v){
   v.querySelectorAll('[data-vhide]').forEach(b=>b.onclick=()=>{const k=b.dataset.vhide;home.hid.push({t:k});saveHome('hid');toastUndo('Variant dold',()=>{home.hid=home.hid.filter(x=>x.t!==k);saveHome('hid');keepScroll(()=>renderRatt(v));});keepScroll(()=>renderRatt(v));});
   v.querySelectorAll('[data-vshow]').forEach(b=>b.onclick=()=>{const k=b.dataset.vshow;home.hid=home.hid.filter(x=>x.t!==k);saveHome('hid');keepScroll(()=>renderRatt(v));});
   v.querySelectorAll('.morefewer').forEach(b=>b.onclick=()=>{const d=b.closest('details');d.open=false;d.scrollIntoView({block:'center'});});
-  const editCur=()=>{const rs=recsOf(g.key);openRecipeForm({src:rs[rvSel[g.key]||0]||null,kind:'rec',title:g.t,mount:v,after:()=>renderRatt(v)});};
+  const editCur=()=>{const rs=recsOf(g.key);openRecipeForm({src:rs[rvSel[g.key]||0]||null,kind:'rec',title:g.t,mount:v,g,newVar:rpNewVar(v,g.key),after:()=>renderRatt(v)});};
   const drawBar=()=>{const rs=recsOf(g.key),cp=compOf(g),sg=canWrite?compSug(g):[];const sel=rvSel[g.key]||0;const own=sel<rs.length||!rs.length;const cur=sel<rs.length?rs[sel]:(cp[sel-rs.length]||{}).rec;window.__abarEdit=editCur;window.__abarDel=()=>rfDelSheet(rs[sel],()=>render0());
     abarDraw(v,{tr:sel<rs.length?rs[sel]:null,name:(rs.length>1&&sel<rs.length)?rvName(rs,sel):((rs[0]&&rs[0].t)||g.t),pw:cp.map(c=>({t:c.t,k:mealsOf(c.rec).includes('sos')||/sås|bea\b|dressing|dipp|majonn|remoulad|raita|tzatziki/i.test(c.t)?'sa':'tb'})),wn:sel<rs.length?cp.length+sg.length:0,rs,sel,nv:canWrite&&rs.length>0,ca:canWrite&&rs.length>0,c:g.c||'',cook:!!(cur&&(cur.ing||cur.steps)),edit:canWrite&&own,done:canWrite,variants:canWrite&&own,merge:canWrite&&recsOf(g.key).some(recOwnText),del:canWrite&&sel<rs.length&&own,multi:rs.length>1&&own,pin:rs.length>1&&sel<rs.length&&pinOf(g.key)===rs[sel].t});};
   const setSel=n=>{rvSel[g.key]=n;rtPane(g);bindRec();};
@@ -287,3 +287,5 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;cons
   if(t.closest('[data-rpprm]')){const f=rpPlannedAt(o.name);if(!f)return;
     (async()=>{try{const snap=onWk(f.y,f.w);const m0=snap.m.filter(x=>!(x[0]===f.row[0]&&x[1]===f.row[1]&&x[2]===f.row[2]));await writeWeek(f.y,f.w,m0,snap.n,snap.tag,snap.f);rpPlanOp=null;
       toastUndo(o.name+' borttagen ur matsedeln',async()=>{try{await writeWeek(f.y,f.w,snap.m,snap.n,snap.tag,snap.f);}catch(er){toast(errMsg(er),4000);}keepScroll(render);});keepScroll(render);}catch(er){toast(errMsg(er),4000);}})();}});
+// Lägg till en variant från redigeringen: receptet är redan sparat, och den nya varianten öppnas med samma egenskaper
+function rpNewVar(v,key){return (name,like)=>openRecipeForm({src:null,kind:'rec',title:name,forceKey:key,like,mount:v,after:()=>{const i=recsOf(key).findIndex(r=>r.t===name);if(i>=0)rvSel[key]=i;renderRatt(v);}});}
