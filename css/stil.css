@@ -3240,3 +3240,7 @@ button.on-more{display:block;margin:10px auto 0;border:0;background:none;font:in
 .pv-al{flex:none;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 11px;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink)}
 .pv-al svg{width:15px;height:15px}
 .pv-tip{font-size:12.5px;color:var(--muted);margin:12px 4px 0}
+
+/* ===== Prova: Hämta receptet på ett recept som bara är en länk ===== */
+.reccard .pv-fetch{display:block;margin:10px 0 2px;border-radius:999px;padding:9px 16px;background:var(--head);color:var(--head-ink);border:0;font-weight:700}
+.reccard .pv-fetch:disabled{opacity:.6}

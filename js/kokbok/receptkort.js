@@ -61,7 +61,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-kid],[data
   if(b.dataset.kid){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);const bx=b.querySelector('.rkbox');if(bx)bx.textContent=on?'✓':'';rateWrite(k,t,vk,{kid:on?'yum':''});toast(on?'😋 Sparat: barnen gillar':'Borttaget');}
   else{const r=on?b.dataset.rv:'';g.querySelectorAll('.rs').forEach(x=>{const o=on&&x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o);});rateWrite(k,t,vk,{r});if(!b.closest(".vcard,[data-rprompt]"))omSave(0,0,0,k,t,{r:OM_N[r]||0});
     toast(r==='fav'?`❤️ ${t} sparad i kokboken`:r==='ok'?`👍 ${t}: bra`:r==='no'?`👎 ${t} föreslås inte mer`:'Betyget borttaget');
-    const card=b.closest('[data-rprompt]');if(card&&r)rpOpen.add(card.dataset.rprompt);}
+    const card=b.closest('[data-rprompt]');if(card&&r)rpOpen.add(card.dataset.rprompt);provaRated(k,r);}
   if(b.closest('#view [data-vc]'))rerenderNow();},true);
 // ----- dagen-efter-fråga -----
 // frågan står kvar efter betyget (så att man hinner kryssa i barnen) tills man trycker Klar
@@ -176,6 +176,7 @@ function recBody(r,editable,label,o){const has=recHas(r);if(r&&(r.ing||r.steps))
   if(r.steps)h+=`<div class="rc-sec">Gör så här</div><ol class="rc-steps">${rfDeg(r.steps).split(/\n+/).map(l=>l.trim().replace(/^\d+[.)]\s*/,'')).filter(Boolean).map(l=>/^#/.test(l)?`<li class="rc-sh">${esc(l.replace(/^#+\s*/,''))}</li>`:`<li>${rfIt(esc(l))}</li>`).join('')}</ol>`;
   if(r.link||r.book)h+=`<div class="rc-sec">Källa</div>`;
   if(r.link)h+=`<a class="rc-link" href="${esc(r.link)}" target="_blank" rel="noopener">🔗 ${esc(r.link.replace(/^https?:\/\/(www\.)?/,'').slice(0,48))}${r.link.length>60?'…':''}</a>`;
+  if(r.link&&canWrite&&!r.ing&&!r.steps)h+=`<button type="button" class="btn small pv-fetch" data-pvfetch="${esc(r.k)}">Hämta receptet</button>`;// bara en länk än (t.ex. i Prova): ingredienser och steg hämtas när ni vill
   if(r.book)h+=`<div class="rc-book">📚 ${esc(r.book)}</div>`;
   if(r.note)h+=`<div class="rc-sec">Anteckningar</div><div class="rc-note">${esc(r.note).replace(/\n/g,'<br>')}</div>`;
   return h+`</div>`;}

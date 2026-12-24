@@ -65,3 +65,17 @@ function renderProva(v){provaMigrate();
       const c=bg.querySelector('[data-close]');if(c)c.onclick=()=>bg.remove();return;}};
   v.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='pvIn'){e.preventDefault();add();}};
   draw();}
+// betyget på ett recept i Prova: Bra eller Jättegott flyttar det till Kokboken, Inte igen frågar om receptet ska bort
+function provaRated(k,r){if(!canWrite||!r)return;const L=(typeof recsOf==='function'?recsOf(k):[recOf(k)]).filter(x=>x&&x.untested);if(!L.length)return;
+  if(r!=='no'){L.forEach(x=>delete x.untested);saveHome('rec');try{rkVer++;}catch(e){}return;}
+  const R=L[0];const bg=sheetModal(`<h2>Ta bort ${esc(R.t)}?</h2><p class="hint">Ni ville inte laga den igen. Receptet ligger kvar i Prova om ni behåller det.</p><div class="tagbtns"><button class="btn" data-close>Behåll</button><button class="btn primary" id="pvDelOk">Ta bort receptet</button></div>`);
+  bg.querySelector('#pvDelOk').onclick=()=>{bg.remove();const onIt=(location.hash||'').slice(1)==='ratt-'+slug(R.k);for(const x of L)Recipes.remove(x);toast(R.t+' är borttaget');if(onIt)go('prova');else keepScroll(render);};}
+// Hämta receptet: ett recept som bara är en länk får ingredienser och steg från sidan
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-pvfetch]');if(!b||!canWrite)return;e.preventDefault();
+  const r=home.rec.find(x=>x.k===b.dataset.pvfetch&&x.link);if(!r)return;b.disabled=true;b.textContent='Hämtar receptet …';
+  let p=null;try{p=await rfFetchRecipe(r.link);}catch(err){}
+  if(!p||!(p.ing&&p.ing.length||p.steps)){b.disabled=false;b.textContent='Hämta receptet';toast('Receptet gick inte att hämta. Öppna länken och klistra in texten under Redigera.',4500);return;}
+  const old={ing:r.ing,steps:r.steps,port:r.port,time:r.time};
+  r.ing=p.ing.map(rfClean).filter(Boolean).join('\n');r.steps=(p.steps||'').split('\n').map(x=>rfStripNum(rfClean(x))).filter(Boolean).join('\n');
+  if(p.port&&!r.port)r.port=String(p.port);if(p.min&&!r.time)r.time=p.min+' min';saveHome('rec');try{rkVer++;}catch(err){}keepScroll(render);
+  toastUndo('Receptet är hämtat',()=>{Object.assign(r,old);for(const x in old)if(old[x]===undefined)delete r[x];saveHome('rec');keepScroll(render);});});
