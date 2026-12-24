@@ -59,7 +59,7 @@ function renderProva(v){provaMigrate();
     const lab=k=>(RK_IC.find(z=>z[0]===k)||[])[2]||k;
     const pills=cats.length>1?`<div class="rk2-ch pv-ch"><button type="button" class="rk-pl${pvCat?'':' on'}" data-pvc="">Alla</button>${cats.map(k=>`<button type="button" class="rk-pl${k===pvCat?' on':''}" data-pvc="${k}">${esc(lab(k))}</button>`).join('')}</div><div class="rk2-bar pv-bar"><span>${R.length} recept${N.length?' · '+N.length+' utan länk':''}</span></div>`:'';
     const idea=x=>{const s=[x.by&&!fbMine(x.by)?fbNm(x.by)+' vill prova':'',x.note||''].filter(Boolean).join(' · ');return `<div class="pv-r">${dartHTML(x.t,x.c||'','wr-art')}<button type="button" class="pv-rt" data-soonedit="${x.id}"><b>${esc(x.t)}</b>${s?`<small>${esc(s)}</small>`:''}</button>${canWrite?`<button type="button" class="pv-al" data-pvlink="${x.id}">${PL_IC&&PL_IC.lank?plSvg(PL_IC.lank):''}Lägg till länk</button>`:''}</div>`;};
-    v.innerHTML=`${canWrite?`<div class="sm-row pv-add"><label for="pvIn" class="sr">Lägg till något att prova</label><input id="pvIn" placeholder="Klistra in en länk eller skriv en rätt" autocomplete="off" enterkeyhint="done" maxlength="400"><button type="button" class="sm-send" id="pvGo" aria-label="Lägg till">↑</button><button type="button" class="rk2-prova rk2-new" id="pvNew" aria-label="Nytt recept"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>`:''}
+    v.innerHTML=`${canWrite?`<div class="sm-row pv-add"><label for="pvIn" class="sr">Lägg till något att prova</label><input id="pvIn" placeholder="Klistra in en länk eller skriv en rätt" autocomplete="off" enterkeyhint="done" maxlength="400"><button type="button" class="sm-send" id="pvGo" aria-label="Lägg till" hidden>↑</button><button type="button" class="rk2-prova rk2-new" id="pvNew" aria-label="Nytt recept"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>`:''}
     ${pills}${R.length?`<div class="rk-grid pv-grid">${R.map(card).join('')}</div>`:''}
     ${N.length?`<div class="pv-h"><b>Utan länk</b><span>blir recept när de får en länk</span></div><div class="pv-list">${N.map(idea).join('')}</div>`:''}
     ${!R.length&&!N.length?'<p class="hint pv-em">Klistra in en länk till ett recept ni vill prova, eller skriv namnet på en rätt.</p>':`<p class="pv-tip">Flytta ett recept till Kokboken från receptsidan när ni har provat det.</p>`}`;
@@ -87,6 +87,8 @@ function renderProva(v){provaMigrate();
       bg.querySelector('#pvLok').onclick=ok;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok();}};
       const c=bg.querySelector('[data-close]');if(c)c.onclick=()=>bg.remove();return;}};
   v.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='pvIn'){e.preventDefault();add();}};
+  // ↑ ersätter + så fort något står i rutan
+  v.oninput=e=>{if(e.target.id!=='pvIn')return;const has=!!e.target.value.trim(),g=v.querySelector('#pvGo'),n=v.querySelector('#pvNew');if(g)g.hidden=!has;if(n)n.hidden=has;};
   draw();}
 // betyget på ett recept i Prova: ingenting flyttas av sig självt. Bra eller Jättegott frågar om det ska flyttas till Kokboken (provaAskMove), Inte igen om det ska bort.
 // Bara receptet som fick betyget (samma namn, eller receptsidan man står på) räknas, inte andra recept i samma rätt
