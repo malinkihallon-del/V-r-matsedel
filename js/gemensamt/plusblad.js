@@ -3,7 +3,7 @@
    och medan man skriver står det vad som händer ("Blir 3 saker i Att köpa"). Senaste valet minns.
    Matsedeln är inget eget piller: står det "Tacos fredag" föreslås Planera … i stället?, som läser dagen eller en tryckt dag och lägger in rätten direkt med Ångra.
    En klistrad länk ger förslaget Spara som recept, Lägg i Att prova eller som text/önskan.
-   Under rutan ligger cirklarna Inköp, Önska och Frysen; Arkiv och Inställningar är små ikoner uppe till höger.
+   Under rutan ligger cirklarna Frysen, Inköp och Önska; Arkiv och Inställningar är små ikoner uppe till höger.
    På översikterna är ⋯ dold (body.ovw); sidornas egna val ligger på sidorna själva. */
 const PL_LAST='matsedel-plus-mal';
 const PL_IC={
@@ -24,7 +24,7 @@ function plTargets(){return [{k:'kop',t:'Att köpa'},{k:'onska',t:'Önska'},{k:'
 // Tips i den tomma rutan: [ikon, text, exempel som fylls i]
 const PL_TIPS={kop:[['lista','<b>grädde, mjölk</b> blir två saker','grädde, mjölk'],['kop','<b>Enter</b> lägger till, sedan kan du skriva nästa','']],
   onska:[['onska','<b>Lasagne, pannkakor</b> blir två önskningar','Lasagne, pannkakor'],['lank','<b>Klistra in en receptlänk</b> så kan den sparas eller önskas','']],
-  note:[['ark','<b>Första raden</b> blir rubriken, sedan fri text',''],['lista','<b>Arket öppnas</b> så att du kan skriva vidare','']]};
+  note:[['ark','<b>Första raden</b> blir rubriken, sedan fri text',''],['ark','Tryck på <b>↑</b> så öppnas arket och du kan skriva vidare','']]};
 // Matsedeln: idag och sex dagar framåt, med det som redan är planerat till middag
 const PL_DS=['mån','tis','ons','tor','fre','lör','sön'];
 function plDays(){const out=[];for(let i=0;i<7;i++){const dt=new Date(today);dt.setDate(today.getDate()+i);const {y,w}=isoWeek(dt),d=(dt.getDay()+6)%7,W=getWeek(y,w);
@@ -40,7 +40,7 @@ function plusOpen(){
   // inne i Att köpa eller på Önska: det valet är förvalt
   {const L=route&&route.view==='lista'?lkById(route.id):null;if(L&&!L.kind&&!L.tpl&&/^att köpa$/i.test(L.t))cur='kop';else if(route&&route.view==='onska')cur='onska';}
   const due=canWrite&&typeof bkDue==='function'&&bkDue();
-  const more=[['kop','Inköp',()=>go('lista-'+lkShopList().id)],['onska','Önska',()=>go('onska')],['frys','Frysen',()=>go('hemma')]];
+  const more=[['frys','Frysen',()=>go('hemma')],['kop','Inköp',()=>go('lista-'+lkShopList().id)],['onska','Önska',()=>go('onska')]];
   const bg=sheetModal(`<div class="pl-grab" aria-hidden="true"></div>
     <div class="pl-cor"><button type="button" data-pc="arkiv" aria-label="Arkiv">${plSvg(PL_IC.arkiv)}</button><button type="button" data-pc="inst" aria-label="Inställningar">${plSvg(PL_IC.inst)}</button></div>
     <div class="pl-wr" id="plWr"><div class="pl-pk" id="plPk" role="group" aria-label="Vart det hamnar"></div>
