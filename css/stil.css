@@ -3203,3 +3203,8 @@ button.on-more{display:block;margin:10px auto 0;border:0;background:none;font:in
 .on-mv{margin-top:10px;background:var(--card);border-radius:18px;box-shadow:0 1px 3px rgba(80,45,20,.08);padding:12px 14px}
 .on-mv h4{margin:0 0 8px;font-size:15px;font-weight:600}
 .on-oprm{border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:10px 0 0}
+.on-fl .on-opn{padding:0 14px 14px}
+.on-fl .on-opn+.on-row{border-top:1px solid var(--line)}
+.on-fl .on-row.tap{cursor:pointer}
+.on-fpl{font-style:normal;font-weight:800;color:var(--head)}
+.on-fmv{font-size:13px;color:var(--muted);margin:0 0 8px}
