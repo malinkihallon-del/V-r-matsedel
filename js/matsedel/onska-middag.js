@@ -181,7 +181,7 @@ function onDockHTML(){
   <div class="on-foot"><button type="button" class="on-fb" data-onavb>Avbryt</button><button type="button" class="on-fb p" data-onok${pd?'':' disabled'}>Bekräfta</button></div></div>`;}
 function renderOnska(v){
   if(onTab==='onsk')onTab='lagat'; // önskelistan är inte längre en egen flik; #onskelista visar samma sida
-  const nWish=()=>{const pm=canWrite?onPlannedMap():null,am=onAteMap();return (home.soon||[]).filter(x=>soonIsWish(x)&&!(pm&&pm.has(famOf(x.t).key))&&!onAteOf(x,am)).length;};
+  const nWish=onWaitN;
   if(!onPM.wy)onPMReset();
   const removeWish=id=>{const i=home.soon.findIndex(z=>z.id===id);if(i<0)return;const x=home.soon[i],snap=JSON.parse(JSON.stringify(x));
     if(x.wf||x.src||x.link){delete x.w;delete x.wf;delete x.by;delete x.at;}else home.soon.splice(i,1);
@@ -310,3 +310,5 @@ function renderOnska(v){
   v.oninput=e=>{if(e.target.id==='onAdd'){addX();return;}if(e.target.id==='onQ'){onQ=e.target.value;onMore=6;v.querySelector('#onList').innerHTML=onListHTML();}};
   draw();
 }
+// önskningar som väntar: inte inplanerade och inte ätna (sidans rubrik och raden under veckan i Matsedeln)
+function onWaitN(){const pm=canWrite?onPlannedMap():null,am=onAteMap();return (home.soon||[]).filter(x=>soonIsWish(x)&&!(pm&&pm.has(famOf(x.t).key))&&!onAteOf(x,am)).length;}

@@ -80,9 +80,10 @@ function renderMonth(v){
   h+=`<div id="wkswipe" class="${slideDir?'in-'+slideDir:''}">${weekCard(homeWeek.y,homeWeek.w)}</div>`;
   if(wk){
     let hn=0;try{hn=+localStorage.getItem('matsedel-qehint')||0;if(hn<6&&canWrite)localStorage.setItem('matsedel-qehint',String(hn+1));}catch(e){}
-    if(canWrite&&hn<6)h+=`<p class="hint qehint">Tryck på en dag för att se eller ändra den.</p>`;}
+    if(canWrite&&hn<6)h+=`<p class="hint qehint">Tryck på en dag för att se eller ändra den.</p>`;
+    {const n=typeof onWaitN==='function'?onWaitN():0;if(n)h+=`<button type="button" class="wk-onl" data-onska>Önskningar <span>· ${n} väntar</span> ›</button>`;}}
   slideDir='';
-  v.innerHTML=h;{const oc=v.querySelector('[data-onska]');if(oc)oc.onclick=()=>{onReset();go('onska');};}
+  v.innerHTML=h;v.querySelectorAll('[data-onska]').forEach(oc=>oc.onclick=()=>{onReset();go('onska');});
   const rer=()=>keepScroll(()=>renderMonth(v));
   hdrMenu([]); // Arkiv nås via +
   setTimeout(()=>ieRestore(),0);{const sw=$('#wkswipe');if(sw&&canWrite)swapDrag(sw,async(a,b)=>{const y0=homeWeek.y,w0=homeWeek.w;if(await swapDays(y0,w0,a,b)){toastUndo(DAYN[a]+' och '+DAYN[b].toLowerCase()+' bytte plats',async()=>{await swapDays(y0,w0,a,b);rer();});}rer();});}
