@@ -128,8 +128,9 @@ function holToday(h){const t=isoNow();const out=[];for(const m of h.meals)for(co
 // Idag att göra: ligger överst tills allt är avbockat, sedan som en liten utfällbar rad längst ner
 let holTdOpen=false;
 function holTodayHTML(h,done){const td=holToday(h);const n=td.filter(x=>x.i.done).length;if(!td.length||(n===td.length)!==done)return '';
-  const list=`<div class="hl-list" style="margin-top:6px">${td.map(({i})=>holRow(i,{rec:1})).join('')}</div>`;
-  if(!done)return `<div class="nx"><b>Idag att göra</b> · ${n} av ${td.length} klara${list}</div>`;
+  const rows=L=>`<div class="hl-list" style="margin-top:6px">${L.map(({i})=>holRow(i,{rec:1})).join('')}</div>`,list=rows(td);
+  // Det som redan är avbockat döljs här (syns i Planering), så att menyn kommer fram snabbt
+  if(!done)return `<div class="nx"><b>Idag att göra</b> · ${td.length-n} kvar${rows(td.filter(x=>!x.i.done))}</div>`;
   return `<details class="nx hl-tdd"${holTdOpen?' open':''}><summary><span>✓ Idag är allt klart · ${n} av ${td.length}</span></summary>${list}</details>`;}
 
 function holHeads(name,ic){const n=String(name||'').toLowerCase();
