@@ -1,8 +1,9 @@
-/* +-knappen mitt i flikraden: skriv snabbt ner något i en lista, en anteckning, i frysen eller på matsedeln.
-   Ovanför rutan står alltid vart det hamnar ("Läggs i …"), inget gissas i smyg. Senaste valet minns.
-   Frysen visar antal och kategori innan man skickar. Matsedeln läser dagen i slutet ("Tacos fredag") eller en tryckt dag, och lägger in rätten direkt med Ångra.
-   En klistrad länk ger förslaget Spara som recept eller Lägg i Att prova; står det "Tacos fredag" i en lista föreslås Matsedeln med en knapp.
-   Under rutan ligger det som används mer sällan (Frysen, Arkiv, Önska middag, Inställningar).
+/* +-knappen mitt i flikraden: skriv snabbt ner något i Att köpa, en önskan eller en anteckning.
+   Trycker man i rutan dyker tre piller upp ovanför (Att köpa · Önska · Anteckning). Tom ruta visar små tips på vad den kan (tryck så fylls de i),
+   och medan man skriver står det vad som händer ("Blir 3 saker i Att köpa"). Senaste valet minns.
+   Matsedeln är inget eget piller: står det "Tacos fredag" föreslås Planera … i stället?, som läser dagen eller en tryckt dag och lägger in rätten direkt med Ångra.
+   En klistrad länk ger förslaget Spara som recept, Lägg i Att prova eller som text/önskan.
+   Under rutan ligger cirklarna Inköp, Önska och Frysen; Arkiv och Inställningar är små ikoner uppe till höger.
    På översikterna är ⋯ dold (body.ovw); sidornas egna val ligger på sidorna själva. */
 const PL_LAST='matsedel-plus-mal';
 const PL_IC={
@@ -10,11 +11,20 @@ const PL_IC={
   frys:'M6 3h12v18H6z M6 10h12 M9 6v1.5 M9 13v3',
   arkiv:'M3 5h18v4H3z M5 9v10h14V9 M10 13h4',
   onska:'M12 20s-7-4.400-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.600-7 10-7 10z',
-  inst:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19 12h2 M3 12h2 M12 3v2 M12 19v2 M17 7l1.400-1.400 M5.600 18.400 7 17 M17 17l1.400 1.400 M5.600 5.600 7 7',
+  inst:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.650 1.650 0 0 0 .330 1.820l.060.060a2 2 0 1 1-2.830 2.830l-.060-.060a1.650 1.650 0 0 0-1.820-.330 1.650 1.650 0 0 0-1 1.510V21a2 2 0 1 1-4 0v-.090A1.650 1.650 0 0 0 9 19.400a1.650 1.650 0 0 0-1.820.330l-.060.060a2 2 0 1 1-2.830-2.830l.060-.060A1.650 1.650 0 0 0 4.680 15a1.650 1.650 0 0 0-1.510-1H3a2 2 0 1 1 0-4h.090A1.650 1.650 0 0 0 4.600 9a1.650 1.650 0 0 0-.330-1.820l-.060-.060a2 2 0 1 1 2.830-2.830l.060.060A1.650 1.650 0 0 0 9 4.680a1.650 1.650 0 0 0 1-1.510V3a2 2 0 1 1 4 0v.090a1.650 1.650 0 0 0 1 1.510 1.650 1.650 0 0 0 1.820-.330l.060-.060a2 2 0 1 1 2.830 2.830l-.060.060A1.650 1.650 0 0 0 19.400 9a1.650 1.650 0 0 0 1.510 1H21a2 2 0 1 1 0 4h-.090a1.650 1.650 0 0 0-1.510 1z',
+  lista:'M9 6h11 M9 12h11 M9 18h11 M4.500 6h.010 M4.500 12h.010 M4.500 18h.010',
+  dag:'M4 6h16v14H4z M4 10h16 M9 3v5 M15 3v5',
+  lank:'M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1 M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1',
+  ark:'M6 3h9l3 3v15H6z M9 9h6 M9 13h6 M9 17h4',
   kopia:'M5 3h11l3 3v15H5z M8 3v5h7V3 M8 21v-7h8v7'
 };
 const plSvg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-function plTargets(){return [{k:'kop',t:'Att köpa'},{k:'todo',t:'Att göra'},...smPlain().filter(L=>!/^att köpa$/i.test(L.t)).map(L=>({k:'l:'+L.id,t:L.t})),{k:'frys',t:'Frysen'},{k:'mat',t:'Matsedeln'},{k:'note',t:'Anteckning'}];}
+// Matsedeln är dold (hide): den nås bara via Planera … i stället? och visas då som ett fjärde piller
+function plTargets(){return [{k:'kop',t:'Att köpa'},{k:'onska',t:'Önska'},{k:'note',t:'Anteckning'},{k:'mat',t:'Matsedeln',hide:1}];}
+// Tips i den tomma rutan: [ikon, text, exempel som fylls i]
+const PL_TIPS={kop:[['lista','<b>grädde, mjölk</b> blir två saker','grädde, mjölk'],['kop','<b>Enter</b> lägger till, sedan kan du skriva nästa','']],
+  onska:[['onska','<b>Lasagne, pannkakor</b> blir två önskningar','Lasagne, pannkakor'],['lank','<b>Klistra in en receptlänk</b> så kan den sparas eller önskas','']],
+  note:[['ark','<b>Första raden</b> blir rubriken, sedan fri text',''],['lista','<b>Arket öppnas</b> så att du kan skriva vidare','']]};
 // Matsedeln: idag och sex dagar framåt, med det som redan är planerat till middag
 const PL_DS=['mån','tis','ons','tor','fre','lör','sön'];
 function plDays(){const out=[];for(let i=0;i<7;i++){const dt=new Date(today);dt.setDate(today.getDate()+i);const {y,w}=isoWeek(dt),d=(dt.getDay()+6)%7,W=getWeek(y,w);
@@ -26,15 +36,14 @@ function plDayWord(s){const low=s.toLowerCase(),wd=(today.getDay()+6)%7;
 // rubrik ur adressen tills sidan är inläst: …/kramig-kycklinggryta-med-curry-723456/ → "Kramig kycklinggryta med curry"
 function plSlugTitle(url){const p=url.replace(/[?#].*$/,'').split('/').filter(Boolean).pop()||'';const t=decodeURIComponent(p).replace(/\.\w{2,5}$/,'').replace(/[-_]+/g,' ').replace(/\b\d+\b/g,'').replace(/\s+/g,' ').trim();return t&&!/^https?:$/.test(t)&&!/\./.test(t)?cap1(t):'';}
 function plusOpen(){
-  const T=plTargets();let cur='';try{cur=localStorage.getItem(PL_LAST)||'';}catch(e){}if(!T.some(x=>x.k===cur))cur='kop';
-  // inne i en lista: den listan är förvald
-  {const L=route&&route.view==='lista'?lkById(route.id):null;const k=!L?'':L.id==='todo'?'todo':L.kind||L.tpl?'':/^att köpa$/i.test(L.t)?'kop':'l:'+L.id;if(k&&T.some(x=>x.k===k))cur=k;}
+  const T=plTargets();let cur='';try{cur=localStorage.getItem(PL_LAST)||'';}catch(e){}if(!T.some(x=>x.k===cur&&!x.hide))cur='kop';
+  // inne i Att köpa eller på Önska: det valet är förvalt
+  {const L=route&&route.view==='lista'?lkById(route.id):null;if(L&&!L.kind&&!L.tpl&&/^att köpa$/i.test(L.t))cur='kop';else if(route&&route.view==='onska')cur='onska';}
   const due=canWrite&&typeof bkDue==='function'&&bkDue();
-  const more=[['kop','Inköp',()=>go('lista-'+lkShopList().id)],['frys','Frysen',()=>go('hemma')],['arkiv','Arkiv',()=>go('arkiv')],['onska','Önska',()=>go('onska')],['inst','Inställningar',()=>openTheme()]];
+  const more=[['kop','Inköp',()=>go('lista-'+lkShopList().id)],['onska','Önska',()=>go('onska')],['frys','Frysen',()=>go('hemma')]];
   const bg=sheetModal(`<div class="pl-grab" aria-hidden="true"></div>
-
-    <div class="pl-wr" id="plWr"><div class="pl-to">Läggs i <button type="button" class="pl-chip" id="plTo" aria-expanded="false"></button></div>
-    <div class="pl-opts" id="plOpts" hidden>${T.map((x,i)=>`<button type="button" data-pk="${i}">${esc(x.t)}</button>`).join('')}</div>
+    <div class="pl-cor"><button type="button" data-pc="arkiv" aria-label="Arkiv">${plSvg(PL_IC.arkiv)}</button><button type="button" data-pc="inst" aria-label="Inställningar">${plSvg(PL_IC.inst)}</button></div>
+    <div class="pl-wr" id="plWr"><div class="pl-pk" id="plPk" role="group" aria-label="Vart det hamnar"></div>
     <div class="sm-row pl-row"><label for="plT" class="sr">Vad vill du skriva ner?</label><textarea id="plT" rows="1"></textarea><button type="button" class="sm-send" id="plGo" aria-label="Lägg till">↑</button></div>
     <div id="plX"></div><div class="pl-hint" id="plHint"></div></div>
     ${due?`<button type="button" class="pl-due" id="plBk">${plSvg(PL_IC.kopia)}Dags att säkerhetskopiera</button>`:''}
@@ -42,7 +51,7 @@ function plusOpen(){
   bg.classList.add('pl-bg');
   // svep ner: från strecket, eller var som helst på bladet när det inte är scrollat (inte i skrivrutan)
   {const sh=bg.querySelector('.sheet');let y0=0,t0=0,dy=0,on=false;
-    sh.addEventListener('touchstart',e=>{const g=e.target.closest('.pl-grab');if(e.touches.length>1||(!g&&(sh.scrollTop>0||e.target.closest('textarea,input,.pl-opts,.pl-days'))))return;on=true;y0=e.touches[0].clientY;t0=Date.now();dy=0;},{passive:true});
+    sh.addEventListener('touchstart',e=>{const g=e.target.closest('.pl-grab');if(e.touches.length>1||(!g&&(sh.scrollTop>0||e.target.closest('textarea,input,.pl-pk,.pl-days'))))return;on=true;y0=e.touches[0].clientY;t0=Date.now();dy=0;},{passive:true});
     sh.addEventListener('touchmove',e=>{if(!on)return;dy=e.touches[0].clientY-y0;if(dy<=0){sh.style.transform='';return;}if(e.cancelable)e.preventDefault();sh.style.transition='none';sh.style.animation='none';sh.style.transform=`translateY(${dy}px)`;},{passive:false});
     const end=()=>{if(!on)return;on=false;const v=dy/Math.max(1,Date.now()-t0);if(dy>Math.min(110,sh.offsetHeight*.3)||(dy>30&&v>.6)){document.activeElement&&document.activeElement.blur&&document.activeElement.blur();sh.style.animation='';bg.remove();return;}
       if(dy>0){sh.style.transition='transform .22s cubic-bezier(.2,.8,.25,1)';sh.style.transform='';setTimeout(()=>{sh.style.transition='';},240);}};
@@ -51,46 +60,52 @@ function plusOpen(){
   {const vv=window.visualViewport;if(vv){const fit=()=>{if(!bg.isConnected){vv.removeEventListener('resize',fit);vv.removeEventListener('scroll',fit);return;}const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);bg.style.paddingBottom=kb>40?kb+'px':'';};vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);}}
   // öppet blad: flikraden ligger kvar ovanpå och + vrids till ×
   plSet(true);{const r0=bg.remove;bg.remove=function(){plSet(false);return r0.call(this);};}
-  const ta=bg.querySelector('#plT'),chip=bg.querySelector('#plTo'),opts=bg.querySelector('#plOpts'),wr=bg.querySelector('#plWr');
+  const ta=bg.querySelector('#plT'),pk=bg.querySelector('#plPk'),wr=bg.querySelector('#plWr');
   ta.addEventListener('focus',()=>{if(!wr.classList.contains('on')){wr.classList.add('on');draw();}});
-  wr.addEventListener('focusout',()=>{setTimeout(()=>{if(bg.isConnected&&!wr.contains(document.activeElement)&&!ta.value.trim()&&opts.hidden){wr.classList.remove('on');ta.style.height='';draw();}},150);});
+  wr.addEventListener('focusout',()=>{setTimeout(()=>{if(bg.isConnected&&!wr.contains(document.activeElement)&&!ta.value.trim()&&cur!=='mat'){wr.classList.remove('on');ta.style.height='';draw();}},150);});
   const X=bg.querySelector('#plX'),hint=bg.querySelector('#plHint');
   const days=plDays();let day=null,mode='byt',lk=null,P=null,sugs=[];
   // vad som står i rutan: länk, dag i slutet ("Tacos fredag") och rätten utan dagen
   const parse=()=>{const v=ta.value.trim(),one=!v.includes('\n');const um=cur!=='note'&&cur!=='frys'&&v.match(/https?:\/\/\S+/i);const url=um?okLink(um[0].replace(/[)\].,!?»"']+$/,'')):'';
     const dw=one&&!url?plDayWord(v):null;const dish=cap1(dw?v.slice(0,dw.cut):v);return {v,one,url,dw,dish,di:cur==='mat'?(dw?dw.i:day):null};};
   const pool=()=>{if(P)return P;const seen=new Set();return P=recPool().filter(x=>{if(!x.t||!recHas(x))return false;const id=x.k+'|'+x.t.trim().toLowerCase();return !seen.has(id)&&seen.add(id);});};
-  const draw=()=>{const x=T.find(z=>z.k===cur),S=parse();
-    chip.innerHTML=esc(x.t+(cur==='mat'&&S.di!=null?' · '+days[S.di].short:''))+' <span aria-hidden="true">▾</span>';
-    opts.querySelectorAll('[data-pk]').forEach(b=>b.classList.toggle('on',T[+b.dataset.pk].k===cur));
+  const draw=()=>{const x=T.find(z=>z.k===cur),S=parse(),open=wr.classList.contains('on');
+    // pillren: Att köpa · Önska · Anteckning, och Matsedeln bara när den är vald (via Planera … i stället?)
+    pk.innerHTML=T.filter(z=>!z.hide||z.k===cur).map(z=>`<button type="button" data-pk="${z.k}" class="${z.k===cur?'on':''}" aria-pressed="${z.k===cur}">${esc(z.t+(z.k==='mat'&&S.di!=null?' · '+days[S.di].short:''))}</button>`).join('');
     // ihopfälld: en diskret rad som ändå säger vart det hamnar; utfälld när man trycker i den
-    ta.placeholder=!wr.classList.contains('on')?(cur==='note'?'Skriv en ny anteckning …':'Skriv ner i '+x.t+' …'):cur==='note'?'Rubrik på första raden, sedan fri text …':cur==='kop'?'T.ex. grädde':cur==='frys'?'T.ex. 2 köttfärssås':cur==='mat'?'T.ex. Tacos fredag':'Skriv här …';
-    hint.textContent=S.url?'':cur==='note'?'Arket öppnas så att du kan skriva vidare.':cur==='frys'?'Antal först, t.ex. 2 köttfärssås. Kategorin väljs av sig själv och kan ändras i Frysen.':cur==='mat'?(S.di==null?'Skriv rätten och dagen, t.ex. Tacos fredag, eller tryck på en dag.':''):'Enter lägger till, sedan kan du skriva nästa. Komma eller ny rad ger flera.';
+    ta.placeholder=!open?(cur==='note'?'Skriv en ny anteckning …':cur==='onska'?'Önska en middag …':'Skriv ner i '+x.t+' …'):cur==='note'?'Rubrik på första raden, sedan fri text …':cur==='kop'?'T.ex. grädde':cur==='onska'?'Vad vill du äta? T.ex. lasagne':cur==='mat'?'T.ex. Tacos fredag':'Skriv här …';
+    hint.textContent=cur==='mat'&&!S.url&&S.di==null?'Skriv rätten och dagen, t.ex. Tacos fredag, eller tryck på en dag.':'';
     let h='';
     if(S.url){// en länk: förslag att spara receptet, sidan läses in under tiden
       if(!lk||lk.url!==S.url){const L=lk={url:S.url,host:S.url.replace(/^https?:\/\/(www\.)?/i,'').split(/[/?#]/)[0],t:plSlugTitle(S.url),st:'load'};
         L.p=rfFetchPage(L.url).then(r=>{if(r.p&&(r.p.ing.length||r.p.steps)){L.res=r.p;L.st='ok';}else L.st='fail';const t=delTitle((r.p&&r.p.title)||r.title,L.url);if(t)L.t=t;}).catch(()=>{L.st='fail';}).then(()=>{if(lk===L&&bg.isConnected)draw();});}
       const k=soonLinkKey(lk.url),dr=(home.rec||[]).find(r=>r.link&&soonLinkKey(r.link)===k);
       h=`<div class="pl-lk"><div class="pl-lkh">${dr?'Finns redan i Kokboken':lk.st==='load'?'Läser in receptet …':lk.st==='ok'?'Receptet hittades':'Länk'} · ${esc(lk.host)}</div><div class="pl-lkt">${esc(dr?dr.t:lk.t||lk.host)}</div>
-        ${dr?`<button type="button" class="pl-lkr" data-plopen>Öppna receptet</button>`:`<button type="button" class="pl-lkr" data-plrec>Spara som recept</button><div class="pl-lkb"><button type="button" data-plprova>Lägg i Att prova</button><button type="button" class="pl-lktx" data-pltxt>Som text i ${esc(x.t)}</button></div>`}</div>`;}
-    else if(cur==='frys'&&S.v){h=plSplit(S.v).slice(0,5).map(l=>{const p=parseInv(l),q=String(Math.round(p.q*100)/100).replace('.',',');
-      return `<div class="pl-fr"><b>${esc(p.u?q+' '+p.u:q+' ×')}</b><span>${esc(cap1(p.t||l))}</span><em>${esc(frCat(l))}</em></div>`;}).join('');}
+        ${dr?`<button type="button" class="pl-lkr" data-plopen>Öppna receptet</button>`:`<button type="button" class="pl-lkr" data-plrec>Spara som recept</button><div class="pl-lkb"><button type="button" data-plprova>Lägg i Att prova</button><button type="button" class="pl-lktx" data-pltxt>${cur==='onska'?'Önska med länken':'Som text i '+esc(cur==='mat'?'Att köpa':x.t)}</button></div>`}</div>`;}
     else if(cur==='mat'){const lo=S.dish.toLowerCase();sugs=lo.length>1?pool().filter(r=>String(r.t).toLowerCase().includes(lo)&&String(r.t).trim().toLowerCase()!==lo).sort((a,b)=>String(a.t).toLowerCase().indexOf(lo)-String(b.t).toLowerCase().indexOf(lo)).slice(0,3):[];
       if(sugs.length)h+=`<div class="pl-sug"><small>Ur Kokboken</small>${sugs.map((r,i)=>`<button type="button" data-plsug="${i}">${esc(r.t)}</button>`).join('')}</div>`;
       h+=`<div class="pl-days">${days.map((D,i)=>`<button type="button" data-plday="${i}" class="${i===S.di?'on':''}${D.mains.length?' has':''}" aria-pressed="${i===S.di}" aria-label="${esc(D.long+(D.mains.length?', '+D.mains.join(' / '):''))}"><small>${PL_DS[D.d]}</small><b>${D.n}</b><i></i></button>`).join('')}</div>`;
       const D=S.di!=null&&days[S.di];if(D&&D.mains.length)h+=`<div class="pl-taken">${esc(cap1(DAYN[D.d])+' har redan '+D.mains.join(' / '))}.</div><div class="pl-mseg"><button type="button" data-plmode="byt" class="${mode==='byt'?'on':''}">Byt ut</button><button type="button" data-plmode="add" class="${mode==='add'?'on':''}">Lägg till som andra rätt</button></div>`;}
-    else if(S.dw&&S.dish&&cur!=='note')h=`<button type="button" class="pl-sw" data-plsw>${plSvg('M4 6h16v14H4z M4 10h16 M9 3v5 M15 3v5')}<span>Planera <b>${esc(S.dish)}</b> på ${esc(DAYN[days[S.dw.i].d].toLowerCase())} i stället?</span></button>`;
+    else if(open&&!S.v){// tom ruta: små tips på vad den kan, ett tryck fyller i exemplet
+      h=`<div class="pl-tips">${PL_TIPS[cur].map(([ic,tx,ex],i)=>ex?`<button type="button" data-pltip="${i}"><i>${plSvg(PL_IC[ic])}</i><span>${tx}</span></button>`:`<div><i>${plSvg(PL_IC[ic])}</i><span>${tx}</span></div>`).join('')}</div>`;}
+    else if(S.v){// medan man skriver: vad det blir
+      const nz=cur==='note'?[]:plSplit(S.v),more=n=>n>8?`<span class="pl-pvm">+ ${n-8} till</span>`:'';
+      if(cur==='note'){const L=S.v.split('\n'),r=L.slice(1).filter(l=>l.trim()).length;h=`<div class="pl-pv"><small>Ny anteckning</small><div><span>${esc(L[0].trim().slice(0,60))}</span>${r?`<span class="pl-pvm">+ ${r} rad${r>1?'er':''} text</span>`:''}</div></div>`;}
+      else h=`<div class="pl-pv"><small>${cur==='onska'?(nz.length>1?'Blir '+nz.length+' önskningar':'Hamnar i Önskelistan'):'Blir '+nz.length+(nz.length===1?' sak':' saker')+' i '+esc(x.t)}</small><div>${nz.slice(0,8).map(t=>`<span>${esc(cap1(t))}</span>`).join('')}${more(nz.length)}</div></div>`;
+      if(S.dw&&S.dish&&cur!=='note')h+=`<button type="button" class="pl-sw" data-plsw>${plSvg(PL_IC.dag)}<span>Planera <b>${esc(S.dish)}</b> på ${esc(DAYN[days[S.dw.i].d].toLowerCase())} i stället?</span></button>`;}
     X.innerHTML=h;};
   draw();
-  chip.onclick=()=>{opts.hidden=!opts.hidden;chip.setAttribute('aria-expanded',String(!opts.hidden));};
-  opts.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{cur=T[+b.dataset.pk].k;day=null;try{localStorage.setItem(PL_LAST,cur);}catch(e){}opts.hidden=true;chip.setAttribute('aria-expanded','false');draw();ta.focus();});
+  // pillren tar inte fokus från rutan, så tangentbordet ligger kvar
+  pk.addEventListener('pointerdown',e=>{if(e.target.closest('[data-pk]'))e.preventDefault();});
+  pk.addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;cur=b.dataset.pk;day=null;if(cur!=='mat')try{localStorage.setItem(PL_LAST,cur);}catch(e){}draw();ta.focus();});
   const grow=()=>{ta.style.height='auto';ta.style.height=Math.min(220,ta.scrollHeight+2)+'px';};
   ta.addEventListener('input',()=>{grow();draw();});
   ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&cur!=='note'&&!ta.value.includes('\n')){e.preventDefault();add(false,cur!=='mat'&&!parse().url);}};
   // knapparna under rutan tar inte fokus från den, så tangentbordet ligger kvar
-  X.addEventListener('pointerdown',e=>{if(e.target.closest('[data-plday],[data-plsug],[data-plmode],[data-plsw]'))e.preventDefault();});
+  X.addEventListener('pointerdown',e=>{if(e.target.closest('[data-plday],[data-plsug],[data-plmode],[data-plsw],[data-pltip]'))e.preventDefault();});
   X.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const S=parse();
-    if(b.dataset.plday!==undefined){day=+b.dataset.plday;if(S.dw)ta.value=S.dish;draw();}
+    if(b.dataset.pltip!==undefined){ta.value=PL_TIPS[cur][+b.dataset.pltip][2];grow();draw();ta.focus();const e=ta.value.length;ta.setSelectionRange(e,e);}
+    else if(b.dataset.plday!==undefined){day=+b.dataset.plday;if(S.dw)ta.value=S.dish;draw();}
     else if(b.dataset.plsug!==undefined){const r=sugs[+b.dataset.plsug];if(r){ta.value=r.t.trim()+(S.dw?ta.value.trim().slice(S.dw.cut):'');grow();draw();}}
     else if(b.dataset.plmode){mode=b.dataset.plmode;draw();}
     else if(b.dataset.plsw!==undefined){cur='mat';day=null;draw();ta.focus();}
@@ -117,13 +132,16 @@ function plusOpen(){
     // Enter: saken sparas och rutan töms, så att man kan skriva nästa
     if(stay&&dest!=='note'){ta.value='';grow();draw();ta.focus();}else bg.remove();const rer=()=>keepScroll(render);
     if(dest==='note'){const l={id:uid(),t:nz[0].slice(0,60),kind:'note',txt:nz.slice(1).join('\n').slice(0,20000),items:[]};home.lists.push(l);lkTodoEnsure().items.push({id:uid(),t:'',ln:l.id});saveHome('lists');go('lista-'+l.id);return;}
-    if(dest==='frys'){const snap=JSON.stringify(home.inv);frAdd(nz);saveHome('inv');rer();
-      const p=parseInv(nz[0]),q=String(Math.round(p.q*100)/100).replace('.',',');
-      toastUndo(nz.length>1?nz.length+' saker i frysen':(p.u?q+' '+p.u+' ':q+' × ')+cap1(p.t||nz[0])+' i frysen',()=>{home.inv=JSON.parse(snap);saveHome('inv');rer();});return;}
+    // Önska: varje rad eller sak med komma blir en önskan (en länk blir en önskan med länken), med Ångra
+    if(dest==='onska'){const ids=[];const L=S.url&&lk&&lk.url===S.url?lk:null;
+      for(const t of L?[cap1(L.t||L.host).slice(0,100)]:nz.map(t=>cap1(t).slice(0,100)))if(soonAdd(t,'',{w:1,...(L?{link:L.url}:{})}))ids.push(home.soon[home.soon.length-1].id);
+      if(!ids.length)return;saveHome('soon',true);rer();const t0=home.soon.find(x=>x.id===ids[0]).t;
+      toastUndo(ids.length>1?ids.length+' önskningar på önskelistan':t0+' lagd på önskelistan',()=>{home.soon=home.soon.filter(x=>!ids.includes(x.id));saveHome('soon');rer();});return;}
     smSave(nz.map(t=>({t,dest})),rer,true);
     if(nz.length>1){const x=T.find(z=>z.k===dest);const s=document.querySelector('.toast.act>span');if(s&&x)s.textContent=nz.length+' saker i '+x.t;}};
   bg.querySelector('#plGo').onclick=()=>add();
   bg.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{bg.remove();more[+b.dataset.pm][2]();});
+  bg.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{bg.remove();if(b.dataset.pc==='arkiv')go('arkiv');else openTheme();});
   {const k=bg.querySelector('#plBk');if(k)k.onclick=()=>{bg.remove();exportBackup();};}
 }
 // flera saker: en per rad eller med komma emellan (1,5 dl delas inte)

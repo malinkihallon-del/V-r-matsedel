@@ -2546,12 +2546,6 @@ body.hdr-ren .rk2-top:has(#rkQ){margin-top:-26px}
 .tabbar button.tb-plus span{width:58px;height:58px}
 .tabbar button.tb-plus.bk-due::after{content:'';position:absolute;top:-22px;left:calc(50% + 15px);width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid var(--card)}
 body.ovw #hdrMore{display:none!important}
-.pl-to{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);padding-right:40px}
-.pl-chip{border:0;background:var(--soft);color:var(--head);border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;font-size:14px}
-.pl-opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.pl-opts[hidden]{display:none}
-.pl-opts button{border:0;border-radius:999px;padding:9px 14px;background:var(--bg);font:inherit;font-weight:700;font-size:14px;color:var(--ink)}
-.pl-opts button.on{background:var(--head);color:var(--head-ink)}
 .pl-row{margin-top:12px}
 .pl-row textarea{font-size:16px}
 .pl-hint{font-size:12px;color:var(--muted);margin:6px 4px 0}
@@ -2588,7 +2582,7 @@ body.hd-d #hdD{display:block;position:relative;max-width:560px;margin:0 auto;pad
 .hd-pill.on{background:var(--head);border-color:var(--head);color:var(--head-ink)}
 body.hd-d .rk2-top:has(#rkQ){margin-top:0}
 /* +-bladets skrivdel: diskret rad tills man trycker i den */
-.pl-wr:not(.on) .pl-to,.pl-wr:not(.on) .pl-opts,.pl-wr:not(.on) .pl-hint,.pl-wr:not(.on) #plGo{display:none}
+.pl-wr:not(.on) .pl-hint,.pl-wr:not(.on) #plGo{display:none}
 .pl-wr:not(.on) .pl-row{margin-top:0}
 .pl-wr:not(.on) textarea{border-radius:999px;background:var(--bg);border-color:var(--line);padding:11px 18px;min-height:0;resize:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .pl-wr.on textarea{min-height:64px}
@@ -3022,10 +3016,6 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 
 /* ===== Plusbladet: Frysen, Matsedeln och länkar ===== */
 .pl-wr:not(.on) #plX{display:none}
-.pl-fr{display:flex;align-items:center;gap:10px;margin-top:8px;background:var(--bg);border-radius:16px;padding:9px 14px}
-.pl-fr b{font-family:'Fraunces',Georgia,serif;font-size:19px;font-weight:600;color:var(--head);flex:none}
-.pl-fr span{flex:1;min-width:0;font-weight:700;font-size:16px;overflow-wrap:anywhere}
-.pl-fr em{flex:none;font-style:normal;font-size:12.5px;font-weight:700;color:var(--muted);background:var(--card);border-radius:999px;padding:4px 10px}
 .pl-sug{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
 .pl-sug small{font-size:12.5px;font-weight:700;color:var(--muted)}
 .pl-sug button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px;min-height:38px;font:700 14px 'Nunito',sans-serif}
@@ -3068,9 +3058,6 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 .sheetbg.pl-bg .pl-grab{width:72px;height:24px;margin:-10px auto 4px;background:none;position:relative;touch-action:none;cursor:grab}
 .sheetbg.pl-bg .pl-grab::before{content:"";position:absolute;left:16px;right:16px;top:10px;height:5px;border-radius:9px;background:var(--line)}
 
-/* +-bladet: fem genvägar (Inköp först) */
-.pl-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
-.pl-grid button{white-space:nowrap;font-size:11.5px}
 
 /* Frysen: en rad att skriva i överst, och − och + på varje sak */
 .fr-add{margin-top:10px}
@@ -3088,3 +3075,27 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 .fr-st{display:flex;align-items:center;gap:2px;flex:none}
 .fr-st button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);font:inherit;font-size:19px;line-height:1;color:var(--ink);display:grid;place-items:center;padding:0}
 .fr-st b,.fr-qn{min-width:30px;text-align:center;font-size:16px}
+
+/* +-bladet: målpiller ovanför rutan, tips i den tomma rutan, vad det blir medan man skriver,
+   tre cirklar och små ikoner för Arkiv och Inställningar uppe till höger */
+.sheetbg.pl-bg .sheet{position:relative}
+.pl-cor{position:absolute;top:6px;right:10px;display:flex}
+.pl-cor button{width:40px;height:40px;border:0;background:none;border-radius:50%;color:var(--muted);display:grid;place-items:center;padding:0}
+.pl-cor svg{width:20px;height:20px}
+.pl-pk{display:flex;flex-wrap:wrap;gap:6px;margin:4px 84px 10px 0}
+.pl-wr:not(.on) .pl-pk{display:none}
+.pl-pk button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 15px;font:inherit;font-weight:700;font-size:14px;color:var(--ink)}
+.pl-pk button.on{background:var(--head);border-color:var(--head);color:var(--head-ink)}
+.pl-tips{display:flex;flex-direction:column;margin-top:8px}
+.pl-tips>*{display:flex;align-items:center;gap:10px;border:0;background:none;padding:7px 2px;font:inherit;font-size:14px;color:var(--muted);text-align:left}
+.pl-tips b{color:var(--ink);font-weight:700}
+.pl-tips i{width:30px;height:30px;border-radius:50%;background:var(--soft);display:grid;place-items:center;color:var(--head);flex:none}
+.pl-tips i svg{width:16px;height:16px}
+.pl-pv{margin-top:10px}
+.pl-pv small{display:block;font-size:12px;font-weight:800;color:var(--muted);margin:0 4px 6px}
+.pl-pv div{display:flex;flex-wrap:wrap;gap:6px}
+.pl-pv span{background:var(--soft);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.pl-pv .pl-pvm{background:none;color:var(--muted);padding:5px 4px}
+.pl-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pl-grid button{font-size:13px}
+.pl-grid span{width:56px;height:56px}
