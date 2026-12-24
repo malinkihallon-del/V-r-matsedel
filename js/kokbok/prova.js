@@ -13,11 +13,15 @@ function provaLastIso(t){const n=String(t||"").trim().toLowerCase(),td=isoDay();
   for(const W of allWeeks())for(const x of W.m){if(x[1]!=="m"||String(x[2]||"").trim().toLowerCase()!==n)continue;const iso=isoDay(addDays(isoMonday(W.y,W.w),x[0]));if(iso<td&&iso>b)b=iso;}return b;}
 function provaAte(r){const p=provaLastIso(r.t);return !!p&&(!r.at||p>=isoDay(new Date(Number(r.at)||0)));}
 // en länk blir ett recept: oprövat om rätten aldrig ätits, annars direkt i Kokboken. Finns länken redan används det receptet
+// bara Tillbehör och Såser gissas: Kokbokens gissning tar Purjolökspaj för en sötsak
+const provaMeal=t=>{const g=rkGuessMeal(t);return g==='till'||g==='sos'?g:'middag';};
 function provaAddLink(url,t,extra){extra=extra||{};const lk=soonLinkKey(url);
   const same=home.rec.find(z=>z.link&&soonLinkKey(z.link)===lk);if(same)return {r:same,dup:true};
   t=cap1(String(t||plSlugTitle(url)||'Nytt recept').trim()).slice(0,100);const k=famOf(t).key;
-  const ex=recOf(k);if(ex&&recHas(ex)){if(!ex.link){ex.link=url;ex.mt=Date.now();saveHome('rec');}return {r:ex,dup:true};}
-  const r=ex||{k,t,tags:[]};Object.assign(r,{t:r.t||t,link:url,note:extra.note||r.note||'',own:true,meal:r.meal||'middag',rv:r.rv||catFor(t)||'',at:Date.now()});
+  // samma rätt med samma namn är en dubblett; ett nytt recept i en känd rätt (Meatball subs i Köttbullar) blir ett eget recept
+  const ex0=recsOf(k).find(z=>z.t.toLowerCase()===t.toLowerCase())||null,ex=ex0||(recsOf(k).some(recHas)?null:recOf(k));if(ex&&recHas(ex)){if(!ex.link){ex.link=url;ex.mt=Date.now();saveHome('rec');}return {r:ex,dup:true};}
+  const r=ex||{k,t,tags:[]};Object.assign(r,{t:r.t||t,link:url,note:extra.note||r.note||'',own:true,meal:r.meal||provaMeal(t),// Tillbehör och Såser gissas från namnet
+    rv:r.rv||catFor(t)||'',at:Date.now()});
   if(extra.img&&extra.img.length)r.img=[...extra.img];
   if(extra.kok===true||provaLastIso(t))delete r.untested;else r.untested=true;
   if(!ex)home.rec.push(r);saveHome('rec');try{rkVer++;}catch(e){}return {r};}
@@ -37,6 +41,8 @@ function provaMigrate(){if(!canWrite||!home||!home.soon)return;let ch=false;
   // engångslagning: märket togs felaktigt bort när rätten i familjen (t.ex. Köttbullar) hade betyg. Ett länkrecept som aldrig ätits under sitt eget namn
   // och inte fått eget betyg (tried) blir oprövat igen; pvfix gör att det bara sker en gång per recept, även på andra enheter
   let cr=ch;for(const r of home.rec||[])if(!r.untested&&!r.tried&&!r.pvfix&&r.link&&/^(fav|ok)$/.test(rateOf(r.k)||rateOf(famOf(r.t).key))&&!provaLastIso(r.t)){r.untested=true;r.pvfix=1;cr=true;}
+  // oprövade recept som sparades som middag men heter som ett tillbehör eller en sås får rätt måltid (t.ex. Hasselbackspotatis → Tillbehör)
+  for(const r of home.rec||[])if(r.untested&&(r.meal||'middag')==='middag'&&!(r.meals&&r.meals.length>1)){const g=provaMeal(r.t);if(g!=='middag'){r.meal=g;if(r.meals)r.meals=[g];cr=true;}}
   if(cr){saveHome('rec');try{rkVer++;}catch(e){}}}
 let pvCat='';// vald kategori i Prova (samma piller som i Kokboken, bara de som har något här)
 const PV_CATS=['c:k','c:n','c:fl','c:f','c:v','m:till','m:sos','m:bak','m:sott','m:frukost','m:plock'];
