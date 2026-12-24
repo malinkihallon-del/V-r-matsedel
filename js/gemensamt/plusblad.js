@@ -6,6 +6,7 @@
    På översikterna är ⋯ dold (body.ovw); sidornas egna val ligger på sidorna själva. */
 const PL_LAST='matsedel-plus-mal';
 const PL_IC={
+  kop:'M3 4h2.500l2.200 11h10.300l2-8H6.200 M9 20h.010 M17 20h.010',
   frys:'M6 3h12v18H6z M6 10h12 M9 6v1.5 M9 13v3',
   arkiv:'M3 5h18v4H3z M5 9v10h14V9 M10 13h4',
   onska:'M12 20s-7-4.400-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.600-7 10-7 10z',
@@ -29,7 +30,7 @@ function plusOpen(){
   // inne i en lista: den listan är förvald
   {const L=route&&route.view==='lista'?lkById(route.id):null;const k=!L?'':L.id==='todo'?'todo':L.kind||L.tpl?'':/^att köpa$/i.test(L.t)?'kop':'l:'+L.id;if(k&&T.some(x=>x.k===k))cur=k;}
   const due=canWrite&&typeof bkDue==='function'&&bkDue();
-  const more=[['frys','Frysen',()=>go('hemma')],['arkiv','Arkiv',()=>go('arkiv')],['onska','Önska',()=>go('onska')],['inst','Inställningar',()=>openTheme()]];
+  const more=[['kop','Inköp',()=>go('lista-'+lkShopList().id)],['frys','Frysen',()=>go('hemma')],['arkiv','Arkiv',()=>go('arkiv')],['onska','Önska',()=>go('onska')],['inst','Inställningar',()=>openTheme()]];
   const bg=sheetModal(`<div class="pl-grab" aria-hidden="true"></div>
 
     <div class="pl-wr" id="plWr"><div class="pl-to">Läggs i <button type="button" class="pl-chip" id="plTo" aria-expanded="false"></button></div>

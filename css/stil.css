@@ -3084,3 +3084,7 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 /* +-bladet: strecket går att svepa ner, och har en större yta att ta tag i */
 .sheetbg.pl-bg .pl-grab{width:72px;height:24px;margin:-10px auto 4px;background:none;position:relative;touch-action:none;cursor:grab}
 .sheetbg.pl-bg .pl-grab::before{content:"";position:absolute;left:16px;right:16px;top:10px;height:5px;border-radius:9px;background:var(--line)}
+
+/* +-bladet: fem genvägar (Inköp först) */
+.pl-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.pl-grid button{white-space:nowrap;font-size:11.5px}
