@@ -3120,3 +3120,25 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 /* Listor: avbockat är överstruket */
 .lk-i.d .lk-t{text-decoration:line-through;text-decoration-color:var(--muted)}
 .lk-i.lk-ln.d .lk-t{text-decoration:none}
+
+/* Önska middag: rad att önska i överst, önskelistan som ett samlat kort, Inplanerat som piller, sedan Våra favoriter | Arkiv */
+.on-add{align-items:center;margin-top:4px}
+.on-add input{flex:1;min-width:0;height:50px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 18px;font:inherit;font-size:16px;color:var(--ink);outline:none}
+.on-add input:focus{border-color:var(--head)}
+#onAddX .pl-lk,#onAddX .on-sug{margin-top:10px}
+.on-wh{display:flex;justify-content:space-between;align-items:baseline;margin:22px 4px 8px}
+.on-wh h2{margin:0;font-family:var(--serif);font-size:19px;font-weight:600}
+.on-wh span{font-size:13px;color:var(--muted)}
+.on-wl{background:var(--card);border-radius:18px;box-shadow:0 1px 3px rgba(80,45,20,.08);overflow:hidden}
+.on-wl .on-sw{margin-top:0;border-radius:0}
+.on-wl .on-sw+.on-sw .on-row{border-top:1px solid var(--line)}
+.on-wl .on-row{border:0;border-radius:0;margin:0;padding:10px 12px 10px 14px;min-height:60px}
+.on-wl .on-del{border-radius:0}
+.on-who{font-family:'Caveat',cursive;font-size:17px;font-weight:600;color:var(--head)}
+.on-all{display:block;margin:10px auto 0;border:0;background:none;font:inherit;font-weight:700;font-size:14px;color:var(--head);padding:6px 10px}
+.on-wem{margin:0 4px}
+.on-pln{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 4px 0}
+.on-pln>span{font-size:12px;font-weight:800;color:var(--muted);margin-right:2px}
+.on-pln button{border:0;background:var(--soft);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:600;color:var(--ink)}
+.on-pln em{font-style:normal;font-weight:800;color:var(--head);margin-left:2px}
+.segtabs.on-seg{margin-top:26px;margin-bottom:12px}
