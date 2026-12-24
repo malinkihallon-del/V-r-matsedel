@@ -1,16 +1,17 @@
-/* På gång: rätter som har fått en dag och som man samlar anteckningar, bild och länk på tills de blir recept.
+/* På gång (ersatt av Prova, se prova.js): rätter som fått en dag och som man samlade anteckningar, bild och länk på.
    De ligger i home.soon med pg:1. Att prova är samma lista utan flaggan (inte inplanerade än). */
 function pgFind(name){const n=String(name||'').trim().toLowerCase();if(!n)return null;
   const L=(home.soon||[]).filter(x=>x.pg&&!soonIsWish(x));if(!L.length)return null;
   return L.find(x=>x.t.trim().toLowerCase()===n)||L.find(x=>famOf(x.t).key===famOf(name).key)||null;}
 function pgHasRec(x){const r=provaRec(x);return !!r&&recHas(r);}
-// Idéer som just planerats in: finns receptet redan försvinner idén (länk och anteckning följer med), annars flyttar den till På gång
-function soonPlanned(ids){let ch=false;home.soon=home.soon.filter(s=>{if(!ids.has(s.id)||soonIsWish(s))return true;ch=true;if(pgHasRec(s)){wishToRec(s.t,s.link,s.note);return false;}s.pg=1;return true;});if(ch)saveHome('soon');}
-function pgOnPlan(name){const n=String(name||'').trim().toLowerCase();const x=home.soon.find(s=>!s.pg&&!soonIsWish(s)&&s.t.trim().toLowerCase()===n);if(x&&!pgHasRec(x)){x.pg=1;saveHome('soon');}}
+// Idéer som just planerats in: finns receptet redan försvinner idén (länk och anteckning följer med), annars ligger den kvar i Prova
+function soonPlanned(ids){let ch=false;home.soon=home.soon.filter(s=>{if(!ids.has(s.id)||soonIsWish(s))return true;ch=true;if(pgHasRec(s)){wishToRec(s.t,s.link,s.note);return false;}return true;});if(ch)saveHome('soon');}
+function pgOnPlan(name){} // På gång finns inte längre: rätter utan recept ligger kvar i Prova
 function pgAsk(name,extra){const n=name.trim();if(!canWrite||!n||recHas(recOf(famOf(n).key))||pgFind(n)||home.soon.some(s=>s.t.trim().toLowerCase()===n.toLowerCase()))return;
   const bg=sheetModal(`<div class="pg-ask"><h2>Spara som idé?</h2><p>${esc(n)} finns inte som recept än. Sparar du den kan du samla anteckningar, bild och receptidéer på den.</p><button type="button" class="btn primary" data-pgyes>Spara som idé</button><button type="button" class="btn" data-close>Inte den här gången</button></div>`,'Spara som idé',true);
   bg.querySelector('[data-pgyes]').onclick=()=>{bg.remove();if(soonAdd(n,'',{pg:1,...(extra||{})}))toast('Sparad under På gång i Kokboken');};}
-function pgRowsHTML(){const L=(home.soon||[]).filter(x=>x.pg&&!soonIsWish(x)).slice().reverse();if(!L.length)return '';
+function pgRowsHTML(){return '';// På gång visas inte längre (provaMigrate flyttar det till Prova)
+const L=(home.soon||[]).filter(x=>x.pg&&!soonIsWish(x)).slice().reverse();if(!L.length)return '';
   return `<div class="pg-sec"><h3>På gång</h3><div class="pg-rows">${L.map(x=>`<button type="button" class="pg-row" data-pgopen="${esc(x.id)}">${x.img&&x.img[0]?`<span class="pg-th">${imgTag(x.img[0])}</span>`:''}<span class="pg-t"><b>${esc(x.t)}</b>${x.note?`<small>${esc(x.note.split('\n')[0])}</small>`:''}</span><span class="pg-ch">›</span></button>`).join('')}</div></div>`;}
 function pgRedraw(){const v=document.querySelector('#view');if(!v)return;
   v.querySelectorAll('.pg-sec').forEach(s=>{const h=pgRowsHTML();if(h)s.outerHTML=h;else s.remove();});}

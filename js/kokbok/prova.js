@@ -1,0 +1,65 @@
+/* Prova: recept ni inte lagat än. En länk blir ett vanligt recept med märket untested; det syns bara här (och i sökningen)
+   tills ni ätit rätten och gett den Bra eller Jättegott. Rätter utan länk ligger i home.soon (inte önskade) som enkla rader
+   under "Utan länk" och blir recept när de får en länk. På gång finns inte längre: det som låg där flyttas hit (provaMigrate). */
+// receptet är oprövat så länge märket finns och ingen gett det Bra eller Jättegott
+function provaUntried(r,rate){return !!(r&&r.untested)&&rate!=='fav'&&rate!=='ok';}
+const provaIdeas=()=>(home.soon||[]).filter(x=>!soonIsWish(x)&&!x.link);
+function provaItems(){return recItems().filter(it=>it.rec&&recHas(it.rec)&&provaUntried(it.rec,it.rate));}
+function provaCount(){return provaItems().length+provaIdeas().length;}
+// rätten har stått i matsedeln en dag som har passerat (efter att receptet sparades)
+// senaste dag (före idag) då exakt den här rätten stod i matsedeln, eller tom sträng
+function provaLastIso(t){const n=String(t||"").trim().toLowerCase(),td=isoDay();let b="";if(!n)return b;
+  for(const W of allWeeks())for(const x of W.m){if(x[1]!=="m"||String(x[2]||"").trim().toLowerCase()!==n)continue;const iso=isoDay(addDays(isoMonday(W.y,W.w),x[0]));if(iso<td&&iso>b)b=iso;}return b;}
+function provaAte(r){const p=provaLastIso(r.t);return !!p&&(!r.at||p>=isoDay(new Date(Number(r.at)||0)));}
+// en länk blir ett recept: oprövat om rätten aldrig ätits, annars direkt i Kokboken. Finns länken redan används det receptet
+function provaAddLink(url,t,extra){extra=extra||{};const lk=soonLinkKey(url);
+  const same=home.rec.find(z=>z.link&&soonLinkKey(z.link)===lk);if(same)return {r:same,dup:true};
+  t=cap1(String(t||plSlugTitle(url)||'Nytt recept').trim()).slice(0,100);const k=famOf(t).key;
+  const ex=recOf(k);if(ex&&recHas(ex)){if(!ex.link){ex.link=url;ex.mt=Date.now();saveHome('rec');}return {r:ex,dup:true};}
+  const r=ex||{k,t,tags:[]};Object.assign(r,{t:r.t||t,link:url,note:extra.note||r.note||'',own:true,meal:r.meal||'middag',rv:r.rv||catFor(t)||'',at:Date.now()});
+  if(extra.img&&extra.img.length)r.img=[...extra.img];
+  if(extra.kok===true||provaLastIso(t))delete r.untested;else r.untested=true;
+  if(!ex)home.rec.push(r);saveHome('rec');try{rkVer++;}catch(e){}return {r};}
+// hämtar rättens namn från sidan innan receptet sparas (faller tillbaka på adressen)
+async function provaLinkTitle(url){try{const p=await rfFetchPage(url);const t=delTitle((p.p&&p.p.title)||p.title,url);return t&&!PROVA_BAD.test(t)?t:plSlugTitle(url);}catch(e){return plSlugTitle(url);}}
+const PROVA_BAD=/kunde inte hittas|hittades inte|not found|\b404\b|page not|error|access denied|forbidden|just a moment|attention required/i;// felsidor ger inget namn
+// Att prova med länk och allt under På gång blir recept, en gång
+function provaMigrate(){if(!canWrite||!home||!home.soon)return;let ch=false;
+  for(const x of [...home.soon]){if(soonIsWish(x)||!(x.pg||x.link))continue;const k=famOf(x.t).key;const r0=provaRec(x)||recOf(k);
+    if(r0&&recHas(r0)){wishToRec(r0.t,x.link,x.note);if(x.img&&x.img.length&&!(r0.img||[]).length)r0.img=[...x.img];}
+    else{const r=r0||{k,t:x.t,tags:[]};Object.assign(r,{link:okLink(x.link||'')||'',note:x.note||'',ing:x.ing||'',steps:x.steps||'',port:String(x.port||'4'),own:true,meal:'middag',rv:x.c||catFor(x.t)||'',at:Date.now()});
+      if(x.min)r.time=x.min+' min';if(x.img&&x.img.length)r.img=[...x.img];if(!provaLastIso(x.t))r.untested=true;if(!r0)home.rec.push(r);}
+    home.soon=home.soon.filter(z=>z!==x);ch=true;}
+  if(ch){saveHome('rec');saveHome('soon');try{rkVer++;}catch(e){}}}
+function renderProva(v){provaMigrate();
+  const draw=()=>{const y0=window.scrollY;const R=provaItems(),N=provaIdeas().slice().reverse();
+    setHeader('Prova',R.length||N.length?[R.length?R.length+(R.length===1?' recept':' recept'):'',N.length?N.length+(N.length===1?' idé':' idéer'):''].filter(Boolean).join(' och ')+' att prova':'Inget att prova just nu');
+    const card=it=>{const ate=provaAte(it.rec);return `<button type="button" class="rk-gc rk-gc2 pv-gc" data-pvgo="${esc(it.key)}">${rkThumb(it,false,false,`<span class="pv-bd${ate?' ate':''}">${ate?'Ätit, inget betyg':'Inte provat'}</span>`)}<span class="rk-gt"><b>${esc(it.t)}</b>${it.rec.link?`<small>${esc(soonHost(it.rec.link))}</small>`:''}</span></button>`;};
+    const idea=x=>{const s=[x.by&&!fbMine(x.by)?fbNm(x.by)+' vill prova':'',x.note||''].filter(Boolean).join(' · ');return `<div class="pv-r">${dartHTML(x.t,x.c||'','wr-art')}<button type="button" class="pv-rt" data-soonedit="${x.id}"><b>${esc(x.t)}</b>${s?`<small>${esc(s)}</small>`:''}</button>${canWrite?`<button type="button" class="pv-al" data-pvlink="${x.id}">${PL_IC&&PL_IC.lank?plSvg(PL_IC.lank):''}Lägg till länk</button>`:''}</div>`;};
+    v.innerHTML=`${canWrite?`<div class="sm-row pv-add"><label for="pvIn" class="sr">Lägg till något att prova</label><input id="pvIn" placeholder="Klistra in en länk eller skriv en rätt" autocomplete="off" enterkeyhint="done" maxlength="400"><button type="button" class="sm-send" id="pvGo" aria-label="Lägg till">↑</button></div>`:''}
+    ${R.length?`<div class="rk-grid pv-grid">${R.map(card).join('')}</div>`:''}
+    ${N.length?`<div class="pv-h"><b>Utan länk</b><span>blir recept när de får en länk</span></div><div class="pv-list">${N.map(idea).join('')}</div>`:''}
+    ${!R.length&&!N.length?'<p class="hint pv-em">Klistra in en länk till ett recept ni vill prova, eller skriv namnet på en rätt.</p>':`<p class="pv-tip">Ett recept flyttar in i Kokboken när ni ätit det och gett det Bra eller Jättegott.</p>`}`;
+    bindSoon(v,draw);window.scrollTo(0,y0);};
+  let busy=false;
+  const add=async()=>{const inp=v.querySelector('#pvIn');if(!inp||busy)return;const s=inp.value.trim();if(!s){inp.focus();return;}
+    const um=s.match(/https?:\/\/\S+|www\.\S+/i);
+    if(um){const url=okLink(/^www\./i.test(um[0])?'https://'+um[0]:um[0].replace(/[)\].,!?»"']+$/,''));if(!url){toast('Länken ser inte rätt ut');return;}
+      busy=true;inp.disabled=true;toast('Läser in …');const name=s.replace(um[0],'').trim()||await provaLinkTitle(url);busy=false;inp.disabled=false;
+      const o=provaAddLink(url,name);inp.value='';draw();
+      if(o.dup){toast(o.r.t+(provaUntried(o.r,rateOf(o.r.k))?' ligger redan i Prova':' finns redan i Kokboken'));return;}
+      toastUndo(o.r.t+(o.r.untested?' lagd i Prova':' sparad i Kokboken'),()=>{home.rec=home.rec.filter(z=>z!==o.r);saveHome('rec');try{rkVer++;}catch(e){}draw();});}
+    else{const t=cap1(s).slice(0,100);if(soonAdd(t,'',{kind:'ny',w:0})){saveHome('soon');inp.value='';draw();toast(t+' lagd i Prova');}}
+    const ni=v.querySelector('#pvIn');if(ni)ni.focus({preventScroll:true});};
+  v.onclick=e=>{const t=e.target;let b;
+    if(t.closest('#pvGo')){add();return;}
+    if(b=t.closest('[data-pvgo]')){go(slug(b.dataset.pvgo));return;}
+    if(b=t.closest('[data-pvlink]')){const x=home.soon.find(z=>z.id===b.dataset.pvlink);if(!x)return;
+      const bg=sheetModal(`<h2>Länk till ${esc(x.t)}</h2><input id="pvL" type="url" inputmode="url" placeholder="Klistra in länken" style="width:100%;box-sizing:border-box"><div class="tagbtns" style="margin-top:12px"><button class="btn" data-close>Avbryt</button><button class="btn primary" id="pvLok">Spara som recept</button></div>`,'Lägg till länk');
+      const inp=bg.querySelector('#pvL');setTimeout(()=>inp.focus(),60);
+      const ok=()=>{let l=inp.value.trim();if(l&&!/^https?:\/\//i.test(l))l='https://'+l;const url=okLink(l);if(!url){toast('Länken ser inte rätt ut');inp.focus();return;}
+        const o=provaAddLink(url,x.t,{note:x.note,img:x.img});home.soon=home.soon.filter(z=>z!==x);saveHome('soon');bg.remove();draw();toast(o.dup?'Länken lades på '+o.r.t:x.t+' är nu ett recept i Prova');};
+      bg.querySelector('#pvLok').onclick=ok;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok();}};
+      const c=bg.querySelector('[data-close]');if(c)c.onclick=()=>bg.remove();return;}};
+  v.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='pvIn'){e.preventDefault();add();}};
+  draw();}

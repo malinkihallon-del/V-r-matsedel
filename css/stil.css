@@ -3220,3 +3220,23 @@ button.on-more{display:block;margin:10px auto 0;border:0;background:none;font:in
 .lk-ci.lc3{--lc:oklch(from var(--head) .55 max(c,.07) calc(h + 230))}
 .lk-ci.lc4{--lc:oklch(from var(--head) .52 max(c,.07) calc(h + 70))}}
 .lk-ci[class*=" lc"]{background:color-mix(in srgb,var(--lc) 16%,var(--card));color:var(--lc)}
+
+/* ===== Prova: oprövade recept som kort, rätter utan länk som rader ===== */
+.pv-add{display:flex;gap:8px;align-items:center;margin:4px 0 16px}
+.pv-add input{flex:1;min-width:0;height:50px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 18px;font:inherit;font-size:16px;color:var(--ink);outline:none}
+.pv-add input:focus{border-color:var(--head)}
+.pv-grid{gap:12px}
+.pv-bd{position:absolute;left:8px;top:8px;z-index:2;background:var(--card);color:var(--head);font-size:10.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;border-radius:999px;padding:2px 8px}
+.pv-bd.ate{background:var(--head);color:var(--head-ink)}
+.pv-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:24px 4px 8px}
+.pv-h b{font-family:'Fraunces',serif;font-weight:600;font-size:18px}
+.pv-h span{font-size:12.5px;color:var(--muted)}
+.pv-list{background:var(--card);border-radius:18px;box-shadow:0 1px 3px rgba(80,45,20,.08);padding:2px 12px}
+.pv-r{display:flex;align-items:center;gap:10px;min-height:58px;padding:6px 0}
+.pv-r+.pv-r{border-top:1px solid var(--line)}
+.pv-rt{flex:1;border:0;background:none;text-align:left;font:inherit;color:var(--ink);padding:0;display:flex;flex-direction:column}
+.pv-rt b{font-size:15.5px}
+.pv-rt small{font-size:12.5px;color:var(--muted)}
+.pv-al{flex:none;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 11px;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink)}
+.pv-al svg{width:15px;height:15px}
+.pv-tip{font-size:12.5px;color:var(--muted);margin:12px 4px 0}
