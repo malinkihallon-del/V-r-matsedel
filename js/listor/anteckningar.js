@@ -168,7 +168,7 @@ function lkHdrList(l,rer){hdrMenu([]);if(!canWrite)return;
   if(l.kind==='laxa'&&l.hw&&(l.hw.p||l.hw.s||l.hw.q))it.push({t:'Ny vecka',fn:()=>lkHwNewWeek(l,rer)});
   if(l.kind==='hand'&&lkSkTab==='l'){const X=lkLaxa();if(X&&X.hw&&(X.hw.p||X.hw.s||X.hw.q))it.push({t:'Ny vecka',fn:()=>lkHwNewWeek(X,rer)});}
   else if(l.kind==='hand'){const td=lkTd();const old=(l.ev||[]).filter(e=>e.d&&e.d<td);if(old.length)it.push({t:`Rensa gamla händelser (${old.length})`,fn:()=>{l.ev=l.ev.filter(e=>!old.some(o=>o.id===e.id));saveHome('lists');rer();toastUndo(old.length+' rensade',()=>{l.ev.push(...old);saveHome('lists');rer();});}});}
-  if(!todo)it.push({t:'Ikon och färg',fn:()=>lkIconSheet(l,rer)});
+  if(!todo&&l.kind!=='note')it.push({t:'Ikon och färg',fn:()=>lkIconSheet(l,rer)});// anteckningarna visar ingen ikon
   if(!todo)it.push({t:l.kind==='note'?'Ta bort anteckningen':'Ta bort listan',danger:1,fn:()=>lkDelListSheet(l)});
   lkPageActs(it);}
 function lkPageActs(it){const v=$('#view');if(!v)return;v.querySelectorAll('.lk-pacts').forEach(x=>x.remove());if(!it.length)return;
@@ -195,7 +195,7 @@ function lkIconSheet(l,rer){const bg=sheetModal('<div id="lkIcS"></div>','Ikon o
     if(b.dataset.em){l.ic=b.dataset.em;l.icm=1;}else if(b.dataset.lc==='a')delete l.lc;else l.lc=+b.dataset.lc;save();});
   draw();}
 // ikonen vid listans rubrik: tryck öppnar Ikon och färg (CSS visar den bara inne i en lista, body.lkin)
-function lkHeadIc(l){document.querySelectorAll('#lkIc').forEach(x=>x.remove());if(l.id==='todo')return;const t=$('#title');if(!t)return;
+function lkHeadIc(l){document.querySelectorAll('#lkIc').forEach(x=>x.remove());if(l.id==='todo'||l.kind==='note')return;const t=$('#title');if(!t)return;
   const b=document.createElement('button');b.type='button';b.id='lkIc';b.className='lk-ci '+lkLcOf(l);b.setAttribute('aria-label','Ikon och färg');b.textContent=lkIcOf(l);
   if(canWrite)b.onclick=()=>lkIconSheet(l,()=>{keepScroll(()=>render0());});else b.disabled=true;t.insertAdjacentElement('beforebegin',b);}
 function lkHeadSheet(l,hd,rer){const bg=sheet(`<h2>${hd?'Rubrik':'Ny rubrik'}</h2><input id="lkH" type="text" maxlength="80" value="${esc(hd?hd.t:'')}" placeholder="${/resa|pack|semester/i.test(l.t)?'t.ex. Kläder':/barn|kid/i.test(l.t)?'t.ex. Vinterkläder':'t.ex. Att köpa'}" style="width:100%;margin:4px 0 12px"><div class="tagbtns"><button class="btn go" id="lkSave">${hd?'Spara':'Lägg till'}</button>${hd?'<button class="btn" id="lkDel">Ta bort rubrik</button>':''}</div>`,'Rubrik');
