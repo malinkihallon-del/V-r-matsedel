@@ -6,7 +6,7 @@ let onPM={on:false,sel:null,c:'',from:null,ask:null,pend:null,wks:DV_WKS,wy:0,ww
 const ON_KOK={sve:'Husmanskost',ita:'Italienskt',mex:'Tex-Mex',thai:'Thai',indiskt:'Indiskt',japkor:'Asiatiskt',kina:'Asiatiskt',eng:'Brittiskt',usa:'Amerikanskt',fra:'Franskt',medel:'Medelhavet'};
 const onKokOf=g=>ON_KOK[g.k]||'Övrigt';
 function onPMReset(){onPM={on:false,sel:null,c:'',from:null,ask:null,pend:null,wks:DV_WKS,wy:NOW.y,ww:NOW.w};}
-function onReset(){onRev=false;onRevOrder.length=0;onTab='lagat';onKok='';onQ='';onQOpen=false;onMore=6;onKeep.clear();onOrder.length=0;onPMReset();}
+function onReset(){onRev=false;onRevOrder.length=0;onTab='lagat';onKok='';onQ='';onQOpen=false;onMore=6;onKeep.clear();onOp=null;onOrder.length=0;onPMReset();}
 function onOrderSync(){for(const x of (home.soon||[]).filter(soonIsWish)){const k=x.t.toLowerCase();if(!onOrder.includes(k))onOrder.push(k);}}
 const onSub=x=>[x.by&&!fbMine(x.by)?fbNm(x.by)+' önskar':'',x.sn||'',x.note||''].filter(Boolean).join(' · ');
 /* notis i Matsedel om nya önskningar från familjen. Stängs med × eller när rätten planerats in (sparas per enhet) */
@@ -67,7 +67,7 @@ function onWhen(x){if(!x.at)return '';const d=new Date(x.at),t=new Date(today);t
   return n<=0?'idag':n===1?'igår':n<7?'i '+DAYN[(d.getDay()+6)%7].toLowerCase()+'s':d.getDate()+' '+MONS[d.getMonth()].toLowerCase();}
 function onWishRow(o,pm){const p=pm?pm.get(famOf(o.t).key):null;const x=(home.soon||[]).find(z=>z.id===o.id)||{};const who=onWho(x),rest=[onWhen(x),x.note||''].filter(Boolean).join(' · ');
   const sub=(who?`<span class="on-who">${esc(who)}</span>`:'')+(who&&rest?' · ':'')+esc(rest);
-  return `<div class="on-sw"><button type="button" class="on-del" data-ondel="${esc(o.id)}" tabindex="-1">Ta bort</button><div class="on-row tap${p?' pl':''}" data-ontap="${esc(o.id)}"${p?` data-p="${p.y}-${p.w}-${p.d}"`:''}${canWrite?` role="button" tabindex="0" aria-label="${p?'Ändra dag för':'Planera in'} ${esc(o.t)}"`:''}>${dartHTML(o.t,o.c||'','wr-art')}<div class="on-dt"><b>${esc(o.t)}</b>${sub?`<small>${sub}</small>`:''}</div>${onRecBtn(o)}${p?`<span class="on-pd">${esc(onDayLbl(p))}</span>`:canWrite?'<span class="on-go" aria-hidden="true">›</span>':''}</div></div>`;}
+  return `<div class="on-sw${onOp&&onOp.id===o.id&&!onOp.from?' op':''}"><button type="button" class="on-del" data-ondel="${esc(o.id)}" tabindex="-1">Ta bort</button><div class="on-row tap${p?' pl':''}" data-ontap="${esc(o.id)}"${p?` data-p="${p.y}-${p.w}-${p.d}"`:''}${canWrite?` role="button" tabindex="0" aria-expanded="${!!(onOp&&onOp.id===o.id)}" aria-label="${p?'Ändra dag för':'Planera in'} ${esc(o.t)}"`:''}>${dartHTML(o.t,o.c||'','wr-art')}<div class="on-dt"><b>${esc(o.t)}</b>${sub?`<small>${sub}</small>`:''}</div>${onRecBtn(o)}${p?`<span class="on-pd">${esc(onDayLbl(p))}</span>`:canWrite?'<span class="on-go" aria-hidden="true">›</span>':''}</div></div>`;}
 function onSwipeBind(root,remove){let open=null;
   root.querySelectorAll('.on-sw').forEach(wr=>{const r=wr.querySelector('.on-row');let x0=null,y0=0,dx=0,base=0,moved=false;
     const set=x=>{r.style.transform=x?`translateX(${x}px)`:'';wr.classList.toggle('sw',x<0);};
@@ -121,11 +121,23 @@ let onAll=false;
 function onWishesHTML(){const rows=onWishRows().reverse();const pm=canWrite?onPlannedMap():null,am=onAteMap();
   const isP=o=>!!pm&&pm.has(famOf(o.t).key);const xOf=o=>(home.soon||[]).find(z=>z.id===o.id)||o;
   const ate=rows.filter(o=>!isP(o)&&onAteOf(xOf(o),am)),free=rows.filter(o=>!isP(o)&&!ate.includes(o)),done=rows.filter(isP);
-  let h=free.length?`<div class="on-wl">${(onAll?free:free.slice(0,5)).map(o=>onWishRow(o,pm)).join('')}</div>${free.length>5?`<button type="button" class="on-all" data-onall>${onAll?'Visa färre':'Visa alla ('+free.length+')'}</button>`:`<p class="on-tip">${canWrite?'Tryck för att planera in, svep':'Svep'} åt vänster för att ta bort.</p>`}`
+  let h=free.length?`<div class="on-wl">${(onAll?free:free.slice(0,5)).map(o=>onWishRow(o,pm)+(onOp&&onOp.id===o.id&&!onOp.from?`<div class="on-opn">${onOpHTML(o.t)}</div>`:'')).join('')}</div>${free.length>5?`<button type="button" class="on-all" data-onall>${onAll?'Visa färre':'Visa alla ('+free.length+')'}</button>`:`<p class="on-tip">${canWrite?'Tryck för att planera in, svep':'Svep'} åt vänster för att ta bort.</p>`}`
     :`<p class="hint on-wem">${done.length?'Allt som önskats är inplanerat.':ate.length?'Allt som önskats har ätits.':'Inga önskningar än. Skriv en rätt ovanför eller tryck på stjärnan vid en favorit.'}</p>`;
-  if(done.length)h+=`<div class="on-pln"><span>Inplanerat</span>${done.map(o=>{const p=pm.get(famOf(o.t).key);return `<button type="button" data-ontap="${esc(o.id)}" data-p="${p.y}-${p.w}-${p.d}" aria-label="Ändra dag för ${esc(o.t)}">${esc(o.t)} <em>${esc(onDayLbl(p))}</em></button>`;}).join('')}</div>`;
+  if(done.length)h+=`<div class="on-pln"><span>Inplanerat</span>${done.map(o=>{const p=pm.get(famOf(o.t).key);return `<button type="button" class="${onOp&&onOp.id===o.id?'on':''}" data-ontap="${esc(o.id)}" data-p="${p.y}-${p.w}-${p.d}" aria-expanded="${!!(onOp&&onOp.id===o.id)}" aria-label="Flytta ${esc(o.t)}, ${esc(onDayLbl(p))}">${esc(o.t)} <em>${esc(onDayLbl(p))}</em></button>`;}).join('')}</div>`;
+  {const o=onOp&&onOp.from&&done.find(z=>z.id===onOp.id);if(o)h+=`<div class="on-mv"><h4>Flytta <b>${esc(o.t)}</b></h4>${onOpHTML(o.t)}<button type="button" class="on-oprm" data-onoprm>Ta bort från matsedeln</button></div>`;}
   // Har ätits: ligger kvar tills man tar bort den (×, Rensa) eller önskar den igen
   if(ate.length)h+=`<div class="on-pln on-ate"><span>Har ätits</span>${ate.map(o=>`<span class="on-ap"><button type="button" data-onate="${esc(o.id)}"><i class="on-ck">${ON_CK}</i>${esc(o.t)}</button>${canWrite?`<button type="button" class="on-apx" data-onatex="${esc(o.id)}" aria-label="Ta bort ${esc(o.t)}">×</button>`:''}</span>`).join('')}${canWrite&&ate.length>1?'<button type="button" class="on-rensa" data-onateall>Rensa</button>':''}</div>`;
+  return h;}
+// Planera in direkt i kortet: en dagrad fälls ut under önskan (eller under Inplanerat när den flyttas)
+let onOp=null;// {id, wk: 0 den här veckan / 1 nästa, pd: vald upptagen dag, from: raden som flyttas}
+function onOpDays(wk){const out=[];for(let i=wk*7;i<wk*7+7;i++){const dt=new Date(today);dt.setDate(today.getDate()+i);const {y,w}=isoWeek(dt),d=(dt.getDay()+6)%7,W=getWeek(y,w);
+  out.push({i,y,w,d,n:dt.getDate(),long:DAYN[d].toLowerCase()+' '+dt.getDate()+' '+MONS[dt.getMonth()].toLowerCase(),mains:W?W.m.filter(x=>x[0]===d&&x[1]==='m'&&String(x[2]||'').trim()).map(x=>x[2]):[]});}return out;}
+function onOpHTML(t){const days=onOpDays(onOp.wk),f=onOp.from,key=famOf(t).key;
+  const here=D=>!!f&&f.y===D.y&&f.w===D.w&&f.d===D.d;
+  let h=`<div class="on-wk"><button type="button" data-onwk="0"${onOp.wk?'':' disabled'}>‹ Förra</button><b>${onOp.wk?'Nästa vecka':'Den här veckan'}</b><button type="button" data-onwk="1"${onOp.wk?' disabled':''}>Nästa ›</button></div>
+  <div class="pl-days">${days.map(D=>`<button type="button" data-onpday="${D.i}" class="${D.i===onOp.pd?'on':''}${D.mains.length?' has':''}" aria-pressed="${D.i===onOp.pd}" aria-label="${esc(D.long+(D.mains.length?', '+D.mains.join(' / '):''))}"${here(D)?' disabled':''}><small>${D.i?PL_DS[D.d]:'idag'}</small><b>${D.n}</b><i></i></button>`).join('')}</div>`;
+  const D=onOp.pd!=null&&days.find(z=>z.i===onOp.pd);
+  if(D){const other=D.mains.filter(m=>famOf(m).key!==key);h+=`<div class="pl-taken">${esc(cap1(D.long))} har redan <b>${esc(other.join(' / '))}</b>.</div><div class="on-opm"><button type="button" class="p" data-onopm="replace">Byt ut</button><button type="button" data-onopm="add">Lägg till som andra rätt</button></div>`;}
   return h;}
 const onAteIds=()=>{const am=onAteMap(),pm=canWrite?onPlannedMap():null;return (home.soon||[]).filter(x=>soonIsWish(x)&&!(pm&&pm.has(famOf(x.t).key))&&onAteOf(x,am)).map(x=>x.id);};
 const onAteDay=p=>{const d=addDays(isoMonday(p.y,p.w),p.d);return DAYN[p.d].toLowerCase()+' '+d.getDate()+' '+MONS[d.getMonth()].toLowerCase();};
@@ -208,6 +220,7 @@ function renderOnska(v){
   const finish=(undo,msg)=>{onPMReset();
     if(undo)toastUndo(msg,async()=>{try{await undo();}catch(e){toast(errMsg(e),4000);}keepScroll(render);});
     keepScroll(render);};
+  const opPlace=async(x,D,mode)=>{try{const undo=await onPlace(x.t,x.c||'',D.y,D.w,D.d,mode,onOp&&onOp.from);onOp=null;finish(undo,x.t+' lagd på '+D.long);}catch(e){toast(errMsg(e),4000);}};
   const place=async(mode,relocFrom)=>{const {sel,c,from}=onPM;const {wy,ww}=onPM;const d=onPM.ask?onPM.ask.d:onPM.pendDay;
     try{const undo=await onPlace(sel,c,wy,ww,d,mode,from);const lbl=`${sel} lagd på ${DAYN[d].toLowerCase()} v. ${ww}`;
       if(relocFrom){onPM.sel=relocFrom[2];onPM.c=relocFrom[3]||'';onPM.from=null;onPM.ask=null;onPM.pend=null;
@@ -245,11 +258,20 @@ function renderOnska(v){
     if(t.closest('[data-onlnk]'))return;
     if(b=t.closest('[data-onrec]')){holPlRecPop(null,b.dataset.onrec);return;}
     if(b=t.closest('[data-ontap]')){if(!canWrite)return;const x=home.soon.find(z=>z.id===b.dataset.ontap);if(!x)return;
-      onPMReset();onPM.on=true;onPM.sel=x.t;onPM.c=x.c||'';
+      if(onOp&&onOp.id===x.id){onOp=null;draw();return;}
+      onPMReset();onOp={id:x.id,wk:0,pd:null,from:null};
       if(b.dataset.p){const [py,pw,pd]=b.dataset.p.split('-').map(Number);const key=famOf(x.t).key;const W=getWeek(py,pw);
-        const row=W&&W.m.find(r=>r[0]===pd&&r[1]==='m'&&famOf(r[2]).key===key);if(!row){onPMReset();toast('Hittade inte rätten i veckan');return;}
-        onPM.from={y:py,w:pw,d:pd,row};onPM.wks=Math.max(DV_WKS,Math.round((isoMonday(py,pw)-isoMonday(NOW.y,NOW.w))/6048e5)+1);}
+        const row=W&&W.m.find(r=>r[0]===pd&&r[1]==='m'&&famOf(r[2]).key===key);if(!row){onOp=null;toast('Hittade inte rätten i veckan');return;}
+        onOp.from={y:py,w:pw,d:pd,row};}
       draw();return;}
+    if(b=t.closest('[data-onwk]')){if(!onOp)return;onOp.wk=+b.dataset.onwk;onOp.pd=null;draw();return;}
+    if(b=t.closest('[data-onpday]')){if(!onOp)return;const x=home.soon.find(z=>z.id===onOp.id);if(!x)return;const D=onOpDays(onOp.wk).find(z=>z.i===+b.dataset.onpday);if(!D)return;
+      if(D.mains.some(m=>famOf(m).key!==famOf(x.t).key)){onOp.pd=onOp.pd===D.i?null:D.i;draw();return;}
+      opPlace(x,D,'add');return;}
+    if(b=t.closest('[data-onopm]')){if(!onOp||onOp.pd==null)return;const x=home.soon.find(z=>z.id===onOp.id);const D=onOpDays(onOp.wk).find(z=>z.i===onOp.pd);if(x&&D)opPlace(x,D,b.dataset.onopm);return;}
+    if(t.closest('[data-onoprm]')){const f=onOp&&onOp.from;if(!f)return;const nm=(home.soon.find(z=>z.id===onOp.id)||{}).t||f.row[2];
+      (async()=>{try{const snap=onWk(f.y,f.w);const m0=snap.m.filter(x=>!(x[0]===f.row[0]&&x[1]===f.row[1]&&x[2]===f.row[2]));await writeWeek(f.y,f.w,m0,snap.n,snap.tag,snap.f);onOp=null;
+        finish(async()=>{await writeWeek(f.y,f.w,snap.m,snap.n,snap.tag,snap.f);},nm+' borttagen ur matsedeln');}catch(er){toast(errMsg(er),4000);}})();return;}
     if(t.closest('[data-onok]')){const pd=onPM.pend;if(!pd)return;
       if(pd.t==='rm'){const f=onPM.from;if(!f)return;(async()=>{try{const snap=onWk(f.y,f.w);const m0=snap.m.filter(x=>!(x[0]===f.row[0]&&x[1]===f.row[1]&&x[2]===f.row[2]));await writeWeek(f.y,f.w,m0,snap.n,snap.tag,snap.f);
         const nm=onPM.sel;finish(async()=>{await writeWeek(f.y,f.w,snap.m,snap.n,snap.tag,snap.f);},nm+' borttagen ur matsedeln');}catch(er){toast(errMsg(er),4000);}})();return;}

@@ -3183,3 +3183,23 @@ button.on-more{display:block;margin:10px auto 0;border:0;background:none;font:in
 .tabbar button.tb-plus svg.tp-kr{width:21px;height:21px}
 .tabbar button.tb-plus.bk-due::after{top:-6px;left:calc(50% + 13px)}
 .pl-grid span{background:none;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--head)}
+
+/* ===== Önska middag: planera in direkt i kortet ===== */
+.on-wl .on-opn{padding:0 14px 14px}
+.on-wl .on-opn .pl-days{margin-top:0}
+.on-wl .on-opn+.on-sw .on-row{border-top:1px solid var(--line)}
+.on-sw.op .on-go{transform:rotate(90deg)}
+.on-go{transition:transform .2s}
+.on-wk{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px}
+.on-wk b{font-size:13px;font-weight:800;color:var(--muted)}
+.on-wk button{border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--muted);padding:4px 6px}
+.on-wk button:disabled{opacity:.3}
+.pl-days button:disabled{opacity:.35}
+.on-opm{display:flex;gap:6px;margin-top:8px}
+.on-opm button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 6px;font:inherit;font-size:13.5px;font-weight:700;color:var(--ink)}
+.on-opm button.p{background:var(--head);border-color:var(--head);color:var(--head-ink)}
+.on-pln button.on{background:var(--head);color:var(--head-ink)}
+.on-pln button.on em{color:var(--head-ink)}
+.on-mv{margin-top:10px;background:var(--card);border-radius:18px;box-shadow:0 1px 3px rgba(80,45,20,.08);padding:12px 14px}
+.on-mv h4{margin:0 0 8px;font-size:15px;font-weight:600}
+.on-oprm{border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:10px 0 0}
