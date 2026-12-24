@@ -79,7 +79,7 @@ Ren HTML, CSS och JavaScript: inget byggsteg och inga paket. Appen startas genom
 - Inne i en vy (lista, högtid, recept) försvinner den stora headern och bara bakåtpil och ⋯ ligger kvar som runda knappar (`body.lv`, `body.hh`, `body.rp`). Översikterna (Matsedel, Kokboken, Högtider, Listor) har det ljusa sidhuvudet (se Designregler).
 - Vyer utan eget `hdrMenu()`-anrop får automatiskt en meny med bara Inställningar (`start.js`).
 - **Bakåtpilen syns även efter omladdning.** Är historiken tom går den till vyns förälder enligt `backParent()` i grund.js (Frysen, Önska och Arkiv till Matsedel, Prova och Idéer till Kokboken, Betyg och krönikor till Arkiv). En ny inre vy läggs till där, och dess flik markeras i `drawView`.
-- Receptsidan har en egen meny (`abarHTML` i `rattsida.js`): Planera in är en rund ikon vid titeln, och menyn har Redigera, Lagade idag, Ny variant, Tillbehör med recept och Ta bort receptet (`rfDelSheet`).
+- **Receptsidan har ingen ⋯** (`abarHTML` i `rattsida.js`). Under titeln: Börja laga (bred knapp), Planera in och Önska (runda). Pennan uppe till höger på bilden öppnar redigeringen, där Ta bort receptet ligger längst ner; Inställningar nås via +. Planera in fäller ut samma dagrad som i Önska middag (`rpPlanOp`, `onOpDays`/`onPlace`): ledig dag direkt med Ångra, upptagen dag ger Byt ut eller Lägg till, och står rätten redan i matsedeln visar knappen dagen ("Lör 26") och raden flyttar den. Lagade idag ligger överst i fliken Historik, Laga flera och Visa i Kokboken (bara med varianter) som piller längst ner i Recept. Ny variant och Tillbehör med recept ska få plats i redigeringen (nästa steg).
 
 ## Kokbokens avgränsning
 

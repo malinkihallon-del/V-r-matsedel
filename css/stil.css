@@ -3244,3 +3244,40 @@ button.on-more{display:block;margin:10px auto 0;border:0;background:none;font:in
 /* ===== Prova: Hämta receptet på ett recept som bara är en länk ===== */
 .reccard .pv-fetch{display:block;margin:10px 0 2px;border-radius:999px;padding:9px 16px;background:var(--head);color:var(--head-ink);border:0;font-weight:700}
 .reccard .pv-fetch:disabled{opacity:.6}
+
+/* ===== Receptsidan: Börja laga, Planera in och Önska under titeln, pennan på bilden ===== */
+.rp-ic .rp-cook{flex:1 1 auto;height:44px;border:0;border-radius:999px;background:var(--head);color:var(--head-ink);display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:16px;font-weight:800;padding:0 18px;max-width:260px}
+.rp-ic .rp-cook:active{transform:scale(.97)}
+.rp-ic .rp-planb.pl{width:auto;border-radius:999px;display:flex;gap:6px;padding:0 14px 0 12px;font:inherit;font-size:14px;font-weight:800}
+.rp-ic .rp-planb.pl svg{fill:none}
+.rp-ic .rp-planb[aria-expanded="true"]{background:color-mix(in srgb,var(--head) 15%,var(--card));border-color:transparent;color:var(--head)}
+.rp-ic .rp-with{order:9}
+.rp-hero .abar.abar-tr .ab-pen{display:grid;place-items:center;color:#2a2320}
+.rp-plan{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:10px 12px 12px;margin:12px 0 4px}
+.rp-plan .pl-days{margin-top:0}
+.rp-plh{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.rp-plh b{font:600 17px 'Fraunces',Georgia,serif}
+.rp-plx{border:0;background:none;width:36px;height:36px;border-radius:50%;font-size:22px;line-height:1;color:var(--muted)}
+.rp-made{display:block;width:100%;border:1px dashed var(--line);background:none;border-radius:16px;padding:12px;font:inherit;font-weight:800;color:var(--head);margin:0 0 12px}
+.rp-foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 8px}
+.rp-foot button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;font:inherit;font-size:14px;font-weight:700;color:var(--ink)}
+
+/* ===== Listor: Ikon och färg (lkIconSheet, ikonen vid rubriken #lkIc) ===== */
+#lkIc{display:none}
+body.lkin header .wrap{display:flow-root}
+body.lkin #lkIc{display:grid;place-items:center;float:left;width:48px;height:48px;border-radius:50%;border:0;padding:0;margin:2px 12px 0 0;font-size:22px;cursor:pointer}
+body.lkin #lkIc .ikon{width:24px;height:24px}
+.lk-icpv{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:20px;padding:11px 14px;margin:0 0 16px}
+.lk-icpv .lk-ci{width:50px;height:50px;flex:none;font-size:22px}
+.lk-icpv b{display:block;font-family:Fraunces,serif;font-weight:600;font-size:18px}.lk-icpv small{color:var(--muted);font-size:13px}
+.lk-iclb{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.lk-iclb i{font-style:normal;text-transform:none;letter-spacing:0;font-weight:600;margin-left:4px}
+.lk-cols{display:flex;gap:10px;margin:0 0 18px}
+.lk-cols button{width:38px;height:38px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:0 0 0 3px var(--card),0 0 0 4.5px transparent}
+.lk-cols .lk-ci{background:var(--lc)}
+.lk-cols button.on{box-shadow:0 0 0 3px var(--card),0 0 0 4.5px var(--ink)}
+.lk-cols .lk-cauto{background:conic-gradient(var(--head) 0 25%,var(--accent) 0 50%,color-mix(in srgb,var(--gold) 70%,var(--ink)) 0 75%,color-mix(in srgb,var(--head) 55%,var(--card)) 0)}
+.lk-icg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.lk-icg button{aspect-ratio:1;border-radius:50%;border:0;background:none;color:var(--muted);display:grid;place-items:center;font-size:22px;padding:0;cursor:pointer}
+.lk-icg button .ikon{width:24px;height:24px}
+.lk-icok{display:block;width:100%;margin-top:18px}

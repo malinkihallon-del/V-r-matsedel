@@ -35,25 +35,20 @@ function cvApply(c,n){c.dataset.p=n;const pn=c.querySelector('.cv-pn');if(pn)pn.
 const ABAR_TEST='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>',ABAR_OK='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.3 2.4 2.4 4.6-5"/></svg>';
 const ABAR_CAL='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>';
 const ABAR_LAMP='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.8L12 16.9 6.7 19.6l1.1-5.8L3.5 9.7l5.9-.8z"/></svg>';
-function abarHTML(o){const nm=esc(o.name||''),c=esc(o.c||'');const on=canWrite&&String(wishLbl(o.name||'')).startsWith('✓');const mi=[];
-  if(o.edit)mi.push('<button type="button" data-bedit>Redigera receptet</button>');
-  if(o.done)mi.push(`<button type="button" data-recdone="${nm}">Lagade idag</button>`);
-  if(o.nv)mi.push('<button type="button" class="vr-add" data-rvnew>+ Ny variant</button>');
-  if(o.ca)mi.push('<button type="button" data-compadd>+ Tillbehör med recept</button>');
-  if(o.multi)mi.push('<button type="button" data-rvmulti>Laga flera tillsammans</button>');
-  if(o.multi&&canWrite)mi.push(`<button type="button" data-rvpin>${o.pin?'Visa inte längre i Kokboken':'Visa den här i Kokboken'}</button>`);
-  if(o.xfav)mi.push(`<button type="button" data-xfav>${o.fav?'Ta bort som favorit':'Gör till favorit'}</button>`);
-  if(o.xcat)mi.push('<button type="button" data-xcat>Byt sort</button>');
+// Receptsidans knappar: Börja laga, Planera in och Önska under titeln, pennan uppe till höger på bilden (ingen ⋯).
+// Lagade idag ligger överst i fliken Historik, Laga flera och Visa i Kokboken som piller längst ner i Recept.
+const ABAR_PEN='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+const ABAR_CHEF='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1.918 0 3.52 1.35 3.91 3.151a4 4 0 0 1 2.09 7.723l0 1.126h-12v-1.126a4 4 0 0 1 2.09-7.723a4.002 4.002 0 0 1 3.91-3.151z"/><path d="M6.161 17.009l11.839-.009"/><path d="M6 21h12"/></svg>';
+function abarHTML(o){const nm=esc(o.name||''),c=esc(o.c||'');const on=canWrite&&String(wishLbl(o.name||'')).startsWith('✓');
   if(!canWrite&&!o.cook)return '';
-  if(o.del)mi.push('<button type="button" class="dg" data-rvdel>Ta bort receptet</button>');
-  mi.push('<button type="button" data-bset>Inställningar</button>');
-  return `<span class="abar abar-h" id="abar">${o.cook?'<button type="button" class="ab-fab" data-cookmode aria-label="Matlagningsläge"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1.918 0 3.52 1.35 3.91 3.151a4 4 0 0 1 2.09 7.723l0 1.126h-12v-1.126a4 4 0 0 1 2.09-7.723a4.002 4.002 0 0 1 3.91-3.151z"/><path d="M6.161 17.009l11.839-.009"/><path d="M6 21h12"/></svg><span class="ab-fl">Laga</span></button>':''}${canWrite&&o.tr?(o.tr.untested?`<button type="button" class="ab-ic ab-tst un" data-rtst aria-label="Inte testad än. Tryck för att markera som testad">${ABAR_OK}</button>`:`<button type="button" class="ab-ic ab-tst ok" data-rtst aria-label="Testad. Tryck för att markera som inte testad">${ABAR_OK}</button>`):''}${canWrite&&o.name?`<button type="button" class="ab-ic ab-plan" data-plan-dish="${nm}" data-c="${c}"${o.pw&&o.pw.length?` data-pw="${esc(JSON.stringify(o.pw))}"`:''} aria-label="Planera in">${ABAR_CAL}</button>`:''}${canWrite?`<button type="button" class="ab-ic${on?' on':''}" data-soon-dish="${nm}" data-c="${c}" aria-label="${on?'På önskelistan':'Lägg på önskelistan'}">${ABAR_LAMP}</button>`:''}</span>${mi.length?`<span class="abar abar-tr" id="abartr"><button type="button" class="ab-ic ab-more" data-ramore aria-label="Mer"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button></span>`:''}`+(mi.length?`<div class="abar-m" id="abarm"><div class="ra2-menu" hidden>${mi.join('')}</div></div>`:'');}
-function abarDraw(v,o){window.__abarTr=o.tr||null;document.body.classList.add('hd-slim');document.querySelectorAll('#abar,#abarw,#abarm,#abarf,#abartr,#rpWith').forEach(x=>x.remove());const ic=v.querySelector('#rpIc'),ov=v.querySelector('#rpHero');const t=ic||document.querySelector('#title');let H=abarHTML(o);let TR='';{const m=H.match(/<span class="abar abar-tr"[\s\S]*?<\/button><\/span>/);if(m){TR=m[0];H=H.replace(m[0],'');}}{const m=H.match(/<button type="button" class="ab-fab"[\s\S]*?<\/button>/);if(m){H=H.replace(m[0],'');v.insertAdjacentHTML('afterbegin',`<span class="abar" id="abarf">${m[0]}</span>`);}}const k=H.indexOf('<div class="abar-m"');if(t)t.insertAdjacentHTML('beforeend',k<0?H:H.slice(0,k));
-  if(ic&&o.wn)ic.insertAdjacentHTML('afterbegin',`<button type="button" class="ab-ic rp-with" id="rpWith" data-rvwith aria-label="Passar med"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.6"/></svg><b>${o.wn}</b></button>`);
+  const pd=canWrite&&o.name?rpPlannedAt(o.name):null;
+  return `<span class="abar abar-h" id="abar">${o.cook?`<button type="button" class="rp-cook" data-cookmode>${ABAR_CHEF}Börja laga</button>`:''}${canWrite&&o.name?`<button type="button" class="ab-ic rp-planb${pd?' on pl':''}" data-rpplan aria-expanded="${!!(rpPlanOp&&rpPlanOp.name===o.name)}" aria-label="${pd?'Planerad '+esc(pd.long)+'. Tryck för att flytta':'Planera in'}">${ABAR_CAL}${pd?`<span>${esc(pd.short)}</span>`:''}</button>`:''}${canWrite?`<button type="button" class="ab-ic${on?' on':''}" data-soon-dish="${nm}" data-c="${c}" aria-label="${on?'På önskelistan':'Lägg på önskelistan'}">${ABAR_LAMP}</button>`:''}</span>${o.edit?`<span class="abar abar-tr" id="abartr"><button type="button" class="ab-ic ab-more ab-pen" data-bedit aria-label="Redigera receptet">${ABAR_PEN}</button></span>`:''}`;}
+function abarDraw(v,o){window.__abarTr=o.tr||null;document.body.classList.add('hd-slim');document.querySelectorAll('#abar,#abarw,#abarm,#abarf,#abartr,#rpWith,#rpPlan,#rpFoot,#rpMade').forEach(x=>x.remove());const ic=v.querySelector('#rpIc'),ov=v.querySelector('#rpHero');const t=ic||document.querySelector('#title');let H=abarHTML(o);let TR='';{const m=H.match(/<span class="abar abar-tr"[\s\S]*?<\/button><\/span>/);if(m){TR=m[0];H=H.replace(m[0],'');}}{const m=H.match(/<button type="button" class="ab-fab"[\s\S]*?<\/button>/);if(m){H=H.replace(m[0],'');v.insertAdjacentHTML('afterbegin',`<span class="abar" id="abarf">${m[0]}</span>`);}}const k=H.indexOf('<div class="abar-m"');if(t)t.insertAdjacentHTML('beforeend',k<0?H:H.slice(0,k));
+  if(ic&&o.wn)ic.insertAdjacentHTML('beforeend',`<button type="button" class="ab-ic rp-with" id="rpWith" data-rvwith aria-label="Passar med"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.6"/></svg><b>${o.wn}</b></button>`);
   if(TR){if(ov)ov.insertAdjacentHTML('beforeend',TR);else{v.insertAdjacentHTML('afterbegin',TR);const rc=v.querySelector('.rv-chips');const tr=v.querySelector('#abartr');if(rc)rc.style.paddingRight='44px';else if(tr)tr.classList.add('solo');}}
   if(k>=0)(ov||v).insertAdjacentHTML(ov?'beforeend':'afterbegin',H.slice(k));
   if(o.with&&!ic)v.insertAdjacentHTML('afterbegin',`<div class="abar-w" id="abarw">${o.with}</div>`);
-  if(ic)rpSync(v,o);}
+  if(ic)rpSync(v,o);rpExtras(v,o);}
 document.addEventListener('click',e=>{const a=e.target.closest('.abar,#abarm');const open=document.querySelector('#abarm .ra2-menu:not([hidden])');
   if(!a){if(open)open.hidden=true;return;}
   const m=document.querySelector('#abarm .ra2-menu');
@@ -240,7 +235,6 @@ const KOK_ICON={
 
 const ING_ICON={'Kyckling':'🍗','Köttfärs':'🥩','Köttbullar':'🍡','Biff & stek':'🥩','Bacon':'🥓','Korv':'🌭','Skinka & kassler':'🐖','Fläskfilé & karré':'🐷','Pulled pork':'🥪','Lamm':'🐑','Lax':'🍣','Torsk':'🐟','Tonfisk':'🐠','Räkor':'🍤','Fisk (övrig)':'🎣','Quorn':'🌱','Halloumi':'🧀','Fetaost':'🧀','Linser':'🥣','Bönor':'🥫','Kikärtor':'🧆','Ägg':'🥚','Spenat':'🥬','Broccoli':'🥦','Blomkål':'🥦','Zucchini':'🥒','Paprika':'🌶️','Svamp':'🍄','Morötter':'🥕','Sötpotatis':'🍠','Pumpa':'🎃','Potatis':'🥔','Ris':'🍚','Pasta':'🍝','Nudlar':'🍜','Tacos & wraps':'🌮','Pizza':'🍕','Soppa':'🍲','Gryta':'🥘','Curry':'🍛','Gratäng':'🥧','Wok':'🥢','Sallad':'🥗','Hamburgare':'🍔','Kokosmjölk':'🥥','Naan':'🍞','Äta ute & hämtmat':'🍽️'};
 const SEASON_ICONS={jul:['🎄','⭐','🎁','🕯️','❄️','🎅'],vinter:['❄️','⛄','🧣','☕','🕯️','🧤'],var:['🌷','🌸','🌼','🐝','🌱','🦋'],pask:['🐣','🥚','🌷','🐰','🐥','🌼'],sommar:['☀️','🌼','🍓','🌊','🍉','⛵'],host:['🍂','🍁','🎃','🍄','🍎','🌰']};
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rtst]');if(!b)return;e.preventDefault();e.stopPropagation();const r=window.__abarTr;if(!r||!canWrite)return;if(r.untested){delete r.untested;toast('Markerad som testad');}else{r.untested=true;toast('Markerad som inte testad än');}saveHome('rec');try{rkVer++;}catch(x){}keepScroll(render);});
 
 AFTER_VIEW.push(()=>{try{const ed=!!document.querySelector('#view .rp-ehero');document.body.classList.toggle('rp',ed||!!document.querySelector('#view #rpHero'));document.body.classList.toggle('rp-edit',ed);}catch(e){}});
 // Tillbaka syns alltid på receptsidan; utan historik går den till Kokboken
@@ -251,3 +245,45 @@ window.addEventListener('scroll',()=>{if(document.body.classList.contains('rp'))
 
 // Standardbild (tom tallrik) där ingen bild eller ikon finns
 setTimeout(()=>{try{const i=DISH_ART.findIndex(x=>x[0]==='Ingen bild');if(i<0)return;const st=document.createElement('style');st.textContent=`.dph-${i}{background:center/cover url("bilder/standard.jpg")!important}`;document.head.appendChild(st);}catch(e){}},0);
+
+// ----- Planera in direkt på receptsidan, med samma dagrad som i Önska middag -----
+let rpPlanOp=null;// {name, wk: 0 den här veckan / 1 nästa, pd: vald upptagen dag}
+// Första gången rätten står i matsedeln de närmaste två veckorna
+function rpPlannedAt(name){const key=famOf(name).key;for(let i=0;i<14;i++){const dt=new Date(today);dt.setDate(today.getDate()+i);const {y,w}=isoWeek(dt),d=(dt.getDay()+6)%7,W=getWeek(y,w);
+  const row=W&&W.m.find(x=>x[0]===d&&x[1]==='m'&&famOf(String(x[2]||'')).key===key);
+  if(row)return {y,w,d,i,row,long:i?DAYN[d].toLowerCase()+' '+dt.getDate()+' '+MONS[dt.getMonth()]:'idag',short:i?cap1(PL_DS[d])+' '+dt.getDate():'Idag'};}return null;}
+function rpPlanHTML(){const o=window.__rpPlanO;if(!rpPlanOp||!o)return '';const from=rpPlannedAt(o.name),key=famOf(o.name).key,days=onOpDays(rpPlanOp.wk);
+  const here=D=>!!from&&from.y===D.y&&from.w===D.w&&from.d===D.d;
+  let h=`<div class="rp-plh"><b>${from?'Flytta':'Planera in'}</b><button type="button" class="rp-plx" data-rpplx aria-label="Stäng">×</button></div>
+  <div class="on-wk"><button type="button" data-rpwk="0"${rpPlanOp.wk?'':' disabled'}>‹ Förra</button><b>${rpPlanOp.wk?'Nästa vecka':'Den här veckan'}</b><button type="button" data-rpwk="1"${rpPlanOp.wk?' disabled':''}>Nästa ›</button></div>
+  <div class="pl-days">${days.map(D=>`<button type="button" data-rppday="${D.i}" class="${D.i===rpPlanOp.pd?'on':''}${D.mains.length?' has':''}" aria-pressed="${D.i===rpPlanOp.pd}" aria-label="${esc(D.long+(D.mains.length?', '+D.mains.join(' / '):''))}"${here(D)?' disabled':''}><small>${D.i?PL_DS[D.d]:'idag'}</small><b>${D.n}</b><i></i></button>`).join('')}</div>`;
+  const D=rpPlanOp.pd!=null&&days.find(z=>z.i===rpPlanOp.pd);
+  if(D){const other=D.mains.filter(m=>famOf(m).key!==key);h+=`<div class="pl-taken">${esc(cap1(D.long))} har redan <b>${esc(other.join(' / '))}</b>.</div><div class="on-opm"><button type="button" class="p" data-rpopm="replace">Byt ut</button><button type="button" data-rpopm="add">Lägg till som andra rätt</button></div>`;}
+  if(from)h+='<button type="button" class="on-oprm" data-rpprm>Ta bort från matsedeln</button>';
+  return h;}
+function rpPlanPaint(){const ic=document.querySelector('#rpIc');let p=document.querySelector('#rpPlan');
+  if(!rpPlanOp){if(p)p.remove();}else{if(!p&&ic){ic.insertAdjacentHTML('afterend','<div class="rp-plan" id="rpPlan"></div>');p=document.querySelector('#rpPlan');}if(p)p.innerHTML=rpPlanHTML();}
+  const b=document.querySelector('[data-rpplan]');if(b)b.setAttribute('aria-expanded',String(!!rpPlanOp));}
+// Det som hör till knapparna men ligger på andra ställen på sidan: dagraden, Lagade idag i Historik och pillren längst ner i Recept
+function rpExtras(v,o){window.__rpPlanO=canWrite&&o.name?{name:o.name,c:o.c||'',pw:o.pw||[]}:null;
+  if(rpPlanOp&&(!window.__rpPlanO||rpPlanOp.name!==o.name))rpPlanOp=null;
+  if(rpPlanOp)rpPlanPaint();
+  const ph=v.querySelector('.rp-pane[data-pane="h"]');if(ph&&o.done&&o.name)ph.insertAdjacentHTML('afterbegin',`<button type="button" class="rp-made" id="rpMade" data-recdone="${esc(o.name)}">+ Vi lagade den idag</button>`);
+  const ft=[o.multi?'<button type="button" data-rvmulti>Laga flera tillsammans</button>':'',o.multi&&canWrite?`<button type="button" data-rvpin>${o.pin?'Visa inte längre i Kokboken':'Visa den här i Kokboken'}</button>`:''].filter(Boolean);
+  const pr=v.querySelector('#rpPaneR');if(pr&&ft.length)pr.insertAdjacentHTML('beforeend',`<div class="rp-foot" id="rpFoot">${ft.join('')}</div>`);}
+async function rpPlace(o,D,mode){const f=rpPlannedAt(o.name);
+  try{const undo=await onPlace(o.name,o.c,D.y,D.w,D.d,mode,f?{y:f.y,w:f.w,d:f.d,row:f.row}:null);rpPlanOp=null;
+    toastUndo(o.name+(f?' flyttad till ':' lagd på ')+D.long,async()=>{try{await undo();}catch(er){toast(errMsg(er),4000);}keepScroll(render);});keepScroll(render);
+    if(!f&&o.pw&&o.pw.length)askWith(D.y,D.w,D.d,o.name,o.pw);}catch(er){toast(errMsg(er),4000);}}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const o=window.__rpPlanO;let b;
+  if(t.closest('[data-rpplan]')){e.preventDefault();if(!o||!canWrite)return;if(rpPlanOp)rpPlanOp=null;else{const f=rpPlannedAt(o.name);rpPlanOp={name:o.name,wk:f&&f.i>6?1:0,pd:null};}rpPlanPaint();return;}
+  if(!rpPlanOp||!o)return;
+  if(t.closest('[data-rpplx]')){rpPlanOp=null;rpPlanPaint();return;}
+  if(b=t.closest('[data-rpwk]')){rpPlanOp.wk=+b.dataset.rpwk;rpPlanOp.pd=null;rpPlanPaint();return;}
+  if(b=t.closest('[data-rppday]')){const D=onOpDays(rpPlanOp.wk).find(z=>z.i===+b.dataset.rppday);if(!D)return;
+    if(D.mains.some(m=>famOf(m).key!==famOf(o.name).key)){rpPlanOp.pd=rpPlanOp.pd===D.i?null:D.i;rpPlanPaint();return;}
+    rpPlace(o,D,'add');return;}
+  if(b=t.closest('[data-rpopm]')){const D=rpPlanOp.pd!=null&&onOpDays(rpPlanOp.wk).find(z=>z.i===rpPlanOp.pd);if(D)rpPlace(o,D,b.dataset.rpopm);return;}
+  if(t.closest('[data-rpprm]')){const f=rpPlannedAt(o.name);if(!f)return;
+    (async()=>{try{const snap=onWk(f.y,f.w);const m0=snap.m.filter(x=>!(x[0]===f.row[0]&&x[1]===f.row[1]&&x[2]===f.row[2]));await writeWeek(f.y,f.w,m0,snap.n,snap.tag,snap.f);rpPlanOp=null;
+      toastUndo(o.name+' borttagen ur matsedeln',async()=>{try{await writeWeek(f.y,f.w,snap.m,snap.n,snap.tag,snap.f);}catch(er){toast(errMsg(er),4000);}keepScroll(render);});keepScroll(render);}catch(er){toast(errMsg(er),4000);}})();}});
