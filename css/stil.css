@@ -3334,3 +3334,6 @@ button.rpe-imc{color:var(--head);text-decoration:underline;text-underline-offset
 
 /* ===== Ljust sidhuvud redan innan appen ritat (body har hd-d från start i index.html) ===== */
 body.hd-d #hdD:empty{min-height:69px}
+
+/* ===== Plustecknet: fyra cirklar (Frysen, Inköp, Önskelistan, Prova) ===== */
+.pl-grid{grid-template-columns:repeat(4,minmax(0,1fr))}

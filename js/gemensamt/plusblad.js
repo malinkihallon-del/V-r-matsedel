@@ -15,7 +15,8 @@ const PL_IC={
   dag:'M4 6h16v14H4z M4 10h16 M9 3v5 M15 3v5',
   lank:'M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1 M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1',
   ark:'M6 3h9l3 3v15H6z M9 9h6 M9 13h6 M9 17h4',
-  kopia:'M5 3h11l3 3v15H5z M8 3v5h7V3 M8 21v-7h8v7'
+  kopia:'M5 3h11l3 3v15H5z M8 3v5h7V3 M8 21v-7h8v7',
+  prova:'M7.500 14.500a4 4 0 0 1-.600-7.950A5.500 5.500 0 0 1 17.400 6.600 4.300 4.300 0 0 1 17 14.500z M7.500 17.100a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 1 0 0-2.600z M4.600 20.400a.800.800 0 1 0 0 1.600.800.800 0 1 0 0-1.600z'
 };
 const plSvg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 // Matsedeln är dold (hide): den nås bara via Planera … i stället? och visas då som ett fjärde piller
@@ -38,7 +39,7 @@ function plusOpen(){
   const T=plTargets();let cur='kop';// Att köpa är alltid förvalt
   // inne i Att köpa eller på Önska: det valet är förvalt
   const due=canWrite&&typeof bkDue==='function'&&bkDue();
-  const more=[['frys','Frysen',()=>go('hemma')],['kop','Inköp',()=>go('lista-'+lkShopList().id)],['onska','Önskelistan',()=>go('onska')]];
+  const more=[['frys','Frysen',()=>go('hemma')],['kop','Inköp',()=>go('lista-'+lkShopList().id)],['onska','Önskelistan',()=>go('onska')],['prova','Prova',()=>go('prova')]];
   const bg=sheetModal(`<div class="pl-grab" aria-hidden="true"></div>
     <div class="pl-cor"><button type="button" data-pc="arkiv" aria-label="Arkiv">${plSvg(PL_IC.arkiv)}</button><button type="button" data-pc="inst" aria-label="Inställningar">${plSvg(PL_IC.inst)}</button></div>
     <div class="pl-wr" id="plWr"><div class="pl-pk" id="plPk" role="group" aria-label="Vart det hamnar"></div>
