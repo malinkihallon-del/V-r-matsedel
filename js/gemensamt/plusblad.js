@@ -117,7 +117,7 @@ function plusOpen(){
     // Enter: saken sparas och rutan töms, så att man kan skriva nästa
     if(stay&&dest!=='note'){ta.value='';grow();draw();ta.focus();}else bg.remove();const rer=()=>keepScroll(render);
     if(dest==='note'){const l={id:uid(),t:nz[0].slice(0,60),kind:'note',txt:nz.slice(1).join('\n').slice(0,20000),items:[]};home.lists.push(l);lkTodoEnsure().items.push({id:uid(),t:'',ln:l.id});saveHome('lists');go('lista-'+l.id);return;}
-    if(dest==='frys'){const snap=JSON.stringify(home.inv);frApply((frText()+'\n'+nz.join('\n')).trim());saveHome('inv');rer();
+    if(dest==='frys'){const snap=JSON.stringify(home.inv);frAdd(nz);saveHome('inv');rer();
       const p=parseInv(nz[0]),q=String(Math.round(p.q*100)/100).replace('.',',');
       toastUndo(nz.length>1?nz.length+' saker i frysen':(p.u?q+' '+p.u+' ':q+' × ')+cap1(p.t||nz[0])+' i frysen',()=>{home.inv=JSON.parse(snap);saveHome('inv');rer();});return;}
     smSave(nz.map(t=>({t,dest})),rer,true);
