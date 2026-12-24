@@ -32,7 +32,10 @@ function provaMigrate(){if(!canWrite||!home||!home.soon)return;let ch=false;
     else{const r=r0||{k,t:x.t,tags:[]};Object.assign(r,{link:okLink(x.link||'')||'',note:x.note||'',ing:x.ing||'',steps:x.steps||'',port:String(x.port||'4'),own:true,meal:'middag',rv:x.c||catFor(x.t)||'',at:Date.now()});
       if(x.min)r.time=x.min+' min';if(x.img&&x.img.length)r.img=[...x.img];if(!provaLastIso(x.t))r.untested=true;if(!r0)home.rec.push(r);}
     home.soon=home.soon.filter(z=>z!==x);ch=true;}
-  if(ch){saveHome('rec');saveHome('soon');try{rkVer++;}catch(e){}}}
+  if(ch)saveHome('soon');
+  // ett recept med betyget Bra eller Jättegott är provat, även om det märktes Inte testad än när det sparades
+  let cr=ch;for(const r of home.rec||[])if(r.untested&&/^(fav|ok)$/.test(rateOf(r.k)||rateOf(famOf(r.t).key))){delete r.untested;cr=true;}
+  if(cr){saveHome('rec');try{rkVer++;}catch(e){}}}
 function renderProva(v){provaMigrate();
   const draw=()=>{const y0=window.scrollY;const R=provaItems(),N=provaIdeas().slice().reverse();
     setHeader('Prova',R.length||N.length?[R.length?R.length+(R.length===1?' recept':' recept'):'',N.length?N.length+(N.length===1?' idé':' idéer'):''].filter(Boolean).join(' och ')+' att prova':'Inget att prova just nu');
