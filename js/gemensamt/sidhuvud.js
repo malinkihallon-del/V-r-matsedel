@@ -36,6 +36,10 @@ function hdHTML(){const tab=route.tab;const nx=hdNext();
   const title={vecka:'Matsedel',recept:'Kokboken',hogtid:'Högtider',listor:'Listor'}[tab]||'';
   const wd=['Sön','Mån','Tis','Ons','Tors','Fre','Lör'][today.getDay()],mo=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'][today.getMonth()];
   const pills=[nx&&tab!=='hogtid'?`<span class="hd-pill on">${esc(nx.n===0?'Idag: '+nx.t:nx.n===1?nx.t+' i morgon':nx.t+' om '+nx.n+' dagar')}</span>`:''].join('');
-  return `<svg class="hd-sym" viewBox="0 0 120 120" aria-hidden="true"><path d="${HD_SYM[hdSymKey()]}"/></svg><div class="hd-hi">${esc(hdHello(tab,nx))}</div><h1 class="hd-t">${title}</h1>${pills?`<div class="hd-pills">${pills}</div>`:''}`;}
-AFTER_VIEW.push(()=>{const on=!editing&&!!route&&((route.tab==='vecka'&&route.view==='month')||(route.tab==='recept'&&route.view==='recept')||route.view==='listor'||(route.view==='hogtid'&&!route.id));
+  // Kokboken: det lilla reglaget Kokboken | Prova längst till höger på raden med nedräkningen (Prova är ett läge i Kokboken, #prova)
+  const vx=tab==='recept'?(()=>{const p=route.view==='prova',n=typeof provaCount==='function'?provaCount():0;return `<span class="hd-vx" role="tablist" aria-label="Visa"><button type="button" role="tab" data-kbm="recept" aria-selected="${!p}"${p?'':' class="on"'}>Kokboken</button><button type="button" role="tab" data-kbm="prova" aria-selected="${p}"${p?' class="on"':''}>Prova${n?`<small>${n}</small>`:''}</button></span>`;})():'';
+  return `<svg class="hd-sym" viewBox="0 0 120 120" aria-hidden="true"><path d="${HD_SYM[hdSymKey()]}"/></svg><div class="hd-hi">${esc(hdHello(tab,nx))}</div><h1 class="hd-t">${title}</h1>${pills||vx?`<div class="hd-pills">${pills}${vx}</div>`:''}`;}
+AFTER_VIEW.push(()=>{const on=!editing&&!!route&&((route.tab==='vecka'&&route.view==='month')||(route.tab==='recept'&&(route.view==='recept'||route.view==='prova'))||route.view==='listor'||(route.view==='hogtid'&&!route.id));
   document.body.classList.toggle('hd-d',on);if(!on)return;const el=document.getElementById('hdD');if(!el)return;const h=hdHTML();if(el._h!==h){el._h=h;el.innerHTML=h;}});
+// växla mellan Kokboken och Prova utan att bygga på historiken
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kbm]');if(!b)return;e.preventDefault();const to=b.dataset.kbm;if(curHash()!==to)goReplace(to);});
