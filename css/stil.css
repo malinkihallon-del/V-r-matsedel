@@ -3067,3 +3067,16 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 .pl-lkb{display:flex;gap:8px;margin-top:8px}
 .pl-lkb button{flex:1;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:700 14px 'Nunito',sans-serif;padding:10px 8px;min-height:44px}
 .pl-lkb .pl-lktx{border:0;background:none;color:var(--muted);font-size:13.5px}
+
+/* Högtider: Att göra som en hopfälld rad överst (Idag och Senare) */
+.hl-tdd summary b{font-weight:700}
+.hl-tdd summary>span{color:var(--muted)}.hl-tdd summary>span b{color:var(--ink)}
+.hl-tdd summary::after{content:'›';font-size:20px;line-height:1;transition:transform .2s}
+.hl-tdd[open] summary::after{content:'›';transform:rotate(90deg)}
+.hl-tdd[open] summary{margin-bottom:4px}
+.hl-tdl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 0}
+.hl-tdd .hl-due{color:var(--muted);font-size:13px;margin-left:auto;white-space:nowrap}
+.hl-tdn{color:var(--muted);font-size:13px;margin-top:6px}
+.hl-tda{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
+.hl-tdadd{border:1.5px dashed var(--line);border-radius:999px;background:none;color:var(--ink);font:inherit;font-weight:600;padding:8px 14px}
+.hl-tdpl{border:0;background:none;color:var(--head);font:inherit;font-weight:700;padding:8px 2px}

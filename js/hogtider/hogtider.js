@@ -111,7 +111,7 @@ function holDrag(root,onDrop){if(root._hd)return;root._hd=true;dragGuard(root);
   window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);};
   if(fromHandle||it.classList.contains('mv')){e.preventDefault();begin(e);return;}
   if(root._holEdit)longPress(e,450,()=>{it.classList.add('hl-held');const up=()=>{window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);it.classList.remove('hl-held');root._dragEnd=Date.now();root._holEdit(it.dataset.iid,it);};window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);});else longPress(e,380,begin);});}
-const holRow=(i,o)=>o&&o.ro?`<div class="hl-it ro" data-iid="${i.id}"><span class="hl-t" data-hed="${i.id}">${esc(i.t)}</span>${i.who?`<span class="hl-who">${esc(i.who)}</span>`:''}${i.link?`<a class="hl-lk" href="${esc(i.link)}" target="_blank" rel="noopener">🔗</a>`:''}</div>`:`<div class="hl-it${i.done?' d':''}" data-iid="${i.id}"><button type="button" class="hl-h" aria-label="Flytta">⋮⋮</button><button type="button" class="hl-b${i.done?' on':''}" data-hck="${i.id}" aria-label="Bocka av">${i.done?'✓':''}</button><span class="hl-t" data-hed="${i.id}">${esc(i.t)}</span>${i.who?`<span class="hl-who">${esc(i.who)}</span>`:''}${i.link?`<a class="hl-lk" href="${esc(i.link)}" target="_blank" rel="noopener">🔗</a>`:''}${o&&o.rec&&i.rec?holPlRc(i.rec):''}${o&&o.cart?`<button type="button" class="hl-cart" data-hcart="${i.id}" aria-label="Lägg i inköp">🛒</button>`:''}</div>`;
+const holRow=(i,o)=>o&&o.ro?`<div class="hl-it ro" data-iid="${i.id}"><span class="hl-t" data-hed="${i.id}">${esc(i.t)}</span>${i.who?`<span class="hl-who">${esc(i.who)}</span>`:''}${i.link?`<a class="hl-lk" href="${esc(i.link)}" target="_blank" rel="noopener">🔗</a>`:''}</div>`:`<div class="hl-it${i.done?' d':''}" data-iid="${i.id}"><button type="button" class="hl-h" aria-label="Flytta">⋮⋮</button><button type="button" class="hl-b${i.done?' on':''}" data-hck="${i.id}" aria-label="Bocka av">${i.done?'✓':''}</button><span class="hl-t" data-hed="${i.id}">${esc(i.t)}</span>${i.who?`<span class="hl-who">${esc(i.who)}</span>`:''}${i.link?`<a class="hl-lk" href="${esc(i.link)}" target="_blank" rel="noopener">🔗</a>`:''}${o&&o.due&&i.due?`<span class="hl-due">${fmtDay(i.due)}</span>`:''}${o&&o.rec&&i.rec?holPlRc(i.rec):''}${o&&o.cart?`<button type="button" class="hl-cart" data-hcart="${i.id}" aria-label="Lägg i inköp">🛒</button>`:''}</div>`;
 
 const holDates=h=>[...h.meals.map(m=>m.d),...(h.prep||[]).map(d=>d.d),...h.meals.flatMap(m=>m.groups.flatMap(g=>g.items.map(i=>i.due)))].filter(Boolean).sort();
 function holPast(h){const D=holDates(h);return D.length?D[D.length-1]<isoNow():h.y<today.getFullYear();}
@@ -125,13 +125,15 @@ const holBdAge=(b,d)=>+d.slice(0,4)-+b.slice(0,4);
 function holNextDate(L){const bx=L.find(x=>x.bd&&x.bd.b);if(bx)return holNextBd(bx.bd.b);const t=isoNow();const D=L.flatMap(x=>holDates(x)).filter(Boolean).sort();if(!D.length)return '';const up=D.filter(d=>d>=t);if(up.length)return up[0];const md=D[0].slice(4);const y=today.getFullYear();return (y+md>=t?y:y+1)+md;}
 function holToday(h){const t=isoNow();const out=[];for(const m of h.meals)for(const g of m.groups)if(g.k==='g')for(const i of g.items)if(i.due&&i.due<=t&&(!i.done||i.due===t))out.push({i,d:{d:i.due}});return out;}
 
-// Idag att göra: ligger överst tills allt är avbockat, sedan som en liten utfällbar rad längst ner
-let holTdOpen=false;
-function holTodayHTML(h,done){const td=holToday(h);const n=td.filter(x=>x.i.done).length;if(!td.length||(n===td.length)!==done)return '';
-  const rows=L=>`<div class="hl-list" style="margin-top:6px">${L.map(({i})=>holRow(i,{rec:1})).join('')}</div>`,list=rows(td);
-  // Det som redan är avbockat döljs här (syns i Planering), så att menyn kommer fram snabbt
-  if(!done)return `<div class="nx"><b>Idag att göra</b> · ${td.length-n} kvar${rows(td.filter(x=>!x.i.done))}</div>`;
-  return `<details class="nx hl-tdd"${holTdOpen?' open':''}><summary><span>✓ Idag är allt klart · ${n} av ${td.length}</span></summary>${list}</details>`;}
+// Att göra: en enda hopfälld rad överst (ersätter Idag att göra och kortet under menyn). Utfälld visar den Idag (även försenat) och Senare.
+// Avbockat döljs (syns i Planering). Raden börjar alltid hopfälld när man kommer till sidan och syns inte när inget finns kvar att göra.
+let holTdOpen=false;addEventListener('hashchange',()=>{holTdOpen=false;});
+function holTodayHTML(h,done){if(done)return '';const t=isoNow();const td=holToday(h);const left=td.filter(x=>!x.i.done),dn=td.length-left.length;
+  const later=[];for(const m of h.meals)for(const g of m.groups)if(g.k==='g')for(const i of g.items)if(!i.done&&(i.due?i.due>t:!(m.d&&m.d<t)))later.push(i);
+  if(!left.length&&!later.length)return '';
+  const rows=L=>`<div class="hl-list">${L.map(i=>holRow(i,{rec:1,due:i.due&&i.due!==t})).join('')}</div>`;
+  const sum=left.length?`${left.length} kvar idag`:dn?'✓ Idag är allt klart':`Inget idag · ${later.length} senare`;
+  return `<details class="nx hl-tdd"${holTdOpen?' open':''}><summary><span><b>Att göra</b> · ${sum}</span></summary>${left.length?`<div class="hl-tdl">Idag</div>${rows(holByDue(left.map(x=>x.i)))}`:''}${later.length?`<div class="hl-tdl">Senare</div>${rows(holByDue(later))}`:''}${dn?`<div class="hl-tdn">${dn} avbockad${dn===1?'':'e'} idag · syns i Planering</div>`:''}<div class="hl-tda">${canWrite?'<button type="button" class="hl-tdadd" data-plnew>+ Lägg till uppgift</button>':'<span></span>'}<button type="button" class="hl-tdpl" data-hview="plan">Planering ›</button></div></details>`;}
 
 function holHeads(name,ic){const n=String(name||'').toLowerCase();
   if(ic==='🎂'||/kalas|födelsedag/.test(n))return [['Mat','m'],['Tårta & bakverk','b'],['Dryck','m'],['Aktiviteter','a'],['Att göra','g']];
@@ -231,7 +233,7 @@ const holByDue=L=>[...L].sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
 function holTodoShared(h){const t=isoNow();const out=[];for(const x of h.meals)for(const g of x.groups)if(g.k==='g')for(const i of g.items){const d=i.due||x.d;if(!(i.done&&d&&d<t&&i.dd!==t))out.push(i);}return out;}
 function holTodoHTML(h,m,ro){const own=m.groups.filter(g=>g.k==='g');
   if(ro)return own.some(g=>g.items.length)?`<div class="hl-card">${own.filter(g=>g.items.length).map(g=>`<div class="hl-sec"><div class="hl-gh"><span>${esc(g.t)}</span><span></span></div><div class="hl-list">${holByDue(g.items).map(i=>holRow2(i,'g',true)).join('')}</div></div>`).join('')}</div>`:'';
-  const shared=!holPast(h)&&!(m.d&&m.d<isoNow());
+  const shared=!holPast(h)&&!(m.d&&m.d<isoNow());if(shared)return ''; // kommande tillfällens uppgifter visas i Att göra-raden överst
   const secs=shared?[{g:own[0],items:holTodoShared(h)}]:own.map(g=>({g,items:g.items}));
   const n=secs.reduce((a,s)=>a+s.items.length,0);
   if(!n&&holTodoOpen!==m.id)return '';
@@ -802,7 +804,7 @@ function holClick2(e,h,v,L){const t=e.target;const re=()=>keepScroll(()=>renderH
   const nv=t.closest('[data-hnv]');if(nv&&ms.length){const i=ms.indexOf(holSel(h,ms))+ +nv.dataset.hnv;if(i>=0&&i<ms.length){holOcc=ms[i].id;holOccName=ms[i].t.toLowerCase();re();}return true;}
   if(t.closest('[data-hmenu]')){holMenuOpen=!holMenuOpen;re();return true;}
   if(t.closest('[data-hplx]')&&ms.length){const m=holSel(h,ms);m.plan=[];holPlanOpen='';holSave();re();return true;}
-  if(t.closest('[data-htdo]')&&ms.length){const m=holSel(h,ms);if(!m.groups.some(g=>g.k==='g')){holKGroup(m,'g');holSave();}holTodoOpen=m.id;re();return true;}
+  if(t.closest('[data-htdo]')&&ms.length){const m=holSel(h,ms);holPlTaskPop(h,null,re,{m});return true;}
   if(t.closest('[data-htdx]')&&ms.length){holTodoOpen='';re();return true;}
   if(t.closest('[data-hplo]')&&ms.length){holPlanOpen=holSel(h,ms).id;re();return true;}
   if(t.closest('[data-psug]')&&ms.length){const m=holSel(h,ms);m.plan=(m.plan||[]).concat(HOL_PLSUG(m.t).map(([tm,x])=>({id:uid(),tm,t:x})));holSave();re();return true;}
