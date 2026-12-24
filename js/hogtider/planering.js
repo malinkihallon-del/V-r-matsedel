@@ -29,14 +29,17 @@ function holPlRc(name){return `<button type="button" class="pl-rc" data-plrc="${
 function holPlPrepHTML(h,W){const t0=isoNow();const all=holPlTasks(h);const by=new Map();for(const i of all){const k=i.due||'';if(!by.has(k))by.set(k,[]);by.get(k).push(i);}const days=[...by.keys()].sort((a,b)=>(a||'9').localeCompare(b||'9')).map(d=>({d,items:by.get(d)}));
   {const dn=x=>x.items.every(i=>i.done);days.sort((a,b)=>dn(a)-dn(b));} // klara dagar hamnar under det som ska göras
   let o=all.length?`<div class="pl-sum">${all.filter(i=>i.done).length} av ${all.length} förberedelser klara</div>`:`<div class="hl-mempty">Inga förberedelser än</div>`;
-  let kl=0;for(const d of days){const [ti,su]=holPlDay(d.d);if(!kl&&d.items.every(i=>i.done)&&days.some(x=>!x.items.every(i=>i.done))){kl=1;o+='<div class="pl-klh">Klart</div>';}const late=d.d&&d.d<t0&&d.items.some(i=>!i.done);const dk=d.d||'-';
+  // Lägg till uppgift och Förbered från menyn ligger direkt under det som ska göras, före det som är klart
+  let act='';
+  if(W){act=`<div class="hl-genw"><button type="button" data-plnew>+ Lägg till uppgift</button></div>`;
+    const used=holPlPlanned(h);const gs=[];
+    for(const m of h.meals){if(m.d&&m.d<t0)continue;const seen=new Set(),ch=[];for(const g of m.groups){if(g.k==='g'||g.k==='a')continue;for(const i of g.items){const k=String(i.t||'').toLowerCase().trim();if(k&&!seen.has(k)&&!used.has(k)){seen.add(k);ch.push(i.t);}}}if(ch.length)gs.push([m,ch]);}
+    if(gs.length)act+=`<div class="pl-from"><div class="pl-fh">Förbered från menyn</div><div class="pl-fs">Kommande tillfällen</div>${gs.map(([m,ch])=>`<div class="pl-fg"><div class="pl-lb"><b>${esc(m.t)}</b>${m.d?`<span>${holPlDate(m.d)}</span>`:''}</div><div class="pl-chs">${ch.map(x=>`<button type="button" class="pl-ch pl-chm" data-plmenu="${esc(x)}">+ ${esc(x)}</button>`).join('')}</div></div>`).join('')}</div>`;}
+  let kl=0;for(const d of days){const [ti,su]=holPlDay(d.d);if(!kl&&d.items.every(i=>i.done)){kl=1;o+=act;if(days.some(x=>!x.items.every(i=>i.done)))o+='<div class="pl-klh">Klart</div>';}const late=d.d&&d.d<t0&&d.items.some(i=>!i.done);const dk=d.d||'-';
     // Framåtfokus: dagar där allt är klart fälls ihop till en rad (tryck för att öppna)
     if(d.items.every(i=>i.done)&&!holPlOpenD.has(dk)){o+=`<div class="pl-day pl-dd"><button type="button" class="pl-dhc" data-plopen="${esc(dk)}" aria-expanded="false"><b>${ti}</b><span>${d.items.length} klar${d.items.length===1?'':'a'}</span><i>›</i></button></div>`;continue;}
     o+=`<div class="pl-day">${d.items.every(i=>i.done)?`<button type="button" class="pl-dhc on" data-plopen="${esc(dk)}" aria-expanded="true"><b>${ti}</b><span>${d.items.length} klar${d.items.length===1?'':'a'}</span><i>›</i></button>`:`<div class="pl-dh"><b>${ti}</b>${su?`<span>${su}</span>`:''}${late?'<em class="pl-late">Försenad</em>':''}</div>`}<div class="pl-card">${d.items.map(i=>`<div class="pl-it${i.done?' d':''}"><button type="button" class="pl-ck${i.done?' on':''}"${W?` data-pltg="${i.id}"`:' disabled'} aria-label="Bocka av ${esc(i.t)}">${i.done?'✓':''}</button>${W?`<button type="button" class="pl-nm" data-pled="${i.id}">${esc(i.t)}</button>`:`<span class="pl-nm">${esc(i.t)}</span>`}${i.rec?holPlRc(i.rec):''}</div>`).join('')}</div></div>`;}
-  if(W){o+=`<div class="hl-genw"><button type="button" data-plnew>+ Lägg till uppgift</button></div>`;
-    const used=holPlPlanned(h);const gs=[];
-    for(const m of h.meals){if(m.d&&m.d<t0)continue;const seen=new Set(),ch=[];for(const g of m.groups){if(g.k==='g'||g.k==='a')continue;for(const i of g.items){const k=String(i.t||'').toLowerCase().trim();if(k&&!seen.has(k)&&!used.has(k)){seen.add(k);ch.push(i.t);}}}if(ch.length)gs.push([m,ch]);}
-    if(gs.length)o+=`<div class="pl-from"><div class="pl-fh">Förbered från menyn</div><div class="pl-fs">Kommande tillfällen</div>${gs.map(([m,ch])=>`<div class="pl-fg"><div class="pl-lb"><b>${esc(m.t)}</b>${m.d?`<span>${holPlDate(m.d)}</span>`:''}</div><div class="pl-chs">${ch.map(x=>`<button type="button" class="pl-ch pl-chm" data-plmenu="${esc(x)}">+ ${esc(x)}</button>`).join('')}</div></div>`).join('')}</div>`;}
+  if(!kl)o+=act;
   return o;}
 function holPlDinner(m){const n=holPlMin(m.dn);return n===null?17*60:n;}
 function holPlDayHTML(h,ms,W){if(!ms.length)return '';const m=holSel(h,ms);const dn=holPlDinner(m);
