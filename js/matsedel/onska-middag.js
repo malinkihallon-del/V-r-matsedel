@@ -1,12 +1,12 @@
 /* Önska middag: överst en rad att önska i (rätt eller länk, förslag ur Kokboken), sedan önskelistan (fem i taget, vem som önskat och när,
-   tryck för att planera in, svep för att ta bort, Inplanerat som en rad med piller) och under den reglaget Våra favoriter | Arkiv */
-let onTab='lagat',onKok='',onQ='',onMore=20;const onKeep=new Map(),onOrder=[];// urbockade önskningar står kvar på sin plats tills man lämnar sidan
+   tryck för att planera in, svep för att ta bort, Inplanerat och Har ätits som rader med piller) och under den reglaget Våra favoriter (ett kort, sex i taget, stjärna för att önska) | Arkiv */
+let onTab='lagat',onKok='',onQ='',onMore=6;const onKeep=new Map(),onOrder=[];// urbockade önskningar står kvar på sin plats tills man lämnar sidan
 let onRev=false;const onRevOrder=[];// Justera betyg: ordningen låses medan man ändrar
 let onPM={on:false,sel:null,c:'',from:null,ask:null,pend:null,wks:DV_WKS,wy:0,ww:0};// dagvalet för rätten man tryckt på
 const ON_KOK={sve:'Husmanskost',ita:'Italienskt',mex:'Tex-Mex',thai:'Thai',indiskt:'Indiskt',japkor:'Asiatiskt',kina:'Asiatiskt',eng:'Brittiskt',usa:'Amerikanskt',fra:'Franskt',medel:'Medelhavet'};
 const onKokOf=g=>ON_KOK[g.k]||'Övrigt';
 function onPMReset(){onPM={on:false,sel:null,c:'',from:null,ask:null,pend:null,wks:DV_WKS,wy:NOW.y,ww:NOW.w};}
-function onReset(){onRev=false;onRevOrder.length=0;onTab='lagat';onKok='';onQ='';onMore=20;onKeep.clear();onOrder.length=0;onPMReset();}
+function onReset(){onRev=false;onRevOrder.length=0;onTab='lagat';onKok='';onQ='';onQOpen=false;onMore=6;onKeep.clear();onOrder.length=0;onPMReset();}
 function onOrderSync(){for(const x of (home.soon||[]).filter(soonIsWish)){const k=x.t.toLowerCase();if(!onOrder.includes(k))onOrder.push(k);}}
 const onSub=x=>[x.by&&!fbMine(x.by)?fbNm(x.by)+' önskar':'',x.sn||'',x.note||''].filter(Boolean).join(' · ');
 /* notis i Matsedel om nya önskningar från familjen. Stängs med × eller när rätten planerats in (sparas per enhet) */
@@ -40,14 +40,23 @@ function onDishes(){
 function onPlannedMap(){const m=new Map();const nk=NOW.y*100+NOW.w,td=isoDay();
   for(const W of allWeeks()){if(W.y*100+W.w<nk)continue;for(const x of W.m){if(x[1]!=='m'||!x[2]||!x[2].trim())continue;const iso=isoDay(addDays(isoMonday(W.y,W.w),x[0]));if(iso<td)continue;const k=famOf(x[2]).key;const o=m.get(k);if(!o||iso<o.iso)m.set(k,{iso,y:W.y,w:W.w,d:x[0]});}}
   return m;}
+// senaste dag (före idag) då rätten stod i matsedeln
+function onAteMap(){const m=new Map(),td=isoDay();
+  for(const W of allWeeks()){for(const x of W.m){if(x[1]!=='m'||!x[2]||!x[2].trim())continue;const iso=isoDay(addDays(isoMonday(W.y,W.w),x[0]));if(iso>=td)continue;const k=famOf(x[2]).key;const o=m.get(k);if(!o||iso>o.iso)m.set(k,{iso,y:W.y,w:W.w,d:x[0]});}}
+  return m;}
+// en önskan har ätits om rätten stått i matsedeln efter att den önskades (gamla önskningar utan datum: de senaste två veckorna)
+function onAteOf(x,am){const p=am&&am.get(famOf(x.t).key);if(!p)return null;const since=x.at?isoDay(new Date(x.at)):isoDay(addDays(today,-14));return p.iso>=since?p:null;}
 const onDayLbl=p=>{const d=addDays(isoMonday(p.y,p.w),p.d);return DAYN[p.d].slice(0,3)+' '+d.getDate()+' '+MONS[d.getMonth()].toLowerCase().slice(0,3);};
 function onRow(t,c,sub,id,pm){const x=id?home.soon.find(z=>z.id===id):null;const on=id?!!(x&&soonIsWish(x)):wishOn(t);
   const p=on&&canWrite&&pm?pm.get(famOf(t).key):null;
   const right=p?`<button type="button" class="on-pd" data-onchg="${esc(t)}" data-c="${esc(c||'')}" data-p="${p.y}-${p.w}-${p.d}" aria-label="Ändra dag för ${esc(t)}">📅 ${esc(onDayLbl(p))}</button>`
-    :`<button type="button" class="on-st${on?' on':''}" data-onw="${esc(t)}" data-c="${esc(c||'')}"${id?` data-id="${id}"`:''} aria-label="${on?'På önskelistan, tryck för att ta bort':'Lägg på önskelistan'}" aria-pressed="${on}">${ABAR_LAMP}</button>`;
+    :`<button type="button" class="on-st${on?' on':''}" data-onw="${esc(t)}" data-c="${esc(c||'')}"${id?` data-id="${id}"`:''} aria-label="${on?'På önskelistan, tryck för att ta bort':'Lägg på önskelistan'}" aria-pressed="${on}">${ON_STAR}</button>`;
   return `<div class="on-row${p?' pl':''}">${dartHTML(t,c||'','wr-art')}<div class="on-dt"><b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>${right}</div>`;}
 // raden på önskelistan: tryck planerar in (eller flyttar), svep åt vänster tar bort
 // receptikon på raden: bok om det finns ett Kokboksrecept med ingredienser eller steg, länk om bara en länk finns
+const ON_STAR='<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8 6.8 19.5l1-5.8-4.2-4.1 5.8-.8z"/></svg>',
+  ON_CK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  ON_Q='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>';
 const ON_BOOK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>',ON_LNK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>';
 function onRecBtn(o){const x=(home.soon||[]).find(z=>z.id===o.id);const r=recOf(famOf(o.t).key);
   if(r&&(r.ing||r.steps))return `<button type="button" class="on-rc" data-onrec="${esc(o.t)}" aria-label="Visa receptet ${esc(o.t)}">${ON_BOOK}</button>`;
@@ -77,7 +86,7 @@ function onSwipeBind(root,remove){let open=null;
   });}
 function onKokChips(all){const cnt=new Map();for(const g of all)cnt.set(onKokOf(g),(cnt.get(onKokOf(g))||0)+1);
   const ks=[...cnt.entries()].sort((a,b)=>(a[0]==='Övrigt')-(b[0]==='Övrigt')||b[1]-a[1]).map(e=>e[0]);
-  return `<div class="on-chips on-kok"><button type="button" class="chip${onKok?'':' on'}" data-onkok="">Alla</button>${ks.map(k=>`<button type="button" class="chip${onKok===k?' on':''}" data-onkok="${esc(k)}">${esc(k)}</button>`).join('')}</div>`;}
+  return `<div class="on-chips on-kok"><button type="button" class="chip on-qb${onQOpen||onQ?' on':''}" data-onqtog aria-label="Sök bland favoriterna" aria-expanded="${!!(onQOpen||onQ)}">${ON_Q}</button><button type="button" class="chip${onKok?'':' on'}" data-onkok="">Alla</button>${ks.map(k=>`<button type="button" class="chip${onKok===k?' on':''}" data-onkok="${esc(k)}">${esc(k)}</button>`).join('')}</div>`;}
 function onWishRows(){onOrderSync();const m=new Map();for(const x of (home.soon||[]).filter(soonIsWish))m.set(x.t.toLowerCase(),{t:x.t,c:x.c,sub:onSub(x),id:x.id});
   return onOrder.filter(k=>m.has(k)).map(k=>m.get(k));}
 function onRevDishes(){const rk={fav:0,ok:1,no:2};const base=mainGroups().filter(g=>!['rest','hos','snabb'].includes(g.k)&&g.c!=='ö'&&!NOSUGGEST.test(g.t));
@@ -102,17 +111,24 @@ function onListHTML(){
   const all=(onRev?onRevDishes():onDishes()).filter(g=>(!onKok||onKokOf(g)===onKok)&&(!q||g.t.toLowerCase().includes(q)));
   const hb=onRev?onHidBox():'';
   if(!all.length)return `<p class="hint">${q?'Inga rätter matchar sökningen.':'Inga rätter här än. Betygsätt middagar så dyker de upp.'}</p>`+hb;
-  const sh=all.slice(0,onMore);
-  return sh.map(g=>onRev?onRevRow(g):onRow(g.t,g.c,`Lagad ${g.n} ${g.n===1?'gång':'gånger'} · ${rateOf(g.key)==='fav'?'❤️ Jättegott':'👍 Bra'}`)).join('')+(all.length>sh.length?`<button type="button" class="btn on-more" data-onmore>Visa fler (${all.length-sh.length})</button>`:'')+hb;
+  const sh=all.slice(0,onRev?Math.max(onMore,20):onMore);
+  const rows=onRev?sh.map(onRevRow).join(''):`<div class="on-fl">${sh.map(g=>onRow(g.t,g.c,`${rateOf(g.key)==='fav'?'❤️ Jättegott':'👍 Bra'} · ${g.n} ${g.n===1?'gång':'gånger'}`)).join('')}</div>`;
+  return rows+(all.length>sh.length?`<button type="button" class="${onRev?'btn ':''}on-more" data-onmore>Visa fler (${all.length-sh.length})</button>`:'')+hb;
 }
+let onQOpen=false;// sökrutan i Våra favoriter ligger bakom förstoringsglaset
 // Önskelistan överst på sidan: fem i taget (senaste först), Inplanerat som en liten rad med piller
 let onAll=false;
-function onWishesHTML(){const rows=onWishRows().reverse();const pm=canWrite?onPlannedMap():null;
-  const isP=o=>!!pm&&pm.has(famOf(o.t).key);const free=rows.filter(o=>!isP(o)),done=rows.filter(isP);
+function onWishesHTML(){const rows=onWishRows().reverse();const pm=canWrite?onPlannedMap():null,am=onAteMap();
+  const isP=o=>!!pm&&pm.has(famOf(o.t).key);const xOf=o=>(home.soon||[]).find(z=>z.id===o.id)||o;
+  const ate=rows.filter(o=>!isP(o)&&onAteOf(xOf(o),am)),free=rows.filter(o=>!isP(o)&&!ate.includes(o)),done=rows.filter(isP);
   let h=free.length?`<div class="on-wl">${(onAll?free:free.slice(0,5)).map(o=>onWishRow(o,pm)).join('')}</div>${free.length>5?`<button type="button" class="on-all" data-onall>${onAll?'Visa färre':'Visa alla ('+free.length+')'}</button>`:`<p class="on-tip">${canWrite?'Tryck för att planera in, svep':'Svep'} åt vänster för att ta bort.</p>`}`
-    :`<p class="hint on-wem">${done.length?'Allt som önskats är inplanerat.':'Inga önskningar än. Skriv en rätt ovanför eller tryck på lampan vid en favorit.'}</p>`;
+    :`<p class="hint on-wem">${done.length?'Allt som önskats är inplanerat.':ate.length?'Allt som önskats har ätits.':'Inga önskningar än. Skriv en rätt ovanför eller tryck på stjärnan vid en favorit.'}</p>`;
   if(done.length)h+=`<div class="on-pln"><span>Inplanerat</span>${done.map(o=>{const p=pm.get(famOf(o.t).key);return `<button type="button" data-ontap="${esc(o.id)}" data-p="${p.y}-${p.w}-${p.d}" aria-label="Ändra dag för ${esc(o.t)}">${esc(o.t)} <em>${esc(onDayLbl(p))}</em></button>`;}).join('')}</div>`;
+  // Har ätits: ligger kvar tills man tar bort den (×, Rensa) eller önskar den igen
+  if(ate.length)h+=`<div class="on-pln on-ate"><span>Har ätits</span>${ate.map(o=>`<span class="on-ap"><button type="button" data-onate="${esc(o.id)}"><i class="on-ck">${ON_CK}</i>${esc(o.t)}</button>${canWrite?`<button type="button" class="on-apx" data-onatex="${esc(o.id)}" aria-label="Ta bort ${esc(o.t)}">×</button>`:''}</span>`).join('')}${canWrite&&ate.length>1?'<button type="button" class="on-rensa" data-onateall>Rensa</button>':''}</div>`;
   return h;}
+const onAteIds=()=>{const am=onAteMap(),pm=canWrite?onPlannedMap():null;return (home.soon||[]).filter(x=>soonIsWish(x)&&!(pm&&pm.has(famOf(x.t).key))&&onAteOf(x,am)).map(x=>x.id);};
+const onAteDay=p=>{const d=addDays(isoMonday(p.y,p.w),p.d);return DAYN[p.d].toLowerCase()+' '+d.getDate()+' '+MONS[d.getMonth()].toLowerCase();};
 // Önska från skrivraden: finns rätten redan (t.ex. i Att prova) blir den önskad, annars läggs den till
 function onWishAdd(t,extra){t=cap1(String(t).trim()).slice(0,100);if(!t)return false;const x=(home.soon||[]).find(z=>z.t.toLowerCase()===t.toLowerCase());
   if(x&&soonIsWish(x)){toast(t+' finns redan på önskelistan');return false;}
@@ -148,7 +164,7 @@ function onDockHTML(){
   <div class="on-foot"><button type="button" class="on-fb" data-onavb>Avbryt</button><button type="button" class="on-fb p" data-onok${pd?'':' disabled'}>Bekräfta</button></div></div>`;}
 function renderOnska(v){
   if(onTab==='onsk')onTab='lagat'; // önskelistan är inte längre en egen flik; #onskelista visar samma sida
-  const nWish=()=>{const pm=canWrite?onPlannedMap():null;return (home.soon||[]).filter(x=>soonIsWish(x)&&!(pm&&pm.has(famOf(x.t).key))).length;};
+  const nWish=()=>{const pm=canWrite?onPlannedMap():null,am=onAteMap();return (home.soon||[]).filter(x=>soonIsWish(x)&&!(pm&&pm.has(famOf(x.t).key))&&!onAteOf(x,am)).length;};
   if(!onPM.wy)onPMReset();
   const removeWish=id=>{const i=home.soon.findIndex(z=>z.id===id);if(i<0)return;const x=home.soon[i],snap=JSON.parse(JSON.stringify(x));
     if(x.wf||x.src||x.link){delete x.w;delete x.wf;delete x.by;delete x.at;}else home.soon.splice(i,1);
@@ -158,13 +174,13 @@ function renderOnska(v){
   {const ids=[...new Set((home.soon||[]).filter(x=>soonIsWish(x)&&x.by&&!fbMine(x.by)).map(x=>x.by))].filter(id=>fbNames[id]===undefined);
     if(ids.length)Promise.all(ids.map(fbName)).then(()=>{if(v.isConnected&&v.querySelector('#onWish')&&!inputFocused())draw();});}
   const draw=()=>{const y0=window.scrollY,dvs=dvSave(v);
-    hdrMenu([canWrite&&onTab==='lagat'?{t:onRev?'Klar med betyg':'Justera betyg',fn:()=>{onRev=!onRev;onRevOrder.length=0;onMore=20;draw();}}:null]);
+    hdrMenu([canWrite&&onTab==='lagat'?{t:onRev?'Klar med betyg':'Justera betyg',fn:()=>{onRev=!onRev;onRevOrder.length=0;onMore=6;draw();}}:null]);
     const nw=nWish();setHeader('Önska middag',nw?nw+(nw===1?' önskan väntar':' önskningar väntar'):'Vad vill ni äta?');
     v.innerHTML=`${canWrite?`<div class="sm-row on-add"><label for="onAdd" class="sr">Önska en rätt</label><input id="onAdd" placeholder="Önska en rätt eller en länk" autocomplete="off" enterkeyhint="done" maxlength="300" autocapitalize="sentences"><button type="button" class="sm-send" id="onAddGo" aria-label="Önska">↑</button></div><div id="onAddX"></div>`:''}
     <div class="on-wh"><h2>Önskningar</h2><span>${nw||''}</span></div><div id="onWish">${onWishesHTML()}</div>
     <div class="segtabs on-seg"><button type="button" class="seg${onTab==='lagat'?' on':''}" data-ontab="lagat">Våra favoriter</button><button type="button" class="seg${onTab==='ark'?' on':''}" data-ontab="ark">Arkiv</button></div>
     ${onTab==='lagat'?`${onKokChips(onRev?onRevDishes():onDishes())}
-    <input class="on-s" id="onQ" type="search" placeholder="Sök, t.ex. lax eller gryta" value="${esc(onQ)}" autocomplete="off" enterkeyhint="search">`:''}
+    ${onQOpen||onQ?`<input class="on-s" id="onQ" type="search" placeholder="Sök, t.ex. lax eller gryta" value="${esc(onQ)}" autocomplete="off" enterkeyhint="search">`:''}`:''}
     ${onTab==='ark'?'<div id="onArk" class="on-ark"></div>':`<div id="onList">${onListHTML()}</div>`}
     ${onRev&&onTab==='lagat'?'<div class="on-spacer rv"></div><div class="on-dock"><div class="on-foot"><button type="button" class="on-fb p" data-onrevdone>Klar</button></div></div>':''}
     <div id="onDock">${onDockHTML()}</div>`;
@@ -203,13 +219,26 @@ function renderOnska(v){
     if(b=t.closest('[data-onhide]')){if(canWrite){onToggleHide(b.dataset.onhide);draw();}return;}
     if(b=t.closest('[data-onunhide]')){if(canWrite){onToggleHide(b.dataset.onunhide);onRevOrder.hid.delete(b.dataset.onunhide);draw();}return;}
     if(t.closest('[data-onall]')){onAll=!onAll;draw();return;}
+    if(t.closest('[data-onqtog]')){onQOpen=!(onQOpen||onQ);if(!onQOpen)onQ='';onMore=6;draw();const q=v.querySelector('#onQ');if(q)q.focus({preventScroll:true});return;}
+    if(b=t.closest('[data-onatex]')){if(canWrite)removeWish(b.dataset.onatex);return;}
+    if(t.closest('[data-onateall]')){if(!canWrite)return;const ids=new Set(onAteIds());if(!ids.size)return;const snap=JSON.stringify(home.soon);
+      home.soon=home.soon.filter(z=>{if(!ids.has(z.id))return true;onKeep.delete(z.t.toLowerCase());if(z.wf||z.src||z.link){delete z.w;delete z.wf;delete z.by;delete z.at;return true;}return false;});saveHome('soon',true);draw();
+      toastUndo(ids.size+' ätna önskningar borttagna',()=>{home.soon=JSON.parse(snap);saveHome('soon',true);if(v.querySelector('#onWish'))draw();});return;}
+    if(b=t.closest('[data-onate]')){const x=home.soon.find(z=>z.id===b.dataset.onate);if(!x)return;const p=onAteOf(x,onAteMap());const who=onWho(x);
+      const info=[who?'Önskad av '+(who==='Du'?'dig':who)+(x.at?' '+onWhen(x):''):'',p?'åts '+onAteDay(p):''].filter(Boolean).join(' och ');
+      const bg=sheetModal(`<h2>${esc(x.t)}</h2>${info?`<p class="hint" style="margin-top:0">${esc(cap1(info))}.</p>`:''}${canWrite?`<div class="iq-o"><button type="button" class="btn" data-a="igen">Önska igen</button><button type="button" class="btn" data-a="bort">Ta bort från listan</button></div>`:''}`,x.t);
+      bg.querySelectorAll('[data-a]').forEach(k=>k.onclick=()=>{bg.remove();
+        if(k.dataset.a==='bort'){removeWish(x.id);return;}
+        const snap=JSON.stringify(x);x.at=new Date().toISOString();if(meId&&(!meOwner||!fbUser))x.by=meId;saveHome('soon',true);draw();
+        toastUndo(x.t+' önskad igen',()=>{const z=home.soon.find(q=>q.id===x.id);if(z)Object.assign(z,JSON.parse(snap));saveHome('soon',true);if(v.querySelector('#onWish'))draw();});});
+      return;}
     if(t.closest('#onAddGo')){addTyped();return;}
     if(b=t.closest('[data-onsug]')){addFrom([b.dataset.onsug]);return;}
     if(t.closest('[data-onaddlink]')){if(lk)addFrom([cap1(lk.t||lk.host)],{link:lk.url});return;}
     if(t.closest('[data-onrevdone]')){onRev=false;onRevOrder.length=0;draw();return;}
     if(b=t.closest('[data-onrate]')){if(canWrite){onGroupRate(b.dataset.k,b.dataset.t,b.dataset.onrate);draw();}return;}
-    if(b=t.closest('[data-ontab]')){onRev=false;onRevOrder.length=0;onTab=b.dataset.ontab;onMore=20;onPMReset();draw();return;}
-    if(b=t.closest('[data-onkok]')){onKok=b.dataset.onkok;onMore=20;draw();return;}
+    if(b=t.closest('[data-ontab]')){onRev=false;onRevOrder.length=0;onTab=b.dataset.ontab;onMore=6;onPMReset();draw();return;}
+    if(b=t.closest('[data-onkok]')){onKok=b.dataset.onkok;onMore=6;draw();return;}
     if(t.closest('[data-onmore]')){onMore+=20;draw();return;}
     if(t.closest('[data-onavb]')){onPMReset();draw();return;}
     if(b=t.closest('[data-ondel]')){removeWish(b.dataset.ondel);return;}
@@ -242,6 +271,6 @@ function renderOnska(v){
       else if(soonAdd(n,b.dataset.c||'',{w:1})){saveHome('soon',true);toast(n+' är önskad 💭');}
       redrawList();}};
   v.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='onAdd'){e.preventDefault();addTyped();return;}if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-ontap]')){e.preventDefault();e.target.click();}};
-  v.oninput=e=>{if(e.target.id==='onAdd'){addX();return;}if(e.target.id==='onQ'){onQ=e.target.value;onMore=20;v.querySelector('#onList').innerHTML=onListHTML();}};
+  v.oninput=e=>{if(e.target.id==='onAdd'){addX();return;}if(e.target.id==='onQ'){onQ=e.target.value;onMore=6;v.querySelector('#onList').innerHTML=onListHTML();}};
   draw();
 }

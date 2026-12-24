@@ -3153,3 +3153,25 @@ body.pl-open .tabbar button.tb-plus svg.tp-kr{opacity:1;transform:none}
 body.pl-open .tabbar button.on:not(.tb-plus){color:var(--muted)}
 body.pl-open .tabbar button.on:not(.tb-plus) svg{background:none}
 @media (prefers-reduced-motion: reduce){.tabbar button.tb-plus svg,.tabbar button.tb-plus span{transition:none}}
+
+/* ===== Önska middag: Har ätits och Våra favoriter i ett lugnt kort ===== */
+.on-ate .on-ap{display:inline-flex;align-items:center;border:1px dashed var(--line);border-radius:999px;padding:0 4px 0 0}
+.on-pln.on-ate .on-ap button{background:none;border:0;padding:5px 4px 5px 10px;font:inherit;font-size:13px;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.on-ate .on-ck{width:16px;height:16px;border-radius:50%;background:var(--head);color:var(--head-ink);display:grid;place-items:center;flex:none}
+.on-ate .on-ck svg{width:10px;height:10px}
+.on-ate .on-ap .on-apx{padding:2px 8px 2px 2px;font-size:16px;line-height:1}
+.on-pln .on-rensa{border:0;background:none;font:inherit;font-size:12.5px;font-weight:700;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:4px}
+.on-fl{background:var(--card);border-radius:18px;box-shadow:0 1px 3px rgba(80,45,20,.08);overflow:hidden}
+.on-fl .on-row{border:0;border-radius:0;margin:0;padding:10px 6px 10px 14px;min-height:62px;background:none}
+.on-fl .on-row+.on-row{border-top:1px solid var(--line)}
+.on-fl .on-row.pl{border-style:solid;border-width:1px 0 0;border-color:var(--line)}
+.on-fl .on-row:first-child.pl{border-top:0}
+.on-fl .on-st{border:0;background:none;width:40px;height:40px}
+.on-fl .on-st.on{background:none;color:var(--head)}
+.on-kok .chip{border:0;background:none;box-shadow:none;color:var(--muted);font-weight:700}
+.on-kok .chip.on{background:var(--soft);color:var(--ink);border-color:transparent}
+.on-kok .chip.on-qb{width:36px;height:36px;padding:0;display:grid;place-items:center;border:1px solid var(--line);background:var(--card)}
+.on-kok .chip.on-qb svg{width:18px;height:18px}
+.on-kok .chip.on-qb.on{background:var(--soft);border-color:transparent}
+.on-s{margin-top:4px}
+button.on-more{display:block;margin:10px auto 0;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--ink);padding:8px 14px}
