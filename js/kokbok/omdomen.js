@@ -62,7 +62,7 @@ function omEdit(id,after){const f=(home.fb||[]).find(z=>z.id===id);if(!f||!canWr
   bg.querySelector('#omEdel').onclick=()=>{home.fb=home.fb.filter(z=>z!==f);omRollup(f.k,f.t,f.y);done();};}
 document.addEventListener('click',e=>{
   const rb=e.target.closest('[data-omdr]');if(rb&&canWrite){e.preventDefault();const g=rb.closest('[data-omd]'),k=g.dataset.omd,t=g.dataset.omt,on=!rb.classList.contains('on'),r=on?rb.dataset.omdr:'';
-    omSave(0,0,0,k,t,{r:OM_N[r]||0});rerenderNow();provaRated(k,r);return;}
+    omSave(0,0,0,k,t,{r:OM_N[r]||0});rerenderNow();provaRated(k,r,t);return;}
   const fb=e.target.closest('[data-omf]');if(fb){omFilt[fb.closest('[data-omk]').dataset.omk]=fb.dataset.omf;rerenderNow();return;}
   const ed=e.target.closest('[data-omed]');if(ed){e.preventDefault();omEdit(ed.dataset.omed,rerenderNow);}});
 document.addEventListener('change',e=>{const ta=e.target.closest&&e.target.closest('[data-omdc]');if(!ta||!canWrite)return;const g=ta.closest('[data-omd]');omSave(0,0,0,g.dataset.omd,g.dataset.omt,{c:ta.value.trim().slice(0,500)});toast('Kommentaren är sparad');rerenderNow();});

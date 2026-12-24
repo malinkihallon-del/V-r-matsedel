@@ -1,8 +1,9 @@
 /* Prova: recept ni inte lagat än. En länk blir ett vanligt recept med märket untested; det syns bara här (och i sökningen)
    tills ni ätit rätten och gett den Bra eller Jättegott. Rätter utan länk ligger i home.soon (inte önskade) som enkla rader
    under "Utan länk" och blir recept när de får en länk. På gång finns inte längre: det som låg där flyttas hit (provaMigrate). */
-// receptet är oprövat så länge märket finns och ingen gett det Bra eller Jättegott
-function provaUntried(r,rate){return !!(r&&r.untested)&&rate!=='fav'&&rate!=='ok';}
+// receptet är oprövat så länge märket finns. Familjens betyg på rätten räknas inte: Meatball subs hör till Köttbullar men är inte provat för att Köttbullar fått Bra.
+// Märket försvinner bara när någon ger just det här receptet Bra eller Jättegott (provaRated sätter då tried)
+function provaUntried(r){return !!(r&&r.untested);}
 const provaIdeas=()=>(home.soon||[]).filter(x=>!soonIsWish(x)&&!x.link);
 function provaItems(){return recItems().filter(it=>it.rec&&recHas(it.rec)&&provaUntried(it.rec,it.rate));}
 function provaCount(){return provaItems().length+provaIdeas().length;}
@@ -33,8 +34,9 @@ function provaMigrate(){if(!canWrite||!home||!home.soon)return;let ch=false;
       if(x.min)r.time=x.min+' min';if(x.img&&x.img.length)r.img=[...x.img];if(!provaLastIso(x.t))r.untested=true;if(!r0)home.rec.push(r);}
     home.soon=home.soon.filter(z=>z!==x);ch=true;}
   if(ch)saveHome('soon');
-  // ett recept med betyget Bra eller Jättegott är provat, även om det märktes Inte testad än när det sparades
-  let cr=ch;for(const r of home.rec||[])if(r.untested&&/^(fav|ok)$/.test(rateOf(r.k)||rateOf(famOf(r.t).key))){delete r.untested;cr=true;}
+  // engångslagning: märket togs felaktigt bort när rätten i familjen (t.ex. Köttbullar) hade betyg. Ett länkrecept som aldrig ätits under sitt eget namn
+  // och inte fått eget betyg (tried) blir oprövat igen; pvfix gör att det bara sker en gång per recept, även på andra enheter
+  let cr=ch;for(const r of home.rec||[])if(!r.untested&&!r.tried&&!r.pvfix&&r.link&&/^(fav|ok)$/.test(rateOf(r.k)||rateOf(famOf(r.t).key))&&!provaLastIso(r.t)){r.untested=true;r.pvfix=1;cr=true;}
   if(cr){saveHome('rec');try{rkVer++;}catch(e){}}}
 function renderProva(v){provaMigrate();
   const draw=()=>{const y0=window.scrollY;const R=provaItems(),N=provaIdeas().slice().reverse();
@@ -68,9 +70,11 @@ function renderProva(v){provaMigrate();
       const c=bg.querySelector('[data-close]');if(c)c.onclick=()=>bg.remove();return;}};
   v.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='pvIn'){e.preventDefault();add();}};
   draw();}
-// betyget på ett recept i Prova: Bra eller Jättegott flyttar det till Kokboken, Inte igen frågar om receptet ska bort
-function provaRated(k,r){if(!canWrite||!r)return;const L=(typeof recsOf==='function'?recsOf(k):[recOf(k)]).filter(x=>x&&x.untested);if(!L.length)return;
-  if(r!=='no'){L.forEach(x=>delete x.untested);saveHome('rec');try{rkVer++;}catch(e){}return;}
+// betyget på ett recept i Prova: Bra eller Jättegott flyttar det till Kokboken, Inte igen frågar om receptet ska bort.
+// Bara receptet som fick betyget (samma namn, eller receptsidan man står på) räknas, inte andra recept i samma rätt
+function provaRated(k,r,t){if(!canWrite||!r)return;const lc=s=>String(s||'').trim().toLowerCase(),pg=(location.hash||'').slice(1);
+  const L=(typeof recsOf==='function'?recsOf(k):[recOf(k)]).filter(x=>x&&x.untested&&(lc(x.t)===lc(t)||pg==='ratt-'+slug(x.k)));if(!L.length)return;
+  if(r!=='no'){L.forEach(x=>{delete x.untested;x.tried=1;});saveHome('rec');try{rkVer++;}catch(e){}return;}
   const R=L[0];const bg=sheetModal(`<h2>Ta bort ${esc(R.t)}?</h2><p class="hint">Ni ville inte laga den igen. Receptet ligger kvar i Prova om ni behåller det.</p><div class="tagbtns"><button class="btn" data-close>Behåll</button><button class="btn primary" id="pvDelOk">Ta bort receptet</button></div>`);
   bg.querySelector('#pvDelOk').onclick=()=>{bg.remove();const onIt=(location.hash||'').slice(1)==='ratt-'+slug(R.k);for(const x of L)Recipes.remove(x);toast(R.t+' är borttaget');if(onIt)go('prova');else keepScroll(render);};}
 // Hämta receptet: ett recept som bara är en länk får ingredienser och steg från sidan

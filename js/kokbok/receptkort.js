@@ -61,7 +61,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-kid],[data
   if(b.dataset.kid){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);const bx=b.querySelector('.rkbox');if(bx)bx.textContent=on?'✓':'';rateWrite(k,t,vk,{kid:on?'yum':''});toast(on?'😋 Sparat: barnen gillar':'Borttaget');}
   else{const r=on?b.dataset.rv:'';g.querySelectorAll('.rs').forEach(x=>{const o=on&&x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o);});rateWrite(k,t,vk,{r});if(!b.closest(".vcard,[data-rprompt]"))omSave(0,0,0,k,t,{r:OM_N[r]||0});
     toast(r==='fav'?`❤️ ${t} sparad i kokboken`:r==='ok'?`👍 ${t}: bra`:r==='no'?`👎 ${t} föreslås inte mer`:'Betyget borttaget');
-    const card=b.closest('[data-rprompt]');if(card&&r)rpOpen.add(card.dataset.rprompt);provaRated(k,r);}
+    const card=b.closest('[data-rprompt]');if(card&&r)rpOpen.add(card.dataset.rprompt);provaRated(k,r,t);}
   if(b.closest('#view [data-vc]'))rerenderNow();},true);
 // ----- dagen-efter-fråga -----
 // frågan står kvar efter betyget (så att man hinner kryssa i barnen) tills man trycker Klar

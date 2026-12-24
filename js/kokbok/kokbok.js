@@ -9,19 +9,22 @@ function recItems0(){const groups=mGroups();const gm=new Map(groups.map(g=>[g.ke
     const has=!!(rec&&(rec.ing||rec.steps||rec.link||rec.book||rec.note));
     out.push({kind:'rec',key,t,rec,meal:(rec&&rec.meal)||'middag',meals:mealsOf(rec).length?mealsOf(rec):['middag'],rvx:[...new Set(recsOf(key).flatMap(rvsOf))],c:(rec&&rec.rv)||(g?g.c:catFor(t))||'',cs:(()=>{const l=[...new Set(recsOf(key).flatMap(rvsOf))];return l.length?l:[(g?g.c:catFor(t))||''];})(),kok:(rec&&rec.kok)||KOK_MAP[guessKok(t)]||'',egen:(rec&&rec.egen)||[],rate,kid,has,n:g?g.n:0,last:(()=>{let L=null;const sm=sideLastMap();for(const k of aliasFrom(key))L=bestLast(L,sm.get(k));{const nt=' '+String(t).toLowerCase().replace(/[^a-zåäöéè0-9 ]+/g,' ').replace(/\s+/g,' ').trim()+' ';if(nt.length>=7&&sm.tm)for(const [n,bb] of sm.tm){if(n===nt||(nt.length>=11&&n.startsWith(nt)))L=bestLast(L,bb);}}return L;})(),ico:rec&&rec.ico,go:slug(key),
       txt:[t,rec&&rec.ing,rec&&rec.note,rec&&rec.kok,(rec&&rec.egen||[]).map(id=>(RF_EGEN.find(z=>z[0]===id)||[0,''])[1]).join(' '),(mealsOf(rec).length?mealsOf(rec):['middag']).map(rfMealName).join(' ')].join(' ').toLowerCase()});};
-  for(const r of home.rec){if(!(r.ing||r.steps||r.link||r.book||r.note||r.own)||seen.has(r.k))continue;seen.add(r.k);const rs=recsOf(r.k);const sm=rs.length>1?rvStem(rs):'';
+  // oprövade recept (Prova) är egna kort längst ner och tar aldrig över rätten de hör till: Meatball subs döljer inte Köttbullar
+  const recT=k=>recsOf(k).find(x=>!x.untested)||null;
+  for(const r of home.rec){if(r.untested||!(r.ing||r.steps||r.link||r.book||r.note||r.own)||seen.has(r.k))continue;seen.add(r.k);const rs=recsOf(r.k).filter(x=>!x.untested);const sm=rs.length>1?rvStem(rs):'';
     /* flera varianter: först den ni fäst, sedan den vars namn passar säsongen som gäller nu, annars den första */
     let pk=null;if(rs.length>1)try{const pn=pinOf(r.k);pk=(pn&&rs.find(x=>x.t===pn))||null;if(!pk){const nw=szNow();pk=rs.find(x=>szGuess(x.t,null).some(z=>nw.includes(z)))||null;}}catch(e){}
     if(pk&&(pk!==r||(rs.length>1&&pinOf(r.k)===pk.t)))mkRec(r.k,pk.t,pk);else mkRec(r.k,sm||r.t,r);}
-  for(const r of home.rate){if((r.r==='fav'||r.r==='ok')&&!seen.has(r.k)&&!hidHas(r.t)){seen.add(r.k);mkRec(r.k,r.t,recOf(r.k));}}
-  for(const g of groups){if(seen.has(g.key)||NOSUGGEST.test(g.t))continue;seen.add(g.key);mkRec(g.key,g.t,recOf(g.key));}
-  for(const h of home.hol)for(const m of h.meals)for(const g of m.groups){if(g.k!=='m'&&g.k!=='b')continue;for(const i of g.items){const t=String(i.t||'').trim();if(!t||NOSUGGEST.test(t))continue;const key=famOf(t).key;if(seen.has(key))continue;seen.add(key);const r0=recOf(key);mkRec(key,t,r0);out[out.length-1].hol=true;if(!(r0&&r0.meal)){const it=out[out.length-1];it.meal=g.k==='b'?'sott':({plock:'plock',kallt:'plock',sas:'sos',till:'till',bak:'sott',dryck:'plock'}[holDishCat(t,g)]||'middag');it.meals=[it.meal];}}}
+  for(const r of home.rate){if((r.r==='fav'||r.r==='ok')&&!seen.has(r.k)&&!hidHas(r.t)){seen.add(r.k);mkRec(r.k,r.t,recT(r.k));}}
+  for(const g of groups){if(seen.has(g.key)||NOSUGGEST.test(g.t))continue;seen.add(g.key);mkRec(g.key,g.t,recT(g.key));}
+  for(const h of home.hol)for(const m of h.meals)for(const g of m.groups){if(g.k!=='m'&&g.k!=='b')continue;for(const i of g.items){const t=String(i.t||'').trim();if(!t||NOSUGGEST.test(t))continue;const key=famOf(t).key;if(seen.has(key))continue;seen.add(key);const r0=recT(key);mkRec(key,t,r0);out[out.length-1].hol=true;if(!(r0&&r0.meal)){const it=out[out.length-1];it.meal=g.k==='b'?'sott':({plock:'plock',kallt:'plock',sas:'sos',till:'till',bak:'sott',dryck:'plock'}[holDishCat(t,g)]||'middag');it.meals=[it.meal];}}}
+  for(const r of home.rec)if(r.untested&&recHas(r)){mkRec(r.k,r.t,r);out[out.length-1].pv=true;}
   try{for(const it of out){const r0=it.rec;let at=0;if(r0){at=Number(r0.mt)||Number(r0.at)||0;}it.add=at;it.ai=r0?home.rec.indexOf(r0):-1;it.made=Math.max(0,...recsOf(it.key).map(r=>Number(r.at)||0));}}catch(e){}
   try{const T=new Set(home.tg||[]);for(const it of out){const k=it.key;it.sz=szOf(k,it.t,it.rec,T);it.jul=it.sz.includes('jul');if(T.has('fest:'+k)||(it.egen||[]).includes('fest'))it.fest=true;if((it.egen||[]).includes('lee'))it.lee=true;}}catch(e){}
   try{compUsage(out,gm);}catch(e){}
   return out;}
 /* hopslagna recept (flera varianter under en nyckel) visas som egna rader i listan; receptsidan visar alla kopplade */
-function rkSplit(items){const out=[];for(const it of items){const rs=recsOf(it.key);const own=rs.filter(recOwnText);if(rs.length<2||own.length<2){out.push(it);continue;}
+function rkSplit(items){const out=[];for(const it of items){const rs=recsOf(it.key);const own=rs.filter(x=>recOwnText(x)&&!x.untested);if(it.pv||rs.length<2||own.length<2){out.push(it);continue;}
   for(const r of own){out.push({...it,t:r.t,rec:r,vx:rs.indexOf(r),ico:r.ico,meal:r.meal||it.meal,meals:mealsOf(r).length?mealsOf(r):it.meals,rvx:rvsOf(r).length?rvsOf(r):it.rvx,c:r.rv||it.c,cs:rvsOf(r).length?rvsOf(r):it.cs,kok:r.kok||it.kok,egen:r.egen||it.egen,add:Number(r.mt)||Number(r.at)||0,ai:home.rec.indexOf(r),has:true,
     txt:[r.t,r.ing,r.note,r.kok,(mealsOf(r).length?mealsOf(r):['middag']).map(rfMealName).join(' ')].join(' ').toLowerCase()});}}
   return out;}
