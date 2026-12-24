@@ -3175,3 +3175,12 @@ body.pl-open .tabbar button.on:not(.tb-plus) svg{background:none}
 .on-kok .chip.on-qb.on{background:var(--soft);border-color:transparent}
 .on-s{margin-top:4px}
 button.on-more{display:block;margin:10px auto 0;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--ink);padding:8px 14px}
+
+/* ===== Knappen i flikraden (E): mörk med hjärta som linjeikon, lite mindre och lägre; öppen blir den beige som en vald flik.
+   Cirklarna i +-bladet har bara en tunn ring, så att beige alltid betyder vald ===== */
+.tabbar button.tb-plus span{width:52px;height:52px;margin-top:-8px;border-width:3px;background:color-mix(in srgb,var(--head) 88%,var(--card));color:var(--head-ink);box-shadow:0 3px 8px rgba(40,25,15,.12)}
+body.pl-open .tabbar button.tb-plus span{background:var(--soft);color:var(--head);box-shadow:0 3px 8px rgba(40,25,15,.08)}
+.tabbar button.tb-plus svg.tp-hj{width:24px;height:24px}
+.tabbar button.tb-plus svg.tp-kr{width:21px;height:21px}
+.tabbar button.tb-plus.bk-due::after{top:-6px;left:calc(50% + 13px)}
+.pl-grid span{background:none;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--head)}
