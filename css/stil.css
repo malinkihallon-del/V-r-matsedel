@@ -3116,3 +3116,6 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 .pl-row .pl-ark svg{width:15px;height:15px}
 .pl-row .pl-ark[hidden]{display:none}
 .sm-row textarea.pl-tark{padding-bottom:44px}
+
+/* Att köpa: avbockat är överstruket (bara här; i andra listor används inte överstrykning) */
+.lk-shop .lk-i.d .lk-t{text-decoration:line-through;text-decoration-color:var(--muted)}
