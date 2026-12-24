@@ -3080,3 +3080,7 @@ body.ved #backBtn,body.ved #hdrMore{display:none!important}
 .hl-tda{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
 .hl-tdadd{border:1.5px dashed var(--line);border-radius:999px;background:none;color:var(--ink);font:inherit;font-weight:600;padding:8px 14px}
 .hl-tdpl{border:0;background:none;color:var(--head);font:inherit;font-weight:700;padding:8px 2px}
+
+/* +-bladet: strecket går att svepa ner, och har en större yta att ta tag i */
+.sheetbg.pl-bg .pl-grab{width:72px;height:24px;margin:-10px auto 4px;background:none;position:relative;touch-action:none;cursor:grab}
+.sheetbg.pl-bg .pl-grab::before{content:"";position:absolute;left:16px;right:16px;top:10px;height:5px;border-radius:9px;background:var(--line)}

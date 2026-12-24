@@ -39,6 +39,13 @@ function plusOpen(){
     ${due?`<button type="button" class="pl-due" id="plBk">${plSvg(PL_IC.kopia)}Dags att säkerhetskopiera</button>`:''}
     <div class="pl-grid">${more.map(([k,t],i)=>`<button type="button" data-pm="${i}"><span>${plSvg(PL_IC[k])}</span>${t}</button>`).join('')}</div>`,'Skriv ner');
   bg.classList.add('pl-bg');
+  // svep ner: från strecket, eller var som helst på bladet när det inte är scrollat (inte i skrivrutan)
+  {const sh=bg.querySelector('.sheet');let y0=0,t0=0,dy=0,on=false;
+    sh.addEventListener('touchstart',e=>{const g=e.target.closest('.pl-grab');if(e.touches.length>1||(!g&&(sh.scrollTop>0||e.target.closest('textarea,input,.pl-opts,.pl-days'))))return;on=true;y0=e.touches[0].clientY;t0=Date.now();dy=0;},{passive:true});
+    sh.addEventListener('touchmove',e=>{if(!on)return;dy=e.touches[0].clientY-y0;if(dy<=0){sh.style.transform='';return;}if(e.cancelable)e.preventDefault();sh.style.transition='none';sh.style.animation='none';sh.style.transform=`translateY(${dy}px)`;},{passive:false});
+    const end=()=>{if(!on)return;on=false;const v=dy/Math.max(1,Date.now()-t0);if(dy>Math.min(110,sh.offsetHeight*.3)||(dy>30&&v>.6)){document.activeElement&&document.activeElement.blur&&document.activeElement.blur();sh.style.animation='';bg.remove();return;}
+      if(dy>0){sh.style.transition='transform .22s cubic-bezier(.2,.8,.25,1)';sh.style.transform='';setTimeout(()=>{sh.style.transition='';},240);}};
+    sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end);}
   // bladet ligger kvar nertill och lyfts ovanför tangentbordet
   {const vv=window.visualViewport;if(vv){const fit=()=>{if(!bg.isConnected){vv.removeEventListener('resize',fit);vv.removeEventListener('scroll',fit);return;}const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);bg.style.paddingBottom=kb>40?kb+'px':'';};vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);}}
   // öppet blad: flikraden ligger kvar ovanpå och + vrids till ×
@@ -57,7 +64,7 @@ function plusOpen(){
     opts.querySelectorAll('[data-pk]').forEach(b=>b.classList.toggle('on',T[+b.dataset.pk].k===cur));
     // ihopfälld: en diskret rad som ändå säger vart det hamnar; utfälld när man trycker i den
     ta.placeholder=!wr.classList.contains('on')?(cur==='note'?'Skriv en ny anteckning …':'Skriv ner i '+x.t+' …'):cur==='note'?'Rubrik på första raden, sedan fri text …':cur==='kop'?'T.ex. grädde':cur==='frys'?'T.ex. 2 köttfärssås':cur==='mat'?'T.ex. Tacos fredag':'Skriv här …';
-    hint.textContent=S.url?'':cur==='note'?'Arket öppnas så att du kan skriva vidare.':cur==='frys'?'Antal först, t.ex. 2 köttfärssås. Kategorin väljs av sig själv och kan ändras i Frysen.':cur==='mat'?(S.di==null?'Skriv rätten och dagen, t.ex. Tacos fredag, eller tryck på en dag.':''):'En sak per rad blir flera punkter.';
+    hint.textContent=S.url?'':cur==='note'?'Arket öppnas så att du kan skriva vidare.':cur==='frys'?'Antal först, t.ex. 2 köttfärssås. Kategorin väljs av sig själv och kan ändras i Frysen.':cur==='mat'?(S.di==null?'Skriv rätten och dagen, t.ex. Tacos fredag, eller tryck på en dag.':''):'Enter lägger till, sedan kan du skriva nästa. Komma eller ny rad ger flera.';
     let h='';
     if(S.url){// en länk: förslag att spara receptet, sidan läses in under tiden
       if(!lk||lk.url!==S.url){const L=lk={url:S.url,host:S.url.replace(/^https?:\/\/(www\.)?/i,'').split(/[/?#]/)[0],t:plSlugTitle(S.url),st:'load'};
@@ -65,7 +72,7 @@ function plusOpen(){
       const k=soonLinkKey(lk.url),dr=(home.rec||[]).find(r=>r.link&&soonLinkKey(r.link)===k);
       h=`<div class="pl-lk"><div class="pl-lkh">${dr?'Finns redan i Kokboken':lk.st==='load'?'Läser in receptet …':lk.st==='ok'?'Receptet hittades':'Länk'} · ${esc(lk.host)}</div><div class="pl-lkt">${esc(dr?dr.t:lk.t||lk.host)}</div>
         ${dr?`<button type="button" class="pl-lkr" data-plopen>Öppna receptet</button>`:`<button type="button" class="pl-lkr" data-plrec>Spara som recept</button><div class="pl-lkb"><button type="button" data-plprova>Lägg i Att prova</button><button type="button" class="pl-lktx" data-pltxt>Som text i ${esc(x.t)}</button></div>`}</div>`;}
-    else if(cur==='frys'&&S.v){h=S.v.split('\n').map(l=>l.trim()).filter(Boolean).slice(0,5).map(l=>{const p=parseInv(l),q=String(Math.round(p.q*100)/100).replace('.',',');
+    else if(cur==='frys'&&S.v){h=plSplit(S.v).slice(0,5).map(l=>{const p=parseInv(l),q=String(Math.round(p.q*100)/100).replace('.',',');
       return `<div class="pl-fr"><b>${esc(p.u?q+' '+p.u:q+' ×')}</b><span>${esc(cap1(p.t||l))}</span><em>${esc(frCat(l))}</em></div>`;}).join('');}
     else if(cur==='mat'){const lo=S.dish.toLowerCase();sugs=lo.length>1?pool().filter(r=>String(r.t).toLowerCase().includes(lo)&&String(r.t).trim().toLowerCase()!==lo).sort((a,b)=>String(a.t).toLowerCase().indexOf(lo)-String(b.t).toLowerCase().indexOf(lo)).slice(0,3):[];
       if(sugs.length)h+=`<div class="pl-sug"><small>Ur Kokboken</small>${sugs.map((r,i)=>`<button type="button" data-plsug="${i}">${esc(r.t)}</button>`).join('')}</div>`;
@@ -78,7 +85,7 @@ function plusOpen(){
   opts.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{cur=T[+b.dataset.pk].k;day=null;try{localStorage.setItem(PL_LAST,cur);}catch(e){}opts.hidden=true;chip.setAttribute('aria-expanded','false');draw();ta.focus();});
   const grow=()=>{ta.style.height='auto';ta.style.height=Math.min(220,ta.scrollHeight+2)+'px';};
   ta.addEventListener('input',()=>{grow();draw();});
-  ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&cur!=='note'&&!ta.value.includes('\n')){e.preventDefault();add();}};
+  ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&cur!=='note'&&!ta.value.includes('\n')){e.preventDefault();add(false,cur!=='mat'&&!parse().url);}};
   // knapparna under rutan tar inte fokus från den, så tangentbordet ligger kvar
   X.addEventListener('pointerdown',e=>{if(e.target.closest('[data-plday],[data-plsug],[data-plmode],[data-plsw]'))e.preventDefault();});
   X.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const S=parse();
@@ -101,11 +108,13 @@ function plusOpen(){
     try{await addMealTo(D.y,D.w,D.d,name,rc&&rc.rv,{mode:rep?'replace':'add',ml:rc&&rc.link||''});keepScroll(render);
       toastUndo(name+' på '+D.long+(D.mains.length?(rep?' i stället för '+D.mains.join(' / '):' som andra rätt'):''),async()=>{try{await writeWeek(D.y,D.w,snap?snap.m:[],snap?snap.n:{},snap?snap.tag:'',snap?snap.f:{});keepScroll(render);}catch(e){toast(errMsg(e),4000);}});}
     catch(e){toast(errMsg(e),4000);}};
-  const add=asText=>{const nz=ta.value.split('\n').map(x=>x.trim()).filter(Boolean);if(!nz.length){ta.focus();return;}
+  const add=(asText,stay)=>{let nz=ta.value.split('\n').map(x=>x.trim()).filter(Boolean);if(!nz.length){ta.focus();return;}
     if(!canWrite){toast('Du kan bara läsa här');return;}
     const S=parse();if(cur==='mat'&&!asText){if(S.di==null){toast('Välj en dag');return;}plan(S);return;}
     const dest=cur==='mat'?'kop':cur; // en länk "som text" när Matsedeln är vald hamnar i Att köpa
-    bg.remove();const rer=()=>keepScroll(render);
+    if(dest!=='note'&&!S.url)nz=plSplit(ta.value);
+    // Enter: saken sparas och rutan töms, så att man kan skriva nästa
+    if(stay&&dest!=='note'){ta.value='';grow();draw();ta.focus();}else bg.remove();const rer=()=>keepScroll(render);
     if(dest==='note'){const l={id:uid(),t:nz[0].slice(0,60),kind:'note',txt:nz.slice(1).join('\n').slice(0,20000),items:[]};home.lists.push(l);lkTodoEnsure().items.push({id:uid(),t:'',ln:l.id});saveHome('lists');go('lista-'+l.id);return;}
     if(dest==='frys'){const snap=JSON.stringify(home.inv);frApply((frText()+'\n'+nz.join('\n')).trim());saveHome('inv');rer();
       const p=parseInv(nz[0]),q=String(Math.round(p.q*100)/100).replace('.',',');
@@ -116,6 +125,8 @@ function plusOpen(){
   bg.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{bg.remove();more[+b.dataset.pm][2]();});
   {const k=bg.querySelector('#plBk');if(k)k.onclick=()=>{bg.remove();exportBackup();};}
 }
+// flera saker: en per rad eller med komma emellan (1,5 dl delas inte)
+function plSplit(v){return String(v).split(/\n|(?<!\d),|,(?!\d)/).map(x=>x.trim()).filter(Boolean);}
 function plSet(on){document.body.classList.toggle('pl-open',on);const b=document.getElementById('tbPlus');if(b)b.setAttribute('aria-label',on?'Stäng':'Skriv ner');
   if(on){const t=document.querySelector('.tabbar');if(t)document.documentElement.style.setProperty('--tbh',(t.offsetHeight-(parseFloat(getComputedStyle(t).paddingBottom)||0))+'px');}}
 {const b=document.getElementById('tbPlus');if(b)b.onclick=()=>{const o=document.querySelector('.sheetbg.pl-bg');if(o){o.remove();return;}histDrop();document.querySelectorAll('.sheetbg').forEach(x=>{x._popped=true;x.remove();});plusOpen();};}
