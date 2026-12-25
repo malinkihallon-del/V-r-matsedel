@@ -3337,7 +3337,7 @@ body.hd-d #hdD:empty{min-height:69px}
 
 /* Genvägen till tidsplanen (planering.js, holTpShortHTML): i Matsedelns kort för idag och som femte cirkel i plusbladet */
 .wbig-tp{margin-top:12px;display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;text-align:left;border:0;background:color-mix(in srgb,var(--card) 94%,transparent);color:var(--ink);border-radius:16px;padding:9px 12px;min-height:48px;font:inherit;text-shadow:none;cursor:pointer;pointer-events:auto}
-.wbig-tp svg{flex:none;color:var(--head)}
+.wbig-tp svg{flex:none;color:#4a7896}
 .wbig-tp span{flex:1;min-width:0;display:flex;flex-direction:column}
 .wbig-tp small{font-size:12px;font-weight:800;color:var(--muted)}
 .wbig-tp b{font-size:14.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3346,5 +3346,14 @@ body.hd-d #hdD:empty{min-height:69px}
 .pl-grid.pl-g5{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
 .pl-g5 button{font-size:11.5px}
 .pl-g5 span{width:48px;height:48px}
-.pl-tid span{background:color-mix(in srgb,var(--head) 20%,var(--soft));color:var(--head)}
-.pl-tid{color:var(--head)!important}
+.pl-tid span{background:#e3eef6;box-shadow:inset 0 0 0 1.5px #b9d2e4!important;color:#4a7896}
+.pl-tid{color:#4a7896!important}
+
+/* Tidsplanen: efterrättens tid och rätter som tagits bort ur tidsplanen (planering.js) */
+.pl-dn.tp-efd{margin-top:8px;padding:10px 16px}
+.pl-dn.tp-efd .tp-dnb{font-size:24px}
+.tp-edl{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.tp-rl.tp-no{color:var(--muted)}
+.tp-hid{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 2px 0;font-size:13px;color:var(--muted)}
+.tp-hid>span{font-weight:700;margin-right:2px}
+.tp-hid button,.tp-hid b{border:1px dashed var(--line);background:none;border-radius:999px;padding:5px 11px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}
