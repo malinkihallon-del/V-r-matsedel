@@ -3251,3 +3251,5 @@ body.hd-d #hdD:empty{min-height:69px}
 .dk-x .dsh-top:not(:has(.dk-fold)) .dk-ti{padding-right:0}
 .dk-x:not(.dk-big) .dsh-art .dart{width:46px!important;height:46px!important}
 .dk-x:not(.dk-big) .dk-ti textarea{font-size:18px}
+/* tom rätt: en liten diskret plus-cirkel i stället för en stor bildruta */
+.dk-x .dsh-art .dart.dart-e{width:38px!important;height:38px!important;box-shadow:none;background-size:46%}
