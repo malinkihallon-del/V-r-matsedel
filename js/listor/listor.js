@@ -122,7 +122,7 @@ function renderListor(v){lkSkOpen=false;lkTidyAll();setTimeout(hwFixMaybe,500);i
   h+=lkSegHTML(LT);
   if(LT==='l'&&TD.length&&!lkMove)h+=`<div class="lk-nl"><button type="button" class="lk-idk" data-lkidag aria-expanded="${!!lkIdagOpen}"><span class="lk-idt">${TD.some(x=>x.when==='I morgon')?(TD.some(x=>x.when==='Idag')?'Idag och i morgon':'I morgon'):'Idag'}</span><span class="lk-idn">${TD.length}</span><span class="lk-idc">${lkIdagOpen?'⌃':'⌄'}</span></button>${lkIdagOpen?`<div class="card lk-idag">${TD.map(x=>`<button type="button" class="lk-idr ev-r" data-lkidr="${x.id}"><span class="lk-svb"><b>${esc(x.t)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:''}</span><em class="hot">${esc(x.when.toLowerCase())}</em></button>`).join('')}</div>`:''}</div>`;
   {for(const x of home.lists)if(x.kind==='hand'&&x.t==='Händelser')x.t='Skola & förskola';
-   {const em=home.lists.filter(x=>x.kind==='note'&&x.nw&&!(x.txt||'').trim());if(em.length&&canWrite){home.lists=home.lists.filter(x=>!em.includes(x));const ids=new Set(em.map(x=>x.id));todo.items=todo.items.filter(i=>!(i.ln&&ids.has(i.ln)));saveHome('lists');}}
+   {const em=home.lists.filter(x=>(x.kind==='note'&&x.nw&&!(x.txt||'').trim())||(x.nwl&&!x.items.length&&x.t===LK_NEWT));if(em.length&&canWrite){home.lists=home.lists.filter(x=>!em.includes(x));const ids=new Set(em.map(x=>x.id));todo.items=todo.items.filter(i=>!(i.ln&&ids.has(i.ln)));saveHome('lists');}}
    const plain=todo.items.filter(i=>!i.ln),links=todo.items.filter(i=>{if(!i.ln)return false;const t=lkById(i.ln);return !!t&&!(t.kind==='laxa'&&lkHandTarget());});
    h+=(LT==='a'?lkNotesHTML(links.filter(i=>lkById(i.ln).kind==='note')):`<div class="lk-nl">${lkMove?lkListsMoveHTML(links.filter(i=>lkById(i.ln).kind!=='note')):lkListsHTML(links.filter(i=>lkById(i.ln).kind!=='note'))}</div>${lkActsHTML(links)}`);
    }
@@ -142,12 +142,13 @@ function renderListor(v){lkSkOpen=false;lkTidyAll();setTimeout(hwFixMaybe,500);i
   const mf=v.querySelector('#lkMoveOff');if(mf)mf.onclick=()=>{lkMove=false;rer();};}
 function lkTitleEdit(l){if(!canWrite)return;setTimeout(()=>{const t=$('#title');if(!t||!document.body.contains(t))return;t.classList.add('t-ed');
   t.onclick=()=>{if(t.isContentEditable)return;const old=t.textContent;t.contentEditable='plaintext-only';if(!t.isContentEditable)t.contentEditable='true';t.focus();try{const r=document.createRange();r.selectNodeContents(t);const q=getSelection();q.removeAllRanges();q.addRange(r);}catch(e){}
-    const done=()=>{t.onblur=null;t.onkeydown=null;t.contentEditable='false';const v=t.textContent.replace(/\s+/g,' ').trim().slice(0,60);if(!v||v===old){t.textContent=old;return;}l.t=v;saveHome('lists');t.textContent=v;toast('Namnet är ändrat');};
+    const done=()=>{t.onblur=null;t.onkeydown=null;t.contentEditable='false';const v=t.textContent.replace(/\s+/g,' ').trim().slice(0,60);if(!v||v===old){t.textContent=old;return;}l.t=v;if(l.nwl){delete l.nwl;const g=lkGuessIc(v);if(g&&l.ic==='📝')l.ic=g;}saveHome('lists');t.textContent=v;if(old!==LK_NEWT)toast('Namnet är ändrat');else keepScroll(()=>render0());};
     t.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();t.blur();}if(e.key==='Escape'){t.textContent=old;t.blur();}};t.onblur=done;};},0);}
 function renderLista(v){let l=lkById(route.id);if(!l){setHeader('Hittades inte','');v.innerHTML='<div class="card">Den här listan finns inte längre.</div>';return;}
   if(l.kind==='laxa'){const H=lkHandTarget();if(H){lkSkWant='l';l=H;}}
   if(l.kind==='hand'){if(!lkSkOpen)lkSkTab=lkSkWant||'h';lkSkOpen=true;lkSkWant=null;}else lkSkOpen=false;
   lkSeen(l);if(l.id!=='todo')lkTitleEdit(l);lkHeadIc(l);
+  if(lkNewFocus===l.id){lkNewFocus=null;setTimeout(()=>{const t=$('#title');if(t)t.click();},80);}// ny lista: rubriken markerad, så det man skriver blir namnet
   if(l.kind==='laxa')return renderLaxa(v,l);
   if(l.kind==='hand')return renderHand(v,l);
   if(l.kind==='note')return renderNote(v,l);
@@ -162,13 +163,14 @@ function renderLista(v){let l=lkById(route.id);if(!l){setHeader('Hittades inte',
   if(canWrite)h+=lkMove?`<div class="lk-ctop"><div class="small muted" style="flex:1">Dra i handtagen för att flytta, × tar bort</div><button type="button" class="btn small go" id="lkMoveOff">Klar</button></div>`:'';
   const isShop=!l.kind&&/^att köpa$/i.test(l.t);
   const firstBtn=empty&&!isShop&&canWrite&&!lkMove&&lkAdd!==l.id+'|';
-  h+=empty&&!isShop?(firstBtn?`<button type="button" class="lk-first" data-lkplus="${l.id}|">+ Lägg till första punkten</button>`:canWrite?'':`<div class="small muted" style="padding:6px 4px 10px">Listan är tom.</div>`):lkSecsHTML(V,true,isShop?true:'first');
+  h+=empty&&!isShop?(firstBtn?`<button type="button" class="lk-first" data-lkplus="${l.id}|">+ Lägg till första punkten</button>${(T=>T.length&&l.nwl?`<div class="small muted" style="margin:14px 2px 6px">Eller starta från en mall</div><div class="lk-chips">${T.map(t=>`<button type="button" data-lkuse="${t.id}">${esc(t.t)}</button>`).join("")}</div>`:"")(home.lists.filter(x=>x.tpl))}`:canWrite?'':`<div class="small muted" style="padding:6px 4px 10px">Listan är tom.</div>`):lkSecsHTML(V,true,isShop?true:'first');
   if(canWrite&&!lkMove&&!firstBtn)h+=lkAdd===l.id+'|'?`<div class="lk-add"><input type="text" maxlength="120" enterkeyhint="done" placeholder="Lägg till … (flera rader går bra)" autocomplete="off" data-lkadd="" data-lkkey="${l.id}|"></div>`:`<div class="gf-plw" style="position:relative;display:flex;justify-content:center;align-items:center;min-height:44px">${isShop||!l.items.some(i=>i.hd)||(l.items[0]&&!l.items[0].hd)?`<button type="button" class="lk-addb" data-lkplus="${l.id}|">+ Lägg till${l.items.some(i=>i.hd)&&!isShop?' överst':''}</button>`:''}${!isShop?'<button type="button" class="lk-addb" id="lkHead">+ Ny rubrik</button>':''}${isShop?`<button type="button" class="qelink" id="shopHol" style="position:absolute;right:2px;top:50%;transform:translateY(-50%);margin:0">Från högtid ›</button>`:''}</div>`;
   h+=`</div>`;
   v.innerHTML=h;const rer=()=>keepScroll(()=>render0());
   lkBind(v,l,rer);{const sh=v.querySelector('#shopHol');if(sh)sh.onclick=()=>prepHolSheet(rer);}
   const q=v.querySelector('#lkQ');if(q){q.onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();const t=q.value.trim();if(!t)return;let k=l.items.findIndex(x=>x.hd);if(k<0)k=l.items.length;l.items.splice(k,0,{id:uid(),t:lkTidy(t).slice(0,120),done:false,note:''});saveHome('lists');rer();setTimeout(()=>{const x=$('#lkQ');if(x)x.focus();},30);};}
   const hb=v.querySelector('#lkHead');if(hb)hb.onclick=()=>lkHeadSheet(l,null,rer);
+  v.querySelectorAll('[data-lkuse]').forEach(b=>b.onclick=()=>{const t=lkById(b.dataset.lkuse);if(t){lkUseTpl(l,t);rer();}});
   const mf=v.querySelector('#lkMoveOff');if(mf)mf.onclick=()=>{lkMove=false;rer();};
   lkHdrList(l,rer);
   {const cb=v.querySelector('#lkClr');if(cb)cb.onclick=()=>lkClearDone(l,rer);}
@@ -429,13 +431,12 @@ function lkSegBind(v,rer){
   v.querySelectorAll('[data-lknew]').forEach(b=>b.onclick=()=>lkNewSheet());
   v.querySelectorAll('[data-lkord]').forEach(b=>b.onclick=()=>{lkMove=true;lkOpen=null;rer();});
   v.querySelectorAll('[data-lknote]').forEach(b=>b.onclick=()=>{const l={id:uid(),t:'Anteckning',kind:'note',txt:'',items:[],nw:1};home.lists.push(l);lkTodoEnsure().items.push({id:uid(),t:'',ln:l.id});saveHome('lists');lkNoteFocus=true;go('lista-'+l.id);});}
-// + Ny lista: ett litet blad med namn (och mallar om sådana finns), i stället för en ruta överst på sidan
-function lkNewSheet(){const tpls=home.lists.filter(l=>l.tpl);
-  const bg=sheetModal(`<h2>Ny lista</h2><input type="text" id="lkNew" maxlength="60" enterkeyhint="done" placeholder="Vad ska listan heta?" autocomplete="off" style="width:100%;margin:4px 0 12px"><button type="button" class="btn go" id="lkNewGo" style="width:100%">Skapa listan</button>${tpls.length?`<div class="small muted" style="margin:14px 2px 6px">Eller starta från en mall</div><div class="lk-chips">${tpls.map(t=>`<button type="button" data-lktpl="${t.id}">${esc(t.t)}</button>`).join('')}</div>`:''}`,'Ny lista');
-  const ni=bg.querySelector('#lkNew');const mk=()=>{const l=lkAddList(ni.value);if(!l){ni.focus();return;}bg.remove();go('lista-'+l.id);};
-  ni.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();mk();}};bg.querySelector('#lkNewGo').onclick=mk;
-  bg.querySelectorAll('[data-lktpl]').forEach(b=>b.onclick=()=>{const t=lkById(b.dataset.lktpl);if(!t)return;const l=lkFromTpl(t);if(ni.value.trim())l.t=ni.value.trim().slice(0,60);saveHome('lists');bg.remove();go('lista-'+l.id);});
-  setTimeout(()=>ni.focus(),60);}
+// + Ny lista: listan skapas direkt och öppnas med rubriken markerad (inget blad). Mallar visas i den tomma listan,
+// och en lista som lämnas helt orörd (nwl, tom, namnet kvar) städas bort på översikten, som tomma anteckningar
+const LK_NEWT='Ny lista';let lkNewFocus=null;
+function lkNewSheet(){if(!canWrite)return;const l={id:uid(),t:LK_NEWT,ic:'📝',items:[],nwl:1};home.lists.push(l);lkTodoEnsure().items.push({id:uid(),t:'',ln:l.id});saveHome('lists');lkNewFocus=l.id;go('lista-'+l.id);}
+// starta från en mall: den tomma listan får mallens punkter (och namn och ikon om den inte fått något eget namn)
+function lkUseTpl(l,t){l.items=t.items.map(i=>i.hd?{id:uid(),t:i.t,hd:1}:{id:uid(),t:i.t,done:false,note:i.note||''});if(l.t===LK_NEWT){l.t=t.t;l.ic=t.ic||l.ic;if(t.icm)l.icm=1;}delete l.nwl;saveHome('lists');}
 // Ordna listor sker på plats: samma kort, men med handtag (⋮⋮) och × i stället för att öppna listan. Att göra ligger alltid först.
 function lkListsMoveHTML(links){const ic=t=>t.ic||(t.kind==='laxa'?'🎒':t.kind==='hand'?'📅':'📋');const col=(i,t)=>'lc'+(t&&typeof t.lc==='number'?t.lc:i%5);
   const fk=frSlot(links.map(i=>i.id));// Frysen går att flytta men inte ta bort
