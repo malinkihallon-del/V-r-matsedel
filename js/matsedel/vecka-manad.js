@@ -380,8 +380,8 @@ function openDaySheet(y,w,d,o){if(!canWrite)return openDaySheet0(y,w,d);o=o||{};
   const ph=slot==='m'?'Vad blir det till middag?':slot==='f'?'Vad blir det till frukost?':slot==='l'?'Vad blir det till lunch?':'Vad mer blir det?';
   const mine=r?omMineAt(y,w,d,k,r[2]):null;const big0=rows.find(x=>x[1]==='m')||rows[0];
   // den öppna rätten: skrivruta, piller, recept och betyg
-  const edH=()=>{let e=`<div class="dk-x${r===big0||(!r&&slot==='m')?' dk-big':''}"><div class="dsh-top"><span class="dsh-art">${art()}</span><div class="dsh-t"><small>${DK_SL[slot].toUpperCase()}</small>
-    <div class="dk-ti"><textarea id="dkIn" data-notop spellcheck="false" rows="1" enterkeyhint="done" autocomplete="off" aria-label="Rätt" placeholder="${ph}">${esc(text)}</textarea><button type="button" class="dk-clr" aria-label="Töm"${text?'':' hidden'}>${DK_X}</button></div></div>${r?'<button type="button" class="dk-fold" data-dkfold aria-label="Fäll ihop">⌃</button>':''}</div>
+  const edH=()=>{let e=`<div class="dk-x${r===big0||(!r&&slot==='m')?' dk-big':''}"><div id="dkSlRow"></div><div class="dsh-top"><span class="dsh-art">${art()}</span><div class="dsh-t"><div class="dk-sl" id="dkSl"></div>
+    <div class="dk-ti"><textarea id="dkIn" data-notop spellcheck="false" rows="1" enterkeyhint="done" autocomplete="off" aria-label="Rätt" placeholder="${ph}">${esc(text)}</textarea><button type="button" class="dk-clr" aria-label="Töm"${text?'':' hidden'}>${DK_X}</button></div></div></div>
     <div class="dk-pl" id="dkPl"></div><div id="dkNoteBox"></div><div class="apk dk-apk" id="dkApk" hidden></div><div id="dkSug"></div>
     <div class="dk-src"${text?' hidden':''}><button type="button" class="wbtn" data-dkkb>Kokboken</button><button type="button" class="wbtn" data-dkid>Idéer</button></div><div class="dk-body">`;
     if(r){e+=has?`<div class="dsh-b"><button type="button" class="wbtn p" data-dgo>Öppna receptet</button>${todayCook(r)?'<button type="button" class="wbtn" data-dcook>Matlagningsläge</button>':''}</div>`:`<p class="dsh-no">Inget recept än</p><div class="dsh-b"><button type="button" class="wbtn" data-dlink>Koppla till recept</button><button type="button" class="wbtn" data-dadd>Skapa recept</button></div>`;
@@ -420,7 +420,8 @@ function openDaySheet(y,w,d,o){if(!canWrite)return openDaySheet0(y,w,d);o=o||{};
   // skrivrutan
   const ta=q('#dkIn')||document.createElement('textarea'),clr=q('.dk-clr')||document.createElement('button');const fit=()=>{ta.style.height='auto';if(ta.scrollHeight)ta.style.height=ta.scrollHeight+'px';};fit();setTimeout(fit,40);
   const pool=()=>{const seen=new Set();return recPool().filter(x=>{if(!x.t||!recHas(x))return false;const id=x.k+'|'+x.t.trim().toLowerCase();return !seen.has(id)&&seen.add(id);});};let P=null,cur=[];
-  const typing=v=>{sh.classList.toggle('dk-typ',v!==text);if(r){const a=q('.dsh-art');if(!v.trim()&&!a.dataset.e){a.dataset.e=1;a.innerHTML='<span class="dart dart-e"></span>';}else if(v.trim()&&a.dataset.e){delete a.dataset.e;a.innerHTML=art();}}q('.dk-src').hidden=!!v.trim();clr.hidden=!v;};
+  // medan man skriver något nytt döljs resten av kortet; en tömd rad (×) låter allt vara kvar
+  const typing=v=>{sh.classList.toggle('dk-typ',!!v.trim()&&v!==text);if(r){const a=q('.dsh-art');if(!v.trim()&&!a.dataset.e){a.dataset.e=1;a.innerHTML='<span class="dart dart-e"></span>';}else if(v.trim()&&a.dataset.e){delete a.dataset.e;a.innerHTML=art();}}q('.dk-src').hidden=!!v.trim();clr.hidden=!v&&!canDrop;clr.setAttribute('aria-label',v?'Töm':r?'Ta bort rätten':'Avbryt');};
   const sug=()=>{const v=ta.value.trim().toLowerCase();const box=q('#dkSug');if(!v||ta.value.trim()===text){box.innerHTML='';return;}P=P||pool();
     cur=P.filter(x=>String(x.t).toLowerCase().includes(v)).sort((a,b)=>String(a.t).toLowerCase().indexOf(v)-String(b.t).toLowerCase().indexOf(v)).slice(0,4);
     box.innerHTML=`<div class="dk-sug">${cur.length?'<small>UR KOKBOKEN</small>':''}${cur.map((x,i)=>`<button type="button" data-dkrc="${i}">${x.img&&x.img[0]?`<span class="dart dart-ph">${imgTag(x.img[0])}</span>`:dartHTML(x.t,x.rv||'','')}<b>${esc(x.t)}</b></button>`).join('')}<button type="button" class="dk-own" data-dkuse><span class="dart dart-e"></span><b>Använd ”${esc(ta.value.trim())}”</b></button></div>`;
@@ -429,12 +430,16 @@ function openDaySheet(y,w,d,o){if(!canWrite)return openDaySheet0(y,w,d);o=o||{};
   ta.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const v=ta.value.trim();if(v)commit(v);else if(r){gone=true;bg.remove();delRow();}}};
   ta.addEventListener('blur',()=>{setTimeout(()=>{if(!bg.isConnected||gone||busy||bg.contains(document.activeElement))return;const v=ta.value.trim();if(v&&v!==text)commit(v);},180);});
   // tryck på förslag och knappar ska inte ta fokus från rutan
-  bg.addEventListener('pointerdown',e=>{if(e.target.closest('#dkSug button,.dk-clr'))e.preventDefault();});
-  clr.onclick=()=>{ta.value='';fit();typing('');sug();ta.focus();};
+  bg.addEventListener('pointerdown',e=>{if(e.target.closest('#dkSug button,.dk-clr,.dk-sl button'))e.preventDefault();});
+  // × tömmer raden; ett tryck till på en tom rad tar bort rätten (med Ångra), eller stänger en ny rad
+  const canDrop=!!r||(add&&rows.length>0);
+  clr.onclick=()=>{if(!ta.value){if(!canDrop)return;gone=true;if(r)delRow().then(()=>reopen({}));else reopen({});return;}ta.value='';fit();typing('');sug();ta.focus();};
   if(add&&!o.nofocus)setTimeout(()=>{if(bg.isConnected)ta.focus();},60);
   // måltid, anteckning och bild
   let slo=false;
-  const pills=()=>{if(!q('#dkPl'))return;q('#dkPl').innerHTML=(slo?['f','l','m','e'].map(s=>`<button type="button" data-dksl="${s}"${s===slot?' class="on"':''}>${DK_SL[s]}</button>`).join(''):`<button type="button" class="on" data-dkslo>${DK_SL[slot]} ▾</button>`+(r?`<button type="button" data-dknote>${r[10]?'Anteckning ✓':'+ Anteckning'}</button><button type="button" data-dkimg>Byt bild</button>`:''));};pills();
+  // måltiden är ett litet pill ovanför rätten (MIDDAG ▾); valen fälls ut på en egen rad överst i rätten (bredvid bilden får de inte plats)
+  const pills=()=>{if(!q('#dkPl'))return;q('#dkSlRow').innerHTML=slo?`<div class="dk-slr" role="group" aria-label="Måltid">${['f','l','m','e'].map(s=>`<button type="button" data-dksl="${s}"${s===slot?' class="on" aria-pressed="true"':''}>${DK_SL[s].toUpperCase()}</button>`).join('')}</div>`:'';q('#dkSl').innerHTML=slo?'':`<button type="button" class="dk-slb" data-dkslo aria-expanded="false" aria-label="Måltid: ${DK_SL[slot]}, ändra">${DK_SL[slot].toUpperCase()}<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`;
+    q('#dkPl').innerHTML=r?`<button type="button" data-dknote>${r[10]?'Anteckning ✓':'+ Anteckning'}</button><button type="button" data-dkimg>Byt bild</button>`:'';};pills();clr.hidden=!ta.value&&!canDrop;
   let apk=null;
   bg.addEventListener('click',async e=>{const t=e.target;let b;
     if(t.closest('[data-dkslo]')){slo=true;pills();return;}
@@ -450,7 +455,8 @@ function openDaySheet(y,w,d,o){if(!canWrite)return openDaySheet0(y,w,d);o=o||{};
       const ctx={y,w,d,cats,names:new Set(week.map(x=>x[2].trim().toLowerCase())),keys:new Set(week.map(x=>famOf(x[2]).key))};
       openSuggest(d,null,{y,w,ctx,modal:true,onPick:(name,c,sid)=>commit(name,{c,sid,force:1})});return;}
     if(b=t.closest('[data-dkat]')){const x=rows[+b.dataset.dkat];const v=ta.value.trim();if(v&&v!==text){await commit(v);return;}gone=true;if(!v&&r)await delRow();reopen({at:atRow(x[1],x[2])});return;}
-    if(t.closest('[data-dkfold]')){const v=ta.value.trim();if(v&&v!==text){await commit(v);return;}gone=true;if(!v&&r)await delRow();reopen({});return;}
+    // fäll ihop rätten: tryck högst upp på den (inte på rutan eller ett pill) eller någon annanstans i kortet
+    if(r&&!t.closest('button,a,input,textarea,select,label,summary,.dk-mv,.dk-sug')&&(t.closest('.dk-x .dsh-top')||!t.closest('.dk-x'))){const v=ta.value.trim();if(v&&v!==text){await commit(v);return;}gone=true;if(!v)await delRow();reopen({});return;}
     if(t.closest('[data-dkadd]')){gone=true;reopen({add:true});return;}
     if(t.closest('[data-dkmv]')){const box=q('#dkMv');if(box.firstChild){box.innerHTML='';return;}const mon=isoMonday(y,w);
       box.innerHTML=`<div class="dk-mv"><small>Flytta dagens rätter till … (byter plats om dagen har något)</small>${[0,1,2,3,4,5,6].filter(j=>j!==d).map(j=>{const L=dkRows(W,j);const dj=addDays(mon,j);return `<button type="button" data-dkto="${j}"><span class="dk-dc">${DAYS3[j]}<b>${dj.getUTCDate()}</b></span><span class="dk-mt">${L.length?esc(L.map(x=>x[2]).join(' · ')):'<i>tom</i>'}</span>${L.length?'<em>byt plats</em>':''}</button>`;}).join('')}</div>`;

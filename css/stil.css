@@ -3248,8 +3248,23 @@ body.hd-d #hdD:empty{min-height:69px}
 /* ── Dagkortet: en rätt till får hela bredden (bildrutan lika stor som bilden, ingen plats för en hopfällningspil som inte finns) ── */
 .dk-x .dsh-art{width:auto;height:auto}
 .dk-x .dsh-top{gap:12px}
-.dk-x .dsh-top:not(:has(.dk-fold)) .dk-ti{padding-right:0}
+.dk-x .dk-ti{padding-right:0}
 .dk-x:not(.dk-big) .dsh-art .dart{width:46px!important;height:46px!important}
 .dk-x:not(.dk-big) .dk-ti textarea{font-size:18px}
 /* tom rätt: en liten diskret plus-cirkel i stället för en stor bildruta */
 .dk-x .dsh-art .dart.dart-e{width:38px!important;height:38px!important;box-shadow:none;background-size:46%}
+
+/* ── Dagkortet: måltiden som litet pill ovanför rätten (MIDDAG ▾), valen fälls ut på samma rad ── */
+.dk-sl{display:flex;min-height:26px;align-items:center}
+.dk-slb{display:inline-flex;align-items:center;gap:5px;border:0;background:var(--soft);border-radius:999px;padding:5px 10px 5px 11px;font:800 11.5px 'Nunito',sans-serif;letter-spacing:.07em;color:var(--ink);cursor:pointer}
+.dk-slr{display:flex;flex-wrap:wrap;gap:4px}
+.dk-slr button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 8px;font:800 11px 'Nunito',sans-serif;letter-spacing:.04em;color:var(--muted);cursor:pointer}
+.dk-slr button.on{background:var(--soft);border-color:var(--soft);color:var(--ink)}
+.dk-slb,.dk-slr button{position:relative}
+.dk-slb::after,.dk-slr button::after{content:"";position:absolute;inset:-8px -2px}
+.dk-x .dk-ti{margin-top:6px}
+.dk-sl:empty{display:none}
+#dkSlRow:empty{display:none}
+#dkSlRow .dk-slr{gap:5px;margin:0 0 12px;flex-wrap:nowrap}
+#dkSlRow .dk-slr button{padding:6px 9px;font-size:11px;letter-spacing:.04em;white-space:nowrap}
+@media (max-width:374px){#dkSlRow .dk-slr{gap:4px}#dkSlRow .dk-slr button{padding:6px 7px;letter-spacing:.02em}}
