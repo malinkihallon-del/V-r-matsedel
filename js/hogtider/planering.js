@@ -42,7 +42,7 @@ function holPlDinner(m){const n=holPlMin(m.dn);return n===null?17*60:n;}
 /* Tidsplan per rätt: alla rätter i menyn finns med av sig själva. Varje rätt får i.tp = {h: hur (HOL_TP), m: minuter, c: grader, e: klar så många minuter före maten}
    och i.tpd när den är avbockad. Allt räknas bakåt från när man äter (m.dn). De gamla fria raderna i m.plan ligger kvar men visas inte längre */
 const HOL_TP=[['sv','Sous vide'],['ugn','Ugn'],['af','Airfryer'],['spis','Spis'],['klar','Klar']];
-let holTpOpen=''; // rättens id, eller 'dn' när tidväljaren för maten är öppen
+let holTpOpen=''; // rättens id, eller 'dn' när tidväljaren för maten är öppen let holTpOrd=null; // checklistans ordning medan något är öppet, så att raderna inte hoppar förrän man stängt
 const holTpName=k=>(HOL_TP.find(x=>x[0]===k)||['',''])[1];
 function holTpDur(n){n=Math.max(0,n|0);const h=Math.floor(n/60),r=n%60;return (h?h+' h':'')+(h&&r?' ':'')+(r||!h?r+' min':'');}
 // "90", "1:30", "1,5 h", "1 h 30 min", "2 tim" → minuter
@@ -99,7 +99,8 @@ function holPlDayHTML(h,ms,W){if(!ms.length)return '';const m=holSel(h,ms);const
   const sh=x=>esc(String(x.i.t).split(' ')[0]);
   for(const c of cr)o+=`<div class="tp-cr"><div><b>${sh(c.A)} och ${sh(c.B)}</b> behöver ${c.k==='af'?'airfryern':'ugnen'} samtidigt, ${c.A.i.tp.c||'?'}° och ${c.B.i.tp.c||'?'}° (${holPlFmt(c.from)}–${holPlFmt(c.to)}).</div>${W?`<div class="tp-crq">Vilken ska bli klar först?</div><div class="tp-crb"><button type="button" data-tpfirst="${esc(c.A.i.id)}|${esc(c.B.i.id)}">${sh(c.A)}</button><button type="button" data-tpfirst="${esc(c.B.i.id)}|${esc(c.A.i.id)}">${sh(c.B)}</button></div>`:''}</div>`;
   const ord=x=>x.own?x.start+.5:x.miss?2e4:x.klar?1e4:x.start;
-  const rows=L.concat(own).sort((a,b)=>ord(a)-ord(b));
+  const rk=x=>x.own?'x:'+x.own.id:x.i.id;let rows=L.concat(own).sort((a,b)=>ord(a)-ord(b));
+  if(!holTpOpen||!W)holTpOrd=null;else if(!holTpOrd)holTpOrd=rows.map(rk);else{const ix=x=>{const n=holTpOrd.indexOf(rk(x));return n<0?1e6:n;};rows=rows.map((x,n)=>[x,n]).sort((a,b)=>ix(a[0])-ix(b[0])||a[1]-b[1]).map(a=>a[0]);}
   const ownRow=x=>{const q=x.own,d=!!q.done,op=W&&holTpOpen==='x:'+q.id,id=esc(q.id);
     return `<div class="tp-it tp-own${d?' d':''}"><div class="tp-row">${W?`<button type="button" class="tp-tm tp-tmb" data-tpxt="${id}" aria-expanded="${op}" aria-label="Ändra tiden för ${esc(q.t)}">${q.tm}</button>`:`<span class="tp-tm">${q.tm}</span>`}<button type="button" class="pl-ck${d?' on':''}"${W?` data-tpxck="${id}"`:' disabled'} aria-label="Bocka av ${esc(q.t)}">${d?'✓':''}</button>${W?`<button type="button" class="tp-nm" data-tpxe="${id}">`:'<span class="tp-nm">'}<span class="tp-tx"><span class="tp-t">${esc(q.t)}</span><small class="tp-eget">eget</small></span>${W?'</button>':'</span>'}</div>${op?holTpPicker(x.start,q.id):''}</div>`;};
   if(rows.length)o+=`<div class="tp-h">Checklista</div><div class="pl-card">${rows.map(x=>{if(x.own)return ownRow(x);const i=x.i,d=!!i.tpd,op=W&&holTpOpen===i.id;const tm=x.miss?'?':x.klar?'–':holPlFmt(holPlClamp(x.start));
