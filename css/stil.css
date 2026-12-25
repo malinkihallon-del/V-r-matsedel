@@ -3376,3 +3376,12 @@ body.hd-d #hdD:empty{min-height:69px}
 
 /* Kokbokens rutnät (även Prova): lite lägre bilder */
 .rk-gc .rk-th,.rk-gc.rk-gc2 .rk-th{aspect-ratio:1/.58}
+
+/* Prova: sökrutan söker i Prova och + öppnar bladet Lägg i Prova (prova.js, provaAddSheet) */
+.pv-ab{display:flex;flex-direction:row-reverse;gap:8px;margin-top:12px}
+.pv-ab .btn{flex:1}
+.pv-ab [hidden]{display:none!important}
+.pv-aown{display:block;margin:14px auto 2px;border:0;background:none;color:var(--ink);font:700 14px 'Nunito',sans-serif;text-decoration:underline;text-underline-offset:3px;padding:8px;cursor:pointer}
+.pv-addq{display:block;margin:4px auto 0;border:1px dashed var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+#pvA{height:48px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:0 18px;font:inherit;font-size:16px;color:var(--ink);outline:none}
+#pvA:focus{border-color:var(--head)}

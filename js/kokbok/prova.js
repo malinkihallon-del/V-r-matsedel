@@ -48,11 +48,33 @@ const PV_SORT=[['ny','Senast tillagd'],['gl','Äldst tillagd'],['ao','A–Ö']];
 const PV_CATS=['c:k','c:n','c:fl','c:f','c:v','m:till','m:sos','m:bak','m:sott','m:frukost','m:plock'];
 const pvIn=(it,k)=>k.startsWith('c:')?rkHasRv(it,k.slice(2)):rkInMeal(it,k.slice(2));
 const pvIdeaIn=(x,k)=>k==='c:'+(x.c||catFor(x.t)||'');
+let pvQ='';// sökningen i Prova
+const pvLc=s=>String(s||'').toLowerCase();
+// Lägger en länk i Prova (eller önskar den också, som i plusbladet). Returnerar när det är klart
+async function provaAddUrl(url,name,wish,after){toast('Läser in …');const t=name||await provaLinkTitle(url);const snapS=JSON.stringify(home.soon);
+  const o=provaAddLink(url,t);let w=false;if(wish){w=onWishAdd(o.r.t,{link:url});if(w)saveHome('soon',true);}after();
+  if(o.dup&&!w){toast(o.r.t+(provaUntried(o.r,rateOf(o.r.k))?' ligger redan i Prova':' finns redan i Kokboken'));return;}
+  toastUndo(o.r.t+(wish?' önskad':'')+(o.dup?'':o.r.untested?(wish?' och lagd i Prova':' lagd i Prova'):(wish?' och sparad i Kokboken':' sparad i Kokboken')),()=>{if(!o.dup){home.rec=home.rec.filter(z=>z!==o.r);saveHome('rec');try{rkVer++;}catch(e){}}if(w){home.soon=JSON.parse(snapS);saveHome('soon',true);}after();});}
+// En rätt utan länk hamnar under Utan länk
+function provaAddText(s,after){const t=cap1(String(s).trim()).slice(0,100);if(!t)return false;if(soonAdd(t,'',{kind:'ny',w:0})){saveHome('soon');after();toast(t+' lagd i Prova');return true;}return false;}
+const provaUrlIn=s=>{const um=String(s||'').match(/https?:\/\/\S+|www\.\S+/i);if(!um)return null;const url=okLink(/^www\./i.test(um[0])?'https://'+um[0]:um[0].replace(/[)\].,!?»"']+$/,''));return url?{url,name:String(s).replace(um[0],'').trim()}:{bad:true};};
+// + i Prova: klistra in en länk (Lägg i Prova förvalt, Önska den) eller skriv en rätt, och Skriv ett eget recept
+function provaAddSheet(after){const bg=sheetModal(`<h2>Lägg i Prova</h2><input id="pvA" placeholder="Klistra in en länk eller skriv en rätt" autocomplete="off" enterkeyhint="done" maxlength="400" style="width:100%;box-sizing:border-box"><div class="pv-ab"><button type="button" class="btn primary" id="pvAok">Lägg i Prova</button><button type="button" class="btn" id="pvAw" hidden>Önska den</button></div><button type="button" class="pv-aown" id="pvAown">Skriv ett eget recept</button>`,'Lägg i Prova');
+  const inp=bg.querySelector('#pvA'),w=bg.querySelector('#pvAw');setTimeout(()=>inp.focus(),60);
+  inp.oninput=()=>{const u=provaUrlIn(inp.value);w.hidden=!(u&&u.url);};
+  const ok=wish=>{const s=inp.value.trim();if(!s){inp.focus();return;}const u=provaUrlIn(s);if(u&&u.bad){toast('Länken ser inte rätt ut');inp.focus();return;}
+    bg.remove();if(u)provaAddUrl(u.url,u.name,wish,after);else provaAddText(s,after);};
+  bg.querySelector('#pvAok').onclick=()=>ok(false);w.onclick=()=>ok(true);inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok(false);}};
+  bg.querySelector('#pvAown').onclick=()=>{bg.remove();openRecipeAdd({});};}
 function renderProva(v){provaMigrate();
-  const draw=()=>{const y0=window.scrollY;const R0=provaItems(),N0=provaIdeas().slice().reverse();
+  // överst samma sökrad som i Kokboken: rutan söker i Prova, + lägger till. En länk som klistras in i rutan läggs i Prova direkt
+  v.innerHTML=`<div class="rk2-top pv-top"><label class="rk-search rk2-s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m21 21-6-6"/></svg><input id="pvIn" type="search" placeholder="Sök i Prova" autocomplete="off" enterkeyhint="search" value="${esc(pvQ)}"></label>${canWrite?'<button type="button" class="rk2-prova rk2-new" id="pvNew" aria-label="Lägg i Prova"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>':''}</div><div id="pvBody"></div>`;
+  const B=v.querySelector('#pvBody');
+  const draw=()=>{const y0=window.scrollY;const q=pvLc(pvQ.trim());const R0=provaItems(),N0=provaIdeas().slice().reverse();
     const cats=PV_CATS.filter(k=>R0.some(it=>pvIn(it,k))||N0.some(x=>pvIdeaIn(x,k)));if(pvCat&&!cats.includes(pvCat))pvCat='';
     if(pvSort==null){try{pvSort=localStorage.getItem('matsedel-pvsort')||'ny';}catch(e){pvSort='ny';}}
-    const R=(pvCat?R0.filter(it=>pvIn(it,pvCat)):R0.slice()).sort(pvSort==='ao'?(a,b)=>a.t.localeCompare(b.t,'sv'):pvSort==='gl'?(a,b)=>(a.add||0)-(b.add||0)||a.t.localeCompare(b.t,'sv'):(a,b)=>(b.add||0)-(a.add||0)||a.t.localeCompare(b.t,'sv')),N=pvCat?N0.filter(x=>pvIdeaIn(x,pvCat)):N0;const chX=(v.querySelector('.pv-ch')||{}).scrollLeft||0;
+    const hitR=it=>!q||pvLc(it.t).includes(q)||pvLc(it.rec.link&&soonHost(it.rec.link)).includes(q),hitN=x=>!q||pvLc(x.t).includes(q)||pvLc(x.note).includes(q);
+    const R=(pvCat?R0.filter(it=>pvIn(it,pvCat)):R0.slice()).filter(hitR).sort(pvSort==='ao'?(a,b)=>a.t.localeCompare(b.t,'sv'):pvSort==='gl'?(a,b)=>(a.add||0)-(b.add||0)||a.t.localeCompare(b.t,'sv'):(a,b)=>(b.add||0)-(a.add||0)||a.t.localeCompare(b.t,'sv')),N=(pvCat?N0.filter(x=>pvIdeaIn(x,pvCat)):N0).filter(hitN);const chX=(v.querySelector('.pv-ch')||{}).scrollLeft||0;
     setHeader('📖 Kokboken',''); // Prova är ett läge i Kokboken: reglaget Kokboken | Prova ligger i sidhuvudet (sidhuvud.js)
     // samma kort som i Kokboken (bilden överst, titeln under med kategori och sidan receptet kommer från); bara Ätit, inget betyg får ett piller
     const card=it=>{const ate=provaAte(it.rec);const pc=(it.cs||[]).map(c=>(RK_IC.find(z=>z[0]==='c:'+c)||[])[2]).find(Boolean);const meta=[pc,...rkSubMeals(it),it.rec.link?soonHost(it.rec.link):''].filter(Boolean).join(' · ');
@@ -61,24 +83,14 @@ function renderProva(v){provaMigrate();
     const sl=(PV_SORT.find(s=>s[0]===pvSort)||PV_SORT[0])[1];
     const pills=(cats.length>1?`<div class="rk2-ch pv-ch"><button type="button" class="rk-pl${pvCat?'':' on'}" data-pvc="">Alla</button>${cats.map(k=>`<button type="button" class="rk-pl${k===pvCat?' on':''}" data-pvc="${k}">${esc(lab(k))}</button>`).join('')}</div>`:'')+(R.length+N.length?`<div class="rk2-bar pv-bar"><span>${R.length} recept${N.length?' · '+N.length+' utan länk':''}</span>${R.length>1?`<span class="rk2-bt"><button type="button" class="rk2-sort" data-pvsort>Sortera: ${sl} ▾</button></span>`:''}</div>`:'');
     const idea=x=>{const s=[x.by&&!fbMine(x.by)?fbNm(x.by)+' vill prova':'',x.note||''].filter(Boolean).join(' · ');return `<div class="pv-r">${dartHTML(x.t,x.c||'','wr-art')}<button type="button" class="pv-rt" data-soonedit="${x.id}"><b>${esc(x.t)}</b>${s?`<small>${esc(s)}</small>`:''}</button>${canWrite?`<button type="button" class="pv-al" data-pvlink="${x.id}">${PL_IC&&PL_IC.lank?plSvg(PL_IC.lank):''}Lägg till länk</button>`:''}</div>`;};
-    v.innerHTML=`${canWrite?`<div class="sm-row pv-add"><label for="pvIn" class="sr">Lägg till något att prova</label><input id="pvIn" placeholder="Klistra in en länk eller skriv en rätt" autocomplete="off" enterkeyhint="done" maxlength="400"><button type="button" class="sm-send" id="pvGo" aria-label="Lägg till" hidden>↑</button><button type="button" class="rk2-prova rk2-new" id="pvNew" aria-label="Nytt recept"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>`:''}
-    ${pills}${R.length?`<div class="rk-grid pv-grid">${R.map(card).join('')}</div>`:''}
+    B.innerHTML=`${pills}${R.length?`<div class="rk-grid pv-grid">${R.map(card).join('')}</div>`:''}
     ${N.length?`<div class="pv-h"><b>Utan länk</b><span>blir recept när de får en länk</span></div><div class="pv-list">${N.map(idea).join('')}</div>`:''}
-    ${!R.length&&!N.length?'<p class="hint pv-em">Klistra in en länk till ett recept ni vill prova, eller skriv namnet på en rätt.</p>':`<p class="pv-tip">Flytta ett recept till Kokboken från receptsidan när ni har provat det.</p>`}`;
-    bindSoon(v,draw);{const ch=v.querySelector('.pv-ch');if(ch)ch.scrollLeft=chX;}window.scrollTo(0,y0);};
-  let busy=false;
-  const add=async()=>{const inp=v.querySelector('#pvIn');if(!inp||busy)return;const s=inp.value.trim();if(!s){inp.focus();return;}
-    const um=s.match(/https?:\/\/\S+|www\.\S+/i);
-    if(um){const url=okLink(/^www\./i.test(um[0])?'https://'+um[0]:um[0].replace(/[)\].,!?»"']+$/,''));if(!url){toast('Länken ser inte rätt ut');return;}
-      busy=true;inp.disabled=true;toast('Läser in …');const name=s.replace(um[0],'').trim()||await provaLinkTitle(url);busy=false;inp.disabled=false;
-      const o=provaAddLink(url,name);inp.value='';draw();
-      if(o.dup){toast(o.r.t+(provaUntried(o.r,rateOf(o.r.k))?' ligger redan i Prova':' finns redan i Kokboken'));return;}
-      toastUndo(o.r.t+(o.r.untested?' lagd i Prova':' sparad i Kokboken'),()=>{home.rec=home.rec.filter(z=>z!==o.r);saveHome('rec');try{rkVer++;}catch(e){}draw();});}
-    else{const t=cap1(s).slice(0,100);if(soonAdd(t,'',{kind:'ny',w:0})){saveHome('soon');inp.value='';draw();toast(t+' lagd i Prova');}}
-    const ni=v.querySelector('#pvIn');if(ni)ni.focus({preventScroll:true});};
+    ${q&&!R.length&&!N.length?`<p class="hint pv-em">Inget i Prova heter så.</p>${canWrite?`<button type="button" class="pv-addq" data-pvaddq>+ Lägg ${esc(cap1(pvQ.trim()))} i Prova</button>`:''}`:!R0.length&&!N0.length?'<p class="hint pv-em">Tryck på + för att klistra in en länk till ett recept ni vill prova, eller skriva namnet på en rätt.</p>':q?'':`<p class="pv-tip">Flytta ett recept till Kokboken från receptsidan när ni har provat det.</p>`}`;
+    bindSoon(B,draw);{const ch=v.querySelector('.pv-ch');if(ch)ch.scrollLeft=chX;}window.scrollTo(0,y0);};
+  const clearQ=()=>{pvQ='';const i=v.querySelector('#pvIn');if(i)i.value='';draw();};
   v.onclick=e=>{const t=e.target;let b;
-    if(t.closest('#pvGo')){add();return;}
-    if(t.closest('#pvNew')){openRecipeAdd({});return;}
+    if(t.closest('#pvNew')){provaAddSheet(clearQ);return;}
+    if(t.closest('[data-pvaddq]')){provaAddText(pvQ,clearQ);return;}
     if(b=t.closest('[data-pvc]')){pvCat=b.dataset.pvc;draw();return;}
     if(t.closest('[data-pvsort]')){const bg=sheet(`<h2>Sortera</h2><div class="hl-mlist">${PV_SORT.map(([k,l])=>`<button type="button" class="hl-mi" data-pvsk="${k}"><span>${l}${pvSort===k?' ✓':''}</span></button>`).join('')}</div><div class="tagbtns"><button class="btn" data-close>Stäng</button></div>`,'Sortera');bg.querySelectorAll('[data-pvsk]').forEach(x=>x.onclick=()=>{pvSort=x.dataset.pvsk;try{localStorage.setItem('matsedel-pvsort',pvSort)}catch(e){}bg.remove();draw();});return;}
     if(b=t.closest('[data-pvgo]')){go(slug(b.dataset.pvgo));return;}
@@ -89,9 +101,10 @@ function renderProva(v){provaMigrate();
         const o=provaAddLink(url,x.t,{note:x.note,img:x.img});home.soon=home.soon.filter(z=>z!==x);saveHome('soon');bg.remove();draw();toast(o.dup?'Länken lades på '+o.r.t:x.t+' är nu ett recept i Prova');};
       bg.querySelector('#pvLok').onclick=ok;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok();}};
       const c=bg.querySelector('[data-close]');if(c)c.onclick=()=>bg.remove();return;}};
-  v.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='pvIn'){e.preventDefault();add();}};
-  // ↑ ersätter + så fort något står i rutan
-  v.oninput=e=>{if(e.target.id!=='pvIn')return;const has=!!e.target.value.trim(),g=v.querySelector('#pvGo'),n=v.querySelector('#pvNew');if(g)g.hidden=!has;if(n)n.hidden=has;};
+  // Sökningen: listan ritas om medan man skriver. En inklistrad länk läggs i Prova direkt (som + och Lägg i Prova)
+  v.oninput=e=>{if(e.target.id!=='pvIn')return;const s=e.target.value,u=provaUrlIn(s);
+    if(u&&u.url&&canWrite){e.target.value='';pvQ='';e.target.blur();provaAddUrl(u.url,u.name,false,draw);return;}pvQ=s;draw();};
+  v.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='pvIn'){e.preventDefault();e.target.blur();}};
   draw();}
 // betyget på ett recept i Prova: ingenting flyttas av sig självt. Bra eller Jättegott frågar om det ska flyttas till Kokboken (provaAskMove), Inte igen om det ska bort.
 // Bara receptet som fick betyget (samma namn, eller receptsidan man står på) räknas, inte andra recept i samma rätt
