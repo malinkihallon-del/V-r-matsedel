@@ -96,8 +96,12 @@ function frEdit(it){const P=parseInv(frRaw(it));let q=P.q,u=P.u,p=P.p||'';const 
     const c=bg.querySelector('#frEc').value;if(c!==frCat(raw))it.fc=c;else delete it.fc;it.d=isoDay();
     saveHome('inv');bg.remove();keepScroll(()=>render0());};}function frClear(v){const bg=sheet(`<h2>Töm frysen?</h2><p class="muted" style="margin:0 0 14px">Allt i listan tas bort. Kyl och skafferi påverkas inte.</p><div style="display:flex;gap:8px"><button type="button" class="btn" data-close style="flex:1">Avbryt</button><button type="button" class="btn danger" id="frClr" style="flex:1">Töm</button></div>`,'Töm frysen');
   bg.querySelector('#frClr').onclick=()=>{const was=home.inv.slice();home.inv=home.inv.filter(x=>x.loc!=='frys');saveHome('inv');bg.remove();render0();toastAct('Frysen är tömd','↶ Ångra',()=>{home.inv=was;saveHome('inv');render0();});};}
-// Frysen hör hemma i Listor: ett eget kort överst på översikten (inte i Att göra, går inte att flytta eller ta bort)
-function frCardHTML(){const n=home.inv.filter(x=>x.loc==='frys').length;return `<div class="lk-cards lk-fzw"><button type="button" class="lk-cd lk-fz" data-lkfz><span class="lk-ci lc0"><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18H6z M6 10h12 M9 6v1.5 M9 13v3"/></svg></span><span class="lk-cb"><span class="lk-cr"><b>Frysen</b></span><small>${n?n+(n===1?' sak':' saker'):'Tom'}</small></span></button></div>`;}
+// Frysens kort ligger bland listorna på Listor-översikten (sist, om man inte flyttat den med Ordna listor: Att göra-listans frB är listan den ligger före)
+const FR_IC='<span class="lk-ci lc0"><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18H6z M6 10h12 M9 6v1.5 M9 13v3"/></svg></span>';
+function frCardHTML(){const n=home.inv.filter(x=>x.loc==='frys').length;return `<button type="button" class="lk-cd lk-fz" data-lkfz>${FR_IC}<span class="lk-cb"><span class="lk-cr"><b>Frysen</b></span><small>${n?n+(n===1?' sak':' saker'):'Tom'}</small></span></button>`;}
+function frMoveHTML(){return `<div class="lk-i lk-cdm" data-id="frys"><span class="lk-h" aria-label="Flytta">⋮⋮</span>${FR_IC}<span class="lk-cb"><b>Frysen</b></span></div>`;}
+// var Frysen ska stå bland korten: före den lista vars länk-id är sparat, annars sist
+function frSlot(linkIds){const b=lkTodoEnsure().frB,k=b?linkIds.indexOf(b):-1;return k<0?linkIds.length:k;}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-lkfz]')){e.preventDefault();go('hemma');}});
 // fäll ut eller ihop en kategori (inte medan man söker, då är träffarna alltid uppfällda)
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-frcat]');if(!b)return;const i=document.getElementById('frIn');if(i&&frQ(i.value))return;
