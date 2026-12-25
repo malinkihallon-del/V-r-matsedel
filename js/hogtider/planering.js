@@ -61,9 +61,9 @@ function holTpFromRec(name,how){const r=typeof recOf==='function'?recOf(famOf(na
   if(!o.m&&r.time){const v=holTpParse(String(r.time).replace(/ca\.?\s*/,''));if(v)o.m=v;}
   return o;}
 function holTpCalc(m){const dn=holPlDinner(m);return holTpDishes(m).map(i=>{const p=i.tp;if(!p||!p.h)return {i,miss:true};if(p.h==='klar')return {i,klar:true};const end=dn-(p.e||0);return {i,start:end-(p.m||0),end};});}
-// Krock: olika temperatur i ugnen samtidigt, eller två saker i airfryern samtidigt
+// Krock: olika temperatur samtidigt i ugnen eller i airfryern (den är stor, så flera saker får plats)
 function holTpCrashes(L){const out=[];for(const k of ['ugn','af']){const E=L.filter(x=>x.start!==undefined&&x.i.tp.h===k).sort((a,b)=>a.start-b.start);
-  for(let a=0;a<E.length;a++)for(let b=a+1;b<E.length;b++){const A=E[a],B=E[b],from=Math.max(A.start,B.start),to=Math.min(A.end,B.end);if(from<to&&(k==='af'||A.i.tp.c!==B.i.tp.c))out.push({k,A,B,from,to});}}return out;}
+  for(let a=0;a<E.length;a++)for(let b=a+1;b<E.length;b++){const A=E[a],B=E[b],from=Math.max(A.start,B.start),to=Math.min(A.end,B.end);if(from<to&&A.i.tp.c!==B.i.tp.c)out.push({k,A,B,from,to});}}return out;}
 function holTpPicker(cur){const H=Math.floor(cur/60),M=cur%60;let hs='';for(let x=6;x<=23;x++)hs+=`<button type="button" data-tph="${x}" aria-pressed="${x===H}">${pad2(x)}</button>`;
   return `<div class="tp-pick"><div class="tp-hg">${hs}</div><div class="tp-mg">${[0,15,30,45].map(x=>`<button type="button" data-tpm="${x}" aria-pressed="${x===M}">:${pad2(x)}</button>`).join('')}</div></div>`;}
 function holTpSub(x,dn){const p=x.i.tp;if(x.miss)return 'Välj hur och hur länge';if(x.klar)return 'Klar, ställs fram';return holTpName(p.h)+(p.c?' '+p.c+'°':'')+' · '+holTpDur(p.m)+(p.e?' · klar '+holPlFmt(holPlClamp(dn-p.e))+', hålls varm':'');}
@@ -80,7 +80,7 @@ function holPlDayHTML(h,ms,W){if(!ms.length)return '';const m=holSel(h,ms);const
   if(!L.length)return o+`<div class="hl-mempty">Lägg till rätter i menyn, så hamnar de här</div>`;
   o+=`<div class="tp-st${miss?' miss':''}">${miss?(miss===1?'1 rätt saknar tid':miss+' rätter saknar tid'):'Alla '+L.length+' rätter är med ✓'}</div>`;
   const sh=x=>esc(String(x.i.t).split(' ')[0]);
-  for(const c of cr)o+=`<div class="tp-cr"><div><b>${sh(c.A)} och ${sh(c.B)}</b> ${c.k==='af'?`ska båda i airfryern ${holPlFmt(c.from)}–${holPlFmt(c.to)}.`:`behöver ugnen samtidigt, ${c.A.i.tp.c||'?'}° och ${c.B.i.tp.c||'?'}° (${holPlFmt(c.from)}–${holPlFmt(c.to)}).`}</div>${W?`<div class="tp-crq">Vilken ska bli klar först och hållas varm?</div><div class="tp-crb"><button type="button" data-tpfirst="${esc(c.A.i.id)}|${esc(c.B.i.id)}">${sh(c.A)}</button><button type="button" data-tpfirst="${esc(c.B.i.id)}|${esc(c.A.i.id)}">${sh(c.B)}</button></div>`:''}</div>`;
+  for(const c of cr)o+=`<div class="tp-cr"><div><b>${sh(c.A)} och ${sh(c.B)}</b> behöver ${c.k==='af'?'airfryern':'ugnen'} samtidigt, ${c.A.i.tp.c||'?'}° och ${c.B.i.tp.c||'?'}° (${holPlFmt(c.from)}–${holPlFmt(c.to)}).</div>${W?`<div class="tp-crq">Vilken ska bli klar först och hållas varm?</div><div class="tp-crb"><button type="button" data-tpfirst="${esc(c.A.i.id)}|${esc(c.B.i.id)}">${sh(c.A)}</button><button type="button" data-tpfirst="${esc(c.B.i.id)}|${esc(c.A.i.id)}">${sh(c.B)}</button></div>`:''}</div>`;
   const ord=x=>x.miss?2e4:x.klar?1e4:x.start;
   const rows=L.slice().sort((a,b)=>ord(a)-ord(b));
   o+=`<div class="tp-h">Checklista</div><div class="pl-card">${rows.map(x=>{const i=x.i,d=!!i.tpd,op=W&&holTpOpen===i.id;const tm=x.miss?'?':x.klar?'–':holPlFmt(holPlClamp(x.start));
