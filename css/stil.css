@@ -3244,3 +3244,10 @@ body.hd-d #hdD:empty{min-height:69px}
 /* ── Månadskalendern: rubriken krymper så att Vecka | Månad får plats i mobilen ── */
 .mcal-nav .caltitle{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:374px){.mcal-nav .calarr{width:26px}.mcal-nav .wk-seg .seg{padding-left:10px;padding-right:10px}}
+
+/* ── Dagkortet: en rätt till får hela bredden (bildrutan lika stor som bilden, ingen plats för en hopfällningspil som inte finns) ── */
+.dk-x .dsh-art{width:auto;height:auto}
+.dk-x .dsh-top{gap:12px}
+.dk-x .dsh-top:not(:has(.dk-fold)) .dk-ti{padding-right:0}
+.dk-x:not(.dk-big) .dsh-art .dart{width:46px!important;height:46px!important}
+.dk-x:not(.dk-big) .dk-ti textarea{font-size:18px}
