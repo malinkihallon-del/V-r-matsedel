@@ -3322,3 +3322,15 @@ body.hd-d #hdD:empty{min-height:69px}
 /* Menykortet i Högtider: + uppe till höger lägger till en rätt, pennan (redigera) bredvid */
 .hl-pc .hl-mvb.hl-addb{color:var(--ink)}
 .hl-pc:not(.moving) .hl-mvb:not(.hl-addb){right:52px}
+
+/* Tidsplanen: egna punkter med fast klockslag och skrivraden under checklistan */
+.tp-tmb{border:0;background:none;padding:6px 2px;border-radius:10px;cursor:pointer;text-decoration:underline dotted color-mix(in srgb,var(--muted) 45%,transparent);text-underline-offset:4px;text-decoration-thickness:1.5px}
+.tp-tmb[aria-expanded=true]{background:var(--soft)}
+.tp-eget{font:600 15px/1 'Caveat',cursive!important;color:var(--accent)!important;margin-top:1px}
+.tp-xpick{margin:0 10px 12px}
+.tp-add{margin-top:14px;display:grid;gap:6px}
+.tp-add .tp-lb{padding:0 6px}
+.tp-ar{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 16px}
+.tp-ain{flex:1;min-width:0;border:0;background:none;font:600 16px 'Nunito',sans-serif;color:var(--ink);padding:8px 0;outline:none}
+.tp-ab{width:40px;height:40px;flex:none;border-radius:50%;border:0;background:var(--head);color:var(--head-ink,#fff);display:grid;place-items:center;padding:0;cursor:pointer}
+.tp-ahint{min-height:18px;padding:0 8px;font-size:12.5px;font-weight:700;color:var(--muted)}
