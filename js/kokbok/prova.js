@@ -44,19 +44,22 @@ function provaMigrate(){if(!canWrite||!home||!home.soon)return;let ch=false;
   for(const r of home.rec||[])if(r.untested&&(r.meal||'middag')==='middag'&&!(r.meals&&r.meals.length>1)){const g=provaMeal(r.t);if(g!=='middag'){r.meal=g;if(r.meals)r.meals=[g];cr=true;}}
   if(cr){saveHome('rec');try{rkVer++;}catch(e){}}}
 let pvCat='';// vald kategori i Prova (samma piller som i Kokboken, bara de som har något här)
+const PV_SORT=[['ny','Senast tillagd'],['gl','Äldst tillagd'],['ao','A–Ö']];let pvSort=null;// sorteringen i Prova (sparas i localStorage)
 const PV_CATS=['c:k','c:n','c:fl','c:f','c:v','m:till','m:sos','m:bak','m:sott','m:frukost','m:plock'];
 const pvIn=(it,k)=>k.startsWith('c:')?rkHasRv(it,k.slice(2)):rkInMeal(it,k.slice(2));
 const pvIdeaIn=(x,k)=>k==='c:'+(x.c||catFor(x.t)||'');
 function renderProva(v){provaMigrate();
   const draw=()=>{const y0=window.scrollY;const R0=provaItems(),N0=provaIdeas().slice().reverse();
     const cats=PV_CATS.filter(k=>R0.some(it=>pvIn(it,k))||N0.some(x=>pvIdeaIn(x,k)));if(pvCat&&!cats.includes(pvCat))pvCat='';
-    const R=pvCat?R0.filter(it=>pvIn(it,pvCat)):R0,N=pvCat?N0.filter(x=>pvIdeaIn(x,pvCat)):N0;const chX=(v.querySelector('.pv-ch')||{}).scrollLeft||0;
+    if(pvSort==null){try{pvSort=localStorage.getItem('matsedel-pvsort')||'ny';}catch(e){pvSort='ny';}}
+    const R=(pvCat?R0.filter(it=>pvIn(it,pvCat)):R0.slice()).sort(pvSort==='ao'?(a,b)=>a.t.localeCompare(b.t,'sv'):pvSort==='gl'?(a,b)=>(a.add||0)-(b.add||0)||a.t.localeCompare(b.t,'sv'):(a,b)=>(b.add||0)-(a.add||0)||a.t.localeCompare(b.t,'sv')),N=pvCat?N0.filter(x=>pvIdeaIn(x,pvCat)):N0;const chX=(v.querySelector('.pv-ch')||{}).scrollLeft||0;
     setHeader('📖 Kokboken',''); // Prova är ett läge i Kokboken: reglaget Kokboken | Prova ligger i sidhuvudet (sidhuvud.js)
     // samma kort som i Kokboken (bilden överst, titeln under med kategori och sidan receptet kommer från); bara Ätit, inget betyg får ett piller
     const card=it=>{const ate=provaAte(it.rec);const pc=(it.cs||[]).map(c=>(RK_IC.find(z=>z[0]==='c:'+c)||[])[2]).find(Boolean);const meta=[pc,...rkSubMeals(it),it.rec.link?soonHost(it.rec.link):''].filter(Boolean).join(' · ');
       return `<button type="button" class="rk-gc rk-gc2 pv-gc" data-pvgo="${esc(it.key)}">${rkThumb(it,false,false,ate?'<span class="pv-bd ate">Ätit, inget betyg</span>':'')}<span class="rk-gt"><b>${esc(it.t)}</b>${meta?`<small>${esc(meta)}</small>`:''}</span></button>`;};
     const lab=k=>(RK_IC.find(z=>z[0]===k)||[])[2]||k;
-    const pills=cats.length>1?`<div class="rk2-ch pv-ch"><button type="button" class="rk-pl${pvCat?'':' on'}" data-pvc="">Alla</button>${cats.map(k=>`<button type="button" class="rk-pl${k===pvCat?' on':''}" data-pvc="${k}">${esc(lab(k))}</button>`).join('')}</div><div class="rk2-bar pv-bar"><span>${R.length} recept${N.length?' · '+N.length+' utan länk':''}</span></div>`:'';
+    const sl=(PV_SORT.find(s=>s[0]===pvSort)||PV_SORT[0])[1];
+    const pills=(cats.length>1?`<div class="rk2-ch pv-ch"><button type="button" class="rk-pl${pvCat?'':' on'}" data-pvc="">Alla</button>${cats.map(k=>`<button type="button" class="rk-pl${k===pvCat?' on':''}" data-pvc="${k}">${esc(lab(k))}</button>`).join('')}</div>`:'')+(R.length+N.length?`<div class="rk2-bar pv-bar"><span>${R.length} recept${N.length?' · '+N.length+' utan länk':''}</span>${R.length>1?`<span class="rk2-bt"><button type="button" class="rk2-sort" data-pvsort>Sortera: ${sl} ▾</button></span>`:''}</div>`:'');
     const idea=x=>{const s=[x.by&&!fbMine(x.by)?fbNm(x.by)+' vill prova':'',x.note||''].filter(Boolean).join(' · ');return `<div class="pv-r">${dartHTML(x.t,x.c||'','wr-art')}<button type="button" class="pv-rt" data-soonedit="${x.id}"><b>${esc(x.t)}</b>${s?`<small>${esc(s)}</small>`:''}</button>${canWrite?`<button type="button" class="pv-al" data-pvlink="${x.id}">${PL_IC&&PL_IC.lank?plSvg(PL_IC.lank):''}Lägg till länk</button>`:''}</div>`;};
     v.innerHTML=`${canWrite?`<div class="sm-row pv-add"><label for="pvIn" class="sr">Lägg till något att prova</label><input id="pvIn" placeholder="Klistra in en länk eller skriv en rätt" autocomplete="off" enterkeyhint="done" maxlength="400"><button type="button" class="sm-send" id="pvGo" aria-label="Lägg till" hidden>↑</button><button type="button" class="rk2-prova rk2-new" id="pvNew" aria-label="Nytt recept"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>`:''}
     ${pills}${R.length?`<div class="rk-grid pv-grid">${R.map(card).join('')}</div>`:''}
@@ -77,6 +80,7 @@ function renderProva(v){provaMigrate();
     if(t.closest('#pvGo')){add();return;}
     if(t.closest('#pvNew')){openRecipeAdd({});return;}
     if(b=t.closest('[data-pvc]')){pvCat=b.dataset.pvc;draw();return;}
+    if(t.closest('[data-pvsort]')){const bg=sheet(`<h2>Sortera</h2><div class="hl-mlist">${PV_SORT.map(([k,l])=>`<button type="button" class="hl-mi" data-pvsk="${k}"><span>${l}${pvSort===k?' ✓':''}</span></button>`).join('')}</div><div class="tagbtns"><button class="btn" data-close>Stäng</button></div>`,'Sortera');bg.querySelectorAll('[data-pvsk]').forEach(x=>x.onclick=()=>{pvSort=x.dataset.pvsk;try{localStorage.setItem('matsedel-pvsort',pvSort)}catch(e){}bg.remove();draw();});return;}
     if(b=t.closest('[data-pvgo]')){go(slug(b.dataset.pvgo));return;}
     if(b=t.closest('[data-pvlink]')){const x=home.soon.find(z=>z.id===b.dataset.pvlink);if(!x)return;
       const bg=sheetModal(`<h2>Länk till ${esc(x.t)}</h2><input id="pvL" type="url" inputmode="url" placeholder="Klistra in länken" style="width:100%;box-sizing:border-box"><div class="tagbtns" style="margin-top:12px"><button class="btn" data-close>Avbryt</button><button class="btn primary" id="pvLok">Spara som recept</button></div>`,'Lägg till länk');
