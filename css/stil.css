@@ -3375,7 +3375,7 @@ body.hd-d #hdD:empty{min-height:69px}
 .wbig-tp b{color:#2f4f66}
 
 /* Kokbokens rutnät (även Prova): lite lägre bilder */
-.rk-gc .rk-th,.rk-gc.rk-gc2 .rk-th{aspect-ratio:1/.58}
+.rk-gc .rk-th,.rk-gc.rk-gc2 .rk-th{aspect-ratio:1/.5}
 
 /* Prova: sökrutan söker i Prova och + öppnar bladet Lägg i Prova (prova.js, provaAddSheet) */
 .pv-ab{display:flex;flex-direction:row-reverse;gap:8px;margin-top:12px}
