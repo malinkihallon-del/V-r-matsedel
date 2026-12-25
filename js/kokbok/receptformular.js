@@ -177,7 +177,7 @@ function openRecipeForm(o){o=o||{};const src=o.src||null;const kind=o.kind||'rec
     if(!S.meals.includes('middag')||t.length<2){L.innerHTML='';return;}const l=dishNames().filter(x=>x.t.toLowerCase().includes(t)&&x.t.toLowerCase()!==t).slice(0,5);
     L.innerHTML=l.map(x=>`<button type="button" class="sugrow" data-rfpick="${esc(x.t)}"><span class="sg-t"><b>${esc(x.t)}</b>${recHas(recOf(famOf(x.t).key))?'<span>Har recept</span>':'<span>Finns i arkivet</span>'}</span></button>`).join('');});
   sh.addEventListener('toggle',e=>{const id=e.target.dataset&&e.target.dataset.rfd;if(id)S.open[id]=e.target.open;},true);
-  /* Rader i ingredienser och steg: Enter ger ny rad direkt, Backspace i tom rad tar bort den, rubrik hamnar där man står */
+  /* Rader i ingredienser och steg: Enter ger ny rad direkt (står man mitt i texten flyttas resten till den nya raden), Backspace i tom rad tar bort den, rubrik hamnar där man står */
   let pos=null;const ping=()=>sh.dispatchEvent(new Event('input',{bubbles:true}));
   const caretEnd=t=>{t.focus();try{t.setSelectionRange(t.value.length,t.value.length);}catch(x){}};
   const stRow=(hd,txt)=>{const d=document.createElement('div');d.className='rfs'+(hd?' rfs-hd':'');d.innerHTML=`<button type="button" class="rfh" aria-label="Flytta steget">⋮⋮</button><span class="rfs-n"></span><textarea rows="1" data-h="${hd?1:''}"></textarea><span class="rfs-b"><button type="button" data-rfsdel aria-label="Ta bort">×</button></span>`;d.querySelector('textarea').value=txt||'';return d;};
@@ -193,13 +193,14 @@ function openRecipeForm(o){o=o||{};const src=o.src||null;const kind=o.kind||'rec
     const lone=box.children.length===1&&!box.querySelector('textarea').value.trim();const row=u.ing?ingEl(u.txt):stRow(u.hd,u.txt);
     box.insertBefore(row,box.children[Math.min(u.i,box.children.length)]||null);if(lone){const old=[...box.children].find(c=>c!==row);if(old)old.remove();}
     if(!u.ing){rfStNum(sh);rfStSync(sh);}rfStFit(sh,row.querySelector('textarea'));ping();undoShow();try{row.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(x){}};
-  const addRow=(ing,hd,where)=>{const box=sh.querySelector(ing?'.rfing':'.rfst');if(!box)return;const ref=pos&&pos.ing===ing&&box.contains(pos.el)?pos.el:null;
+  const addRow=(ing,hd,where,txt)=>{const box=sh.querySelector(ing?'.rfing':'.rfst');if(!box)return;const ref=pos&&pos.ing===ing&&box.contains(pos.el)?pos.el:null;
     if(hd){const c=ref||box.lastElementChild;const t0=c&&c.querySelector('textarea');if(t0&&(!t0.value.trim()||t0.value.trim()==='#')){if(ing){t0.value='# ';c.classList.add('rfi-h');}else{t0.dataset.h='1';t0.value='';rfStNum(sh);rfStSync(sh);}caretEnd(t0);ping();return;}}
-    const row=ing?ingEl(hd?'# ':''):stRow(hd,'');if(where==='before'&&ref)box.insertBefore(row,ref);else if(where==='after'&&ref)box.insertBefore(row,ref.nextSibling);else box.appendChild(row);
-    const ta=row.querySelector('textarea');if(!ing){rfStNum(sh);rfStSync(sh);}caretEnd(ta);rfStFit(sh,ta);pos={ing,el:row};try{row.scrollIntoView({block:'center',behavior:'smooth'});}catch(x){}ping();};
+    const row=ing?ingEl(hd?'# ':(txt||'')):stRow(hd,txt||'');if(where==='before'&&ref)box.insertBefore(row,ref);else if(where==='after'&&ref)box.insertBefore(row,ref.nextSibling);else box.appendChild(row);
+    const ta=row.querySelector('textarea');if(!ing){rfStNum(sh);rfStSync(sh);}if(txt){ta.focus();try{ta.setSelectionRange(0,0);}catch(x){}}else caretEnd(ta);rfStFit(sh,ta);pos={ing,el:row};try{row.scrollIntoView({block:'center',behavior:'smooth'});}catch(x){}ping();};
   sh.addEventListener('focusin',e=>{const r=e.target.closest&&e.target.closest('.rfi,.rfs');if(r)pos={ing:r.classList.contains('rfi'),el:r};});
   sh.addEventListener('keydown',e=>{const t=e.target;if(!t.closest||e.isComposing||t.tagName!=='TEXTAREA')return;const row=t.closest('.rfi,.rfs');if(!row)return;const ing=row.classList.contains('rfi');
-    if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(!t.value.trim()&&!row.nextElementSibling)return;pos={ing,el:row};addRow(ing,false,'after');return;}
+    if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(!t.value.trim()&&!row.nextElementSibling)return;pos={ing,el:row};
+      const rest=t.value.slice(t.selectionEnd);let nx='';if(rest.trim()){nx=rest.replace(/^\s+/,'');t.value=t.value.slice(0,t.selectionStart).replace(/\s+$/,'');rfStFit(sh,t);}addRow(ing,false,'after',nx);return;}
     if(e.key==='Backspace'&&!t.value&&row.parentNode.children.length>1){e.preventDefault();const p=row.previousElementSibling||row.nextElementSibling;row.remove();if(!ing){rfStNum(sh);rfStSync(sh);}ping();caretEnd(p.querySelector('textarea'));}});
   const ingMenu=()=>{const b1=sheet(`<h2>Ingredienser</h2><div class="rf-mm"><button data-mm="paste">Klistra in lista</button><button data-mm="par">Ta bort parenteser</button><button data-mm="it">Kursiv text</button></div><p class="hint" style="margin:8px 0 0">Kursiv text: markera ord i en rad först, annars blir hela raden kursiv.</p>`,'Ingredienser');b1.querySelectorAll('[data-mm]').forEach(x=>x.onclick=()=>{const k=x.dataset.mm;b1.remove();const h=k==='it'?sh.querySelector('.rfing').closest('.cv-card').querySelector('[data-rfit]'):sh.querySelector(k==='paste'?'[data-rfpaste]':'[data-rfpar]');if(h)h.click();});};
   sh.addEventListener('change',async e=>{if(e.target.id!=='rfFile')return;const f=e.target.files&&e.target.files[0];if(!f)return;collect();const lab=e.target.closest('.rc-add');lab.classList.add('busy');lab.querySelector('span').textContent='Sparar…';
