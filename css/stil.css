@@ -3385,3 +3385,7 @@ body.hd-d #hdD:empty{min-height:69px}
 .pv-addq{display:block;margin:4px auto 0;border:1px dashed var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
 #pvA{height:48px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:0 18px;font:inherit;font-size:16px;color:var(--ink);outline:none}
 #pvA:focus{border-color:var(--head)}
+
+/* Prova-remsan på receptsidan: Ta bort som en lugn knapp bredvid Flytta till Kokboken */
+.pv-strip button.pv-del{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);padding:8px 12px}
+.pv-strip{flex-wrap:wrap}.pv-strip span{min-width:150px}

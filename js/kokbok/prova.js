@@ -128,8 +128,13 @@ function provaMove(r){if(!canWrite||!r||!r.untested)return;delete r.untested;r.t
 function provaAskMove(r){if(!r)return;const d=document.createElement('div');d.className='toast act';d.innerHTML='<span></span><button type="button">Flytta</button>';
   d.firstChild.textContent='Flytta '+r.t+' till Kokboken?';document.querySelectorAll('.toast').forEach(x=>x.remove());document.body.appendChild(d);
   const t=setTimeout(()=>d.remove(),7000);d.querySelector('button').onclick=()=>{clearTimeout(t);d.remove();provaMove(r);};}
-function provaStripHTML(r){if(!r||!r.untested)return '';return `<div class="pv-strip"><span>${esc(r.t)} ligger i Prova</span>${canWrite?`<button type="button" data-pvmove="${esc(r.k)}" data-pvmt="${esc(r.t)}">Flytta till Kokboken</button>`:''}</div>`;}
+function provaStripHTML(r){if(!r||!r.untested)return '';return `<div class="pv-strip"><span>${esc(r.t)} ligger i Prova</span>${canWrite?`<button type="button" class="pv-del" data-pvdel="${esc(r.k)}" data-pvmt="${esc(r.t)}">Ta bort</button><button type="button" data-pvmove="${esc(r.k)}" data-pvmt="${esc(r.t)}">Flytta till Kokboken</button>`:''}</div>`;}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pvmove]');if(!b)return;e.preventDefault();
   provaMove(home.rec.find(x=>x.k===b.dataset.pvmove&&x.t===b.dataset.pvmt&&x.untested));});
 // Idéer som just planerats in: finns receptet redan försvinner idén (länk och anteckning följer med), annars ligger den kvar i Prova
 function soonPlanned(ids){let ch=false;home.soon=home.soon.filter(s=>{if(!ids.has(s.id)||soonIsWish(s))return true;ch=true;const r=provaRec(s);if(r&&recHas(r)){wishToRec(s.t,s.link,s.note);return false;}return true;});if(ch)saveHome('soon');}
+// Ta bort ur Prova (knappen i remsan på receptsidan): frågar först, sedan tillbaka till Prova
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pvdel]');if(!b||!canWrite)return;e.preventDefault();
+  const R=home.rec.find(x=>x.k===b.dataset.pvdel&&x.t===b.dataset.pvmt&&x.untested);if(!R)return;
+  const bg=sheetModal(`<h2>Ta bort ${esc(R.t)}?</h2><p class="hint">Receptet försvinner ur Prova. Det går inte att ångra.</p><div class="tagbtns"><button class="btn" data-close>Behåll</button><button class="btn primary" id="pvDelOk">Ta bort receptet</button></div>`);
+  bg.querySelector('#pvDelOk').onclick=()=>{bg.remove();Recipes.remove(R);toast(R.t+' är borttaget');go('prova');};});
