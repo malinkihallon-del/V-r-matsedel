@@ -1,7 +1,7 @@
 const holPlOpenD=new Set(); // ihopfällda klara dagar som användaren öppnat
 /* Högtider: Planering (förbereda inför högtiden och tidsplan för den stora dagen) */
 // Förberedelser är uppgifterna i tillfällenas "Att göra"-grupper (k 'g'), datumet ligger i due (tomt = ej planerat). En uppgift kan ha ett recept (i.rec = rättens namn).
-// Tidsplanen ligger i meal.plan (tm, t, done, rec) och middagstiden i meal.dn. Bockade ingredienser och steg sparas per recept i h.rt.
+// Tidsplanen: varje rätt i menyn har i.tp (hur, tid, temperatur) och i.tpd (avbockad), och tiden man äter ligger i meal.dn (se HOL_TP). Bockade ingredienser och steg sparas per recept i h.rt.
 let holPlMode='prep';
 const holPlMin=tm=>{const m=/^(\d{2}):(\d{2})$/.exec(tm||'');return m?(+m[1])*60+(+m[2]):null;};
 const holPlFmt=n=>pad2(Math.floor(n/60))+':'+pad2(n%60);
@@ -10,7 +10,6 @@ const holPlWd=['sön','mån','tis','ons','tors','fre','lör'];
 const PL_BOOK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v17H8a2 2 0 01-2-2z"/><path d="M10 8h5M10 12h5"/></svg>';
 function holPlDate(iso){const [y,m,d]=iso.split('-').map(Number);return holPlWd[new Date(Date.UTC(y,m-1,d)).getUTCDay()]+' '+d+' '+HM[m-1];}
 function holPlDay(iso){if(!iso)return ['Ej planerat',''];const n=isoDiff(iso,isoNow());const t=n===0?'Idag':n===1?'I morgon':n===-1?'Igår':holPlDate(iso);return [t,n>=-1&&n<=1?holPlDate(iso):''];}
-function holPlOffTxt(off){if(off===0)return 'Samtidigt som middagen';const a=Math.abs(off),h=Math.floor(a/60),m=a%60;return (h?h+' h':'')+(h&&m?' ':'')+(m?m+' min':'')+(off>0?' före middagen':' efter middagen');}
 function holPlSetDish(h,name,st){const nm=String(name).toLowerCase().trim();for(const m of h.meals)for(const g of m.groups){if(g.k==='g'||g.k==='a')continue;for(const i of g.items)if(String(i.t||'').toLowerCase().trim()===nm){if(st)i.st=st;else delete i.st;}}}
 function holPlDishSt(h,name){const nm=String(name).toLowerCase().trim();for(const m of h.meals)for(const g of m.groups){if(g.k==='g'||g.k==='a')continue;for(const i of g.items)if(String(i.t||'').toLowerCase().trim()===nm)return i.st||0;}return null;}
 function holPlTasks(h){const out=[];for(const m of h.meals)for(const g of m.groups)if(g.k==='g')for(const i of g.items)out.push(i);return out;}
@@ -40,12 +39,52 @@ function holPlPrepHTML(h,W){const t0=isoNow();const all=holPlTasks(h);const by=n
   if(!kl)o+=act;
   return o;}
 function holPlDinner(m){const n=holPlMin(m.dn);return n===null?17*60:n;}
+/* Tidsplan per rätt: alla rätter i menyn finns med av sig själva. Varje rätt får i.tp = {h: hur (HOL_TP), m: minuter, c: grader, e: klar så många minuter före maten}
+   och i.tpd när den är avbockad. Allt räknas bakåt från när man äter (m.dn). De gamla fria raderna i m.plan ligger kvar men visas inte längre */
+const HOL_TP=[['sv','Sous vide'],['ugn','Ugn'],['af','Airfryer'],['spis','Spis'],['klar','Klar']];
+let holTpOpen=''; // rättens id, eller 'dn' när tidväljaren för maten är öppen
+const holTpName=k=>(HOL_TP.find(x=>x[0]===k)||['',''])[1];
+function holTpDur(n){n=Math.max(0,n|0);const h=Math.floor(n/60),r=n%60;return (h?h+' h':'')+(h&&r?' ':'')+(r||!h?r+' min':'');}
+// "90", "1:30", "1,5 h", "1 h 30 min", "2 tim" → minuter
+function holTpParse(s){s=String(s||'').trim().toLowerCase().replace(',','.');let m;
+  if((m=s.match(/^(\d+):(\d{1,2})$/)))return +m[1]*60+(+m[2]);
+  if((m=s.match(/^(\d+(?:\.\d+)?)\s*(?:h|tim\w*)\s*(?:(\d+)\s*(?:min|m)?)?$/)))return Math.round(+m[1]*60)+(+(m[2]||0));
+  if((m=s.match(/^(\d+\.\d+)$/)))return Math.round(+m[1]*60);
+  if((m=s.match(/^(\d+)\s*(?:min\w*|m)?$/)))return +m[1];
+  return null;}
+// Rätterna i måltidens meny (inte Att göra och Aktiviteter), en gång per namn
+function holTpDishes(m){const seen=new Set(),out=[];for(const g of m.groups){if(g.k==='g'||g.k==='a')continue;for(const i of g.items){const k=String(i.t||'').toLowerCase().trim();if(!k||seen.has(k))continue;seen.add(k);out.push(i);}}return out;}
+// Förval ur receptet: Ugn och tid ("200°C i 25 min") och receptets tid
+function holTpFromRec(name,how){const r=typeof recOf==='function'?recOf(famOf(name).key):null;if(!r)return {};const o={};const tt=String(r.temp||'');
+  const c=tt.match(/(\d{2,3})\s*°/);if(c&&(how==='ugn'||how==='af'))o.c=+c[1];
+  const tm=tt.match(/(\d+)\s*min/);if(tm&&(how==='ugn'||how==='af'))o.m=+tm[1];
+  if(!o.m&&r.time){const v=holTpParse(String(r.time).replace(/ca\.?\s*/,''));if(v)o.m=v;}
+  return o;}
+function holTpCalc(m){const dn=holPlDinner(m);return holTpDishes(m).map(i=>{const p=i.tp;if(!p||!p.h)return {i,miss:true};if(p.h==='klar')return {i,klar:true};const end=dn-(p.e||0);return {i,start:end-(p.m||0),end};});}
+// Krock: olika temperatur i ugnen samtidigt, eller två saker i airfryern samtidigt
+function holTpCrashes(L){const out=[];for(const k of ['ugn','af']){const E=L.filter(x=>x.start!==undefined&&x.i.tp.h===k).sort((a,b)=>a.start-b.start);
+  for(let a=0;a<E.length;a++)for(let b=a+1;b<E.length;b++){const A=E[a],B=E[b],from=Math.max(A.start,B.start),to=Math.min(A.end,B.end);if(from<to&&(k==='af'||A.i.tp.c!==B.i.tp.c))out.push({k,A,B,from,to});}}return out;}
+function holTpPicker(cur){const H=Math.floor(cur/60),M=cur%60;let hs='';for(let x=6;x<=23;x++)hs+=`<button type="button" data-tph="${x}" aria-pressed="${x===H}">${pad2(x)}</button>`;
+  return `<div class="tp-pick"><div class="tp-hg">${hs}</div><div class="tp-mg">${[0,15,30,45].map(x=>`<button type="button" data-tpm="${x}" aria-pressed="${x===M}">:${pad2(x)}</button>`).join('')}</div></div>`;}
+function holTpSub(x,dn){const p=x.i.tp;if(x.miss)return 'Välj hur och hur länge';if(x.klar)return 'Klar, ställs fram';return holTpName(p.h)+(p.c?' '+p.c+'°':'')+' · '+holTpDur(p.m)+(p.e?' · klar '+holPlFmt(holPlClamp(dn-p.e))+', hålls varm':'');}
+function holTpEdHTML(i,dn){const p=i.tp||{};const timed=p.h&&p.h!=='klar',temp=['sv','ugn','af'].includes(p.h);const id=esc(i.id);const r=typeof recOf==='function'&&recOf(famOf(i.t).key);
+  return `<div class="tp-ed"><div class="tp-lb">Hur?</div><div class="pl-chs">${HOL_TP.map(([k,t])=>`<button type="button" class="pl-ch${p.h===k?' on':''}" data-tphow="${k}" data-tpid="${id}" aria-pressed="${p.h===k}">${t}</button>`).join('')}</div>
+  ${timed?`<div class="tp-sr"><label class="tp-lb" for="tpd_${id}">Hur länge?</label><div class="tp-stp"><button type="button" data-tpd="-1" data-tpid="${id}" aria-label="Kortare tid">−</button><input class="tp-in" id="tpd_${id}" data-tpdi="${id}" value="${esc(holTpDur(p.m))}" inputmode="decimal" enterkeyhint="done" autocomplete="off"><button type="button" data-tpd="1" data-tpid="${id}" aria-label="Längre tid">+</button></div></div><div class="tp-hint">Skriv t.ex. 90, 1:30 eller 1,5 h</div>`:''}
+  ${temp?`<div class="tp-sr"><label class="tp-lb" for="tpt_${id}">Temperatur</label><div class="tp-stp"><button type="button" data-tpt="-1" data-tpid="${id}" aria-label="Lägre temperatur">−</button><input class="tp-in" id="tpt_${id}" data-tpti="${id}" value="${p.c?p.c+'°':''}" inputmode="numeric" enterkeyhint="done" autocomplete="off"><button type="button" data-tpt="1" data-tpid="${id}" aria-label="Högre temperatur">+</button></div></div>`:''}
+  ${timed&&p.e?`<div class="tp-early"><span>Klar ${holPlFmt(holPlClamp(dn-p.e))}, hålls varm</span><button type="button" data-tpnoe="${id}">Klar när vi äter</button></div>`:''}
+  <div class="tp-edf">${r?`<button type="button" class="tp-rl" data-plrc="${esc(i.t)}">Visa receptet</button>`:'<span></span>'}<button type="button" class="tp-ok" data-tpclose>Klar</button></div></div>`;}
 function holPlDayHTML(h,ms,W){if(!ms.length)return '';const m=holSel(h,ms);const dn=holPlDinner(m);
-  const plan=(m.plan||[]).filter(q=>holPlMin(q.tm)!==null).sort((a,b)=>holPlMin(a.tm)-holPlMin(b.tm));
-  let o=`<div class="pl-dn"><div><small>MIDDAG SERVERAS</small><b>${holPlFmt(dn)}</b><span>${esc(m.t)} · alla tider flyttas med</span></div>${W?`<div class="pl-stp"><button type="button" data-pldn="-15" aria-label="15 minuter tidigare">−</button><button type="button" data-pldn="15" aria-label="15 minuter senare">+</button></div>`:''}</div>`;
-  if(!plan.length)o+=`<div class="hl-mempty">Ingen tidsplan än</div>${W?`<div class="hl-genw"><button type="button" data-plsug>Föreslå en tidsplan</button></div>`:''}`;
-  else o+=`<div class="pl-tl">${plan.map(q=>`<div class="pl-ts${q.done?' d':''}"><span class="pl-tm">${q.tm}</span><button type="button" class="pl-ck${q.done?' on':''}"${W?` data-plsg="${q.id}"`:' disabled'} aria-label="Bocka av ${esc(q.t)}">${q.done?'✓':''}</button>${W?`<button type="button" class="pl-nm" data-plse="${q.id}">`:'<span class="pl-nm">'}<span>${esc(q.t)}</span><small>${holPlOffTxt(dn-holPlMin(q.tm))}</small>${W?'</button>':'</span>'}${q.rec?holPlRc(q.rec):''}</div>`).join('')}</div>`;
-  if(W&&plan.length)o+=`<div class="hl-genw"><button type="button" data-plsn>+ Lägg till tid</button></div>`;
+  const L=holTpCalc(m),cr=holTpCrashes(L),miss=L.filter(x=>x.miss).length;
+  let o=`<div class="pl-dn"><div><small>VI ÄTER</small>${W?`<button type="button" class="tp-dnb" data-tpdn aria-expanded="${holTpOpen==='dn'}" aria-label="Ändra när ni äter">${holPlFmt(dn)}</button>`:`<b>${holPlFmt(dn)}</b>`}<span>${esc(m.t)} · allt räknas bakåt härifrån</span></div>${W?`<div class="pl-stp"><button type="button" data-pldn="-15" aria-label="15 minuter tidigare">−</button><button type="button" data-pldn="15" aria-label="15 minuter senare">+</button></div>`:''}</div>`;
+  if(W&&holTpOpen==='dn')o+=holTpPicker(dn);
+  if(!L.length)return o+`<div class="hl-mempty">Lägg till rätter i menyn, så hamnar de här</div>`;
+  o+=`<div class="tp-st${miss?' miss':''}">${miss?(miss===1?'1 rätt saknar tid':miss+' rätter saknar tid'):'Alla '+L.length+' rätter är med ✓'}</div>`;
+  const sh=x=>esc(String(x.i.t).split(' ')[0]);
+  for(const c of cr)o+=`<div class="tp-cr"><div><b>${sh(c.A)} och ${sh(c.B)}</b> ${c.k==='af'?`ska båda i airfryern ${holPlFmt(c.from)}–${holPlFmt(c.to)}.`:`behöver ugnen samtidigt, ${c.A.i.tp.c||'?'}° och ${c.B.i.tp.c||'?'}° (${holPlFmt(c.from)}–${holPlFmt(c.to)}).`}</div>${W?`<div class="tp-crq">Vilken ska bli klar först och hållas varm?</div><div class="tp-crb"><button type="button" data-tpfirst="${esc(c.A.i.id)}|${esc(c.B.i.id)}">${sh(c.A)}</button><button type="button" data-tpfirst="${esc(c.B.i.id)}|${esc(c.A.i.id)}">${sh(c.B)}</button></div>`:''}</div>`;
+  const ord=x=>x.miss?2e4:x.klar?1e4:x.start;
+  const rows=L.slice().sort((a,b)=>ord(a)-ord(b));
+  o+=`<div class="tp-h">Checklista</div><div class="pl-card">${rows.map(x=>{const i=x.i,d=!!i.tpd,op=W&&holTpOpen===i.id;const tm=x.miss?'?':x.klar?'–':holPlFmt(holPlClamp(x.start));
+    return `<div class="tp-it${d?' d':''}${x.miss?' miss':''}"><div class="tp-row"><span class="tp-tm">${tm}</span><button type="button" class="pl-ck${d?' on':''}"${W&&!x.miss?` data-tpck="${esc(i.id)}"`:' disabled'} aria-label="Bocka av ${esc(i.t)}">${d?'✓':''}</button>${W?`<button type="button" class="tp-nm" data-tpo="${esc(i.id)}" aria-expanded="${op}">`:'<span class="tp-nm">'}<span class="tp-tx"><span class="tp-t">${esc(i.t)}</span><small>${esc(holTpSub(x,dn))}</small></span>${W?`<i aria-hidden="true">${op?'⌃':'›'}</i></button>`:'</span>'}</div>${op?holTpEdHTML(i,dn):''}</div>`;}).join('')}</div>`;
   return o;}
 // Bockar av en uppgift. Har den ett recept blir rätten klar i menyn (och går tillbaka om man tar bort bocken)
 function holPlToggle(h,it,re){it.done=!it.done;if(it.done)it.dd=isoNow();
@@ -75,24 +114,16 @@ function holPlTaskPop(h,it,re,pre){pre=pre||{};
   q('#plok').onclick=save;q('#plt').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save();}};
   const c=q('#plcan');if(c)c.onclick=()=>bg.remove();
   const x=q("#pldel");if(x)x.onclick=()=>{const fd=holFind(h,it.id);if(!fd)return;const arr=fd.arr,k=fd.k;arr.splice(k,1);if(it.src)h.skip=[...(h.skip||[]),it.src];holSave();bg.remove();re();toastUndo(it.t+" borttagen",()=>{arr.splice(Math.min(k,arr.length),0,it);if(it.src)h.skip=(h.skip||[]).filter(z=>z!==it.src);holSave();re();});};}
-// Ny eller ändrad tid i tidsplanen
-function holPlStepPop(h,m,q0,re){const dn=holPlDinner(m);const S={t:q0?q0.t:'',tm:q0?holPlMin(q0.tm):holPlClamp(dn-60),rec:q0?(q0.rec||''):''};
-  const bg=holPop(`<div class="hl-ppk">${q0?'Ändra tid':'Ny tid'}</div><input id="plt" value="${esc(S.t)}" placeholder="Vad ska göras?" aria-label="Vad ska göras?" autocomplete="off" enterkeyhint="done" maxlength="100"><div class="pl-lb">Tid i förhållande till middagen</div><div class="pl-off"><button type="button" data-st="-15" aria-label="15 minuter tidigare">−</button><div><b id="plo"></b><small id="plk"></small></div><button type="button" data-st="15" aria-label="15 minuter senare">+</button></div><div class="pl-lb">Recept</div><div class="pl-chs" id="plr"></div><div class="hl-edf"><button type="button" class="hl-lnk" id="${q0?'pldel':'plcan'}" style="${q0?'color:#b0434a':''}">${q0?'Ta bort':'Avbryt'}</button><button type="button" class="hl-ok" id="plok">Klar</button></div>`,'Tid');
-  const q=s=>bg.querySelector(s);
-  const draw=()=>{q('#plo').textContent=holPlOffTxt(dn-S.tm).replace(' middagen','');q('#plk').textContent='kl. '+holPlFmt(S.tm);
-
-    q('#plr').innerHTML=holPlRecChips(h,S.auto?{...S,t:''}:S);};
-  const pick=v=>{S.rec=v;if(!S.t.trim()||S.auto){S.t=v;S.auto=!!v;q('#plt').value=v;}draw();};
-  draw();q('#plt').addEventListener('input',()=>{S.t=q('#plt').value;S.auto=0;draw();});
-  bg.addEventListener('click',e=>{const t=e.target;const s=t.closest('[data-st]');if(s){S.tm=holPlClamp(S.tm+(+s.dataset.st));draw();return;}if(t.closest('[data-rall]')){S.all=1;draw();return;}const r=t.closest('[data-r]');if(r){pick(r.dataset.r);return;}
-    if(t.closest('[data-rfind]')){if(typeof kbPickSheet==='function')kbPickSheet(rc=>{pick(rc.t||'');});}});
-  const save=()=>{S.t=q('#plt').value.trim()||S.rec;if(!S.t){toast('Skriv vad som ska göras');q('#plt').focus();return;}
-    if(q0){q0.t=S.t.slice(0,100);q0.tm=holPlFmt(S.tm);if(S.rec)q0.rec=S.rec.slice(0,100);else delete q0.rec;}
-    else{const n={id:uid(),tm:holPlFmt(S.tm),t:S.t.slice(0,100)};if(S.rec)n.rec=S.rec.slice(0,100);(m.plan=m.plan||[]).push(n);}
-    holSave();bg.remove();re();};
-  q('#plok').onclick=save;q('#plt').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save();}};
-  const c=q('#plcan');if(c)c.onclick=()=>bg.remove();
-  const x=q('#pldel');if(x)x.onclick=()=>{const k=m.plan.indexOf(q0);m.plan.splice(k,1);holSave();bg.remove();re();toastUndo(q0.t+' borttagen',()=>{m.plan.splice(Math.min(k,m.plan.length),0,q0);holSave();re();});};}
+// Skrivet värde i tidsplanen (tid eller temperatur) sparas när rutan lämnas eller med Enter
+function holPlChange(e,h,v){const x=e.target;const di=x&&x.dataset&&x.dataset.tpdi,ti=x&&x.dataset&&x.dataset.tpti;if(!di&&!ti)return false;
+  const f=holFind((typeof holById==='function'&&holById(h.id))||h,di||ti);if(!f||!f.it.tp||!canWrite)return true;const p=f.it.tp;
+  if(di){const n=holTpParse(x.value);if(n&&n>0)p.m=Math.min(1440,n);}
+  else{const n=parseInt(String(x.value).replace(/[^\d]/g,''),10);if(n>0){const sv=p.h==='sv';p.c=Math.max(sv?40:50,Math.min(sv?95:300,n));}}
+  holSave(true);keepScroll(()=>renderHogtid(v));return true;}
+// Ett tryck på värdet markerar det, så att man kan skriva direkt; Enter sparar
+function holPlBind(v){if(v._tpf)return;v._tpf=1;
+  v.addEventListener('focusin',e=>{const x=e.target;if(x&&x.classList&&x.classList.contains('tp-in'))setTimeout(()=>{try{x.select();}catch(_){}},0);});
+  v.addEventListener('keydown',e=>{const x=e.target;if(e.key==='Enter'&&x&&x.classList&&x.classList.contains('tp-in')){e.preventDefault();x.blur();}});}
 // Receptet som läsbar ruta: portioner, ingredienser och steg att bocka av. Knappen längst ner öppnar hela receptet
 // before körs innan hela receptet öppnas, så att en öppen uppgiftsruta sparas och stängs först
 function holPlRecPop(h,name,before){const key=famOf(name).key;const r=recOf(key);
@@ -126,10 +157,22 @@ function holPlClick(e,h,v){const t=e.target;const re=()=>keepScroll(()=>renderHo
   b=t.closest('[data-plmenu]');if(b){const x=b.dataset.plmenu;holPlTaskPop(h,null,re,{t:'Förbered '+x.charAt(0).toLowerCase()+x.slice(1),d:'',rec:x});return true;}
   const ms=[...h.meals].sort((a,c)=>(a.d||'9').localeCompare(c.d||'9'));const m=ms.length?holSel(h,ms):null;
   b=t.closest('[data-pldn]');if(b&&m){holPlShift(m,+b.dataset.pldn);holSave(true);re();return true;}
-  b=t.closest('[data-plsg]');if(b&&m){const q=(m.plan||[]).find(x=>x.id===b.dataset.plsg);if(q){q.done=!q.done;if(!q.done)delete q.done;holSave(true);re();}return true;}
-  b=t.closest('[data-plse]');if(b&&m){const q=(m.plan||[]).find(x=>x.id===b.dataset.plse);if(q)holPlStepPop(h,m,q,re);return true;}
-  if(t.closest('[data-plsn]')&&m){holPlStepPop(h,m,null,re);return true;}
-  if(t.closest('[data-plsug]')&&m){const L=HOL_PLSUG(m.t);const sv=L.find(([tm,x])=>/servera|middag/i.test(x));m.dn=sv?sv[0]:'17:00';m.plan=(m.plan||[]).concat(L.map(([tm,x])=>({id:uid(),tm,t:x})));holSave();re();return true;}
+  // Tidsplanen per rätt
+  if(t.closest('[data-tpdn]')){holTpOpen=holTpOpen==='dn'?'':'dn';re();return true;}
+  b=t.closest('[data-tph]');if(b&&m){const dn=holPlDinner(m);holPlShift(m,(+b.dataset.tph)*60+dn%60-dn);holSave(true);re();return true;}
+  b=t.closest('[data-tpm]');if(b&&m){const dn=holPlDinner(m);holPlShift(m,Math.floor(dn/60)*60+(+b.dataset.tpm)-dn);holTpOpen='';holSave(true);re();return true;}
+  b=t.closest('[data-tpo]');if(b){holTpOpen=holTpOpen===b.dataset.tpo?'':b.dataset.tpo;re();return true;}
+  if(t.closest('[data-tpclose]')){holTpOpen='';re();return true;}
+  b=t.closest('[data-tpck]');if(b){const f=holFind(h,b.dataset.tpck);if(f){if(f.it.tpd)delete f.it.tpd;else f.it.tpd=true;holSave(true);re();}return true;}
+  b=t.closest('[data-tphow]');if(b){const f=holFind(h,b.dataset.tpid);if(f){const k=b.dataset.tphow,p=f.it.tp||{},rc=holTpFromRec(f.it.t,k);
+    const n={h:k};if(k!=='klar'){n.m=p.h&&p.h!=='klar'&&p.m?p.m:(rc.m||30);if(p.e)n.e=p.e;
+      if(k==='sv')n.c=p.h==='sv'&&p.c?p.c:64;else if(k==='ugn'||k==='af')n.c=(p.h==='ugn'||p.h==='af')&&p.c?p.c:(rc.c||200);}
+    f.it.tp=n;holSave(true);re();}return true;}
+  b=t.closest('[data-tpd]');if(b){const f=holFind(h,b.dataset.tpid);if(f&&f.it.tp){const p=f.it.tp,v=p.m||0,up=b.dataset.tpd==='1';p.m=Math.max(5,Math.min(1440,up?v+(v<60?5:15):v-(v<=60?5:15)));holSave(true);re();}return true;}
+  b=t.closest('[data-tpt]');if(b){const f=holFind(h,b.dataset.tpid);if(f&&f.it.tp){const p=f.it.tp,sv=p.h==='sv';p.c=Math.max(sv?40:50,Math.min(sv?95:300,(p.c||(sv?64:200))+(b.dataset.tpt==='1'?1:-1)*(sv?1:5)));holSave(true);re();}return true;}
+  b=t.closest('[data-tpnoe]');if(b){const f=holFind(h,b.dataset.tpnoe);if(f&&f.it.tp){delete f.it.tp.e;holSave(true);re();}return true;}
+  b=t.closest('[data-tpfirst]');if(b&&m){const [a,c]=b.dataset.tpfirst.split('|');const L=holTpCalc(m),A=L.find(x=>x.i.id===a),B=L.find(x=>x.i.id===c);
+    if(A&&B&&B.start!==undefined){const was=A.i.tp.e;A.i.tp.e=Math.max(0,holPlDinner(m)-B.start)||undefined;if(!A.i.tp.e)delete A.i.tp.e;holSave();re();toastUndo(A.i.t+' blir klar först',()=>{if(was)A.i.tp.e=was;else delete A.i.tp.e;holSave();re();});}return true;}
   return false;}
 // Receptval i popuparna: bara rätter som liknar rubriken (tom rubrik eller "Visa alla" ger alla)
 const HOL_PL_STOP=new Set(['med','och','till','från','att','den','det','som']);
