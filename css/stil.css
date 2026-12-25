@@ -3240,3 +3240,7 @@ body.hd-d #hdD:empty{min-height:69px}
 /* ── Plusbladet: målpillren på en rad även i mobilen (hörnikonerna sitter ovanför) ── */
 .pl-pk{margin-right:0;flex-wrap:nowrap}
 .pl-pk button{white-space:nowrap;flex:0 1 auto}
+
+/* ── Månadskalendern: rubriken krymper så att Vecka | Månad får plats i mobilen ── */
+.mcal-nav .caltitle{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:374px){.mcal-nav .calarr{width:26px}.mcal-nav .wk-seg .seg{padding-left:10px;padding-right:10px}}
