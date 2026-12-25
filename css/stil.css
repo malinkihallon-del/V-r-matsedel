@@ -3389,3 +3389,8 @@ body.hd-d #hdD:empty{min-height:69px}
 /* Prova-remsan på receptsidan: Ta bort som en lugn knapp bredvid Flytta till Kokboken */
 .pv-strip button.pv-del{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);padding:8px 12px}
 .pv-strip{flex-wrap:wrap}.pv-strip span{min-width:150px}
+
+/* Veckolistan: idag lite tydligare men diskret (svag ton i temats färg, ett smalt streck till vänster, datumet i temats färg) */
+.wc-days .wc-row.wr2.today{position:relative;background:color-mix(in srgb,var(--soft) 55%,var(--card))!important;box-shadow:0 1px 4px rgba(80,45,20,.08)!important}
+.wc-days .wc-row.wr2.today::before{content:'';position:absolute;left:5px;top:16px;bottom:16px;width:3px;border-radius:3px;background:var(--head)}
+.wc-days .wc-row.wr2.today .wd,.wc-days .wc-row.wr2.today .wd b{color:var(--head)}
