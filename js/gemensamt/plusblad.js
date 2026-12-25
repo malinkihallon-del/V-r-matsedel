@@ -7,6 +7,7 @@
    På översikterna är ⋯ dold (body.ovw); sidornas egna val ligger på sidorna själva. */
 const PL_IC={
   kop:'M3 4h2.500l2.200 11h10.300l2-8H6.200 M9 20h.010 M17 20h.010',
+  tid:'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M12 9v4l2.500 2 M9 2h6',
   frys:'M6 3h12v18H6z M6 10h12 M9 6v1.5 M9 13v3',
   arkiv:'M3 5h18v4H3z M5 9v10h14V9 M10 13h4',
   onska:'M12 3.500l2.600 5.300 5.800.800-4.200 4.100 1 5.800L12 16.800 6.800 19.500l1-5.800-4.200-4.100 5.800-.800z',
@@ -40,13 +41,15 @@ function plusOpen(){
   // inne i Att köpa eller på Önska: det valet är förvalt
   const due=canWrite&&typeof bkDue==='function'&&bkDue();
   const more=[['frys','Frysen',()=>plGo('listor','hemma')],['kop','Inköp',()=>plGo('listor','lista-'+lkShopList().id)],['onska','Önskelistan',()=>plGo('vecka','onska')],['prova','Prova',()=>plGo('recept','prova')]];
+  // Den dag en högtidsmåltid har en tidsplan: Tidsplan som femte cirkel (alla på en rad, egen ton)
+  {const T=typeof holTpToday==='function'&&holTpToday();if(T)more.push(['tid','Tidsplan',()=>holTpGo(T.H.id,T.m.id)]);}
   const bg=sheetModal(`<div class="pl-grab" aria-hidden="true"></div>
     <div class="pl-cor"><button type="button" data-pc="arkiv" aria-label="Arkiv">${plSvg(PL_IC.arkiv)}</button><button type="button" data-pc="inst" aria-label="Inställningar">${plSvg(PL_IC.inst)}</button></div>
     <div class="pl-wr" id="plWr"><div class="pl-pk" id="plPk" role="group" aria-label="Vart det hamnar"></div>
     <div class="sm-row pl-row"><label for="plT" class="sr">Vad vill du skriva ner?</label><textarea id="plT" rows="1"></textarea><button type="button" class="pl-ark" id="plArk" hidden>${plSvg(PL_IC.ark)}Öppna arket</button><button type="button" class="sm-send" id="plGo" aria-label="Lägg till">↑</button></div>
     <div id="plX"></div><div class="pl-hint" id="plHint"></div></div>
     ${due?`<button type="button" class="pl-due" id="plBk">${plSvg(PL_IC.kopia)}Dags att säkerhetskopiera</button>`:''}
-    <div class="pl-grid">${more.map(([k,t],i)=>`<button type="button" data-pm="${i}"><span>${plSvg(PL_IC[k])}</span>${t}</button>`).join('')}</div>`,'Skriv ner');
+    <div class="pl-grid${more.length>4?' pl-g5':''}">${more.map(([k,t],i)=>`<button type="button" data-pm="${i}"${k==='tid'?' class="pl-tid"':''}><span>${plSvg(PL_IC[k])}</span>${t}</button>`).join('')}</div>`,'Skriv ner');
   bg.classList.add('pl-bg');
   // svep ner: från strecket, eller var som helst på bladet när det inte är scrollat (inte i skrivrutan)
   {const sh=bg.querySelector('.sheet');let y0=0,t0=0,dy=0,on=false;

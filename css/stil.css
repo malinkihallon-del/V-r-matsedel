@@ -3334,3 +3334,17 @@ body.hd-d #hdD:empty{min-height:69px}
 .tp-ain{flex:1;min-width:0;border:0;background:none;font:600 16px 'Nunito',sans-serif;color:var(--ink);padding:8px 0;outline:none}
 .tp-ab{width:40px;height:40px;flex:none;border-radius:50%;border:0;background:var(--head);color:var(--head-ink,#fff);display:grid;place-items:center;padding:0;cursor:pointer}
 .tp-ahint{min-height:18px;padding:0 8px;font-size:12.5px;font-weight:700;color:var(--muted)}
+
+/* Genvägen till tidsplanen (planering.js, holTpShortHTML): i Matsedelns kort för idag och som femte cirkel i plusbladet */
+.wbig-tp{margin-top:12px;display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;text-align:left;border:0;background:color-mix(in srgb,var(--card) 94%,transparent);color:var(--ink);border-radius:16px;padding:9px 12px;min-height:48px;font:inherit;text-shadow:none;cursor:pointer;pointer-events:auto}
+.wbig-tp svg{flex:none;color:var(--head)}
+.wbig-tp span{flex:1;min-width:0;display:flex;flex-direction:column}
+.wbig-tp small{font-size:12px;font-weight:800;color:var(--muted)}
+.wbig-tp b{font-size:14.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wbig-tp i{font-style:normal;color:var(--muted);font-size:18px}
+.wbig-e .wbig-tp{background:var(--soft)}
+.pl-grid.pl-g5{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+.pl-g5 button{font-size:11.5px}
+.pl-g5 span{width:48px;height:48px}
+.pl-tid span{background:color-mix(in srgb,var(--head) 20%,var(--soft));color:var(--head)}
+.pl-tid{color:var(--head)!important}
