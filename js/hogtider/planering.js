@@ -166,10 +166,10 @@ function holPlClick(e,h,v){const t=e.target;const re=()=>keepScroll(()=>renderHo
   b=t.closest('[data-tpck]');if(b){const f=holFind(h,b.dataset.tpck);if(f){if(f.it.tpd)delete f.it.tpd;else f.it.tpd=true;holSave(true);re();}return true;}
   b=t.closest('[data-tphow]');if(b){const f=holFind(h,b.dataset.tpid);if(f){const k=b.dataset.tphow,p=f.it.tp||{},rc=holTpFromRec(f.it.t,k);
     const n={h:k};if(k!=='klar'){n.m=p.h&&p.h!=='klar'&&p.m?p.m:(rc.m||30);if(p.e)n.e=p.e;
-      if(k==='sv')n.c=p.h==='sv'&&p.c?p.c:64;else if(k==='ugn'||k==='af')n.c=(p.h==='ugn'||p.h==='af')&&p.c?p.c:(rc.c||200);}
+      if(k==='sv')n.c=p.h==='sv'&&p.c?p.c:64;else if(k==='ugn'||k==='af')n.c=p.h===k&&p.c?p.c:(rc.c||(k==='af'?180:225));}
     f.it.tp=n;holSave(true);re();}return true;}
   b=t.closest('[data-tpd]');if(b){const f=holFind(h,b.dataset.tpid);if(f&&f.it.tp){const p=f.it.tp,v=p.m||0,up=b.dataset.tpd==='1';p.m=Math.max(5,Math.min(1440,up?v+(v<60?5:15):v-(v<=60?5:15)));holSave(true);re();}return true;}
-  b=t.closest('[data-tpt]');if(b){const f=holFind(h,b.dataset.tpid);if(f&&f.it.tp){const p=f.it.tp,sv=p.h==='sv';p.c=Math.max(sv?40:50,Math.min(sv?95:300,(p.c||(sv?64:200))+(b.dataset.tpt==='1'?1:-1)*(sv?1:5)));holSave(true);re();}return true;}
+  b=t.closest('[data-tpt]');if(b){const f=holFind(h,b.dataset.tpid);if(f&&f.it.tp){const p=f.it.tp,sv=p.h==='sv';p.c=Math.max(sv?40:50,Math.min(sv?95:300,(p.c||(sv?64:p.h==='af'?180:225))+(b.dataset.tpt==='1'?1:-1)*(sv?1:5)));holSave(true);re();}return true;}
   b=t.closest('[data-tpnoe]');if(b){const f=holFind(h,b.dataset.tpnoe);if(f&&f.it.tp){delete f.it.tp.e;holSave(true);re();}return true;}
   b=t.closest('[data-tpfirst]');if(b&&m){const [a,c]=b.dataset.tpfirst.split('|');const L=holTpCalc(m),A=L.find(x=>x.i.id===a),B=L.find(x=>x.i.id===c);
     if(A&&B&&B.start!==undefined){const was=A.i.tp.e;A.i.tp.e=Math.max(0,holPlDinner(m)-B.start)||undefined;if(!A.i.tp.e)delete A.i.tp.e;holSave();re();toastUndo(A.i.t+' blir klar först',()=>{if(was)A.i.tp.e=was;else delete A.i.tp.e;holSave();re();});}return true;}
