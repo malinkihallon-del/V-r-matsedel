@@ -3394,3 +3394,10 @@ body.hd-d #hdD:empty{min-height:69px}
 .wc-days .wc-row.wr2.today{position:relative;background:color-mix(in srgb,var(--soft) 55%,var(--card))!important;box-shadow:0 1px 4px rgba(80,45,20,.08)!important}
 .wc-days .wc-row.wr2.today::before{content:'';position:absolute;left:5px;top:16px;bottom:16px;width:3px;border-radius:3px;background:var(--head)}
 .wc-days .wc-row.wr2.today .wd,.wc-days .wc-row.wr2.today .wd b{color:var(--head)}
+
+/* Tidsplan i temats färg (vald i skissen): fylld cirkel i plusbladet som hjärtknappen, och rutan i kvällskortet med en ring i samma färg */
+.pl-tid span{background:var(--head)!important;box-shadow:none!important;color:var(--head-ink)!important}
+.pl-tid{color:var(--head)!important}
+.wbig-tp,.wbig-e .wbig-tp{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--head)}
+.wbig-tp svg,.wbig-tp small,.wbig-tp i{color:var(--head)}
+.wbig-tp b{color:var(--ink)}
