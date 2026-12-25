@@ -351,7 +351,7 @@ function renderHogtid(v){
   const C=holCatList().find(c=>c.L.includes(h));const L=C?C.L:[h];const base=holCatName(h,L);const tyM=holTarget(L);const mem=!h.bd&&h.y<tyM;const hpast=holPast(h)&&!(mem&&holMemEdit);const ro=hpast||!canWrite;
   if(holOccC!==h.ic){holOccName='';holOccC=h.ic;}
   if(holOccH!==h.id){holDet=true;holSub='todo';holMoveMode=false;holOcc='';holOccH=h.id;holMemEdit=false;holFold.clear();if(h.ic==='🎂'){holTab=holTabs(h).g?'gifts':'food';holFold.add('t');holFold.add('c');}else holTab='food';['g','t','c'].forEach(k=>holFold.add(k));(h.gifts||[]).forEach(p=>holFold.add('p:'+p.id));}
-  const sub=route.sub==='i'?'i':'';
+  const sub=''; // Inköpslistan i Högtider är borttagen (det man ska köpa läggs i Att köpa via +); #hogtid-…-i visar högtiden
   {const dn=holDishN(h),cd=holPast(h)?'':holCd(holEvDate(h));setHeader((h.ic||'🎄')+' '+(sub==='i'?'Inköp':(h.bd&&h.bd.b?h.bd.n+' · '+holBdAge(h.bd.b,holBdOn(h.bd.b,h.y))+' år':h.t)),sub==='i'?h.t:(h.bd&&h.bd.b?holLongDate(holBdOn(h.bd.b,h.y)):[cd,!holPast(h)&&dn?dn+(dn===1?' rätt planerad':' rätter planerade'):''].filter(Boolean).join(' · ')));}
   const st=holStats(h);let out='';
   {const trig=a=>{const b=document.createElement('button');b.setAttribute(a,'');b.hidden=true;v.appendChild(b);b.click();b.remove();};const nDone=h.shop.filter(x=>x.done).length;
@@ -400,7 +400,7 @@ function renderHogtid(v){
     }
     out+=(()=>{const p=window.__phT||'';window.__phT='';return p;})()+`<div class="hl-foot">${canWrite&&!tb.g&&!bookV?'<button type="button" class="btn small" data-htab="g">Slå på klappar och planering</button>':''}${canWrite&&!hpast&&selM?`<button type="button" class="btn small" data-hmed="${selM.id}">Ändra tillfälle</button>`:''}${mem&&canWrite?`<button type="button" class="btn small" data-hmemedit>${holMemEdit?'Klar med redigering':'Redigera minne'}</button>`:''}${canWrite&&!hpast&&!mem?'<button type="button" class="btn small" data-himp>Klistra in anteckning</button>':''}${canWrite&&(!mem||holMemEdit)?'<button type="button" class="btn small" data-hedit>Ändra högtid</button>':''}${h.bd&&canWrite&&!hpast?'<button type="button" class="btn small" data-hbimg>Byt bild</button>':''}</div>`;
   }
-  if(sub!=='i'&&holTab!=='gifts'&&(!hpast||h.shop.length)){const nS=h.shop.filter(x=>!x.done).length;out+=`<div style="height:70px"></div><button type="button" class="hl-fab sm" data-hshopo="1" aria-label="Inköpslista${nS?', '+nS+' kvar':''}">🛒${nS?`<b>${nS}</b>`:''}</button>`;}
+  if(false){const nS=h.shop.filter(x=>!x.done).length;out+=`<div style="height:70px"></div><button type="button" class="hl-fab sm" data-hshopo="1" aria-label="Inköpslista${nS?', '+nS+' kvar':''}">🛒${nS?`<b>${nS}</b>`:''}</button>`;}
   // ett öppet rättkort flyttas med till den nya sidan direkt, så att det inte blinkar till eller tappar det man skrivit
   const openCard=ieOpen&&(ieOpen.k==='hol'||ieOpen.k==='holadd')&&ieOpen.hid===h.id&&ieOpen.el.isConnected?ieOpen:null;
   const openFocus=openCard&&openCard.el.contains(document.activeElement)?document.activeElement:null;
@@ -1056,11 +1056,11 @@ function holNewSheet(){const y=today.getFullYear();let tpl='own',ic='🍽️',ic
     const m=n.match(/(20\d\d)/);const h=holCreate(n,ic,m?+m[1]:y);const meals=ic==='🎄'?[['Julafton','-12-24'],['Juldagen','-12-25']]:ic==='🐣'?[['Påskafton',''],['Påskdagen','']]:ic==='🎆'?[['Nyårsafton','-12-31']]:[['Måltid','']];
     h.meals=meals.map(([t,d])=>({id:uid(),t,d:d?h.y+d:'',groups:holMkGroups()}));holSave();bg.remove();go('hogtid-'+h.id);};}
 function holCopySheet(src){const y0=src.y;const nm=/\d{4}/.test(src.t)?src.t.replace(/\d{4}/,m=>String(+m+1)):src.t+' (kopia)';
-  const bg=sheet(`<h2>Kopiera ${esc(src.t)}</h2><label class="fl">Nytt namn<input id="hnm" value="${esc(nm)}"></label><div class="sec">Vad ska med?</div>${src.meals.map((m,i)=>`<label class="hl-sg"><input type="checkbox" data-cm="${i}" checked><span>${esc(m.t)}</span><em>${m.groups.reduce((n,g)=>n+g.items.length,0)} rätter</em></label>`).join('')}<div class="sec">Även</div><label class="hl-sg"><input type="checkbox" id="hcs"><span>Inköpslista</span></label><div class="tagbtns"><button class="btn primary" id="hok">Kopiera</button></div>`,'Kopiera högtid');
+  const bg=sheet(`<h2>Kopiera ${esc(src.t)}</h2><label class="fl">Nytt namn<input id="hnm" value="${esc(nm)}"></label><div class="sec">Vad ska med?</div>${src.meals.map((m,i)=>`<label class="hl-sg"><input type="checkbox" data-cm="${i}" checked><span>${esc(m.t)}</span><em>${m.groups.reduce((n,g)=>n+g.items.length,0)} rätter</em></label>`).join('')}<div class="tagbtns"><button class="btn primary" id="hok">Kopiera</button></div>`,'Kopiera högtid');
   bg.querySelector('#hok').onclick=()=>{const n=bg.querySelector('#hnm').value.trim();if(!n)return;const my=n.match(/(20\d\d)/);const ny=my?+my[1]:y0+1;const sh=ny-y0;const sd=d=>d?(+d.slice(0,4)+sh)+d.slice(4):'';
     const h=holCreate(n,src.ic,ny);if(src.bd){h.bd={...src.bd};h.who=src.who;}if(src.tabs)h.tabs={...src.tabs};const pick=[...bg.querySelectorAll('[data-cm]')].filter(c=>c.checked).map(c=>src.meals[+c.dataset.cm]);
     h.meals=pick.map(m=>({id:uid(),t:m.t,d:sd(m.d),groups:m.groups.map(g=>({id:uid(),t:g.t,k:g.k||'',items:g.items.map(i=>({id:uid(),t:i.t,done:false,who:i.who||'',link:i.link||'',...(i.due?{due:sd(i.due)}:{})}))}))}));
-    if(bg.querySelector('#hcs').checked)h.shop=src.shop.map(i=>({id:uid(),t:i.t,loc:i.loc,done:false}));
+    if(bg.querySelector('#hcs')&&bg.querySelector('#hcs').checked)h.shop=src.shop.map(i=>({id:uid(),t:i.t,loc:i.loc,done:false}));
     holSave();bg.remove();go('hogtid-'+h.id);};}
 const HOL_MEAL_RX=/^(julafton|juldagen|annandag jul|uppsittarkväll|(första|andra|tredje|fjärde|\d)\.?\s*advent\w*|nyårsafton|nyårsdagen|nyår|påskafton|påskdagen|påsk(?:afton|dagen|bakelse|mat|bord|lunch|middag)|långfredag|skärtorsdag|lucia|midsommar\w*|julbord|julmat|jullunch)\b/i;
 const HOL_GRP_RX=/^(kallt|varmt|sött|mat|efterrätt|dessert|dryck|bröd|tillbehör|förrätt|varmrätt|plock|baka|sås|snacks)\s*:?$/i;
@@ -1155,3 +1155,10 @@ function evFab(){let W=document.getElementById('evWrap');
 AFTER_RENDER.push(evFab);
 
 
+
+/* Inköpslistan i Högtider är borttagen. Det som stod kvar (inte avbockat) flyttas en gång till Att köpa, under en rubrik med högtidens namn, och listan töms */
+function holShopMove(){try{if(!canWrite||!Array.isArray(home.hol)||!Array.isArray(home.lists)||!home.lists.length||typeof lkShopList!=='function')return;
+  const H0=home.hol.filter(H=>Array.isArray(H.shop)&&H.shop.length);if(!H0.length)return;let L=null,n=0;
+  for(const H of H0){for(const i of H.shop)if(!i.done&&String(i.t||'').trim()){L=L||lkShopList();shopAddFood(L,i.t+(i.q?' '+i.q:''),'',H.t);n++;}H.shop=[];}
+  saveHome('hol');if(n){saveHome('lists');toast(n===1?'1 vara från högtidernas inköpslista ligger nu i Att köpa':n+' varor från högtidernas inköpslistor ligger nu i Att köpa',4000);}}catch(e){console.error(e);}}
+AFTER_RENDER.push(holShopMove);
