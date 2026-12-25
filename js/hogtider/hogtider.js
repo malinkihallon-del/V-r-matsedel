@@ -179,7 +179,9 @@ function holMig(h){let ch=false;{const dead=new Set([...(h.del||[]),'mwvvkulfrji
     for(const d of h.prep){let m=h.meals[0];if(d.d&&dated.length)m=dated.find(x=>x.d>=d.d)||dated[dated.length-1];const g=holKGroup(m,'g');for(const i of d.items)g.items.push({...i,due:d.d||''});}
     h.prep=[];ch=true;}
   return ch;}
-function holNyarUt(){let ch=false;for(const h of home.hol.slice()){if(h.ic!=="🎄"||h.bd)continue;const i=h.meals.findIndex(m=>m.t==="Nyår");if(i<0)continue;const m=h.meals.splice(i,1)[0];m.t="Nyårsafton";let N=home.hol.find(x=>x.ic==="🎆"&&x.y===h.y);if(!N){N=holCreate("Nyår "+h.y,"🎆",h.y);if(h.tabs)N.tabs={...h.tabs};}N.meals.push(m);N.meals.sort((a,b)=>(a.d||"").localeCompare(b.d||""));ch=true;}return ch;}
+function holNyarUt(){let ch=false;
+  // nyår som fick julens Presenter-flik när det delades ut ur julen: fliken döljs om inga presenter finns (en gång per högtid, nyg)
+  for(const N of home.hol)if(N.ic==="🎆"&&N.tabs&&N.tabs.g&&!N.nyg&&!(N.gifts||[]).length){N.tabs={f:N.tabs.f!==false,g:false};N.nyg=1;ch=true;}for(const h of home.hol.slice()){if(h.ic!=="🎄"||h.bd)continue;const i=h.meals.findIndex(m=>m.t==="Nyår");if(i<0)continue;const m=h.meals.splice(i,1)[0];m.t="Nyårsafton";let N=home.hol.find(x=>x.ic==="🎆"&&x.y===h.y);if(!N){N=holCreate("Nyår "+h.y,"🎆",h.y);if(h.tabs)N.tabs={f:h.tabs.f!==false,g:false};}N.meals.push(m);N.meals.sort((a,b)=>(a.d||"").localeCompare(b.d||""));ch=true;}return ch;}
 function holMigAll(){let any=canWrite&&holNyarUt();for(const h of home.hol)if(holMig(h))any=true;if(any&&canWrite){const w=holUndo.length;holSave(true);holUndo.length=w;}}
 const pad2=n=>String(n).padStart(2,'0');
 const isoD=dt=>dt.getUTCFullYear()+'-'+pad2(dt.getUTCMonth()+1)+'-'+pad2(dt.getUTCDate());
