@@ -84,7 +84,7 @@ function openRecipeForm(o){o=o||{};const src=o.src||null;const kind=o.kind||'rec
   if(!src&&o.like){const L=o.like;S.meals=mealsOf(L).length?[...mealsOf(L)]:['middag'];S.rvs=[...rvsOf(L)].filter(Boolean);S.kok=L.kok||'';S.egen=[...(L.egen||[])].filter(x=>x!=='jul');S.port=L.port||'4';S.time=L.time||'';touch.meal=touch.rv=touch.kok=touch.egen=true;}
   if(!o.mount&&(o.kind||'rec')==='rec'&&!document.querySelector('.sheetbg,.ie-card')&&$('#view'))o.mount=$('#view');
   const inl=!!o.mount;let bg,sh;const sy0=window.scrollY||0;
-  if(inl){document.body.classList.add('rp','rp-edit');document.body.classList.remove('hd-d','ovw');setHeader(src?'Redigera recept':'Nytt recept',src&&src.t?src.t:'');bg=document.createElement('div');bg.className='rfinline';sh=document.createElement('div');sh.className='rfsheet rfin';bg.appendChild(sh);o.mount.innerHTML='';o.mount.appendChild(bg);try{window.scrollTo(0,src?sy0:0);}catch(e){}}
+  if(inl){document.body.classList.add('rp','rp-edit');document.body.classList.remove('hd-d','ovw');setHeader(src?'Redigera recept':'Nytt recept',src&&src.t?src.t:'');bg=document.createElement('div');bg.className='rfinline';{const rm=bg.remove.bind(bg);bg.remove=()=>{rm();document.body.classList.remove('rp-edit');if(typeof updateBack==='function')updateBack();};} /* stängs formuläret visas bakåtpilen igen (receptsidan ritas om utan AFTER_VIEW) */sh=document.createElement('div');sh.className='rfsheet rfin';bg.appendChild(sh);o.mount.innerHTML='';o.mount.appendChild(bg);try{window.scrollTo(0,src?sy0:0);}catch(e){}}
   else{bg=sheet('','Recept');sh=bg.querySelector('.sheet');sh.classList.add('tall','rfsheet');}
   const q=s=>sh.querySelector(s);
   const szShow=()=>S.sz||szGuess(S.title,{ing:S.ing.join('\n')});
