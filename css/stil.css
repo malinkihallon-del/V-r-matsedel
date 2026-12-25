@@ -3318,3 +3318,7 @@ body.hd-d #hdD:empty{min-height:69px}
 .tp-edf{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .tp-ok{border:0;background:var(--head);color:var(--head-ink,#fff);border-radius:999px;padding:8px 18px;min-height:38px;font:800 13.5px 'Nunito',sans-serif;cursor:pointer}
 .tp-rl{border:0;background:none;color:var(--ink);font:700 13.5px 'Nunito',sans-serif;padding:8px 2px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+/* Menykortet i Högtider: + uppe till höger lägger till en rätt, pennan (redigera) bredvid */
+.hl-pc .hl-mvb.hl-addb{color:var(--ink)}
+.hl-pc:not(.moving) .hl-mvb:not(.hl-addb){right:52px}
