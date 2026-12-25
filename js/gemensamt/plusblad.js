@@ -71,7 +71,12 @@ function plusOpen(){
   const parse=()=>{const v=ta.value.trim(),one=!v.includes('\n');const um=cur!=='note'&&cur!=='frys'&&v.match(/https?:\/\/\S+/i);const url=um?okLink(um[0].replace(/[)\].,!?»"']+$/,'')):'';
     const dw=one&&!url?plDayWord(v):null;const dish=cap1(dw?v.slice(0,dw.cut):v);return {v,one,url,dw,dish,di:cur==='mat'?(dw?dw.i:day):null};};
   const pool=()=>{if(P)return P;const seen=new Set();return P=recPool().filter(x=>{if(!x.t||!recHas(x))return false;const id=x.k+'|'+x.t.trim().toLowerCase();return !seen.has(id)&&seen.add(id);});};
-  const draw=()=>{const x=T.find(z=>z.k===cur),S=parse(),open=wr.classList.contains('on');
+  // Appen gissar målet medan man skriver (en rätt som finns i Kokboken blir en önskan, ett långt stycke en anteckning, resten Att köpa).
+  // Pillret följer gissningen; trycker man på ett piller gäller det och gissningen slutar tills bladet öppnas igen
+  let auto=true;
+  const guess=()=>{const v=ta.value.trim();if(!v||/https?:\/\//i.test(v))return 'kop';if(v.includes('\n')||v.length>50||v.split(/\s+/).length>=7)return 'note';
+    const nz=plSplit(v);if(nz.length===1){const lo=nz[0].trim().toLowerCase();if(pool().some(r=>String(r.t).trim().toLowerCase()===lo))return 'onska';}return 'kop';};
+  const draw=()=>{if(auto&&cur!=='mat')cur=guess();const x=T.find(z=>z.k===cur),S=parse(),open=wr.classList.contains('on');
     // pillren: Att köpa · Önska · Anteckning, och Matsedeln bara när den är vald (via Planera … i stället?)
     pk.innerHTML=T.filter(z=>!z.hide||z.k===cur).map(z=>`<button type="button" data-pk="${z.k}" class="${z.k===cur?'on':''}" aria-pressed="${z.k===cur}">${esc(z.t+(z.k==='mat'&&S.di!=null?' · '+days[S.di].short:''))}</button>`).join('');
     // ihopfälld: en diskret rad som ändå säger vart det hamnar; utfälld när man trycker i den
@@ -100,7 +105,7 @@ function plusOpen(){
   draw();
   // pillren tar inte fokus från rutan, så tangentbordet ligger kvar
   pk.addEventListener('pointerdown',e=>{if(e.target.closest('[data-pk]'))e.preventDefault();});
-  pk.addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;cur=b.dataset.pk;day=null;draw();ta.focus();});
+  pk.addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;auto=false;cur=b.dataset.pk;day=null;draw();ta.focus();});
   const grow=()=>{ta.style.height='auto';ta.style.height=Math.min(220,ta.scrollHeight+2)+'px';};
   ta.addEventListener('input',()=>{draw();grow();});
   ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&cur!=='note'&&!ta.value.includes('\n')){e.preventDefault();add(false,cur!=='mat'&&!parse().url);}};
@@ -111,7 +116,7 @@ function plusOpen(){
     else if(b.dataset.plday!==undefined){day=+b.dataset.plday;if(S.dw)ta.value=S.dish;draw();}
     else if(b.dataset.plsug!==undefined){const r=sugs[+b.dataset.plsug];if(r){ta.value=r.t.trim()+(S.dw?ta.value.trim().slice(S.dw.cut):'');grow();draw();}}
     else if(b.dataset.plmode){mode=b.dataset.plmode;draw();}
-    else if(b.dataset.plsw!==undefined){cur='mat';day=null;draw();ta.focus();}
+    else if(b.dataset.plsw!==undefined){auto=false;cur='mat';day=null;draw();ta.focus();}
     else if(b.dataset.pltxt!==undefined)add(true);
     else if(b.dataset.plopen!==undefined){const k=soonLinkKey(lk.url),dr=(home.rec||[]).find(r=>r.link&&soonLinkKey(r.link)===k);bg.remove();if(dr)go(slug(dr.k));}
     else if(b.dataset.plprova!==undefined||b.dataset.plwish!==undefined){if(!canWrite){toast('Du kan bara läsa här');return;}const L=lk,wish=b.dataset.plwish!==undefined;bg.remove();
