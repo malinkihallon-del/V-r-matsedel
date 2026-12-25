@@ -75,7 +75,11 @@ function plusOpen(){
   // Pillret följer gissningen; trycker man på ett piller gäller det och gissningen slutar tills bladet öppnas igen
   let auto=true;
   const guess=()=>{const v=ta.value.trim();if(!v||/https?:\/\//i.test(v))return 'kop';if(v.includes('\n')||v.length>50||v.split(/\s+/).length>=7)return 'note';
-    const nz=plSplit(v);if(nz.length===1){const lo=nz[0].trim().toLowerCase();if(pool().some(r=>String(r.t).trim().toLowerCase()===lo))return 'onska';}return 'kop';};
+    // Önska: två ord eller fler som inte är en känd vara ("gul lök" är en vara, "kyckling i curry" en rätt), eller ett ord som liknar ett recept i Kokboken.
+    // Siffror och mått (2 st, 500 g) och flera saker med komma är alltid Att köpa
+    const nz=plSplit(v);if(nz.length!==1)return 'kop';const lo=nz[0].trim().toLowerCase();if(/\d|\b(st|g|kg|hg|dl|cl|ml|l|liter|paket|pkt|burk|burkar|flaska|flaskor|påse)\b/.test(lo))return 'kop';
+    if(pool().some(r=>String(r.t).trim().toLowerCase()===lo)||/ (i|med|och|på|à|al|alla|och) /.test(' '+lo.replace(/ +/g,'  ')+' ')&&lo.includes(' '))return 'onska';const vara=typeof shopDept==='function'&&shopDept(lo)!=='Övrigt';if(vara)return 'kop';
+    if(lo.split(/\s+/).length>=2)return 'onska';return lo.length>=4&&pool().some(r=>String(r.t).toLowerCase().includes(lo))?'onska':'kop';};
   const draw=()=>{if(auto&&cur!=='mat')cur=guess();const x=T.find(z=>z.k===cur),S=parse(),open=wr.classList.contains('on');
     // pillren: Att köpa · Önska · Anteckning, och Matsedeln bara när den är vald (via Planera … i stället?)
     pk.innerHTML=T.filter(z=>!z.hide||z.k===cur).map(z=>`<button type="button" data-pk="${z.k}" class="${z.k===cur?'on':''}" aria-pressed="${z.k===cur}">${esc(z.t+(z.k==='mat'&&S.di!=null?' · '+days[S.di].short:''))}</button>`).join('');
