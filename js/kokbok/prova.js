@@ -13,6 +13,7 @@ function provaLastIso(t){const n=String(t||"").trim().toLowerCase(),td=isoDay();
 function provaAte(r){const p=provaLastIso(r.t);return !!p&&(!r.at||p>=isoDay(new Date(Number(r.at)||0)));}
 // en länk blir ett recept: oprövat om rätten aldrig ätits, annars direkt i Kokboken. Finns länken redan används det receptet
 // bara Tillbehör och Såser gissas: Kokbokens gissning tar Purjolökspaj för en sötsak
+const r0pvSos=()=>{try{return localStorage.getItem('matsedel-pvsos1')==='1';}catch(e){return true;}};
 const provaMeal=t=>{const g=rkGuessMeal(t);return g==='till'||g==='sos'?g:'middag';};
 function provaAddLink(url,t,extra){extra=extra||{};const lk=soonLinkKey(url);
   const same=home.rec.find(z=>z.link&&soonLinkKey(z.link)===lk);if(same)return {r:same,dup:true};
@@ -42,6 +43,8 @@ function provaMigrate(){if(!canWrite||!home||!home.soon)return;let ch=false;
   let cr=ch;for(const r of home.rec||[])if(!r.untested&&!r.tried&&!r.pvfix&&r.link&&/^(fav|ok)$/.test(rateOf(r.k)||rateOf(famOf(r.t).key))&&!provaLastIso(r.t)){r.untested=true;r.pvfix=1;cr=true;}
   // oprövade recept som sparades som middag men heter som ett tillbehör eller en sås får rätt måltid (t.ex. Hasselbackspotatis → Tillbehör)
   for(const r of home.rec||[])if(r.untested&&(r.meal||'middag')==='middag'&&!(r.meals&&r.meals.length>1)){const g=provaMeal(r.t);if(g!=='middag'){r.meal=g;if(r.meals)r.meals=[g];cr=true;}}
+  // en gång: rätter som hamnade i Såser bara för att namnet slutar på sås (Oxfilé & balsamicosås, köttfärssås) blir middag igen
+  if(!r0pvSos()){for(const r of home.rec||[])if(r.untested&&r.meal==='sos'&&provaMeal(r.t)==='middag'){r.meal='middag';if(r.meals)r.meals=r.meals.map(x=>x==='sos'?'middag':x);cr=true;}if((home.rec||[]).length)try{localStorage.setItem('matsedel-pvsos1','1');}catch(e){}}
   if(cr){saveHome('rec');try{rkVer++;}catch(e){}}}
 let pvCat='';// vald kategori i Prova (samma piller som i Kokboken, bara de som har något här)
 const PV_SORT=[['ny','Senast tillagd'],['gl','Äldst tillagd'],['ao','A–Ö']];let pvSort=null;// sorteringen i Prova (sparas i localStorage)
