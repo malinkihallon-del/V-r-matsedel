@@ -3357,3 +3357,22 @@ body.hd-d #hdD:empty{min-height:69px}
 .tp-hid{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 2px 0;font-size:13px;color:var(--muted)}
 .tp-hid>span{font-weight:700;margin-right:2px}
 .tp-hid button,.tp-hid b{border:1px dashed var(--line);background:none;border-radius:999px;padding:5px 11px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}
+
+/* Prova: samma höjd och plats på rutan och + som Kokbokens sökrad (46 px) */
+.pv-add{margin-top:0}
+.pv-add input{height:46px}
+.pv-add .rk2-new{width:46px;height:46px}
+
+/* Sidhuvudet i Kokboken: reglaget Kokboken | Prova stannar på samma rad som nedräkningen, pillret kortas i stället */
+.hd-pills:has(.hd-vx){flex-wrap:nowrap}
+.hd-pills:has(.hd-vx) .hd-pill{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hd-vx{flex:none}
+@media (max-width:380px){.hd-vx button{padding:5px 9px}}
+
+/* Genvägen till tidsplanen i Matsedelns kort: samma isblå ton som Tidsplan i plusbladet */
+.wbig-tp,.wbig-e .wbig-tp{background:#e3eef6;box-shadow:inset 0 0 0 1.5px #b9d2e4}
+.wbig-tp small,.wbig-tp i{color:#4a7896}
+.wbig-tp b{color:#2f4f66}
+
+/* Kokbokens rutnät (även Prova): lite lägre bilder */
+.rk-gc .rk-th,.rk-gc.rk-gc2 .rk-th{aspect-ratio:1/.58}
