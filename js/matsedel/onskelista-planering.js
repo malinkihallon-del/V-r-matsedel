@@ -33,16 +33,6 @@ function provaInfo(x,rer){const r=provaRec(x),key=r?r.k:famOf(x.t).key;const has
   draw();if(box&&ing.length>3){box.parentElement.style.cursor='pointer';box.parentElement.onclick=()=>{open=!open;draw();};}
   bg.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{const k=b.dataset.pv;bg.remove();
     if(k==='open')go(slug(key));else if(k==='plan')planDish(x.t,x.c||'');else if(k==='edit')openWishEdit(x,rer);else if(k==='link')kbPickSheet(rc=>{x.rk=rc.k;saveHome('soon');if(rer)rer();provaInfo(x,rer);});else if(k==='unlink'){x.rk='-';saveHome('soon');if(rer)rer();provaInfo(x,rer);}else if(k==='del'){const d=document.querySelector(`[data-soondel="${x.id}"]`);if(d)d.click();}});}
-function wishSimple(){const bg=sheet(`<h2>💭 Önska en rätt</h2><div class="small muted" style="margin:-6px 0 12px">Den hamnar på önskelistan, så kan den planeras in längre fram.</div>
-  <input id="wsT" type="text" maxlength="100" placeholder="Vad är du sugen på?" autocomplete="off" enterkeyhint="next" style="width:100%;box-sizing:border-box;font-size:17px">
-  <input id="wsN" type="text" maxlength="300" placeholder="Kommentar (om du vill)" autocomplete="off" enterkeyhint="done" style="width:100%;box-sizing:border-box;margin-top:8px">
-  <button type="button" class="btn primary" id="wsOk" style="width:100%;margin-top:10px;justify-content:center">Lägg till</button><div id="wsL"></div>`,'Önska');
-  const ti=bg.querySelector('#wsT'),ni=bg.querySelector('#wsN'),L=bg.querySelector('#wsL');
-  const draw=()=>{const l=home.soon||[];L.innerHTML=l.length?`<div class="lk-st" style="margin-top:16px">Redan på listan</div><div class="ws-list">${l.map(x=>`<span class="ws-i">${esc(x.t)}${fbMine(x.by)?`<button type="button" data-wsx="${x.id}" aria-label="Ta bort">✕</button>`:''}</span>`).join('')}</div>`:'';
-    L.querySelectorAll('[data-wsx]').forEach(b=>b.onclick=()=>{home.soon=home.soon.filter(z=>z.id!==b.dataset.wsx);saveHome('soon',true);draw();});};
-  const add=()=>{const t=cap1(ti.value.trim()).slice(0,100);if(!t){ti.focus();return;}if(soonAdd(t,'',{w:1,note:ni.value.trim().slice(0,300)})){saveHome('soon',true);toast(t+' är önskad 💭');ti.value='';ni.value='';draw();ti.focus();}};
-  bg.querySelector('#wsOk').onclick=add;ti.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ni.focus();}};ni.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add();}};
-  draw();setTimeout(()=>ti.focus(),80);}
 function soonAddU(t,c){if(soonAdd(t,c,{w:1})){const id=home.soon[home.soon.length-1].id;toastUndo(t+' lagd på önskelistan',()=>{home.soon=home.soon.filter(x=>x.id!==id);saveHome('soon');if(typeof render==='function')keepScroll(render);});return true;}return false;}
 const wishLbl=t=>home.soon.some(x=>x.t.toLowerCase()===String(t).trim().toLowerCase())?'✓ I önskelistan':'💭 Önskelistan';
 function wishOn(t){const n=String(t).trim().toLowerCase();return (home.soon||[]).some(x=>String(x.t).toLowerCase()===n);}
@@ -50,7 +40,7 @@ function wishBtn(t,c,cls){const on=wishOn(t);return `<button type="button" class
 function wbLbl(s){const l=s.querySelector('.wb-t');if(l)l.textContent=s.classList.contains('on')?'Önskad':'Önska';}
 // Samma recept känns igen på länken även med spårning efter ? (fbclid m.m.), och varningen säger vilken lista det ligger i
 const soonLinkKey=l=>String(l||'').trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/[?#].*$/,'').replace(/\/+$/,'');
-const soonWhere=s=>soonIsWish(s)?'Önskelistan':s.pg?'På gång':'Att prova';
+const soonWhere=s=>soonIsWish(s)?'Önskelistan':'Att prova';
 function soonAdd(t,c,extra){t=t.trim();if(!t)return false;if(!c)c=catFor(t);{const lk=soonLinkKey(extra&&extra.link);const dup=home.soon.find(s=>s.t.toLowerCase()===t.toLowerCase())||(lk&&home.soon.find(s=>soonLinkKey(s.link)===lk));if(dup){toast(dup.t.toLowerCase()===t.toLowerCase()?t+' finns redan i '+soonWhere(dup):'Finns redan i '+soonWhere(dup)+' som '+dup.t);return false;}}home.soon.push({id:uid(),t,c:c||'',kind:'ny',note:'',link:'',who:'',w:0,...(extra||{}),...(meId&&(!meOwner||!fbUser)&&(extra&&extra.w)?{by:meId,at:new Date().toISOString()}:{})});saveHome('soon');return true;}
 function openWishEdit(x,after,presetKind,float){const isNew=!x;x=x||{t:'',kind:'ny',note:'',link:'',who:'',c:''};let kind='ny';
   const bg=sheet(`<h2>${isNew?'💭 Till önskelistan':'💭 '+esc(x.t)}</h2><label class="fl">Rätt<input id="wT" placeholder="t.ex. Thai röd curry" value="${esc(x.t)}" autocomplete="off"></label>
@@ -87,7 +77,7 @@ function askPlaceMode(y,w,d,name){return new Promise(res=>{const W=getWeek(y,w);
   const bg=sheet(`<h2>${DAYN[d]} har redan en middag</h2><p class="hint" style="margin-top:0">${ex.map(x=>esc(x[2])).join(' / ')}</p><div class="tagbtns" style="flex-direction:column;align-items:stretch"><button class="btn primary" data-m="replace">↔ Ersätt med ${esc(name)}</button><button class="btn" data-m="add">➕ Lägg till som extra måltid</button><button class="btn" data-m="lunch">🥪 Lägg in som lunch</button><button class="btn" data-m="">Avbryt</button></div>`,'Ersätt eller lägg till');
   bg.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{bg.remove();res(b.dataset.m||null);});});}
 async function addMealTo(y,w,d,name,c,opts={}){const W=getWeek(y,w)||{m:[],n:{}};let m=W.m.map(a=>[...a]);if(opts.mode==='replace')m=m.filter(x=>!(x[0]===d&&x[1]==='m'));
-  m.push([d,opts.mode==='lunch'?'l':'m',name,c||guessCat(name),'','',opts.tb||[],opts.sa||[],opts.gr||[],opts.ml||'',opts.mn||'']);sortM(m);await writeWeek(y,w,m,{...(W.n||{})});pgOnPlan(name);}
+  m.push([d,opts.mode==='lunch'?'l':'m',name,c||guessCat(name),'','',opts.tb||[],opts.sa||[],opts.gr||[],opts.ml||'',opts.mn||'']);sortM(m);await writeWeek(y,w,m,{...(W.n||{})});}
 function askWith(y,w,d,name,pw){
   const bg=sheet(`<h2>Lägg till något till?</h2><p class="hint" style="margin-top:0">Passar med ${esc(name)}</p>${pw.map((x,i)=>`<label class="rk-chk" style="display:flex;margin:6px 0"><input type="checkbox" data-aw="${i}"><span>${esc(x.t)}</span></label>`).join('')}<div class="tagbtns"><button class="btn" data-close>Nej tack</button><button class="btn primary" id="awGo">Lägg till</button></div>`,'Lägg till');
   bg.querySelector('#awGo').onclick=async()=>{const pick=[...bg.querySelectorAll('[data-aw]')].filter(c=>c.checked).map(c=>pw[+c.dataset.aw]);bg.remove();if(!pick.length)return;

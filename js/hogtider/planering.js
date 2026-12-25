@@ -11,8 +11,6 @@ const PL_BOOK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" strok
 function holPlDate(iso){const [y,m,d]=iso.split('-').map(Number);return holPlWd[new Date(Date.UTC(y,m-1,d)).getUTCDay()]+' '+d+' '+HM[m-1];}
 function holPlDay(iso){if(!iso)return ['Ej planerat',''];const n=isoDiff(iso,isoNow());const t=n===0?'Idag':n===1?'I morgon':n===-1?'Igår':holPlDate(iso);return [t,n>=-1&&n<=1?holPlDate(iso):''];}
 function holPlOffTxt(off){if(off===0)return 'Samtidigt som middagen';const a=Math.abs(off),h=Math.floor(a/60),m=a%60;return (h?h+' h':'')+(h&&m?' ':'')+(m?m+' min':'')+(off>0?' före middagen':' efter middagen');}
-// Rätterna i högtiden (utan uppgiftsrubriker och aktiviteter), utan dubbletter
-function holPlDishes(h){const seen=new Set(),out=[];for(const m of h.meals)for(const g of m.groups){if(g.k==='g'||g.k==='a')continue;for(const i of g.items){const k=String(i.t||'').toLowerCase().trim();if(k&&!seen.has(k)){seen.add(k);out.push(i.t);}}}return out;}
 function holPlSetDish(h,name,st){const nm=String(name).toLowerCase().trim();for(const m of h.meals)for(const g of m.groups){if(g.k==='g'||g.k==='a')continue;for(const i of g.items)if(String(i.t||'').toLowerCase().trim()===nm){if(st)i.st=st;else delete i.st;}}}
 function holPlDishSt(h,name){const nm=String(name).toLowerCase().trim();for(const m of h.meals)for(const g of m.groups){if(g.k==='g'||g.k==='a')continue;for(const i of g.items)if(String(i.t||'').toLowerCase().trim()===nm)return i.st||0;}return null;}
 function holPlTasks(h){const out=[];for(const m of h.meals)for(const g of m.groups)if(g.k==='g')for(const i of g.items)out.push(i);return out;}

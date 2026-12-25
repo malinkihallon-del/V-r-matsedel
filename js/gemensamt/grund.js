@@ -14,7 +14,6 @@ const DAYN=['Måndag','Tisdag','Onsdag','Torsdag','Fredag','Lördag','Söndag'];
 const DAYS3=['Mån','Tis','Ons','Tor','Fre','Lör','Sön'];
 const MON=['januari','februari','mars','april','maj','juni','juli','augusti','september','oktober','november','december'];
 const MONS=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
-const VEMO={'jul-natt':'🎄','jul':'🎄','jul-stjarna':'⭐','vinter':'⛄','vinter-stuga':'🏡','var':'🌷','var-fagel':'🐦','pask':'🪶','pask-hare':'🐰','sommar':'🌼','sommar-kvall':'🌅','sommar-midsommar':'💐','host':'🍁','host-lingon':'🍎'};
 const THEMES={jul:['🎄','Jultema'],vinter:['❄️','Vintertema'],var:['🌷','Vårtema'],pask:['🐣','Påsktema'],sommar:['☀️','Sommartema'],host:['🍂','Hösttema']};
 const ING=[
  ['Kyckling',/kyckling|chicken|nagi/],['Köttfärs',/köttfärs|\bfärs\b|färssås|mince|spag ?bol|bolognes/],['Köttbullar',/köttbull|meatball|frikadell/],
@@ -324,8 +323,6 @@ window.addEventListener('resize',()=>{clearTimeout(window.__gt);window.__gt=setT
 const VARIANTS={jul:[['jul-stjarna','Stjärnnatt','#1f2f55'],['jul-natt','Julnatt','#22385c']],vinter:[['vinter','Snöflinga','#5b82ad'],['vinter-stuga','Stugmys','#4b4f7a']],var:[['var','Körsbärsblom','#6f8f5e'],['var-fagel','Fågelkvitter','#8aa66e']],pask:[['pask','Påskris','#9a7cc2'],['pask-hare','Påskhare','#5f9e80']],sommar:[['sommar','Ängsblommor','#3f9aa8'],['sommar-kvall','Sommarkväll','#cf6a52'],['sommar-midsommar','Midsommar (midsommarveckan)','#4c8a4f']],host:[['host','Höstlöv','#c0704a'],['host-lingon','Äppelkvist','#7a3b4b']]};
 let variantPref={};try{variantPref=JSON.parse(localStorage.getItem('matsedel-varianter')||'{}')||{}}catch(e){}
 function midsommarWeek(dt){const y=dt.getFullYear();let ms=new Date(y,5,19);while(ms.getDay()!==5)ms.setDate(ms.getDate()+1);const a=isoWeek(ms),b=isoWeek(dt);return a.y===b.y&&a.w===b.w;}
-const SPECIAL={'sommar-midsommar':1};
-function dailyVariant(base){const vs=(VARIANTS[base]||[[base]]).map(v=>v[0]).filter(v=>!SPECIAL[v]);const day=Math.floor((Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())-Date.UTC(1970,0,5))/(7*864e5));return vs[day%vs.length];}
 const HT_SVG=(b)=>`<svg viewBox="0 0 220 150" aria-hidden="true">${b}</svg>`;
 function htCandle(x,y,h,lit,c){return `<rect x="${x-6}" y="${y-h}" width="12" height="${h}" rx="2" fill="${c}"/>`+(lit?`<g transform="translate(${x} ${y-h-2})"><circle r="11" fill="#ffd966" opacity=".28"/><g class="float" style="animation-duration:2.4s"><path d="M0 -13 C 6 -5, 5 2, 0 3 C -5 2, -6 -5, 0 -13Z" fill="#ffd45a"/><path d="M0 -7 C 3 -3, 2.5 1, 0 1.5 C -2.5 1, -3 -3, 0 -7Z" fill="#fff4c2"/></g></g>`:`<line x1="${x}" y1="${y-h}" x2="${x}" y2="${y-h-5}" stroke="#555" stroke-width="1.2"/>`);}
 function htAdvent(n){let h=`<path d="M70 138 H206" stroke="#c9a85a" stroke-width="5" stroke-linecap="round"/><path d="M80 138 Q80 96 138 96 Q196 96 196 138" fill="none" stroke="#c9a85a" stroke-width="2.4" opacity=".7"/>`;const hs=[34,40,40,34];[88,118,148,178].forEach((x,i)=>{h+=htCandle(x,136,hs[i]+6,i<n,'#f3ece2');});return HT_SVG(h);}

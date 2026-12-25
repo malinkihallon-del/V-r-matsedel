@@ -99,7 +99,6 @@ function yearSheet(){const yr=today.getFullYear(),ys=String(yr);const inY=x=>fbD
   const row=(g,i)=>`<div class="yr-r">${i!==undefined?'<b>'+(i+1)+'</b>':''}<span>${esc(g.t)}</span><small>${cnt(g)} ggr</small></div>`;
   const sec=(t,L,f)=>L.length?`<div class="yr-h">${t}</div>${L.map(f).join('')}`:'';
   const bg=sheet(`<h2>Det här åt ni ${yr}</h2><div class="small muted" style="margin:-6px 0 8px">${nd} planerade middagar, ${G.length} olika rätter</div>${sec('Mest lagat',top,(g,i)=>row(g,i))}${sec('Nya i år som blev återkommande',nw,g=>row(g))}${sec('Barnens favoriter',kids,g=>row(g))}${ph.length?`<div class="yr-h">Bilder från året</div><div class="fbp-g">${ph.map(f=>{const dt=addDays(isoMonday(f.y,f.w),f.d);return `<button type="button" class="fbp" data-fbp="${esc(f.id)}">${imgTag(f.img[0],'fbp-i')}<span>${esc(f.t||'')} · ${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]}</span></button>`;}).join('')}</div>`:''}<button class="btn primary" data-close style="width:100%;margin-top:14px;justify-content:center">Stäng</button>`,'Året i mat');}
-function tidyKept(){return home.tk||[];}
 document.addEventListener('click',e=>{if(e.target.closest('[data-yearbk]')){yearSheet();return;}});
 let fbTries=0;function fbKick(){if(window._fbDone)return;const go=()=>{if(window._fbDone)return;if(meOwner||!canWrite||!meId){window._fbDone=1;return;}
   if(!fbPending().length){window._fbDone=1;return;}if(editing||document.querySelector('.sheetbg,.ie-card')||inputFocused()){if(++fbTries<40)setTimeout(go,3000);return;}window._fbDone=1;fbOpen();};setTimeout(go,2600);}

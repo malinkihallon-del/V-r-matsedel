@@ -6,7 +6,6 @@
 function provaUntried(r){return !!(r&&r.untested);}
 const provaIdeas=()=>(home.soon||[]).filter(x=>!soonIsWish(x)&&!x.link);
 function provaItems(){return recItems().filter(it=>it.rec&&recHas(it.rec)&&provaUntried(it.rec,it.rate));}
-function provaCount(){return provaItems().length+provaIdeas().length;}
 // rätten har stått i matsedeln en dag som har passerat (efter att receptet sparades)
 // senaste dag (före idag) då exakt den här rätten stod i matsedeln, eller tom sträng
 function provaLastIso(t){const n=String(t||"").trim().toLowerCase(),td=isoDay();let b="";if(!n)return b;
@@ -115,3 +114,5 @@ function provaAskMove(r){if(!r)return;const d=document.createElement('div');d.cl
 function provaStripHTML(r){if(!r||!r.untested)return '';return `<div class="pv-strip"><span>${esc(r.t)} ligger i Prova</span>${canWrite?`<button type="button" data-pvmove="${esc(r.k)}" data-pvmt="${esc(r.t)}">Flytta till Kokboken</button>`:''}</div>`;}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pvmove]');if(!b)return;e.preventDefault();
   provaMove(home.rec.find(x=>x.k===b.dataset.pvmove&&x.t===b.dataset.pvmt&&x.untested));});
+// Idéer som just planerats in: finns receptet redan försvinner idén (länk och anteckning följer med), annars ligger den kvar i Prova
+function soonPlanned(ids){let ch=false;home.soon=home.soon.filter(s=>{if(!ids.has(s.id)||soonIsWish(s))return true;ch=true;const r=provaRec(s);if(r&&recHas(r)){wishToRec(s.t,s.link,s.note);return false;}return true;});if(ch)saveHome('soon');}

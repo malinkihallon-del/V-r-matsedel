@@ -30,15 +30,7 @@ function rkSplit(items){const out=[];for(const it of items){const rs=recsOf(it.k
   return out;}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vx]');if(b&&b.dataset.vk)rvSel[b.dataset.vk]=+b.dataset.vx;},true);
 function rkGuessMeal(t){const s=String(t).toLowerCase();if(/kaka|kakor|tårta|muffin|glass|paj\b|pudding|dessert|choklad|kladd|mousse|cheesecake|knäck|godis|marängsvamp|semla|pepparkak/.test(s)&&!/bulle|bröd/.test(s))return 'sott';if(/bröd|limpa|focaccia|scones|bulle|bullar|bagel|frallor|pizzadeg|lussekatt/.test(s))return 'bak';if(/potatismos|potatisgratäng|klyftpotatis|coleslaw|rostad potatis|hasselback|pommes|potatissallad|pastasallad|rotfrukter|couscous|bulgur|tabbouleh|ugnsrostade grönsaker|grillade grönsaker/.test(s)&&!/ med | och /.test(s))return 'till';if(/sås|dressing|dipp|sylt|aioli|remoulad|chutney/.test(s))return 'sos';if(/plock|tapas|chark|snacks|bruschetta|nachos|ostbricka|tilltugg/.test(s))return 'plock';if(/frukost|gröt|filmjölk|müsli|yoghurt|smoothie|våffl|pannkak/.test(s))return 'frukost';return 'middag';}
-function rkMealOpts(it,sel){const L=RF_MEAL.map(([k,,n])=>[k,n]);return L.map(([k,n])=>`<option value="${k}"${sel===k?' selected':''}>${esc(n)}</option>`).join('');}
-function rkRename(it,v){const old=it.t;v=v.slice(0,100);
-  const rs=recsOf(it.key),stem=rs.length>1?rvStem(rs):'';
-  if(stem){const s=stem.toLowerCase();for(const r of rs){const t=String(r.t||''),low=t.toLowerCase();if(low.startsWith(s))r.t=(v+t.slice(s.length)).slice(0,100);else if(low.endsWith(s))r.t=(t.slice(0,t.length-s.length)+v).slice(0,100);r.mt=Date.now();}}
-  else if(rs.length)rs[0].t=v;else home.rec.push({k:it.key,t:v,tags:[],link:'',note:'',own:true,meal:rkMealOf(it.meal)});
-  home.hid=home.hid.filter(x=>x.t!==hidNorm(v));if(hidNorm(old)!==hidNorm(v)&&!hidHas(old))home.hid.push({t:hidNorm(old)});saveHome('hid');saveHome('rec');
-  let ch=false;for(const h of home.hol)for(const m of h.meals)for(const g of m.groups)for(const i of g.items)if(String(i.t).trim().toLowerCase()===old.trim().toLowerCase()){i.t=v;ch=true;}if(ch){holLast=JSON.stringify(home.hol);saveHome('hol');}}
-function rkSetMeal(it,v){let r=home.rec.find(z=>z.k===it.key);if(!r){r={k:it.key,t:it.t,tags:[],link:'',note:'',own:true};home.rec.push(r);}r.meal=v;saveHome('rec');}
-const RK_CH=[['fav','♥ Favoriter'],['barn','Barnen gillar'],['rec','Med recept'],['c:k','Kyckling'],['c:n','Nöt'],['c:fl','Fläsk'],['c:f','Fisk'],['c:v','Vego'],['m:bak','Bröd & bak'],['m:sott','Sötsaker'],['x:godis','Godis'],['m:plock','Plock'],['m:frukost','Frukost'],['x:otest','Oprövade'],['x:sas','I säsong nu'],['x:jul','Julmat'],['x:fest','Festligt'],['x:lee','Lee'],['m:till','Tillbehör'],['m:sos','Såser']];
+const RK_CH=[['fav','♥ Favoriter'],['barn','Barnen gillar'],['rec','Med recept'],['c:k','Kyckling'],['c:n','Nöt'],['c:fl','Fläsk'],['c:f','Fisk'],['c:v','Vego'],['m:bak','Bröd & bak'],['m:sott','Sötsaker'],['x:godis','Godis'],['m:plock','Plock'],['m:frukost','Frukost'],['x:sas','I säsong nu'],['x:jul','Julmat'],['x:fest','Festligt'],['x:lee','Lee'],['m:till','Tillbehör'],['m:sos','Såser']];
 /* rätten hör till en måltidstyp, eller till en huvudråvara. Utan Middag räknas bara råvaror som valts på receptet, inte gissade */
 const rkInMeal=(it,m)=>it.meals.some(x=>rkMealOf(x)===m);
 const rkHasRv=(it,c)=>(it.meals.includes('middag')?it.cs:it.rvx).includes(c);
@@ -47,9 +39,7 @@ function rkAgo(t){const d=Math.round((today-new Date(t).setHours(12,0,0,0))/864e
 const RK_ICON={k:'🍗',n:'🥩',fl:'🥓',f:'🐟',v:'🥦',bak:'🍞',sott:'🍰',plock:'🧀',frukost:'🥞',till:'🥔',sos:'🥣'};
 function rkArt(it){try{if(it.rec&&it.rec.noart)return '';const c=rkMealOf(it.meal)==='middag'?(it.c||''):'';const a=dishArt(it.t,c);if(!a)return '';return dartHTML(it.t,c,'rk-dart');}catch(e){return '';}}
 function rkThumb(it,big,ov,txt){const r=it.rec;const c=rkMealOf(it.meal)==='middag'?(it.c||''):'';let fid=null;if(!(r&&r.img&&r.img[0])){const f=fbLatest(it.key);if(f)fid=f.img[0];}return `<span class="rk-th tk-${c}${r&&r.untested?' rk-un':''}">${r&&r.img&&r.img[0]?imgTag(r.img[0]):fid?imgTag(fid):(rkArt(it))||`${big?`<span class="rk-ico">${RK_ICON[rkMealOf(it.meal)!=='middag'?rkMealOf(it.meal):(it.c||'')]||'🍽️'}</span>`:`<span class="rk-ini">${esc((it.t||'?').trim().charAt(0).toUpperCase())}</span>`}`}${ov?rkOv(it,!!txt):''}${txt||''}</span>`;}
-const RK_IC=[['c:k','🐔','Kyckling'],['c:n','🐄','Nöt'],['c:fl','🐷','Fläsk'],['c:f','🐟','Fisk'],['c:v','🥕','Vego'],['m:bak','🥐','Bröd & bak'],['m:sott','🍰','Sötsaker'],['x:godis','🍬','Godis'],['m:plock','🧀','Plock'],['m:frukost','🥞','Frukost'],['m:till','🥔','Tillbehör'],['m:sos','🥣','Såser'],['x:lee','L','Lee'],['x:otest','','Oprövade']];
-const RK_ARTN={'c:v':'Rotfrukter','m:bak':'Bröd','m:sott':'Sockerkaka','x:godis':'Godis'};
-function rkArtBy(n){const i=DISH_ART.findIndex(a=>a[0]===n);if(i<0)return '';const a=DISH_ART[i];return DISH_PHOTO[n]?`<span class="dart dph dph-${i}" role="img" aria-label="${esc(n)}"></span>`:'';}
+const RK_IC=[['c:k','🐔','Kyckling'],['c:n','🐄','Nöt'],['c:fl','🐷','Fläsk'],['c:f','🐟','Fisk'],['c:v','🥕','Vego'],['m:bak','🥐','Bröd & bak'],['m:sott','🍰','Sötsaker'],['x:godis','🍬','Godis'],['m:plock','🧀','Plock'],['m:frukost','🥞','Frukost'],['m:till','🥔','Tillbehör'],['m:sos','🥣','Såser'],['x:lee','L','Lee']];
 const rkGodis=it=>{try{const a=dishArt(it.t,'');return !!a&&a[0]==='Godis';}catch(e){return false;}};
 const RK_SORT=['Mest lagat','Senast lagat','A–Ö','Senast ändrade','Senast öppnade','Senast tillagd'];
 const rkOpenMap=()=>{try{return JSON.parse(localStorage.getItem('matsedel-opened')||'{}')||{};}catch(e){return {};}};
@@ -61,7 +51,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 {let t=0;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(addSx,30);}).observe(document.body,{childList:true,subtree:true});}
 const RK_TAKE=/mc ?donald|\bkfc\b|max burgers|five guys|o'?learys|\bmax\b|burger ?king|\bbk\b|subway|pizzeria|pizza ?hut|domino|sushi|\bthai|hämtmat|take ?away|takeout|restaurang|beställ|foodora|wolt|uber ?eats|\bute\b|äta ute|\bhos \w|kalas|bortrest|\bresa\b|semester|rester|kebab ?(tallrik|rulle)|gatukök|grillen|korvkiosk/i;
 const rkNoList=()=>{try{return JSON.parse(localStorage.getItem('matsedel-rsug-no')||'[]')}catch(e){return []}};
-function rkNoSug(t,k){if(pgFind(t))return true;if(/hem(ma)?gjord/i.test(t))return rkNoList().includes(k);return RK_TAKE.test(t)||rkNoList().includes(k);}
+function rkNoSug(t,k){if(/hem(ma)?gjord/i.test(t))return rkNoList().includes(k);return RK_TAKE.test(t)||rkNoList().includes(k);}
 // Rätter ni åt de senaste dagarna som inte har något recept (högst 3)
 function rkSugList(){const sg=[],seen=new Set();for(let i=new Date().getHours()>=16?0:1;i<=8&&sg.length<3;i++){const dt=addDays(today,-i);const iw=isoWeek(dt);const W=getWeek(iw.y,iw.w);if(!W)continue;const d=(dt.getDay()+6)%7;
   for(const x of W.m.filter(x=>x[0]===d&&x[1]==='m')){const k=famOf(x[2]).key;if(seen.has(k)||recOf(k)||sg.length>=3||rkNoSug(x[2],k))continue;seen.add(k);sg.push({t:x[2],k,w:i===0?'idag':i===1?'igår':DAYN[d].toLowerCase()});}}
@@ -100,7 +90,7 @@ function rkSugSheet(list){const sg=rkSugList();if(!sg.length)return;
       let ic=v.querySelector('#rkIc');if(!ic){ic=document.createElement('div');ic.id='rkIc';ic.className='rk-pills';$('#rkCh').before(ic);}
       // En rad med piller ersätter cirklarna och Kategori-knappen. Ett val i taget; tryck igen för Alla.
       const isR=it=>it.rate!=='no'&&!!(it.rec&&(it.rec.ing||it.rec.steps||it.rec.link||it.rec.book))&&!provaUntried(it.rec,it.rate);const R0=items.filter(isR);
-      const has=k=>(k==='x:sas'&&canWrite)||R0.some(it=>k==='fav'?it.rate==='fav':k==='barn'?!!it.kid:k==='x:jul'?!!it.jul:k==='x:fest'?!!it.fest:k==='x:sas'?szCur(it.sz):k==='x:otest'?!!it.rec.untested:k==='x:lee'?!!it.lee:k==='x:godis'?rkGodis(it):k.startsWith('c:')?rkHasRv(it,k.slice(2)):rkInMeal(it,k.slice(2)));
+      const has=k=>(k==='x:sas'&&canWrite)||R0.some(it=>k==='fav'?it.rate==='fav':k==='barn'?!!it.kid:k==='x:jul'?!!it.jul:k==='x:fest'?!!it.fest:k==='x:sas'?szCur(it.sz):k==='x:lee'?!!it.lee:k==='x:godis'?rkGodis(it):k.startsWith('c:')?rkHasRv(it,k.slice(2)):rkInMeal(it,k.slice(2)));
       const lab=k=>(RK_IC.find(z=>z[0]===k)||[])[2]||{fav:'Favoriter',barn:'Barnen gillar','x:jul':'Jul','x:fest':'Fest','x:sas':'Säsongsmat'}[k]||k;
       // Raden visar huvudkategorierna; resten ligger under Fler (ett valt Fler-val syns som eget piller)
       const PK=[...(meId==='lee'?['x:lee']:[]),'c:k','c:n','c:fl','c:f','c:v','m:till','m:sos','m:bak','m:sott'],PM=['x:jul','x:fest','x:sas','x:godis','m:frukost','m:plock','barn',...(meId==='lee'?[]:['x:lee'])];const PMh=PM.filter(has);
@@ -114,7 +104,7 @@ function rkSugSheet(list){const sg=rkSugList();if(!sg.length)return;
     const core=it=>it.hol||(it.rec&&it.rec.own)||it.has||it.rate==='fav'||it.rate==='ok'||it.kid||(it.n||0)>=2;
     const cs=[...on].filter(k=>k.startsWith('c:')).map(k=>k.slice(2)),mm=[...on].filter(k=>k.startsWith('m:')).map(k=>k.slice(2));
     const isRec=it=>!!(it.rec&&(it.rec.ing||it.rec.steps||it.rec.link||it.rec.book));
-    const ok=it=>(!!q||!provaUntried(it.rec,it.rate))&&(!on.has('fav')||it.rate==='fav')&&(!on.has('barn')||it.kid)&&(!on.has('rec')||isRec(it))&&(!cs.length||cs.some(c=>rkHasRv(it,c)))&&(!mm.length||mm.some(m=>rkInMeal(it,m)))&&(!q||q.split(/\s+/).every(w=>it.txt.includes(w)))&&(!on.has('x:godis')||rkGodis(it))&&(!on.has('x:otest')||(isRec(it)&&it.rec.untested))&&(!on.has('x:sas')||szCur(it.sz))&&(!on.has('x:jul')||it.jul)&&(!on.has('x:fest')||it.fest)&&(!on.has('x:lee')||it.lee)&&(!on.has('rare')||!core(it))&&(rk.all||q||on.has('rare')||core(it))&&it.rate!=='no';
+    const ok=it=>(!!q||!provaUntried(it.rec,it.rate))&&(!on.has('fav')||it.rate==='fav')&&(!on.has('barn')||it.kid)&&(!on.has('rec')||isRec(it))&&(!cs.length||cs.some(c=>rkHasRv(it,c)))&&(!mm.length||mm.some(m=>rkInMeal(it,m)))&&(!q||q.split(/\s+/).every(w=>it.txt.includes(w)))&&(!on.has('x:godis')||rkGodis(it))&&(!on.has('x:sas')||szCur(it.sz))&&(!on.has('x:jul')||it.jul)&&(!on.has('x:fest')||it.fest)&&(!on.has('x:lee')||it.lee)&&(!on.has('rare')||!core(it))&&(rk.all||q||on.has('rare')||core(it))&&it.rate!=='no';
     const ov=!rk.browse&&!q&&!on.size;const ch0=$('#rkCh'),bar0=v.querySelector('.rk2-bar');ch0.hidden=false;bar0.hidden=ov;{const rq=$('#rkQuiz');if(rq)rq.hidden=!ov;}{const rb=$('#rbody');if(rb){rb.classList.remove('rk-fade');void rb.offsetWidth;rb.classList.add('rk-fade');}}
     if(ov){ch0.innerHTML='<button type="button" class="rk2-c" id="rkFil">Kategori ▾</button>';ch0.querySelector('#rkFil').onclick=()=>{rk.browse=true;rk.lim=40;list();setTimeout(()=>{const f=$('#rkFil');if(f)f.click();},0);};
       const base=items.filter(it=>it.rate!=='no');const mid=base.filter(it=>rkMealOf(it.meal)==='middag');
@@ -151,7 +141,7 @@ if(!sg.length)return '';return `<div class="rk-ban"><div class="rk-bt">Spara rec
     const flab=k=>k==='rare'?'Sällan lagade':((RK_CH.find(c=>c[0]===k)||[k,k])[1]).replace('♥ ','');
     const nOn=[...on].filter(k=>k!=='rec');
     ch.innerHTML='';ch.hidden=true; // ersatt av pillerraden (#rkIc)
-    {const fb=$('#rkFil');if(fb)fb.onclick=()=>{const SEC=[['Visa',['fav','barn','x:sas','x:otest','rare']],['Kött, fisk och vego',['c:k','c:n','c:fl','c:f','c:v']],['Högtid',['x:jul','x:fest']],['Lee',['x:lee']],['Annat än middag',['m:bak','m:sott','x:godis','m:plock','m:frukost','m:till','m:sos']]];
+    {const fb=$('#rkFil');if(fb)fb.onclick=()=>{const SEC=[['Visa',['fav','barn','x:sas','rare']],['Kött, fisk och vego',['c:k','c:n','c:fl','c:f','c:v']],['Högtid',['x:jul','x:fest']],['Lee',['x:lee']],['Annat än middag',['m:bak','m:sott','x:godis','m:plock','m:frukost','m:till','m:sos']]];
       const bg=sheet(`<h2>Kategori</h2>${SEC.map(([t,ks])=>`<div class="lk-st" style="margin-top:6px">${t}</div><div class="wrapchips">${ks.map(k=>`<button type="button" class="chip${on.has(k)?' on':''}" data-fk="${k}">${esc(flab(k))}</button>`).join('')}</div>`).join('')}${canWrite?'<div class="lk-st" style="margin-top:10px">Säsongsmat</div><button type="button" class="chip" data-szrev>Granska vad som är säsongsmat</button>':''}<div class="tagbtns"><button class="btn" id="fkClr">Rensa</button><button class="btn primary" data-close>Klar</button></div>`,'Kategori');
       bg.querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>{const k=b.dataset.fk;on.has(k)?on.delete(k):on.add(k);rk.browse=true;rk.lim=40;b.classList.toggle('on',on.has(k));keepScroll(list);});
       bg.querySelector('#fkClr').onclick=()=>{const had=on.has('rec');on.clear();if(had)on.add('rec');rk.browse=true;bg.querySelectorAll('[data-fk]').forEach(b=>b.classList.remove('on'));keepScroll(list);};};}

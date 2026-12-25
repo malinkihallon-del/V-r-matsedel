@@ -51,7 +51,6 @@ function frAdd(lines){let n=0;for(const raw0 of lines.flatMap(l=>frParts(l).map(
     if(same){frSetQ(same,parseInv(frRaw(same)).q+r.q);continue;}
     const it={id:uid(),loc:'frys',d:isoDay(),raw:raw0,t:r.t,q:r.q,u:r.u,cat:guessInvCat(r.t)};if(r.p)it.p=r.p;home.inv.push(it);}
   return n;}
-function frWhen(){const L=frItems();const d=L.reduce((m,x)=>x.d&&x.d>m?x.d:m,'');if(!d)return '';const [y,mo,da]=d.split('-').map(Number);return 'Senast ändrad '+da+' '+MONS[mo-1]+(y!==today.getFullYear()?' '+y:'');}
 function renderFrys(v){setHeader('Frysen','');
   const n=frItems().length,cnt=k=>k?k+(k===1?' sak':' saker'):'';
   v.innerHTML=`<div class="fr-page">${canWrite?`<div class="sm-row fr-add"><label for="frIn" class="sr">Lägg till i frysen</label><input id="frIn" placeholder="Sök eller lägg till, t.ex. 2 köttfärssås" autocomplete="off" enterkeyhint="done" maxlength="400" autocapitalize="sentences"><button type="button" class="sm-send" id="frGo" aria-label="Lägg till">↑</button></div>

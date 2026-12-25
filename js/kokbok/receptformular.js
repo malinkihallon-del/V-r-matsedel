@@ -270,7 +270,6 @@ function openRecipeForm(o){o=o||{};const src=o.src||null;const kind=o.kind||'rec
     paint();});
   if(o.prefill){apply(o.prefill,'✨ Receptet är inläst. Kolla att alla steg och ingredienser stämmer.');S.open.ing=false;S.open.steps=false;paint();}
 }
-function openRecPick(after){openRecipeForm({after});}
 // Ta bort ett recept (används av formuläret och av ⋯ på receptsidan)
 function rfDelSheet(cur,done){if(!cur)return;const b2=sheetModal(`<h2>Ta bort ${esc(cur.t)}?</h2><p class="hint">Receptet och bilderna försvinner.</p><div class="tagbtns"><button class="btn" data-close>Avbryt</button><button class="btn primary" id="rfDelOk">Ta bort</button></div>`,'Ta bort');
   b2.querySelector('#rfDelOk').onclick=()=>{for(const id of cur.img||[])db&&db.doc('bilder/'+id).delete().catch(()=>{});Recipes.remove(cur);b2.remove();toast('Receptet är borttaget');if(done)done();};return b2;}

@@ -127,9 +127,7 @@ let arkMode='stat',statAll=false,statCat='f';try{statCat=localStorage.getItem('m
 const DAYF=['Måndag','Tisdag','Onsdag','Torsdag','Fredag','Lördag','Söndag'];
 function todayRec(m){try{const k=famOf(m[2]).key;const rs=recsOf(k);return rs.find(r=>r.img&&r.img[0])||rs[0]||null;}catch(e){return null;}}
 function fbLatest(k){let b=null;const KS=aliasFrom(k);for(const f of (home.fb||[])){if(!KS.includes(f.k)||!(f.img||[]).length)continue;if(!b||String(f.at||'')>String(b.at||''))b=f;}return b;}
-function fbWhen(f){if(!f||!f.y)return '';const dt=addDays(isoMonday(f.y,f.w),f.d);return dt.getUTCDate()+' '+MONS[dt.getUTCMonth()];}
 const DISH_CAT={k:'Kyckling',n:'Kött',fl:'Fläsk',f:'Fisk',v:'Sallad'};
-const CAT_LBL={k:'Kyckling',n:'Nöt',fl:'Fläsk',f:'Fisk',v:'Vego'};
 const dishArtRe=DISH_ART.map(a=>a[3].split('|').map(k=>{const any=k[0]==='*';if(any)k=k.slice(1);const end=k.endsWith('$');const w=end?k.slice(0,-1):k;return new RegExp((any?'':'(?:^|[^a-zåäö0-9])')+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+(end?'(?![a-zåäö])':''),'i');}));
 function artKey(t){return String(t||'').toLowerCase().replace(/\s+/g,' ').trim().slice(0,80);}
 function artMap(){const tg=home&&home.tg;if(!tg)return new Map();if(artMap.c&&artMap.c.a===tg&&artMap.c.n===tg.length&&artMap.c.v===rkVer)return artMap.c.m;const m=new Map();for(const z of tg){if(typeof z==='string'&&z.startsWith('im:')){const i=z.lastIndexOf('=');if(i>3)m.set(z.slice(3,i),z.slice(i+1));}}artMap.c={a:tg,n:tg.length,v:rkVer,m};return m;}
@@ -191,14 +189,6 @@ function dishPicks(t,c,h){const l=[];const add=x=>{if(l.length<5&&x&&!l.some(a=>
 function dartHTML(t,c,cls,h){const a=dishArt(t,c,h);if(a&&DISH_PHOTO[a[0]])return `<span class="dart dph dph-${DISH_ART.indexOf(a)} ${cls||''}" role="img" aria-label="${a[0]}"></span>`;if(a)return `<span class="dart ${cls||''}" style="background:${a[1]}" role="img" aria-label="${a[0]}"><span class="dart-i">${a[2]}</span></span>`;{const pi=DISH_ART.findIndex(x=>x[0]==='Ingen bild');if(pi>=0)return `<span class="dart dph dph-${pi} ${cls||''}" role="img" aria-label="Bild saknas"></span>`;}const ini=esc(String(t||'?').trim().charAt(0).toUpperCase());return `<span class="dart dart-l ${cls||''}" aria-hidden="true">${ini}</span>`;}
 let wkSel=null,wkSelKey='';const wkListOpen=true;
 const WK_PLATE='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M2 5v6M4 5v6M3 11v8M21 5c-2 1-3 3-3 6h3v8"/></svg>';
-function wkCat(m){const rc=todayRec(m);const tg=(rc&&rc.tags||[]).map(x=>String(x).toLowerCase());
-  for(const [k,l] of [['kyckling','Kyckling'],['nöt','Nöt'],['fläsk','Fläsk'],['fisk','Fisk'],['vego','Vego']])if(tg.some(x=>x.includes(k)))return l;
-  const t=String(m[2]||'').toLowerCase();
-  if(/kyckling|chicken|kalkon|höna/.test(t))return 'Kyckling';
-  if(/fisk|lax|torsk|räk|sill|tonfisk|fish|salmon|shrimp|sushi/.test(t))return 'Fisk';
-  if(/korv|fläsk|bacon|skinka|kassler|revben|pork/.test(t))return 'Fläsk';
-  if(/nöt|biff|färs|beef|entrecote|oxfil|högrev|köttbull|lamm/.test(t))return 'Nöt';
-  return CAT_LBL[m[3]]||'';}
 function wkMedia(m){const rc=todayRec(m);const pid=rc&&rc.img&&rc.img[0];if(pid&&!artOv(m[2]))return `<span class="wbig-m">${imgTag(pid)}</span>`;
   const a=dishArt(m[2],m[3],artHint(m));if(a&&DISH_PHOTO[a[0]])return `<span class="wbig-m dph dph-${DISH_ART.indexOf(a)}"></span>`;
   if(a)return `<span class="wbig-m" style="background:${a[1]}"><span class="wbig-i">${a[2]}</span></span>`;
@@ -300,9 +290,6 @@ function openDayEdit(y,w,d,back){const W=getWeek(y,w);const dt=addDays(isoMonday
 // På högtidsdagar visas högtidsbilden, om man inte själv har valt en matbild för just den dagen
 const holFood=iso=>artMap().get(artKey('@'+iso))==='mat';
 const dishesOf=(W,d,ms)=>{const L=[...ms,...(W?W.m.filter(x=>x[0]===d&&x[1]==='e'):[])],p=picOf(W,d);return p&&p[12]&&!L.includes(p)?[...L,p]:L;};
-function rowRec(W,d,ms){const L=dishesOf(W,d,ms);if(L.length>1){const h=dishMinis(L,'recbtn dmini');return h?`<span class="dminis">${h}</span>`:'';}
-  const rb=ms.filter(x=>recHas(recOf(famOf(x[2]).key))).slice(0,1).map(x=>`<button class="recbtn" data-go="${slug(famOf(x[2]).key)}" aria-label="Visa recept för ${esc(x[2])}" title="Recept">📖</button>`).join('');if(rb)return rb;
-  for(const x of ms){const pi=pgFind(x[2]);if(pi)return `<button class="recbtn" data-pgopen="${esc(pi.id)}" aria-label="Visa idén för ${esc(x[2])}" title="Idé">💡</button>`;}return '';}
 function dishThumb(x){const rc=todayRec(x),pid=rc&&rc.img&&rc.img[0];return pid&&!artOv(x[2])?`<span class="dart dart-ph">${imgTag(pid)}</span>`:dartHTML(x[2],x[3],'dart-m',artHint(x));}
 // Små runda genvägar till recepten när en dag har flera rätter
 function dishMinis(list,cls){return list.map(x=>{const k=famOf(x[2]).key,go=recHas(recOf(k))||!canWrite;if(!go&&cls!=='wbig-mini')return '';
@@ -346,8 +333,7 @@ function openDaySheet0(y,w,d){const W=getWeek(y,w);const dt=addDays(isoMonday(y,
   const fi=ms.length&&holFood(iso)?'':calIcon(y,w,d,W,fest),art=fi?`<span class="dart dart-hm"><img alt="" src="${fi}"></span>`:dayArtHTML(y,w,W,d,'dart-xl');
   let h=`<h2 style="height:0;margin:0;overflow:hidden">${esc(lbl)}</h2><div class="dsh"><div class="dsh-top"><span class="dsh-art">${art}</span><div class="dsh-t"><small>${esc(lbl.toUpperCase())}</small><h3>${ms.length?ms.map(mealHTML).join(' / '):(hm?esc(hm.m.t):'Inget planerat än')}</h3></div></div>`;
   if(fest)h+=`<div class="dsh-f">${festLbl(fest)}</div>`;
-  const pgi=m&&!has?pgFind(m[2]):null;
-  if(m){h+=has?`<div class="dsh-b"><button type="button" class="wbtn p" data-dgo>Öppna receptet</button></div>`:pgi?`${pgi.note?`<div class="dsh-ex pg-dn"><small>DINA ANTECKNINGAR</small><span>${esc(pgi.note)}</span></div>`:''}<div class="dsh-b"><button type="button" class="wbtn p" data-pgopen="${esc(pgi.id)}">Öppna idén</button></div>`:`<p class="dsh-no">Inget recept än</p>${canWrite?'<div class="dsh-b"><button type="button" class="wbtn" data-dlink>Koppla till recept</button><button type="button" class="wbtn" data-dadd>Skapa recept</button></div>':''}`;}
+  if(m){h+=has?`<div class="dsh-b"><button type="button" class="wbtn p" data-dgo>Öppna receptet</button></div>`:`<p class="dsh-no">Inget recept än</p>${canWrite?'<div class="dsh-b"><button type="button" class="wbtn" data-dlink>Koppla till recept</button><button type="button" class="wbtn" data-dadd>Skapa recept</button></div>':''}`;}
   h+=exs;
   if(note)h+=`<div class="dsh-ex"><small>DAGENS NOT</small><span>${esc(note)}</span></div>`;
   // egen kommentar för den här dagen redigeras direkt i fältet, övriga visas ovanför
@@ -398,8 +384,7 @@ function openDaySheet(y,w,d,o){if(!canWrite)return openDaySheet0(y,w,d);o=o||{};
     <div class="dk-ti"><textarea id="dkIn" data-notop spellcheck="false" rows="1" enterkeyhint="done" autocomplete="off" aria-label="Rätt" placeholder="${ph}">${esc(text)}</textarea><button type="button" class="dk-clr" aria-label="Töm"${text?'':' hidden'}>${DK_X}</button></div></div>${r?'<button type="button" class="dk-fold" data-dkfold aria-label="Fäll ihop">⌃</button>':''}</div>
     <div class="dk-pl" id="dkPl"></div><div id="dkNoteBox"></div><div class="apk dk-apk" id="dkApk" hidden></div><div id="dkSug"></div>
     <div class="dk-src"${text?' hidden':''}><button type="button" class="wbtn" data-dkkb>Kokboken</button><button type="button" class="wbtn" data-dkid>Idéer</button></div><div class="dk-body">`;
-    const pgi=r&&!has?pgFind(r[2]):null;
-    if(r){e+=has?`<div class="dsh-b"><button type="button" class="wbtn p" data-dgo>Öppna receptet</button>${todayCook(r)?'<button type="button" class="wbtn" data-dcook>Matlagningsläge</button>':''}</div>`:pgi?`${pgi.note?`<div class="dsh-ex pg-dn"><small>DINA ANTECKNINGAR</small><span>${esc(pgi.note)}</span></div>`:''}<div class="dsh-b"><button type="button" class="wbtn p" data-pgopen="${esc(pgi.id)}">Öppna idén</button></div>`:`<p class="dsh-no">Inget recept än</p><div class="dsh-b"><button type="button" class="wbtn" data-dlink>Koppla till recept</button><button type="button" class="wbtn" data-dadd>Skapa recept</button></div>`;
+    if(r){e+=has?`<div class="dsh-b"><button type="button" class="wbtn p" data-dgo>Öppna receptet</button>${todayCook(r)?'<button type="button" class="wbtn" data-dcook>Matlagningsläge</button>':''}</div>`:`<p class="dsh-no">Inget recept än</p><div class="dsh-b"><button type="button" class="wbtn" data-dlink>Koppla till recept</button><button type="button" class="wbtn" data-dadd>Skapa recept</button></div>`;
       e+=`<details class="dk-om"><summary>Betyg och kommentarer${mine&&(mine.r||mine.c)?' · ✓':''}</summary>${omBlockHTML(y,w,d,k,r[2],mine,{t:r[2],nt:r[5]||'',tb:r[6]||[],sa:r[7]||[],gr:r[8]||[]})}</details>`;}
     return e+`</div></div>`;};
   // hopfällda rätter: middagen först och lite större, sedan lunch, frukost och extra
@@ -518,11 +503,10 @@ function wkCircles(y,w,W,cur,mon,qe,pd){
   else if(ms.length){const m=ms[0],k=famOf(m[2]).key,has=recHas(recOf(k));
     const btn=has||!canWrite?`<button type="button" class="wbtn p" data-go="${slug(k)}">Öppna receptet</button>`:`<button type="button" class="wbtn p" data-todayadd="${esc(k)}" data-tn="${esc(famOf(m[2]).name||m[2])}">Lägg till recept</button>`;
     const p=picOf(W,d),rc0=todayRec(p),pid0=rc0&&rc0.img&&rc0.img[0],a0=dishArt(p[2],p[3],artHint(p)),isPh=!!(pid0||(a0&&DISH_PHOTO[a0[0]]));
-    const pgi=has?null:pgFind(m[2]);
-    const goA=pgi?` data-pgopen="${esc(pgi.id)}"`:has||!canWrite?` data-go="${slug(k)}"`:` data-todayadd="${esc(k)}" data-tn="${esc(famOf(m[2]).name||m[2])}" data-day="${y}-${w}-${d}"`;
+    const goA=has||!canWrite?` data-go="${slug(k)}"`:` data-todayadd="${esc(k)}" data-tn="${esc(famOf(m[2]).name||m[2])}" data-day="${y}-${w}-${d}"`;
     const holMini=fi?`<${hmS?`button type="button" ${hmo}`:'span'} class="wbig-mini" aria-label="${esc(hmS?'Öppna menyn för '+hmS.m.t:fest&&fest.t||'Högtid')}"><span class="dart dart-hm"><img alt="" src="${fi}"></span></${hmS?'button':'span'}>`:'';
     const minis=holMini+dishMinis(dishesOf(W,d,ms).filter(x=>x!==m&&x!==p),'wbig-mini');
-    card=`<div class="wbig wbig-ov${isPh?'':' lt'}${minis?' multi':''}" data-dsheet="${y}-${w}-${d}" role="button" tabindex="0" aria-label="Dagens översikt: ${esc(m[2])}">${wkMedia(p)}<span class="wbig-sc"></span>${wkArr(goA,pgi?'Öppna idén':has||!canWrite?'Öppna receptet':'Lägg till recept')}${minis?`<div class="wbig-minis">${minis}</div>`:''}<div class="wbig-ot">${kv}<h3>${ms.map(mealHTML).join(' / ')}</h3><div class="wbig-chips">${has?'':pgi?'<span>Idé på gång</span>':'<span>Inget recept än</span>'}</div></div></div>`;}
+    card=`<div class="wbig wbig-ov${isPh?'':' lt'}${minis?' multi':''}" data-dsheet="${y}-${w}-${d}" role="button" tabindex="0" aria-label="Dagens översikt: ${esc(m[2])}">${wkMedia(p)}<span class="wbig-sc"></span>${wkArr(goA,has||!canWrite?'Öppna receptet':'Lägg till recept')}${minis?`<div class="wbig-minis">${minis}</div>`:''}<div class="wbig-ot">${kv}<h3>${ms.map(mealHTML).join(' / ')}</h3><div class="wbig-chips">${has?'':pgi?'<span>Idé på gång</span>':'<span>Inget recept än</span>'}</div></div></div>`;}
   else card=`<div class="wbig wbig-e"><div class="wbig-plate">${WK_PLATE}</div>${kv}<h3>Inget planerat än</h3>${canWrite?`<p>Skriv in något, få idéer eller låt appen slumpa fram ett förslag.</p><div class="wbig-b"><button type="button" class="wbtn p"${qe(y,w,d)}>Planera</button><button type="button" class="wbtn"${qe(y,w,d)} data-wqi="i">Idéer</button></div><button type="button" class="wbig-lk"${qe(y,w,d)} data-wqi="r">Slumpa något åt oss</button>`:''}</div>`;
   const big=[0,1,2,3,4,5,6].reduce((a,i)=>a+(i===wkSel?78:46),0);
   return {card,circ:`<div class="wcirs" style="--wmax:min(78px,calc((min(100vw,520px) - 72px) * ${(78/big*0.97).toFixed(4)}))">${c}</div>`};}
@@ -538,11 +522,4 @@ function scrubDays(c,pick,done){let x0=null,y0=0,d0=0,on=false,end=0;
   c.addEventListener('click',e=>{if(Date.now()-end<400){e.stopPropagation();e.preventDefault();}},true);}
 // Fångas före knappens egen klickhanterare, som stoppar händelsen
 document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest('[data-wqi]');if(q){const id=q.dataset.wqi==='r'?'#qeRoll':'#qeSugBtn';setTimeout(()=>{const t=document.querySelector(id);t&&t.click();},300);}},true);
-function todayMedia(m,fb){const r=todayRec(m);const c=m[3]||'';const ini=esc(((r&&r.t)||m[2]||'?').trim().charAt(0).toUpperCase());
-  const iid=fb&&fb.img&&fb.img[0]?fb.img[0]:(r&&r.img&&r.img[0]);return `<div class="tdmedia tk-${c}">${iid?imgTag(iid):`<span class="tdinit">${ini}</span>`}</div>`;}
-function todayHero(W,y,w,pd){const d=(today.getDay()+6)%7;const ms=W?W.m.filter(x=>x[0]===d&&x[1]==='m'):[];const dt=addDays(isoMonday(y,w),d);const lbl=`Idag, ${DAYN[d].toLowerCase()} ${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]}`;
-  if(!ms.length)return canWrite?`<button type="button" class="tdhero nh nh-empty"${pd(y,w,d)}><span class="nh-t"><small>${lbl}</small><b>Inget planerat idag</b><span class="nh-go">Planera</span></span><i class="nh-plus" aria-hidden="true">+</i></button>`:'';
-  const m=ms[0];const k=famOf(m[2]).key;const has=recHas(recOf(k));const nm=ms.map(mealHTML).join(' / ');const fb=fbLatest(k);
-  const iid0=fb&&fb.img&&fb.img[0]?fb.img[0]:(todayRec(m)&&todayRec(m).img&&todayRec(m).img[0]);const media=iid0?`<span class="dart dart-ph">${imgTag(iid0)}</span>`:dartHTML(m[2],m[3],'dart-xl');const goA=has||!canWrite?` data-go="${slug(k)}"`:` data-todayadd="${esc(k)}" data-tn="${esc(famOf(m[2]).name||m[2])}" data-day="${y}-${w}-${d}"`;
-  return `<div class="tdhero nh"><button type="button" class="tdh-b nh-b"${goA}><span class="nh-t"><small>${lbl.toUpperCase()}</small><b>${nm}</b>${CAT_LBL[m[3]]?`<small class="nh-sub">${CAT_LBL[m[3]]}${fb?' · så blev den sist '+esc(fbWhen(fb)):''}</small>`:(fb?`<small class="nh-sub">Så blev den sist · ${esc(fbWhen(fb))}</small>`:'')}<span class="nh-go">${has||!canWrite?'Öppna':'Lägg till recept'}</span></span>${media}</button></div>`;}
 function todayCook(m){const r=todayRec(m);return r&&(r.ing||r.steps)?`<button type="button" class="tdcook" data-todaycook="${esc(famOf(m[2]).key)}">Matlagningsläge</button>`:'';}

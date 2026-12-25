@@ -227,7 +227,6 @@ function lkRelDate(txt){const s=String(txt||'');const low=s.toLowerCase();const 
 function lkTodoDate(t){const r=lkRelDate(t);if(!r)return null;const tt=(t.slice(0,r.span[0])+' '+t.slice(r.span[1])).replace(/\s{2,}/g,' ').replace(/^[\s:–\-,.;]+|[\s:–\-,.;]+$/g,'').trim();return {dd:r.iso,t:tt||t};}
 function lkPut(x,hd,it){if(x&&x.id==='todo'&&it&&it.t&&!it.ln&&!it.hd&&!it.dd){const r=lkTodoDate(it.t)||(()=>{const a=lkDateFrom(it.t);return a?{dd:a.iso,t:(it.t.slice(0,a.span[0])+' '+it.t.slice(a.span[1])).replace(/\s{2,}/g,' ').trim()||it.t}:null;})();if(r){it.dd=r.dd;it.t=r.t;}}if(it&&it.t&&!it.ln&&!it.hd)it.t=lkTidy(it.t);lkEnsure(x);if(!hd){let k=x.items.findIndex(z=>z.hd);if(k<0)k=x.items.length;x.items.splice(k,0,it);}else{const hi=x.items.findIndex(z=>z.id===hd);let k=x.items.findIndex((z,ix)=>ix>hi&&z.hd);if(k<0)k=x.items.length;x.items.splice(k,0,it);}saveHome('lists');}
 function lkMoveSheet(l,it,rer){lkPickList('Flytta till …',(x,hd)=>{const k=l.items.indexOf(it);if(k>=0)l.items.splice(k,1);lkOpen=null;lkPut(x,hd,it);rer();toast('Flyttad till '+(x.id==='todo'?'Att göra':x.t));},l.id);}
-function lkToList(name){lkPickList('Lägg på lista',(x,hd)=>{lkPut(x,hd,{id:uid(),t:String(name).slice(0,120),done:false,note:''});toast(name+' lagd på '+(x.id==='todo'?'Att göra':x.t));});}
 function lkSearchSheet(){const bg=sheet(`<h2>Sök i listorna</h2><div class="lk-srow"><input id="lkS" type="search" placeholder="Sök punkt eller kommentar …" autocomplete="off"></div><div id="lkSr"></div>`,'Sök');const inp=bg.querySelector('#lkS'),R=bg.querySelector('#lkSr');
   const run=()=>{const q=inp.value.trim().toLowerCase();if(!q){R.innerHTML='';return;}const hits=[];for(const l of home.lists)for(const i of l.items)if(!i.hd&&!i.ln&&((i.t||'').toLowerCase().includes(q)||(i.note||'').toLowerCase().includes(q)))hits.push({l,i});
     R.innerHTML=hits.length?hits.slice(0,40).map((h,k)=>`<button type="button" class="irow2 ir-main" data-sh="${k}" style="width:100%;border-bottom:1px solid var(--line)"><span class="ir-t">${i2(h.i)}<small>${esc(h.l.id==='todo'?'Att göra':h.l.t)}${h.i.done?' · klar':''}</small></span></button>`).join(''):'<p class="hint">Inga träffar.</p>';
@@ -239,7 +238,6 @@ let lkHwEd=false;
 
 // ----- smart inmatning i Listor
 function smPlain(){return home.lists.filter(x=>!x.kind&&!x.tpl&&x.id!=='todo');}
-function smShopL(){return home.lists.find(x=>!x.kind&&!x.tpl&&/^att köpa$/i.test(x.t))||null;}
 const SM_SCH=/skol|\bfsk\b|förskol|school|nursery|preschool|kindergarten|fritids|klass|lucia|temadag|utflykt|ta med|bring|pick(ed)? ?up|hämta|lämna|drop ?off|\bpe\b|gympa|idrott|föräldramöte|utvecklingssamtal|parents'? evening/i;
 const SM_HW=/\bläx(a|an|or)\b|homework|\bsid(\.|a|or|orna)?\s*\d|\bpages?\s*\d|läsebok|reading book/i;
 const SM_BUY=/^(köp|köpa|handla|buy|pick up some)\s+/i;

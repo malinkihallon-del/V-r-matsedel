@@ -31,7 +31,6 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-wngo]')){onReset();go('onskelista');return;}
   const p=e.target.closest('[data-wnplan]');if(p){const x=home.soon.find(z=>z.id===p.dataset.wnplan);if(x)openPlanPicker(x.t,x.c||'',{noSoon:true,ml:x.link,mn:x.note});return;}
   const c=e.target.closest('[data-wnx]');if(c){const x=home.soon.find(z=>z.id===c.dataset.wnx);if(x){wishDismiss([x]);toast(x.t+' ligger kvar på önskelistan');}keepScroll(()=>render0());wfbDot();}});
-function onskaCardHTML(){return `<button type="button" class="on-card" data-onska><span class="on-ic">💡</span><span class="on-t"><b>Önska middag</b><small>Bläddra bland rätter vi lagat och önska</small></span><span class="on-ch">›</span></button>`;}
 function onDishes(){
   const rk={fav:0,ok:1};
   return mainGroups().filter(g=>okSuggest(g)&&!(rateItem(g.key)||{}).nf&&(rateOf(g.key)==='fav'||rateOf(g.key)==='ok')).sort((a,b)=>rk[rateOf(a.key)]-rk[rateOf(b.key)]||b.n-a.n||a.t.localeCompare(b.t,'sv'));
@@ -47,11 +46,6 @@ function onAteMap(){const m=new Map(),td=isoDay();
 // en önskan har ätits om rätten stått i matsedeln efter att den önskades (gamla önskningar utan datum: de senaste två veckorna)
 function onAteOf(x,am){const p=am&&am.get(famOf(x.t).key);if(!p)return null;const since=x.at?isoDay(new Date(x.at)):isoDay(addDays(today,-14));return p.iso>=since?p:null;}
 const onDayLbl=p=>{const d=addDays(isoMonday(p.y,p.w),p.d);return DAYN[p.d].slice(0,3)+' '+d.getDate()+' '+MONS[d.getMonth()].toLowerCase().slice(0,3);};
-function onRow(t,c,sub,id,pm){const x=id?home.soon.find(z=>z.id===id):null;const on=id?!!(x&&soonIsWish(x)):wishOn(t);
-  const p=on&&canWrite&&pm?pm.get(famOf(t).key):null;
-  const right=p?`<button type="button" class="on-pd" data-onchg="${esc(t)}" data-c="${esc(c||'')}" data-p="${p.y}-${p.w}-${p.d}" aria-label="Ändra dag för ${esc(t)}">📅 ${esc(onDayLbl(p))}</button>`
-    :`<button type="button" class="on-st${on?' on':''}" data-onw="${esc(t)}" data-c="${esc(c||'')}"${id?` data-id="${id}"`:''} aria-label="${on?'På önskelistan, tryck för att ta bort':'Lägg på önskelistan'}" aria-pressed="${on}">${ON_STAR}</button>`;
-  return `<div class="on-row${p?' pl':''}">${dartHTML(t,c||'','wr-art')}<div class="on-dt"><b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>${right}</div>`;}
 // en favorit: tryck fäller ut dagraden (planera in, eller flytta om den redan står i matsedeln), stjärnan önskar
 function onFavRow(g,pm){const t=g.t,key=famOf(t).key,on=wishOn(t),p=pm?pm.get(key):null,o=!!onOp&&onOp.id==='fav:'+key;
   const sub=`${rateOf(g.key)==='fav'?'❤️ Jättegott':'👍 Bra'} · ${g.n} ${g.n===1?'gång':'gånger'}`;
@@ -156,7 +150,6 @@ function onUnwish(x){onKeep.set(x.t.toLowerCase(),{t:x.t,c:x.c,sub:onSub(x),id:(
 
 // ----- planeringsläget
 const onWk=(y,w)=>{const W=getWeek(y,w);return W?{m:W.m.map(a=>[...a]),n:{...(W.n||{})},tag:W.tag,f:W.f}:{m:[],n:{},tag:'',f:{}};};
-const onSame=(a,b)=>a.length===b.length&&a.every((r,i)=>JSON.stringify(r)===JSON.stringify(b[i]));
 // lägger rätten på en dag. from = rad som flyttas från en annan dag. mode: add | replace
 async function onPlace(name,c,ty,tw,td,mode,from){
   const snaps=[[ty,tw,onWk(ty,tw)]];if(from&&!(from.y===ty&&from.w===tw))snaps.push([from.y,from.w,onWk(from.y,from.w)]);

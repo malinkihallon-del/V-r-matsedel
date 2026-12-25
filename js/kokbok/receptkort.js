@@ -188,8 +188,6 @@ function recBody(r,editable,label,o){const has=recHas(r);if(r&&(r.ing||r.steps))
   return h+`</div>`;}
 // ----- receptboken -----
 const EXTRA_CATS=[['sott','🍰','Sötsaker'],['bak','🥐','Bröd & bak'],['plock','🧀','Plock'],['frukost','🥞','Frukost'],['till','🥔','Tillbehör'],['sos','🥣','Såser'],['dryck','🍹','Drycker'],['ovr','📌','Övrigt']];
-let recCats=new Set(),recRates=new Set(),recAll=false;
-function dishCats(g){const l=[...new Set(recsOf(g.key).flatMap(rvsOf))];return l.length?l:[g.c];}
 function favGroups(){const groups=mGroups();const gm=new Map(groups.map(g=>[g.key,g]));const G=r=>gm.get(r.k)||{key:r.k,t:r.t,c:catFor(r.t),n:0,last:null,nv:1};
   return {gm,G,favs:home.rate.filter(r=>r.r==='fav').map(G),kids:home.rate.filter(r=>r.kid==='yum'||kidLiked(r.k)).map(G),own:[...new Set(home.rec.filter(r=>r.ing||r.steps||r.link||r.book).map(r=>r.k))].map(k=>{const rs=recsOf(k);return G({k,t:(rs.length>1&&rvStem(rs))||rs[0].t});})};}
 // bild på middagen från förstasidans fråga

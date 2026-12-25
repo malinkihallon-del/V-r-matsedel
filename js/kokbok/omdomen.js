@@ -3,7 +3,6 @@
    r sparas som 0–3 (3 = favorit, 2 = bra, 1 = inte igen) och visas som 'fav' / 'ok' / 'no'.
    Äldre betyg för hela rätten ligger kvar i home.rate (rateOf/kidOf) och räknas som "äldre betyg" utan person. */
 const OM_R={1:'no',2:'ok',3:'fav'},OM_N={no:1,ok:2,fav:3};
-const omRName=r=>OM_R[r]||(OM_N[r]?r:'');
 // är omdömet mitt? Utan vald person på enheten gäller id:t "me"
 const omMine=u=>meId?fbMine(u):u==='me';
 // ett omdöme på en rad som visas: {id, u, who, y, w, d, t, k, r, c, img, at, mine}
