@@ -3409,3 +3409,9 @@ body.hd-d #hdD:empty{min-height:69px}
 .pl-kli{display:flex;align-items:center;gap:10px;min-height:34px}
 .pl-kli .pl-ck{width:22px;height:22px;min-width:22px;font-size:12px}
 .pl-kli .pl-nm{flex:1;min-width:0;border:0;background:none;padding:4px 0;text-align:left;font:inherit;font-size:14px;color:var(--ink);text-decoration:none;opacity:.8;cursor:pointer}
+
+/* ===== Kokboken: kompaktare receptkort (titel högst två rader, bilden fyller ut så att korten i en rad är lika höga) ===== */
+.rk-gc.rk-gc2 .rk-th{flex:1 0 auto}
+.rk-gc.rk-gc2 .rk-gt{padding:6px 10px 8px;gap:1px}
+.rk-gc.rk-gc2 .rk-gt b{font-size:14px;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;hyphens:auto;overflow-wrap:break-word}
+.rk-gc.rk-gc2 .rk-gt small{font-size:11.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
